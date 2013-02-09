@@ -1,9 +1,9 @@
-firewalld (0.2.12-2) UNRELEASED; urgency=low
+firewalld (0.2.12-2) unstable; urgency=low
 
   * Add SysV init script.
   * Don't keep file descriptors open when forking.
 
- -- Michael Biebl <biebl@debian.org>  Sat, 09 Feb 2013 07:59:02 +0100
+ -- Michael Biebl <biebl@debian.org>  Sat, 09 Feb 2013 15:33:08 +0100
 
 firewalld (0.2.12-1) unstable; urgency=low
 
