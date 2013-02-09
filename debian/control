@@ -24,7 +24,8 @@ Depends:
  python-dbus,
  python-slip-dbus,
  python-gi,
- gir1.2-glib-2.0
+ gir1.2-glib-2.0,
+ iptables
 Recommends: ebtables
 Description: dynamically managed firewall with support for network zones
  firewalld is a dynamically managed firewall daemon with support for
