@@ -1,1 +1,2 @@
 01-no-sysconfig.patch
+02-don-t-keep-file-descriptors-open-when-forking.patch
