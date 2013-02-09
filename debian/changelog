@@ -1,0 +1,5 @@
+firewalld (0.2.12-1) unstable; urgency=low
+
+  * Initial release. (Closes: #700154)
+
+ -- Michael Biebl <biebl@debian.org>  Sat, 09 Feb 2013 07:28:08 +0100

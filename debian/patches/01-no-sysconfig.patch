@@ -1,0 +1,14 @@
+Index: firewalld/config/firewalld.service
+===================================================================
+--- firewalld.orig/config/firewalld.service	2013-01-29 05:51:13.101411384 +0100
++++ firewalld/config/firewalld.service	2013-01-30 00:47:04.915350356 +0100
+@@ -8,8 +8,7 @@
+ Conflicts=iptables.service ip6tables.service ebtables.service
+ 
+ [Service]
+-EnvironmentFile=-/etc/sysconfig/firewalld
+-ExecStart=/usr/sbin/firewalld --nofork $FIREWALLD_ARGS
++ExecStart=/usr/sbin/firewalld --nofork
+ ExecReload=/bin/kill -HUP $MAINPID
+ # supress to log debug and error output also to /var/log/messages
+ StandardOutput=null
