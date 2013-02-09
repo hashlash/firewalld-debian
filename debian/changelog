@@ -1,8 +1,8 @@
-firewalld (0.2.12-3) UNRELEASED; urgency=low
+firewalld (0.2.12-3) unstable; urgency=low
 
   * Add Depends on iptables.
 
- -- Michael Biebl <biebl@debian.org>  Sat, 09 Feb 2013 21:47:28 +0100
+ -- Michael Biebl <biebl@debian.org>  Sat, 09 Feb 2013 21:48:48 +0100
 
 firewalld (0.2.12-2) unstable; urgency=low
 
