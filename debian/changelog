@@ -1,3 +1,9 @@
+firewalld (0.3.0-1) UNRELEASED; urgency=low
+
+  * New upstream release.
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 20 Mar 2013 19:03:08 +0100
+
 firewalld (0.2.12-4) unstable; urgency=low
 
   * Add Depends on dbus. It's a required dependency and insserv will bail out
