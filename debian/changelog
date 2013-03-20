@@ -1,4 +1,4 @@
-firewalld (0.3.0-1) UNRELEASED; urgency=low
+firewalld (0.3.0-1) unstable; urgency=low
 
   * New upstream release.
   * Update patches:
@@ -6,7 +6,7 @@ firewalld (0.3.0-1) UNRELEASED; urgency=low
     - Drop 02-don-t-keep-file-descriptors-open-when-forking.patch, merged
       upstream.
 
- -- Michael Biebl <biebl@debian.org>  Wed, 20 Mar 2013 19:03:08 +0100
+ -- Michael Biebl <biebl@debian.org>  Wed, 20 Mar 2013 19:39:29 +0100
 
 firewalld (0.2.12-4) unstable; urgency=low
 
