@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>UPNP</short>
+  <description></description>
+  <port protocol="udp" port="1900"/>
+  <destination ipv4="239.255.255.250"/>
+</service>

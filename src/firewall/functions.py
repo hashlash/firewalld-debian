@@ -128,9 +128,9 @@ def checkIP(ip):
         splits = ip.split(".")
         if len(splits) != 4:
             return False
-        for i in xrange(len(splits)):
+        for split in splits:
             try:
-                l = int(splits[i])
+                l = int(split)
             except:
                 return False
             if l < 0 or l > 255:
@@ -183,6 +183,21 @@ def checkIP6nMask(ip):
             i = int(mask)
         except:
             return False
+    return True
+
+def checkProtocol(protocol):
+    try:
+        i = int(protocol)
+    except:
+        # string
+        try:
+            socket.getprotobyname(protocol)
+        except:
+            return False
+    else:
+        if i < 0 or i > 255:
+            return False
+
     return True
 
 def checkInterface(iface):

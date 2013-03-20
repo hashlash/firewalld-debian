@@ -33,6 +33,7 @@ from firewall.core.fw_direct import FirewallDirect
 from firewall.core.fw_config import FirewallConfig
 from firewall.core.logger import log
 from firewall.core.io.firewalld_conf import firewalld_conf
+from firewall.core.io.lockdown_whitelist import LockdownWhitelist
 from firewall.core.io.service import service_reader
 from firewall.core.io.icmptype import icmptype_reader
 from firewall.core.io.zone import zone_reader
@@ -62,6 +63,7 @@ class Firewall:
         self.zone = FirewallZone(self)
         self.direct = FirewallDirect(self)
         self.config = FirewallConfig(self)
+        self.lockdown_whitelist = LockdownWhitelist(LOCKDOWN_WHITELIST)
 
         self.__init_vars()
 
@@ -73,6 +75,7 @@ class Firewall:
         self._marks = [ ]
         self._min_mark = FALLBACK_MINIMAL_MARK # will be overloaded by firewalld.conf
         self.cleanup_on_exit = True
+        self.lockdown = False
 
     def start(self):
         # check if iptables, ip6tables and ebtables are usable, else disable
@@ -125,8 +128,23 @@ class Firewall:
                 if value.lower() in [ "no", "false" ]:
                     self.cleanup_on_exit = False
 
+            if self._firewalld_conf.get("Lockdown"):
+                value = self._firewalld_conf.get("Lockdown")
+                if value.lower() in [ "yes", "true" ]:
+                    log.debug1("Lockdown is enabled")
+                    self.lockdown = True
+
         # apply default rules
         self._apply_default_rules()
+
+        # load lockdown whitelist
+        if self.lockdown:
+            log.debug1("Loading lockdown whitelist")
+            try:
+                self.lockdown_whitelist.read()
+            except Exception as msg:
+                log.error("Failed to load lockdown whitelist '%s': %s",
+                          LOCKDOWN_WHITELIST, msg)
 
         # load icmptype files
         self._loader(FIREWALLD_ICMPTYPES, "icmptype", True)
@@ -174,7 +192,8 @@ class Firewall:
         else:
             log.debug1("Using default zone '%s'", default_zone)
 
-        self.set_default_zone(default_zone)
+        self._default_zone = self.check_zone(default_zone)
+        self.zone.change_default_zone(None, self._default_zone)
 
         self._state = "RUNNING"
 
@@ -249,6 +268,9 @@ class Firewall:
 
         self.cleanup()
 
+    def lockdown_enabled(self):
+        return self.lockdown
+
     # marks
 
     def new_mark(self):
@@ -272,12 +294,11 @@ class Firewall:
 
         # appends rules
         # returns None if all worked, else (cleanup rules, error message)
-        i = 0
-        for i in xrange(len(rules)):
-            if len(rules[i]) == 3:
-                (ipv, rule, insert) = rules[i]
+        for i,value in enumerate(rules):
+            if len(value) == 3:
+                (ipv, rule, insert) = value
             else:
-                (ipv, rule) = rules[i]
+                (ipv, rule) = value
 
             # drop insert rule number if it exists
             if insert and not enable and isinstance(rule[1], int):
@@ -291,14 +312,39 @@ class Firewall:
                 return (rules[:i], msg) # cleanup rules and error message
         return None
 
+    def handle_rules2(self, rules, enable, insert=False):
+        if insert:
+            append_delete = { True: "-I", False: "-D", }
+        else:
+            append_delete = { True: "-A", False: "-D", }
+
+        # appends rules
+        # returns None if all worked, else (cleanup rules, error message)
+        for i,value in enumerate(rules):
+            if len(value) == 5:
+                (ipv, table, chain, rule, insert) = value
+            else:
+                (ipv, table, chain, rule) = value
+
+            # drop insert rule number if it exists
+            if insert and not enable and isinstance(rule[1], int):
+                rule.pop(1)
+
+            # run
+            try:
+                self.rule(ipv, [ "-t", table,
+                                 append_delete[enable], chain, ] + rule)
+            except Exception as msg:
+                log.error(msg)
+                return (rules[:i], msg) # cleanup rules and error message
+        return None
+
     def handle_chains(self, rules, enable):
         new_delete = { True: "-N", False: "-X" }
 
         # appends chains
         # returns None if all worked, else (cleanup chains, error message)
-        i = 0
-        for i in xrange(len(rules)):
-            (ipv, rule) = rules[i]
+        for i,(ipv, rule) in enumerate(rules):
             try:
                 self.rule(ipv, [ new_delete[enable], ] + rule)
             except Exception as msg:
@@ -307,8 +353,7 @@ class Firewall:
         return None
 
     def handle_modules(self, modules, enable):
-        for i in xrange(len(modules)):
-            module = modules[i]
+        for i,module in enumerate(modules):
             if enable:
                 (status, msg) = self._modules.load_module(module)
             else:
@@ -340,10 +385,6 @@ class Firewall:
             default_rules = ebtables.DEFAULT_RULES
 
         for table in default_rules:
-            if ipv == "ipv6" and table == "nat":
-                # no nat for IPv6 for now
-                continue
-
             prefix = [ "-t", table ]
             for rule in default_rules[table]:
                 _rule = prefix + rule.split()
@@ -457,8 +498,43 @@ class Firewall:
         if not functions.checkIP(ip):
             raise FirewallError(INVALID_ADDR, ip)
 
+    def check_address(self, ipv, source):
+        if ipv == "ipv4":
+            if not functions.checkIPnMask(source):
+                raise FirewallError(INVALID_ADDR, source)
+        elif ipv == "ipv6":
+            if not functions.checkIP6nMask(source):
+                raise FirewallError(INVALID_ADDR, source)
+        else:
+            raise FirewallError(INVALID_IPV)
+
     def check_icmptype(self, icmp):
         self.icmptype.check_icmptype(icmp)
+
+    # access check
+
+    def access_check(self, key, value):
+        if key == "context":
+            log.debug2('Doing access check for context "%s"' % value)
+            if self.lockdown_whitelist.match_context(value):
+                log.debug3('context matches.')
+                return True
+        elif key == "uid":
+            log.debug2('Doing access check for uid %d' % value)
+            if self.lockdown_whitelist.match_uid(value):
+                log.debug3('uid matches.')
+                return True
+        elif key == "user":
+            log.debug2('Doing access check for user "%s"' % value)
+            if self.lockdown_whitelist.match_user(value):
+                log.debug3('user matches.')
+                return True
+        elif key == "command":
+            log.debug2('Doing access check for command "%s"' % value)
+            if self.lockdown_whitelist.match_command(value):
+                log.debug3('command matches.')
+                return True
+        return False
 
     # RELOAD
 
@@ -571,6 +647,6 @@ class Firewall:
                 if settings["__default__"]:
                     # move only those that were added to default zone
                     # (not those that were added to specific zone same as default)
-                    self.zone.change_zone("", iface)
+                    self.zone.change_zone_of_interface("", iface)
         else:
             raise FirewallError(ZONE_ALREADY_SET, _zone)

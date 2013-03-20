@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>DHCPv6 Client</short>
+  <description>This option allows a Dynamic Host Configuration Protocol for IPv6 (DHCPv6) server to receive requests from clients.</description>
+  <port protocol="udp" port="547"/>
+</service>
