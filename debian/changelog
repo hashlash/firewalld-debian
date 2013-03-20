@@ -1,6 +1,10 @@
 firewalld (0.3.0-1) UNRELEASED; urgency=low
 
   * New upstream release.
+  * Update patches:
+    - Refresh 01-no-sysconfig.patch.
+    - Drop 02-don-t-keep-file-descriptors-open-when-forking.patch, merged
+      upstream.
 
  -- Michael Biebl <biebl@debian.org>  Wed, 20 Mar 2013 19:03:08 +0100
 
