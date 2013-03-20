@@ -40,15 +40,6 @@ INTERFACE_ZONE_OPTS = {
     "OUTPUT": "-o",
 }
 
-INTERFACE_ZONE_SRC = {
-    "PREROUTING": "PREROUTING",
-    "POSTROUTING": "POSTROUTING",
-    "INPUT": "INPUT",
-    "FORWARD_IN": "FORWARD",
-    "FORWARD_OUT": "FORWARD",
-    "OUTPUT": "OUTPUT",
-}
-
 ZONE_CHAINS = {
     "filter": {
         "INPUT": [ "ipv4", "ipv6" ],
@@ -56,10 +47,10 @@ ZONE_CHAINS = {
         "FORWARD_OUT": [ "ipv4", "ipv6" ],
         },
     "nat": {
-        "PREROUTING": [ "ipv4" ],
-        "POSTROUTING": [ "ipv4" ],
+        "PREROUTING": [ "ipv4", "ipv6" ],
+        "POSTROUTING": [ "ipv4", "ipv6" ],
         },
     "mangle": {
-        "PREROUTING": [ "ipv4" ],
+        "PREROUTING": [ "ipv4", "ipv6" ],
         },
 }

@@ -61,6 +61,14 @@ class FirewallConfig:
 
         self.__init_vars()
 
+    # access check
+
+    def lockdown_enabled(self):
+        return self._fw.lockdown_enabled()
+
+    def access_check(self, key, value):
+        return self._fw.access_check(key, value)
+
     # icmptypes
 
     def get_icmptypes(self):
@@ -427,12 +435,14 @@ class FirewallConfig:
     def set_zone_config(self, obj, config):
         if obj.defaults:
             x = copy.copy(obj)
+            x.fw_config = self
             x.import_config(config)
             x.path = ETC_FIREWALLD_ZONES
             self.add_zone(x, False)
             zone_writer(x)
             return x
         else:
+            obj.fw_config = self
             obj.import_config(config)
             zone_writer(obj)
             return obj
@@ -447,6 +457,7 @@ class FirewallConfig:
 
         x = Zone()
         x.check_name(name)
+        x.fw_config = self
         x.import_config(config)
         x.name = name
         x.filename = "%s.xml" % name
@@ -491,6 +502,7 @@ class FirewallConfig:
         # new or updated file
 
         obj = zone_reader(filename, path)
+        obj.fw_config = self
         obj.defaults = False
 
         # new zone
