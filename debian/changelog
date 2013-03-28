@@ -1,6 +1,7 @@
 firewalld (0.3.1-1) UNRELEASED; urgency=low
 
   * New upstream release.
+  * Refresh 01-no-sysconfig.patch.
 
  -- Michael Biebl <biebl@debian.org>  Thu, 28 Mar 2013 22:20:30 +0100
 
