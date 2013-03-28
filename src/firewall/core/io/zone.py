@@ -134,7 +134,7 @@ class zone_ContentHandler(IO_Object_ContentHandler):
         self._limit_ok = None
 
     def startElement(self, name, attrs):
-        if self._rule != None and self._rule_error:
+        if self._rule_error:
             return
 
         self.item.parser_check_element_attrs(name, attrs)
@@ -204,7 +204,7 @@ class zone_ContentHandler(IO_Object_ContentHandler):
         elif name == "masquerade":
             if self._rule:
                 if "enabled" in attrs:
-                    log.warning('Invalid rule: Masquerade attribute ignores in rule.')
+                    log.warning('Invalid rule: Masquerade attribute ignored in rule.')
                 if self._rule.element:
                     log.error('Invalid rule: More than one element, ignoring.')
                     self._rule_error = True
@@ -377,9 +377,13 @@ class zone_ContentHandler(IO_Object_ContentHandler):
         IO_Object_ContentHandler.endElement(self, name)
 
         if name == "rule":
-            if not self._rule_error and not self._rule.check():
-                self._rule_error = True
-            if self._rule_error:
+            if not self._rule_error:
+                try:
+                    self._rule.check()
+                except Exception as e:
+                    log.error("%s: %s" % (e, str(self._rule)))
+                    self._rule_error = True
+            if self._rule_error and self._rule in self.item.rules:
                 self.item.rules.remove(self._rule)
             self._rule = None
             self._rule_error = False

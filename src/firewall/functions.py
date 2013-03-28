@@ -22,6 +22,7 @@
 import socket
 import types
 import os.path
+from firewall.core.logger import log
 
 def getPortID(port):
     """ Check and Get port id from port string or port id using socket.getservbyname
@@ -249,3 +250,56 @@ def firewalld_is_active():
         return True
 
     return False
+
+def readfile(filename):
+    try:
+        with open(filename, "r") as f:
+            line = "".join(f.readlines())
+            f.close()
+    except Exception as e:
+        log.error('Failed to read file "%s": %s' % (filename, e))
+        return None
+    return line
+
+def writefile(filename, line):
+    try:
+        with open(filename, "w") as f:
+            f.write(line)
+            f.close()
+    except Exception as e:
+        log.error('Failed to write to file "%s": %s' % (filename, e))
+        return False
+    return True
+
+def enable_ip_forwarding(ipv):
+    if ipv == "ipv4":
+        return writefile("/proc/sys/net/ipv4/ip_forward", "1\n")
+    elif ipv == "ipv6":
+        return writefile("/proc/sys/net/ipv6/conf/all/forwarding", "1\n")
+    return False
+
+def check_port(port):
+    range = getPortRange(port)
+    if range == -2 or range == -1 or range == None or \
+            (len(range) == 2 and range[0] >= range[1]):
+        if range == -2:
+            log.debug2("'%s': port > 65535" % port)
+        elif range == -1:
+            log.debug2("'%s': port is invalid" % port)
+        elif range == None:
+            log.debug2("'%s': port is ambiguous" % port)
+        elif len(range) == 2 and range[0] >= range[1]:
+            log.debug2("'%s': range start >= end" % port)
+        return False
+    return True
+
+def check_address(ipv, source):
+    if ipv == "ipv4":
+        if not checkIPnMask(source):
+            return False
+    elif ipv == "ipv6":
+        if not checkIP6nMask(source):
+            return False
+    else:
+        return False
+    return True

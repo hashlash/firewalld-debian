@@ -19,7 +19,8 @@ gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
 BUILT_SOURCES = \
 	$(desktop_DATA) \
 	$(polkit1_action_DATA) \
-	$(gsettings_SCHEMAS)
+	$(gsettings_SCHEMAS) \
+	firewalld.service
 
 @INTLTOOL_DESKTOP_RULE@
 @INTLTOOL_POLICY_RULE@
@@ -28,7 +29,7 @@ BUILT_SOURCES = \
 
 all: $(desktop_DATA) $(polkit1_action_DATA) $(gsettings_SCHEMAS)
 
-CLEANFILES = *~ *\# .\#*
+CLEANFILES = *~ *\# .\#* firewalld.service
 
 DISTCLEANFILES = \
 	$(desktop_DATA) \
@@ -39,15 +40,60 @@ EXTRA_DIST = \
 	$(desktop_FILES) \
 	$(polkit1_action_FILES) \
 	$(gsettings_in_file) \
-	icmptypes \
-	services \
-	zones \
+	icmptypes/destination-unreachable.xml \
+	icmptypes/echo-reply.xml \
+	icmptypes/echo-request.xml \
+	icmptypes/parameter-problem.xml \
+	icmptypes/redirect.xml \
+	icmptypes/router-advertisement.xml \
+	icmptypes/router-solicitation.xml \
+	icmptypes/source-quench.xml \
+	icmptypes/time-exceeded.xml \
+	services/amanda-client.xml \
+	services/cluster-suite.xml \
+	services/ftp.xml \
+	services/imaps.xml \
+	services/ipsec.xml \
+	services/mdns.xml \
+	services/openvpn.xml \
+	services/samba-client.xml \
+	services/ssh.xml \
+	services/tftp.xml \
+	services/bacula-client.xml \
+	services/dhcpv6-client.xml \
+	services/https.xml \
+	services/ipp-client.xml \
+	services/libvirt-tls.xml \
+	services/nfs.xml \
+	services/pop3s.xml \
+	services/samba.xml \
+	services/telnet.xml \
+	services/vnc-server.xml \
+	services/bacula.xml \
+	services/dns.xml \
+	services/http.xml \
+	services/ipp.xml \
+	services/libvirt.xml \
+	services/ntp.xml \
+	services/radius.xml \
+	services/smtp.xml \
+	services/tftp-client.xml \
+	zones/block.xml \
+	zones/dmz.xml \
+	zones/drop.xml \
+	zones/external.xml \
+	zones/home.xml \
+	zones/internal.xml \
+	zones/public.xml \
+	zones/trusted.xml \
+	zones/work.xml \
 	firewalld.init \
-	firewalld.service \
+	firewalld.service.in \
 	firewalld.sysconfig
 
-INSTALL_TARGETS = install-config install-sysconfig
-UNINSTALL_TARGETS = uninstall-config uninstall-sysconfig
+INSTALL_TARGETS = install-config
+UNINSTALL_TARGETS = uninstall-config
+
 if USE_SYSTEMD
 INSTALL_TARGETS += install-service
 UNINSTALL_TARGETS += uninstall-service
@@ -55,6 +101,20 @@ else
 INSTALL_TARGETS += install-init
 UNINSTALL_TARGETS += uninstall-init
 endif
+
+if INSTALL_SYSCONFIG
+INSTALL_TARGETS += install-sysconfig
+UNINSTALL_TARGETS += uninstall-sysconfig
+endif
+
+edit = sed \
+	-e 's|@bindir[@]|$(bindir)|g' \
+	-e 's|@sbindir[@]|$(sbindir)|g' \
+	-e 's|@sysconfdir[@]|$(sysconfdir)|g' \
+	-e 's|@localstatedir[@]|$(localstatedir)|g'
+
+firewalld.service: firewalld.service.in
+	$(edit) $< >$@
 
 install-sysconfig:
 	$(MKDIR_P) $(DESTDIR)$(sysconfdir)/sysconfig
@@ -74,7 +134,7 @@ uninstall-init: uninstall-sysconfig
 
 install-service: install-sysconfig
 	$(MKDIR_P) $(DESTDIR)$(SYSTEMD_UNITDIR)
-	$(INSTALL_DATA) $(srcdir)/firewalld.service $(DESTDIR)$(SYSTEMD_UNITDIR)/firewalld.service
+	$(INSTALL_DATA) firewalld.service $(DESTDIR)$(SYSTEMD_UNITDIR)/firewalld.service
 
 uninstall-service: uninstall-sysconfig
 	rm -f $(DESTDIR)$(SYSTEMD_UNITDIR)/firewalld.service

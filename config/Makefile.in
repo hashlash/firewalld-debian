@@ -52,6 +52,8 @@ POST_UNINSTALL = :
 @USE_SYSTEMD_TRUE@am__append_2 = uninstall-service
 @USE_SYSTEMD_FALSE@am__append_3 = install-init
 @USE_SYSTEMD_FALSE@am__append_4 = uninstall-init
+@INSTALL_SYSCONFIG_TRUE@am__append_5 = install-sysconfig
+@INSTALL_SYSCONFIG_TRUE@am__append_6 = uninstall-sysconfig
 subdir = config
 DIST_COMMON = $(dist_dbus_policy_DATA) $(dist_sconf_DATA) \
 	$(srcdir)/Makefile.am $(srcdir)/Makefile.in
@@ -110,6 +112,7 @@ AUTOCONF = @AUTOCONF@
 AUTOHEADER = @AUTOHEADER@
 AUTOMAKE = @AUTOMAKE@
 AWK = @AWK@
+BASHCOMPLETIONDIR = @BASHCOMPLETIONDIR@
 CC = @CC@
 CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
@@ -134,6 +137,7 @@ INSTALL_DATA = @INSTALL_DATA@
 INSTALL_PROGRAM = @INSTALL_PROGRAM@
 INSTALL_SCRIPT = @INSTALL_SCRIPT@
 INSTALL_STRIP_PROGRAM = @INSTALL_STRIP_PROGRAM@
+INSTALL_SYSCONFIG = @INSTALL_SYSCONFIG@
 INTLTOOL_EXTRACT = @INTLTOOL_EXTRACT@
 INTLTOOL_MERGE = @INTLTOOL_MERGE@
 INTLTOOL_PERL = @INTLTOOL_PERL@
@@ -248,9 +252,10 @@ gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
 BUILT_SOURCES = \
 	$(desktop_DATA) \
 	$(polkit1_action_DATA) \
-	$(gsettings_SCHEMAS)
+	$(gsettings_SCHEMAS) \
+	firewalld.service
 
-CLEANFILES = *~ *\# .\#*
+CLEANFILES = *~ *\# .\#* firewalld.service
 DISTCLEANFILES = \
 	$(desktop_DATA) \
 	$(polkit1_action_DATA) \
@@ -260,17 +265,67 @@ EXTRA_DIST = \
 	$(desktop_FILES) \
 	$(polkit1_action_FILES) \
 	$(gsettings_in_file) \
-	icmptypes \
-	services \
-	zones \
+	icmptypes/destination-unreachable.xml \
+	icmptypes/echo-reply.xml \
+	icmptypes/echo-request.xml \
+	icmptypes/parameter-problem.xml \
+	icmptypes/redirect.xml \
+	icmptypes/router-advertisement.xml \
+	icmptypes/router-solicitation.xml \
+	icmptypes/source-quench.xml \
+	icmptypes/time-exceeded.xml \
+	services/amanda-client.xml \
+	services/cluster-suite.xml \
+	services/ftp.xml \
+	services/imaps.xml \
+	services/ipsec.xml \
+	services/mdns.xml \
+	services/openvpn.xml \
+	services/samba-client.xml \
+	services/ssh.xml \
+	services/tftp.xml \
+	services/bacula-client.xml \
+	services/dhcpv6-client.xml \
+	services/https.xml \
+	services/ipp-client.xml \
+	services/libvirt-tls.xml \
+	services/nfs.xml \
+	services/pop3s.xml \
+	services/samba.xml \
+	services/telnet.xml \
+	services/vnc-server.xml \
+	services/bacula.xml \
+	services/dns.xml \
+	services/http.xml \
+	services/ipp.xml \
+	services/libvirt.xml \
+	services/ntp.xml \
+	services/radius.xml \
+	services/smtp.xml \
+	services/tftp-client.xml \
+	zones/block.xml \
+	zones/dmz.xml \
+	zones/drop.xml \
+	zones/external.xml \
+	zones/home.xml \
+	zones/internal.xml \
+	zones/public.xml \
+	zones/trusted.xml \
+	zones/work.xml \
 	firewalld.init \
-	firewalld.service \
+	firewalld.service.in \
 	firewalld.sysconfig
 
-INSTALL_TARGETS = install-config install-sysconfig $(am__append_1) \
-	$(am__append_3)
-UNINSTALL_TARGETS = uninstall-config uninstall-sysconfig \
-	$(am__append_2) $(am__append_4)
+INSTALL_TARGETS = install-config $(am__append_1) $(am__append_3) \
+	$(am__append_5)
+UNINSTALL_TARGETS = uninstall-config $(am__append_2) $(am__append_4) \
+	$(am__append_6)
+edit = sed \
+	-e 's|@bindir[@]|$(bindir)|g' \
+	-e 's|@sbindir[@]|$(sbindir)|g' \
+	-e 's|@sysconfdir[@]|$(sysconfdir)|g' \
+	-e 's|@localstatedir[@]|$(localstatedir)|g'
+
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -566,6 +621,9 @@ uninstall-am: uninstall-desktopDATA uninstall-dist_dbus_policyDATA \
 
 all: $(desktop_DATA) $(polkit1_action_DATA) $(gsettings_SCHEMAS)
 
+firewalld.service: firewalld.service.in
+	$(edit) $< >$@
+
 install-sysconfig:
 	$(MKDIR_P) $(DESTDIR)$(sysconfdir)/sysconfig
 	$(INSTALL_DATA) $(srcdir)/firewalld.sysconfig $(DESTDIR)$(sysconfdir)/sysconfig/firewalld
@@ -584,7 +642,7 @@ uninstall-init: uninstall-sysconfig
 
 install-service: install-sysconfig
 	$(MKDIR_P) $(DESTDIR)$(SYSTEMD_UNITDIR)
-	$(INSTALL_DATA) $(srcdir)/firewalld.service $(DESTDIR)$(SYSTEMD_UNITDIR)/firewalld.service
+	$(INSTALL_DATA) firewalld.service $(DESTDIR)$(SYSTEMD_UNITDIR)/firewalld.service
 
 uninstall-service: uninstall-sysconfig
 	rm -f $(DESTDIR)$(SYSTEMD_UNITDIR)/firewalld.service
