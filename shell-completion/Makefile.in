@@ -103,6 +103,7 @@ AUTOCONF = @AUTOCONF@
 AUTOHEADER = @AUTOHEADER@
 AUTOMAKE = @AUTOMAKE@
 AWK = @AWK@
+BASHCOMPLETIONDIR = @BASHCOMPLETIONDIR@
 CC = @CC@
 CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
@@ -127,6 +128,7 @@ INSTALL_DATA = @INSTALL_DATA@
 INSTALL_PROGRAM = @INSTALL_PROGRAM@
 INSTALL_SCRIPT = @INSTALL_SCRIPT@
 INSTALL_STRIP_PROGRAM = @INSTALL_STRIP_PROGRAM@
+INSTALL_SYSCONFIG = @INSTALL_SYSCONFIG@
 INTLTOOL_EXTRACT = @INTLTOOL_EXTRACT@
 INTLTOOL_MERGE = @INTLTOOL_MERGE@
 INTLTOOL_PERL = @INTLTOOL_PERL@
@@ -225,9 +227,9 @@ target_alias = @target_alias@
 top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
-bashcompletiondir = $(sysconfdir)/bash_completion.d
+bashcompletiondir = @BASHCOMPLETIONDIR@
 dist_bashcompletion_DATA = \
-	firewall-cmd-bash-completion.sh
+	bash/firewall-cmd
 
 CLEANFILES = *~ *\# .\#*
 all: all-am
