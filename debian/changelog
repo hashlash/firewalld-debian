@@ -1,10 +1,10 @@
-firewalld (0.3.1-1) UNRELEASED; urgency=low
+firewalld (0.3.1-1) unstable; urgency=low
 
   * New upstream release.
   * Refresh 01-no-sysconfig.patch.
-  * Install bash-completion file.
+  * Install bash-completion for firewall-cmd.
 
- -- Michael Biebl <biebl@debian.org>  Thu, 28 Mar 2013 22:20:30 +0100
+ -- Michael Biebl <biebl@debian.org>  Thu, 28 Mar 2013 22:27:22 +0100
 
 firewalld (0.3.0-1) unstable; urgency=low
 
