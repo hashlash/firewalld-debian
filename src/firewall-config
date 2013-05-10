@@ -21,9 +21,11 @@
 #
 
 import sys
+import string
 
 try:
     from gi.repository import Gtk, Gdk
+    Gtk.init (sys.argv)
 except RuntimeError as e:
     print ("firewall-config: %s" % e)
     print ("This is a graphical application and requires DISPLAY to be set.")
@@ -37,12 +39,16 @@ if os.getenv("FIREWALLD_DEVEL_ENV") != None:
     datadir = os.getenv("FIREWALLD_DEVEL_ENV")
     sys.path.insert(0, datadir)
 import dbus
+from dbus.exceptions import DBusException
 
 from firewall.config import *
 from firewall.config.dbus import *
 import firewall.client as client
 from firewall.functions import *
 from firewall.core.base import DEFAULT_ZONE_TARGET
+from firewall.core.io.zone import Zone
+from firewall.core.io.service import Service
+from firewall.core.io.icmptype import IcmpType
 
 if not datadir:
     datadir = DATADIR
@@ -131,7 +137,7 @@ class FirewallConfig(object):
 
         self.currentViewCombobox = builder.get_object("currentViewCombobox")
         self.currentViewCombobox.append_text(_("Runtime Configuration"))
-        self.currentViewCombobox.append_text(_("Persistent Configuration"))
+        self.currentViewCombobox.append_text(_("Permanent Configuration"))
         self.runtime_view = True
 
         self.zoneView = builder.get_object("zoneView")
@@ -439,7 +445,7 @@ class FirewallConfig(object):
 
         # firewall client
 
-        client.exception_handler = self._error
+        client.exception_handler = self._exception_handler
         self.fw = client.FirewallClient(wait=1)
 
         self.fw.connect("connection-changed", self.connection_changed)
@@ -509,7 +515,7 @@ class FirewallConfig(object):
     def _error(self, msg):
         if self._dialog("<b>"+_("Error")+"</b>",
                         message_type=Gtk.MessageType.ERROR, msg=msg, 
-                        buttons=((_("Retry"), 0),("gtk-quit", 1))) == 1:
+                        buttons=(("gtk-ok", 0),("gtk-quit", 1))) == 1:
             self.onQuit()
 
     def connection_changed(self):
@@ -523,9 +529,9 @@ class FirewallConfig(object):
                     if "NotAuthorizedException" in str(e):
                         self._error(_("Authorization failed."))
                     else:
-                        self._error(e)
+                        self._error(str(e))
                 except Exception as e:
-                    self._error(e)
+                    self._error(str(e))
                 else:
                     # break the loop, continue with configuration
                     break
@@ -765,13 +771,17 @@ class FirewallConfig(object):
     def conf_zone_updated_cb(self, zone):
         self.onChangeZone()
 
-    def _check_name_exception(self, exception, name):
-        if "INVALID_NAME" in exception:
-            self._warning(_("Invalid name: %s " % name))
-        elif "NAME_CONFLICT" in exception:
-            self._warning(_("Name '%s' already exists" % name))
+    def _exception_handler(self, exception_message):
+        if "INVALID_NAME" in exception_message:
+            msg = exception_message.replace("INVALID_NAME", _("Invalid name"))
+            self._warning(msg)
+        elif "NAME_CONFLICT" in exception_message:
+            msg = exception_message.replace("NAME_CONFLICT", _("Name already exists"))
+            self._warning(msg)
+        elif "NO_DEFAULTS" in exception_message:
+            pass
         else:
-            self._warning(exception)
+            self._error(exception_message)
 
     def combobox_select_text(self, combobox, value):
         model = combobox.get_model()
@@ -901,10 +911,10 @@ class FirewallConfig(object):
             forward_ports = self.fw.getForwardPorts(active_zone)
             icmpblocks = self.fw.getIcmpBlocks(active_zone)
             immutable = self.fw.isImmutable(active_zone)
-            defaults = False
+            default = False
             builtin = False
         else:
-            # load persistent configuration
+            # load permanent configuration
             try:
                 zone = self.fw.config().getZoneByName(active_zone)
             except:
@@ -917,7 +927,7 @@ class FirewallConfig(object):
             forward_ports = settings.getForwardPorts()
             icmpblocks = settings.getIcmpBlocks()
             immutable = settings.getImmutable()
-            defaults = zone.get_property("defaults")
+            default = zone.get_property("default")
             builtin = zone.get_property("builtin")
 
         self.mainNotebook.set_sensitive(not immutable)
@@ -926,7 +936,7 @@ class FirewallConfig(object):
                 "Immutable zones are not customizable.")
         self.zoneEditRemoveButton.set_sensitive(\
             not builtin and not immutable)
-        self.zoneEditLoadDefaultsButton.set_sensitive(not defaults)
+        self.zoneEditLoadDefaultsButton.set_sensitive(not default)
 
         # set services
         _services = services[:]
@@ -1020,14 +1030,24 @@ class FirewallConfig(object):
             return
         active_zone = self.get_active_zone()
         zone = self.fw.config().getZoneByName(active_zone)
-        try:
-            zone.loadDefaults()
-            self.onChangeZone()
-        except DBusException:
-            # no default settings
-            pass
+        zone.loadDefaults()
+        self.onChangeZone()
+
+    def entry_changed(self, entry, allowed_chars):
+        "Remove all disallowed characters."
+        origtext = entry.get_text()
+        newtext = origtext
+        for char in origtext:
+            if char not in allowed_chars:
+                newtext = newtext.replace(char, "")
+        if newtext != origtext:
+            entry.set_text(newtext)
 
     def onZoneBaseDialogChanged(self, *args):
+        if args and (args[0] == self.zoneBaseDialogNameEntry):
+            additional_chars = "".join(Zone.ADDITIONAL_ALNUM_CHARS)
+            allowed_chars = string.letters+string.digits+additional_chars
+            self.entry_changed(args[0], allowed_chars)
         self.zoneBaseDialogOkButton.set_sensitive(True)
 
     def onZoneBaseDialogTargetCheckToggled(self, check):
@@ -1136,11 +1156,7 @@ class FirewallConfig(object):
                 return
             zone.rename(name)
         else:
-            try:
-                self.fw.config().addZone(name, settings)
-            except DBusException as e:
-                self._check_name_exception(str(e), name)
-                return
+            self.fw.config().addZone(name, settings)
 
         self.load_zones()
         #TODO: change active zone
@@ -1570,7 +1586,7 @@ class FirewallConfig(object):
         modules = [ ]
         destination = { }
 
-        # load persistent configuration
+        # load permanent configuration
         try:
             service = self.fw.config().getServiceByName(active_service)
         except:
@@ -1580,11 +1596,11 @@ class FirewallConfig(object):
         ports = settings.getPorts()
         modules = settings.getModules()
         destination = settings.getDestinations()
-        defaults = service.get_property("defaults")
+        default = service.get_property("default")
         builtin = service.get_property("builtin")
 
         self.serviceDialogRemoveServiceButton.set_sensitive(not builtin)
-        self.serviceDialogLoadDefaultsServiceButton.set_sensitive(not defaults)
+        self.serviceDialogLoadDefaultsServiceButton.set_sensitive(not default)
 
         # set ports
         for item in ports:
@@ -1646,6 +1662,11 @@ class FirewallConfig(object):
         self.add_edit_service(False)
 
     def onServiceBaseDialogChanged(self, *args):
+        if args and (args[0] == self.serviceBaseDialogNameEntry):
+            additional_chars = "".join(Service.ADDITIONAL_ALNUM_CHARS)
+            allowed_chars = string.letters+string.digits+additional_chars
+            self.entry_changed(args[0], allowed_chars)
+
         self.serviceBaseDialogOkButton.set_sensitive(True)
 
     def onServiceDialogAddPort(self, *args):
@@ -1758,12 +1779,7 @@ class FirewallConfig(object):
                 return
             service.rename(name)
         else:
-            try:
-                self.fw.config().addService(name, settings)
-            except DBusException as e:
-                self._check_name_exception(str(e), name)
-                return
-
+            self.fw.config().addService(name, settings)
 
         self.load_services()
         #TODO: change active service
@@ -1772,12 +1788,8 @@ class FirewallConfig(object):
     def onServiceDialogLoadDefaultsService(self, *args):
         active_service = self.get_active_service()
         service = self.fw.config().getServiceByName(active_service)
-        try:
-            service.loadDefaults()
-            self.onChangeService()
-        except DBusException:
-            # no default settings
-            pass
+        service.loadDefaults()
+        self.onChangeService()
 
     def onServiceDialogAddModule(self, *args):
         self.add_edit_module(True)
@@ -1967,7 +1979,7 @@ class FirewallConfig(object):
 
         destination = [ ]
 
-        # load persistent configuration
+        # load permanent configuration
         try:
             icmp = self.fw.config().getIcmpTypeByName(active_icmp)
         except:
@@ -1975,20 +1987,17 @@ class FirewallConfig(object):
         settings = icmp.getSettings()
 
         destination = settings.getDestinations()
-        defaults = icmp.get_property("defaults")
+        default = icmp.get_property("default")
         builtin = icmp.get_property("builtin")
 
         self.icmpDialogRemoveIcmpButton.set_sensitive(not builtin)
-        self.icmpDialogLoadDefaultsIcmpButton.set_sensitive(not defaults)
+        self.icmpDialogLoadDefaultsIcmpButton.set_sensitive(not default)
 
         # set destination
         if "ipv4" in destination:
             self.icmpDialogDestIpv4Check.set_active(True)
         if "ipv6" in destination:
             self.icmpDialogDestIpv6Check.set_active(True)
-
-    def onIcmpBaseDialogChanged(self, *args):
-        self.icmpBaseDialogOkButton.set_sensitive(True)
 
     def onEditIcmps(self, *args):
         self.icmpDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
@@ -2013,6 +2022,11 @@ class FirewallConfig(object):
         self.add_edit_icmp(False)
 
     def onIcmpBaseDialogChanged(self, *args):
+        if args and (args[0] == self.icmpBaseDialogNameEntry):
+            additional_chars = "".join(IcmpType.ADDITIONAL_ALNUM_CHARS)
+            allowed_chars = string.letters+string.digits+additional_chars
+            self.entry_changed(args[0], allowed_chars)
+
         self.icmpBaseDialogOkButton.set_sensitive(True)
 
     def change_icmp_dialog_port_selection_cb(self, selection):
@@ -2105,11 +2119,7 @@ class FirewallConfig(object):
                 return
             icmp.rename(name)
         else:
-            try:
-                self.fw.config().addIcmpType(name, settings)
-            except DBusException as e:
-                self._check_name_exception(str(e), name)
-                return
+            self.fw.config().addIcmpType(name, settings)
 
         self.load_icmps()
         #TODO: change active icmp
@@ -2118,12 +2128,8 @@ class FirewallConfig(object):
     def onIcmpDialogLoadDefaultsIcmp(self, *args):
         active_icmp = self.get_active_icmp()
         icmp = self.fw.config().getIcmpTypeByName(active_icmp)
-        try:
-            icmp.loadDefaults()
-            self.onChangeIcmp()
-        except DBusException:
-            # no default settings
-            pass
+        icmp.loadDefaults()
+        self.onChangeIcmp()
 
     def icmp_dialog_dest_ipv4_check_cb(self, *args):
         active_icmp = self.get_active_icmp()

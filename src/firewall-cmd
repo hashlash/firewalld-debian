@@ -40,8 +40,8 @@ def __fail(msg=None):
 def __parse_port(value):
     try:
         (port, proto) = value.split("/")
-    except Exception as msg:
-        __fail(msg)
+    except Exception as e:
+        __fail("bad port (most likely missing protocol)")
     return (port, proto)
 
 def __parse_forward_port(value):
@@ -507,23 +507,20 @@ try:
             print("")
 
 
-except dbus.DBusException as e:
-    if "NotAuthorizedException" in str(e):
+except dbus.exceptions.DBusException as e:
+    dbus_message = e.get_dbus_message()
+    dbus_name = e.get_dbus_name()
+    if "NotAuthorizedException" in dbus_name:
         print ("Authorization failed.")
         print ("Make sure polkit agent is running or run firewall-cmd as superuser.")
         sys.exit(NOT_AUTHORIZED)
     else:
-        try:
-            code = FirewallError.get_code(e.message)
-        except:
-            code = UNKNOWN_ERROR
-            print("Error: %s" % e)
+        code = FirewallError.get_code(dbus_message)
+        if code in [ ALREADY_ENABLED, NOT_ENABLED, ZONE_ALREADY_SET ]:
+            print("Warning: %s" % dbus_message)
+            sys.exit(0)
         else:
-            if code in [ ALREADY_ENABLED, NOT_ENABLED, ZONE_ALREADY_SET ]:
-                print("Warning: %s" % e.message)
-                sys.exit(0)
-            else:
-                print("Error: %s" % e.message)
+            print("Error: %s" % dbus_message)
         sys.exit(code)
 
 sys.exit(0)
