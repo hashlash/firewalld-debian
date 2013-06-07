@@ -42,6 +42,8 @@ class FirewallConfig:
         self._default_icmptypes = { }
         self._default_services = { }
         self._default_zones = { }
+        self._firewalld_conf = None
+        self._policies = None
 
     def cleanup(self):
         for x in self._default_icmptypes.keys():
@@ -64,10 +66,35 @@ class FirewallConfig:
     # access check
 
     def lockdown_enabled(self):
-        return self._fw.lockdown_enabled()
+        return self._fw.policies.query_lockdown()
 
     def access_check(self, key, value):
-        return self._fw.access_check(key, value)
+        return self._fw.policies.access_check(key, value)
+
+    # firewalld_conf
+
+    def set_firewalld_conf(self, conf):
+        self._firewalld_conf = conf
+
+    def get_firewalld_conf(self):
+        return self._firewalld_conf
+
+    def enable_lockdown(self):
+        self._firewalld_conf.set("lockdown", "yes")
+        self._firewalld_conf.write()
+
+    def disable_lockdown(self):
+        self._firewalld_conf.set("lockdown", "no")
+        self._firewalld_conf.write()
+
+    # policies
+
+    def set_policies(self, policies):
+        self._policies = policies
+        print self._policies
+
+    def get_policies(self):
+        return self._policies
 
     # icmptypes
 
@@ -401,6 +428,12 @@ class FirewallConfig:
             self._default_zones[obj.name] = obj
         else:
             self._zones[obj.name] = obj
+
+    def forget_zone(self, name):
+        if name in self._default_zones:
+            del self._default_zones[name]
+        if name in self._zones:
+            del self._zones[name]
 
     def get_zone(self, name):
         if name in self._zones:

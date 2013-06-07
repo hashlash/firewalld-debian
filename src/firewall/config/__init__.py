@@ -40,7 +40,7 @@ APPLET_NAME = 'firewall-applet'
 DATADIR = '/usr/share/' + DAEMON_NAME
 CONFIG_GLADE_NAME = CONFIG_NAME + '.glade'
 COPYRIGHT = '(C) 2010-2012 Red Hat, Inc.'
-VERSION = '0.3.2'
+VERSION = '0.3.3'
 AUTHORS = [
     "Thomas Woerner <twoerner@redhat.com>",
     "Jiri Popelka <jpopelka@redhat.com>",
@@ -72,6 +72,8 @@ FIREWALLD_SERVICES = USR_LIB_FIREWALLD + '/services'
 FIREWALLD_ICMPTYPES = USR_LIB_FIREWALLD + '/icmptypes'
 
 FIREWALLD_LOGFILE = '/var/log/firewalld'
+
+FIREWALLD_DIRECT = ETC_FIREWALLD + '/direct.xml'
 
 LOCKDOWN_WHITELIST = ETC_FIREWALLD + '/lockdown-whitelist.xml'
 

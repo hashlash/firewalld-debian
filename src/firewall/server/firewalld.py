@@ -32,10 +32,12 @@ import slip.dbus.service
 from firewall.config import *
 from firewall.config.dbus import *
 from firewall.core.fw import Firewall
+from firewall.core.rich import Rich_Rule
 from firewall.core.logger import log
 from firewall.server.decorators import *
 from firewall.server.config import FirewallDConfig
-from firewall.dbus_utils import command_of_sender, context_of_sender, uid_of_sender, user_of_uid
+from firewall.dbus_utils import dbus_to_python, \
+    command_of_sender, context_of_sender, uid_of_sender, user_of_uid
 from firewall.errors import *
 
 ############################################################################
@@ -69,10 +71,7 @@ class FirewallD(slip.dbus.service.Object):
         # tests if iptables and ip6tables are usable using test functions
         # loads default firewall rules for iptables and ip6tables
         log.debug1("start()")
-        self._by_key = { }
-        self._enabled_services = { }
         self._timeouts = { }
-
         return self.fw.start()
 
     @handle_exceptions
@@ -86,22 +85,22 @@ class FirewallD(slip.dbus.service.Object):
 
     @dbus_handle_exceptions
     def accessCheck(self, sender):
-        if self.fw.lockdown_enabled():
+        if self.fw.policies.query_lockdown():
             if sender == None:
                 log.error("Lockdown not possible, sender not set.")
                 return
             bus = dbus.SystemBus()
             context = context_of_sender(bus, sender)
-            if self.fw.access_check("context", context):
+            if self.fw.policies.access_check("context", context):
                 return
             uid = uid_of_sender(bus, sender)
-            if self.fw.access_check("uid", uid):
+            if self.fw.policies.access_check("uid", uid):
                 return
             user = user_of_uid(uid)
-            if self.fw.access_check("user", user):
+            if self.fw.policies.access_check("user", user):
                 return
             command = command_of_sender(bus, sender)
-            if self.fw.access_check("command", command):
+            if self.fw.policies.access_check("command", command):
                 return
             raise FirewallError(ACCESS_DENIED, "lockdown is enabled")
 
@@ -146,11 +145,8 @@ class FirewallD(slip.dbus.service.Object):
         elif prop == "IPv6":
             return self.fw.ip6tables_enabled
 
-        elif prop == "EB":
+        elif prop == "BRIDGE":
             return self.fw.ebtables_enabled
-
-        elif prop == "Lockdown":
-            return self.fw.lockdown_enabled()
 
         else:
             raise dbus.exceptions.DBusException(
@@ -162,6 +158,8 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def Get(self, interface_name, property_name, sender=None):
         # get a property
+        interface_name = str(interface_name)
+        property_name = str(property_name)
         log.debug1("Get('%s', '%s')", interface_name, property_name)
 
         if interface_name != DBUS_INTERFACE:
@@ -175,6 +173,7 @@ class FirewallD(slip.dbus.service.Object):
                          out_signature='a{sv}')
     @dbus_handle_exceptions
     def GetAll(self, interface_name, sender=None):
+        interface_name = str(interface_name)
         log.debug1("GetAll('%s')", interface_name)
 
         if interface_name != DBUS_INTERFACE:
@@ -186,9 +185,9 @@ class FirewallD(slip.dbus.service.Object):
             'version': self._get_property("version"),
             'interface_version': self._get_property("interface_version"),
             'state': self._get_property("state"),
-            'ip4tables': self._get_property("ip4tables"),
-            'ip6tables': self._get_property("ip6tables"),
-            'ebtables': self._get_property("ebtables"),
+            'IPv4': self._get_property("ip4tables"),
+            'IPv6': self._get_property("ip6tables"),
+            'BRIDGE': self._get_property("ebtables"),
         }
         
 
@@ -196,6 +195,9 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_service_method(dbus.PROPERTIES_IFACE, in_signature='ssv')
     @dbus_handle_exceptions
     def Set(self, interface_name, property_name, new_value, sender=None):
+        interface_name = str(interface_name)
+        property_name = str(property_name)
+        new_value = dbus_to_python(new_value)
         log.debug1("Set('%s', '%s', '%s')", interface_name, property_name,
                    new_value)
         self.accessCheck(sender)
@@ -248,6 +250,303 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def Reloaded(self):
         log.debug1("Reloaded()")
+
+    # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+    # POLICIES
+    # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+
+    # lockdown
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def enableLockdown(self, sender=None):
+        """Enable lockdown policies
+        """
+        log.debug1("policies.enableLockdown()")
+        self.accessCheck(sender)
+        self.fw.policies.enable_lockdown()
+        self.LockdownEnabled()
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def disableLockdown(self, sender=None):
+        """Disable lockdown policies
+        """
+        log.debug1("policies.disableLockdown()")
+        self.accessCheck(sender)
+        self.fw.policies.disable_lockdown()
+        self.LockdownDisabled()
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='',
+                         out_signature='b')
+    @dbus_handle_exceptions
+    def queryLockdown(self, sender=None):
+        """Retuns True if lockdown is enabled
+        """
+        log.debug1("policies.queryLockdown()")
+        # no access check here
+        return self.fw.policies.query_lockdown()
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='')
+    @dbus_handle_exceptions
+    def LockdownEnabled(self):
+        log.debug1("LockdownEnabled()")
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='')
+    @dbus_handle_exceptions
+    def LockdownDisabled(self):
+        log.debug1("LockdownDisabled()")
+
+    # lockdown whitelist
+
+    # command
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def addLockdownWhitelistCommand(self, command, sender=None):
+        """Add lockdown command
+        """
+        command = str(command)
+        log.debug1("policies.addLockdownWhitelistCommand('%s')" % command)
+        self.accessCheck(sender)
+        self.fw.policies.lockdown_whitelist.add_command(command)
+        self.LockdownWhitelistCommandAdded(command)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def removeLockdownWhitelistCommand(self, command, sender=None):
+        """Remove lockdown command
+        """
+        command = str(command)
+        log.debug1("policies.removeLockdownWhitelistCommand('%s')" % command)
+        self.accessCheck(sender)
+        self.fw.policies.lockdown_whitelist.remove_command(command)
+        self.LockdownWhitelistCommandRemoved(command)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='b')
+    @dbus_handle_exceptions
+    def queryLockdownWhitelistCommand(self, command, sender=None):
+        """Query lockdown command
+        """
+        command = str(command)
+        log.debug1("policies.queryLockdownWhitelistCommand('%s')" % command)
+        # no access check here
+        return self.fw.policies.lockdown_whitelist.has_command(command)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='',
+                         out_signature='as')
+    @dbus_handle_exceptions
+    def getLockdownWhitelistCommands(self, sender=None):
+        """Add lockdown command
+        """
+        log.debug1("policies.getLockdownWhitelistCommands()")
+        # no access check here
+        return self.fw.policies.lockdown_whitelist.get_commands()
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='s')
+    @dbus_handle_exceptions
+    def LockdownWhitelistCommandAdded(self, command):
+        log.debug1("LockdownWhitelistCommandAdded('%s')" % command)
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='s')
+    @dbus_handle_exceptions
+    def LockdownWhitelistCommandRemoved(self, command):
+        log.debug1("LockdownWhitelistCommandRemoved('%s')" % command)
+
+    # uid
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='i',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def addLockdownWhitelistUid(self, uid, sender=None):
+        """Add lockdown uid
+        """
+        uid = int(uid)
+        log.debug1("policies.addLockdownWhitelistUid('%s')" % uid)
+        self.accessCheck(sender)
+        self.fw.policies.lockdown_whitelist.add_uid(uid)
+        self.LockdownWhitelistUidAdded(uid)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='i',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def removeLockdownWhitelistUid(self, uid, sender=None):
+        """Remove lockdown uid
+        """
+        uid = int(uid)
+        log.debug1("policies.removeLockdownWhitelistUid('%s')" % uid)
+        self.accessCheck(sender)
+        self.fw.policies.lockdown_whitelist.remove_uid(uid)
+        self.LockdownWhitelistUidRemoved(uid)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='i',
+                         out_signature='b')
+    @dbus_handle_exceptions
+    def queryLockdownWhitelistUid(self, uid, sender=None):
+        """Query lockdown uid
+        """
+        uid = int(uid)
+        log.debug1("policies.queryLockdownWhitelistUid('%s')" % uid)
+        # no access check here
+        return self.fw.policies.lockdown_whitelist.has_uid(uid)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='',
+                         out_signature='ai')
+    @dbus_handle_exceptions
+    def getLockdownWhitelistUids(self, sender=None):
+        """Add lockdown uid
+        """
+        log.debug1("policies.getLockdownWhitelistUids()")
+        # no access check here
+        return self.fw.policies.lockdown_whitelist.get_uids()
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='i')
+    @dbus_handle_exceptions
+    def LockdownWhitelistUidAdded(self, uid):
+        log.debug1("LockdownWhitelistUidAdded(%d)" % uid)
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='i')
+    @dbus_handle_exceptions
+    def LockdownWhitelistUidRemoved(self, uid):
+        log.debug1("LockdownWhitelistUidRemoved(%d)" % uid)
+
+    # user
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def addLockdownWhitelistUser(self, user, sender=None):
+        """Add lockdown user
+        """
+        user = str(user)
+        log.debug1("policies.addLockdownWhitelistUser('%s')" % user)
+        self.accessCheck(sender)
+        self.fw.policies.lockdown_whitelist.add_user(user)
+        self.LockdownWhitelistUserAdded(user)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def removeLockdownWhitelistUser(self, user, sender=None):
+        """Remove lockdown user
+        """
+        user = str(user)
+        log.debug1("policies.removeLockdownWhitelistUser('%s')" % user)
+        self.accessCheck(sender)
+        self.fw.policies.lockdown_whitelist.remove_user(user)
+        self.LockdownWhitelistUserRemoved(user)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='b')
+    @dbus_handle_exceptions
+    def queryLockdownWhitelistUser(self, user, sender=None):
+        """Query lockdown user
+        """
+        user = str(user)
+        log.debug1("policies.queryLockdownWhitelistUser('%s')" % user)
+        # no access check here
+        return self.fw.policies.lockdown_whitelist.has_user(user)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='',
+                         out_signature='as')
+    @dbus_handle_exceptions
+    def getLockdownWhitelistUsers(self, sender=None):
+        """Add lockdown user
+        """
+        log.debug1("policies.getLockdownWhitelistUsers()")
+        # no access check here
+        return self.fw.policies.lockdown_whitelist.get_users()
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='s')
+    @dbus_handle_exceptions
+    def LockdownWhitelistUserAdded(self, user):
+        log.debug1("LockdownWhitelistUserAdded('%s')" % user)
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='s')
+    @dbus_handle_exceptions
+    def LockdownWhitelistUserRemoved(self, user):
+        log.debug1("LockdownWhitelistUserRemoved('%s')" % user)
+
+    # context
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def addLockdownWhitelistContext(self, context, sender=None):
+        """Add lockdown context
+        """
+        context = str(context)
+        log.debug1("policies.addLockdownWhitelistContext('%s')" % context)
+        self.accessCheck(sender)
+        self.fw.policies.lockdown_whitelist.add_context(context)
+        self.LockdownWhitelistContextAdded(context)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='')
+    @dbus_handle_exceptions
+    def removeLockdownWhitelistContext(self, context, sender=None):
+        """Remove lockdown context
+        """
+        context = str(context)
+        log.debug1("policies.removeLockdownWhitelistContext('%s')" % context)
+        self.accessCheck(sender)
+        self.fw.policies.lockdown_whitelist.remove_context(context)
+        self.LockdownWhitelistContextRemoved(context)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='s',
+                         out_signature='b')
+    @dbus_handle_exceptions
+    def queryLockdownWhitelistContext(self, context, sender=None):
+        """Query lockdown context
+        """
+        context = str(context)
+        log.debug1("policies.queryLockdownWhitelistContext('%s')" % context)
+        # no access check here
+        return self.fw.policies.lockdown_whitelist.has_context(context)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_POLICIES)
+    @dbus_service_method(DBUS_INTERFACE_POLICIES, in_signature='',
+                         out_signature='as')
+    @dbus_handle_exceptions
+    def getLockdownWhitelistContexts(self, sender=None):
+        """Add lockdown context
+        """
+        log.debug1("policies.getLockdownWhitelistContexts()")
+        # no access check here
+        return self.fw.policies.lockdown_whitelist.get_contexts()
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='s')
+    @dbus_handle_exceptions
+    def LockdownWhitelistContextAdded(self, context):
+        log.debug1("LockdownWhitelistContextAdded('%s')" % context)
+
+    @dbus.service.signal(DBUS_INTERFACE_POLICIES, signature='s')
+    @dbus_handle_exceptions
+    def LockdownWhitelistContextRemoved(self, context):
+        log.debug1("LockdownWhitelistContextRemoved('%s')" % context)
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
@@ -337,9 +636,10 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def setDefaultZone(self, zone, sender=None):
         # set the system default zone
+        zone = str(zone)
         log.debug1("setDefaultZone('%s')" % zone)
-        self.fw.set_default_zone(zone)
         self.accessCheck(sender)
+        self.fw.set_default_zone(zone)
         self.DefaultZoneChanged(zone)
 
     @dbus.service.signal(DBUS_INTERFACE, signature='s')
@@ -364,7 +664,7 @@ class FirewallD(slip.dbus.service.Object):
 
     @slip.dbus.polkit.require_auth(PK_ACTION_INFO)
     @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='',
-                         out_signature='a{sas}')
+                         out_signature='a{sa{sas}}')
     @dbus_handle_exceptions
     def getActiveZones(self, sender=None):
         # returns the list of active zones
@@ -372,8 +672,13 @@ class FirewallD(slip.dbus.service.Object):
         zones = { }
         for zone in self.fw.zone.get_zones():
             interfaces = self.fw.zone.get_interfaces(zone)
-            if len(interfaces) > 0:
-                zones[zone] = interfaces
+            sources = self.fw.zone.get_sources(zone)
+            if len(interfaces) + len(sources) > 0:
+                zones[zone] = { }
+                if len(interfaces) > 0:
+                    zones[zone]["interfaces"] = interfaces
+                if len(sources) > 0:
+                    zones[zone]["sources"] = sources
         return zones
 
     @slip.dbus.polkit.require_auth(PK_ACTION_INFO)
@@ -388,11 +693,25 @@ class FirewallD(slip.dbus.service.Object):
                 Name of the interface
         :Returns: str. The name of the zone.
         """
+        interface = str(interface)
         log.debug1("zone.getZoneOfInterface('%s')" % interface)
-        zone = self.fw.zone.get_zone_of_interface(interface)
+        zone = self.fw.zone.get_zone_of_interface(str(interface))
         if zone:
             return zone
         raise FirewallError(UNKNOWN_INTERFACE, interface)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_INFO)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='s',
+                         out_signature='s')
+    @dbus_handle_exceptions
+    def getZoneOfSource(self, source, sender=None):
+        #Return the zone an source belongs to.
+        source = str(source)
+        log.debug1("zone.getZoneOfSource('%s')" % source)
+        zone = self.fw.zone.get_zone_of_source(source)
+        if zone:
+            return zone
+        raise FirewallError(UNKNOWN_SOURCE, source)
 
     @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
     @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='s',
@@ -400,6 +719,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def isImmutable(self, zone, sender=None):
         # immutable zones: block, drop, trusted
+        zone = str(zone)
         log.debug1("zone.isImmutable('%s')" % zone)
         return self.fw.zone.is_immutable(zone)
 
@@ -415,6 +735,7 @@ class FirewallD(slip.dbus.service.Object):
         """Add an interface to a zone.
         If zone is empty, use default zone.
         """
+        zone = str(zone)
         interface = str(interface)
         log.debug1("zone.addInterface('%s', '%s')" % (zone, interface))
         self.accessCheck(sender)
@@ -430,13 +751,28 @@ class FirewallD(slip.dbus.service.Object):
     def changeZone(self, zone, interface, sender=None):
         """Change a zone an interface is part of.
         If zone is empty, use default zone.
+
+        This function is deprecated, use changeZoneOfInterface instead
         """
+        zone = str(zone)
         interface = str(interface)
-        log.debug1("zone.changeZone('%s', '%s')" % (zone, interface))
+        return self.changeZoneOfInterface(zone, interface, sender)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='ss',
+                         out_signature='s')
+    @dbus_handle_exceptions
+    def changeZoneOfInterface(self, zone, interface, sender=None):
+        """Change a zone an interface is part of.
+        If zone is empty, use default zone.
+        """
+        zone = str(zone)
+        interface = str(interface)
+        log.debug1("zone.changeZoneOfInterface('%s', '%s')" % (zone, interface))
         self.accessCheck(sender)
         _zone = self.fw.zone.change_zone_of_interface(zone, interface, sender)
 
-        self.ZoneChanged(_zone, interface)
+        self.ZoneOfInterfaceChanged(_zone, interface)
         return _zone
 
     @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
@@ -447,6 +783,7 @@ class FirewallD(slip.dbus.service.Object):
         """Remove interface from a zone.
         If zone is empty, remove from zone the interface belongs to.
         """
+        zone = str(zone)
         interface = str(interface)
         log.debug1("zone.removeInterface('%s', '%s')" % (zone, interface))
         self.accessCheck(sender)
@@ -463,6 +800,7 @@ class FirewallD(slip.dbus.service.Object):
         """Return true if an interface is in a zone.
         If zone is empty, use default zone.
         """
+        zone = str(zone)
         interface = str(interface)
         log.debug1("zone.queryInterface('%s', '%s')" % (zone, interface))
         return self.fw.zone.query_interface(zone, interface)
@@ -475,6 +813,7 @@ class FirewallD(slip.dbus.service.Object):
         """Return the list of interfaces of a zone.
         If zone is empty, use default zone.
         """
+        zone = str(zone)
         log.debug1("zone.getInterfaces('%s')" % (zone))
         return self.fw.zone.get_interfaces(zone)
 
@@ -486,12 +825,197 @@ class FirewallD(slip.dbus.service.Object):
     @dbus.service.signal(DBUS_INTERFACE_ZONE, signature='ss')
     @dbus_handle_exceptions
     def ZoneChanged(self, zone, interface):
+        """
+        This signal is deprecated.
+        """
         log.debug1("zone.ZoneChanged('%s', '%s')" % (zone, interface))
+
+    @dbus.service.signal(DBUS_INTERFACE_ZONE, signature='ss')
+    @dbus_handle_exceptions
+    def ZoneOfInterfaceChanged(self, zone, interface):
+        log.debug1("zone.ZoneOfInterfaceChanged('%s', '%s')" % (zone,
+                                                                interface))
+        self.ZoneChanged(zone, interface)
 
     @dbus.service.signal(DBUS_INTERFACE_ZONE, signature='ss')
     @dbus_handle_exceptions
     def InterfaceRemoved(self, zone, interface):
         log.debug1("zone.InterfaceRemoved('%s', '%s')" % (zone, interface))
+
+    # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+
+    # SOURCES
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='ss',
+                         out_signature='s')
+    @dbus_handle_exceptions
+    def addSource(self, zone, source, sender=None):
+        """Add a source to a zone.
+        If zone is empty, use default zone.
+        """
+        zone = str(zone)
+        source = str(source)
+        log.debug1("zone.addSource('%s', '%s')" % (zone, source))
+        self.accessCheck(sender)
+        _zone = self.fw.zone.add_source(zone, source, sender)
+
+        self.SourceAdded(_zone, source)
+        return _zone
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='ss',
+                         out_signature='s')
+    @dbus_handle_exceptions
+    def changeZoneOfSource(self, zone, source, sender=None):
+        """Change a zone an source is part of.
+        If zone is empty, use default zone.
+        """
+        zone = str(zone)
+        source = str(source)
+        log.debug1("zone.changeZoneOfSource('%s', '%s')" % (zone, source))
+        self.accessCheck(sender)
+        _zone = self.fw.zone.change_zone_of_source(zone, source, sender)
+
+        self.ZoneOfSourceChanged(_zone, source)
+        return _zone
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='ss',
+                         out_signature='s')
+    @dbus_handle_exceptions
+    def removeSource(self, zone, source, sender=None):
+        """Remove source from a zone.
+        If zone is empty, remove from zone the source belongs to.
+        """
+        zone = str(zone)
+        source = str(source)
+        log.debug1("zone.removeSource('%s', '%s')" % (zone, source))
+        self.accessCheck(sender)
+        _zone = self.fw.zone.remove_source(zone, source)
+
+        self.SourceRemoved(_zone, source)
+        return _zone
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='ss',
+                         out_signature='b')
+    @dbus_handle_exceptions
+    def querySource(self, zone, source, sender=None):
+        """Return true if an source is in a zone.
+        If zone is empty, use default zone.
+        """
+        zone = str(zone)
+        source = str(source)
+        log.debug1("zone.querySource('%s', '%s')" % (zone, source))
+        return self.fw.zone.query_source(zone, source)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='s',
+                         out_signature='as')
+    @dbus_handle_exceptions
+    def getSources(self, zone, sender=None):
+        """Return the list of sources of a zone.
+        If zone is empty, use default zone.
+        """
+        zone = str(zone)
+        log.debug1("zone.getSources('%s')" % (zone))
+        return self.fw.zone.get_sources(zone)
+
+    @dbus.service.signal(DBUS_INTERFACE_ZONE, signature='ss')
+    @dbus_handle_exceptions
+    def SourceAdded(self, zone, source):
+        log.debug1("zone.SourceAdded('%s', '%s')" % (zone, source))
+
+    @dbus.service.signal(DBUS_INTERFACE_ZONE, signature='ss')
+    @dbus_handle_exceptions
+    def ZoneOfSourceChanged(self, zone, source):
+        log.debug1("zone.ZoneOfSourceChanged('%s', '%s')" % (zone, source))
+
+    @dbus.service.signal(DBUS_INTERFACE_ZONE, signature='ss')
+    @dbus_handle_exceptions
+    def SourceRemoved(self, zone, source):
+        log.debug1("zone.SourceRemoved('%s', '%s')" % (zone, source))
+
+    # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+
+    # RICH RULES
+
+    @dbus_handle_exceptions
+    def disableTimedRichRule(self, zone, rule):
+        log.debug1("zone.disableTimedRichRule('%s', '%s')" % (zone, rule))
+        del self._timeouts[zone][rule]
+        obj = Rich_Rule(rule_str=rule)
+        self.fw.zone.remove_rule(zone, obj)
+        self.RichRuleRemoved(zone, rule)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='ssi',
+                         out_signature='s')
+    @dbus_handle_exceptions
+    def addRichRule(self, zone, rule, timeout, sender=None):
+        # timeout not possible for masquerade
+        zone = str(zone)
+        rule = str(rule)
+        timeout = int(timeout)
+        log.debug1("zone.addRichRule('%s', '%s')" % (zone, rule))
+        obj = Rich_Rule(rule_str=rule)
+        _zone = self.fw.zone.add_rule(zone, obj)
+
+        if timeout > 0:
+            tag = GLib.timeout_add_seconds(timeout, self.disableTimedRichRule,
+                                           _zone, rule)
+            self.addTimeout(_zone, rule, tag)
+
+        self.RichRuleAdded(_zone, rule, timeout)
+        return _zone
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='ss',
+                         out_signature='s')
+    @dbus_handle_exceptions
+    def removeRichRule(self, zone, rule, sender=None):
+        # timeout not possible for masquerade
+        zone = str(zone)
+        rule = str(rule)
+        log.debug1("zone.removeRichRule('%s', '%s')" % (zone, rule))
+        obj = Rich_Rule(rule_str=rule)
+        _zone = self.fw.zone.remove_rule(zone, obj)
+        self.removeTimeout(_zone, rule)
+        self.RichRuleRemoved(_zone, rule)
+        return _zone
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='ss',
+                         out_signature='b')
+    @dbus_handle_exceptions
+    def queryRichRule(self, zone, rule, sender=None):
+        # timeout not possible for masquerade
+        zone = str(zone)
+        rule = str(rule)
+        log.debug1("zone.queryRichRule('%s', '%s')" % (zone, rule))
+        obj = Rich_Rule(rule_str=rule)
+        return self.fw.zone.query_rule(zone, obj)
+
+    @slip.dbus.polkit.require_auth(PK_ACTION_CONFIG)
+    @dbus_service_method(DBUS_INTERFACE_ZONE, in_signature='s',
+                         out_signature='as')
+    @dbus_handle_exceptions
+    def getRichRules(self, zone, sender=None):
+        # returns the list of enabled services for zone
+        zone = str(zone)
+        log.debug1("zone.getServices('%s')" % (zone))
+        return self.fw.zone.get_rules(zone)
+
+    @dbus.service.signal(DBUS_INTERFACE_ZONE, signature='ssi')
+    @dbus_handle_exceptions
+    def RichRuleAdded(self, zone, rule, timeout):
+        log.debug1("zone.RichRuleAdded('%s', '%s', %d)" % (zone, rule, timeout))
+
+    @dbus.service.signal(DBUS_INTERFACE_ZONE, signature='ss')
+    @dbus_handle_exceptions
+    def RichRuleRemoved(self, zone, rule):
+        log.debug1("zone.RichRuleRemoved('%s', '%s')" % (zone, rule))
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
@@ -510,6 +1034,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def addService(self, zone, service, timeout, sender=None):
         # enables service <service> if not enabled already for zone
+        zone = str(zone)
         service = str(service)
         timeout = int(timeout)
         log.debug1("zone.addService('%s', '%s', %d)" % (zone, service, timeout))
@@ -531,6 +1056,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def removeService(self, zone, service, sender=None):
         # disables service for zone
+        zone = str(zone)
         service = str(service)
         log.debug1("zone.removeService('%s', '%s')" % (zone, service))
         self.accessCheck(sender)
@@ -547,6 +1073,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def queryService(self, zone, service, sender=None):
         # returns true if a service is enabled for zone
+        zone = str(zone)
         service = str(service)
         log.debug1("zone.queryService('%s', '%s')" % (zone, service))
         return self.fw.zone.query_service(zone, service)
@@ -557,6 +1084,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def getServices(self, zone, sender=None):
         # returns the list of enabled services for zone
+        zone = str(zone)
         log.debug1("zone.getServices('%s')" % (zone))
         return self.fw.zone.get_services(zone)
 
@@ -589,6 +1117,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def addPort(self, zone, port, protocol, timeout, sender=None):
         # adds port <port> <protocol> if not enabled already to zone
+        zone = str(zone)
         port = str(port)
         protocol = str(protocol)
         timeout = int(timeout)
@@ -611,6 +1140,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def removePort(self, zone, port, protocol, sender=None):
         # removes port<port> <protocol> if enabled from zone
+        zone = str(zone)
         port = str(port)
         protocol = str(protocol)
         log.debug1("zone.removePort('%s', '%s', '%s')" % \
@@ -628,6 +1158,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def queryPort(self, zone, port, protocol, sender=None):
         # returns true if a port is enabled for zone
+        zone = str(zone)
         port = str(port)
         protocol = str(protocol)
         log.debug1("zone.queryPort('%s', '%s', '%s')" % (zone, port, protocol))
@@ -639,6 +1170,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def getPorts(self, zone, sender=None):
         # returns the list of enabled ports
+        zone = str(zone)
         log.debug1("zone.getPorts('%s')" % (zone))
         return self.fw.zone.get_ports(zone)
 
@@ -670,6 +1202,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def addMasquerade(self, zone, timeout, sender=None):
         # adds masquerade if not added already
+        zone = str(zone)
         timeout = int(timeout)
         log.debug1("zone.addMasquerade('%s')" % (zone))
         self.accessCheck(sender)
@@ -689,6 +1222,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def removeMasquerade(self, zone, sender=None):
         # removes masquerade
+        zone = str(zone)
         log.debug1("zone.removeMasquerade('%s')" % (zone))
         self.accessCheck(sender)
         _zone = self.fw.zone.remove_masquerade(zone)
@@ -703,6 +1237,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def queryMasquerade(self, zone, sender=None):
         # returns true if a masquerade is added
+        zone = str(zone)
         log.debug1("zone.queryMasquerade('%s')" % (zone))
         return self.fw.zone.query_masquerade(zone)
 
@@ -733,6 +1268,7 @@ class FirewallD(slip.dbus.service.Object):
     def addForwardPort(self, zone, port, protocol, toport, toaddr, timeout,
                        sender=None):
         # add forward port if not enabled already for zone
+        zone = str(zone)
         port = str(port)
         protocol = str(protocol)
         toport = str(toport)
@@ -761,6 +1297,7 @@ class FirewallD(slip.dbus.service.Object):
     def removeForwardPort(self, zone, port, protocol, toport, toaddr,
                           sender=None):
         # remove forward port from zone
+        zone = str(zone)
         port = str(port)
         protocol = str(protocol)
         toport = str(toport)
@@ -782,6 +1319,7 @@ class FirewallD(slip.dbus.service.Object):
     def queryForwardPort(self, zone, port, protocol, toport, toaddr,
                          sender=None):
         # returns true if a forward port is enabled for zone
+        zone = str(zone)
         port = str(port)
         protocol = str(protocol)
         toport = str(toport)
@@ -797,6 +1335,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def getForwardPorts(self, zone, sender=None):
         # returns the list of enabled ports for zone
+        zone = str(zone)
         log.debug1("zone.getForwardPorts('%s')" % (zone))
         return self.fw.zone.get_forward_ports(zone)
 
@@ -830,6 +1369,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def addIcmpBlock(self, zone, icmp, timeout, sender=None):
         # add icmpblock <icmp> if not enabled already for zone
+        zone = str(zone)
         icmp = str(icmp)
         timeout = int(timeout)
         log.debug1("zone.enableIcmpBlock('%s', '%s')" % (zone, icmp))
@@ -850,6 +1390,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def removeIcmpBlock(self, zone, icmp, sender=None):
         # removes icmpBlock from zone
+        zone = str(zone)
         icmp = str(icmp)
         log.debug1("zone.removeIcmpBlock('%s', '%s')" % (zone, icmp))
         self.accessCheck(sender)
@@ -865,6 +1406,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def queryIcmpBlock(self, zone, icmp, sender=None):
         # returns true if a icmp is enabled for zone
+        zone = str(zone)
         icmp = str(icmp)
         log.debug1("zone.queryIcmpBlock('%s', '%s')" % (zone, icmp))
         return self.fw.zone.query_icmp_block(zone, icmp)
@@ -875,6 +1417,7 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def getIcmpBlocks(self, zone, sender=None):
         # returns the list of enabled icmpblocks
+        zone = str(zone)
         log.debug1("zone.getIcmpBlocks('%s')" % (zone))
         return self.fw.zone.get_icmp_blocks(zone)
 
@@ -1013,6 +1556,9 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def getRules(self, ipv, table, chain, sender=None):
         # returns list of added rules
+        ipv = str(ipv)
+        table = str(table)
+        chain = str(chain)
         log.debug1("direct.getRules('%s', '%s', '%s')" % (ipv, table, chain))
         return self.fw.direct.get_rules(ipv, table, chain)
 

@@ -25,7 +25,7 @@ import shutil
 
 from firewall.config import _, ETC_FIREWALLD
 from firewall.errors import *
-from firewall import functions
+from firewall.functions import checkIP, uniqify
 from firewall.core.base import DEFAULT_ZONE_TARGET, ZONE_TARGETS
 from firewall.core.io.io_object import *
 from firewall.core.rich import *
@@ -45,8 +45,11 @@ class Zone(IO_Object):
         ( "icmp_blocks", [ "", ], ),                   # as
         ( "masquerade", False ),                       # b
         ( "forward_ports", [ ( "", "", "", "" ), ], ), # a(ssss)
+        ( "interfaces", [ "" ] ),                      # as
+        ( "sources", [ "" ] ),                         # as
+        ( "rules_str", [ "" ] ),                       # as
         )
-    DBUS_SIGNATURE = '(sssbsasa(ss)asba(ssss))'
+    DBUS_SIGNATURE = '(sssbsasa(ss)asba(ssss)asasas)'
     ADDITIONAL_ALNUM_CHARS = [ "_" ]
     PARSER_REQUIRED_ELEMENT_ATTRS = {
         "short": None,
@@ -62,7 +65,7 @@ class Zone(IO_Object):
         "destination": [ "address" ],
         "protocol": [ "value" ],
         "log":  None,
-        "audit": [ "type" ],
+        "audit": None,
         "accept": None,
         "reject": None,
         "drop": None,
@@ -73,8 +76,8 @@ class Zone(IO_Object):
         "masquerade": [ "enabled" ],
         "forward-port": [ "to-port", "to-addr" ],
         "rule": [ "family" ],
-        "source": [ "not", "family" ],
-        "destination": [ "not" ],
+        "source": [ "invert" ],
+        "destination": [ "invert" ],
         "log": [ "prefix", "level" ],
         "reject": [ "type" ],
         }
@@ -94,8 +97,21 @@ class Zone(IO_Object):
         self.interfaces = [ ]
         self.sources = [ ]
         self.fw_config = None # to be able to check services and a icmp_blocks
-
         self.rules = [ ]
+        self.combined = False
+
+    def __getattr__(self, name):
+        if name == "rules_str":
+            rules_str = [str(rule) for rule in self.rules]
+            return rules_str
+        else:
+            return object.__getattr__(self, name)
+
+    def __setattr__(self, name, value):
+        if name == "rules_str":
+            self.rules = [Rich_Rule(rule_str=str) for str in value]
+        else:
+            object.__setattr__(self, name, value)
 
     def _check_config(self, config, item):
         if item == "services" and self.fw_config:
@@ -121,8 +137,39 @@ class Zone(IO_Object):
                 if fwd_port[2]:
                     check_port(fwd_port[2])
                 if fwd_port[3]:
-                    if not functions.checkIP(fwd_port[3]):
+                    if not checkIP(fwd_port[3]):
                         raise FirewallError(INVALID_ADDR, fwd_port[3])
+
+    def combine(self, zone):
+        self.combined = True
+        self.filename = None
+        self.version = ""
+        self.short = ""
+        self.description = ""
+        self.immutable = False
+
+        for interface in zone.interfaces:
+            if interface not in self.interfaces:
+                self.interfaces.append(interface)
+        for source in zone.sources:
+            if source not in self.sources:
+                self.sources.append(source)
+        for service in zone.services:
+            if service not in self.services:
+                self.services.append(service)
+        for port in zone.ports:
+            if port not in self.ports:
+                self.ports.append(port)
+        for icmp in zone.icmp_blocks:
+            if icmp not in self.icmp_blocks:
+                self.icmp_blocks.append(icmp)
+        if zone.masquerade:
+            self.masquerade = True
+        for forward in zone.forward_ports:
+            if forward not in self.forward_ports:
+                self.forward_ports.append(forward)
+        for rule in zone.rules:
+            self.rules.append(rule)
 
 # PARSER
 
@@ -266,13 +313,10 @@ class zone_ContentHandler(IO_Object_ContentHandler):
             if not "address" in attrs:
                 log.error('Invalid source: Address missing.')
                 return
-            if not "family" in attrs:
-                log.error('Invalid source: Family missing.')
-                return
-            if "not" in attrs:
+            if "invert" in attrs:
                 log.error('Invalid source: Invertion not allowed here.')
                 return
-            entry = (str(attrs["family"]), str(attrs["address"]))
+            entry = str(attrs["address"])
             if entry not in self.item.sources:
                 self.item.sources.append(entry)
 
@@ -337,12 +381,7 @@ class zone_ContentHandler(IO_Object_ContentHandler):
                 log.error('Invalid rule: More than one audit')
                 self._rule_error = True
                 return            
-            _type = str(attrs["type"])
-            if _type not in [ "ACCEPT", "REJECT", "DROP" ]:
-                log.error('Invalid rule: Invalid audit type "%s"' % _type)
-                self._rule_error = True
-                return
-            self._rule.audit = Rich_Audit(_type)
+            self._rule.audit = Rich_Audit()
             self._limit_ok = self._rule.audit
 
         elif name == "rule":
@@ -452,32 +491,31 @@ def zone_writer(zone, path=None):
         handler.ignorableWhitespace("\n")
 
     # interfaces
-    for interface in set(zone.interfaces):
+    for interface in uniqify(zone.interfaces):
         handler.ignorableWhitespace("  ")
         handler.simpleElement("interface", { "name": interface })
         handler.ignorableWhitespace("\n")
 
     # source
-    for source in set(zone.sources):
+    for source in uniqify(zone.sources):
         handler.ignorableWhitespace("  ")
-        handler.simpleElement("source", { "family": source[0],
-                                          "address": source[1] })
+        handler.simpleElement("source", { "address": source })
         handler.ignorableWhitespace("\n")
 
     # services
-    for service in set(zone.services):
+    for service in uniqify(zone.services):
         handler.ignorableWhitespace("  ")
         handler.simpleElement("service", { "name": service })
         handler.ignorableWhitespace("\n")
 
     # ports
-    for port in set(zone.ports):
+    for port in uniqify(zone.ports):
         handler.ignorableWhitespace("  ")
         handler.simpleElement("port", { "port": port[0], "protocol": port[1] })
         handler.ignorableWhitespace("\n")
 
     # icmp-blocks
-    for icmp in set(zone.icmp_blocks):
+    for icmp in uniqify(zone.icmp_blocks):
         handler.ignorableWhitespace("  ")
         handler.simpleElement("icmp-block", { "name": icmp })
         handler.ignorableWhitespace("\n")
@@ -489,7 +527,7 @@ def zone_writer(zone, path=None):
         handler.ignorableWhitespace("\n")
 
     # forward-ports
-    for forward in set(zone.forward_ports):
+    for forward in uniqify(zone.forward_ports):
         handler.ignorableWhitespace("  ")
         attrs = { "port": forward[0], "protocol": forward[1] }
         if forward[2] and forward[2] != "" :
@@ -585,10 +623,9 @@ def zone_writer(zone, path=None):
 
         # audit
         if rule.audit:
-            attrs = { "type": rule.audit.type }
             if rule.audit.limit:
                 handler.ignorableWhitespace("    ")
-                handler.startElement("audit", attrs)
+                handler.startElement("audit", { })
                 handler.ignorableWhitespace("\n      ")
                 handler.simpleElement("limit",
                                       { "value": rule.audit.limit.value })
