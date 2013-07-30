@@ -23,9 +23,9 @@ import xml.sax as sax
 import os
 import shutil
 
-from firewall.config import _, ETC_FIREWALLD
+from firewall.config import ETC_FIREWALLD
 from firewall.errors import *
-from firewall.functions import checkIP, uniqify
+from firewall.functions import checkIP, uniqify, max_zone_name_len
 from firewall.core.base import DEFAULT_ZONE_TARGET, ZONE_TARGETS
 from firewall.core.io.io_object import *
 from firewall.core.rich import *
@@ -38,7 +38,7 @@ class Zone(IO_Object):
         ( "version",  "" ),                            # s
         ( "short", "" ),                               # s
         ( "description", "" ),                         # s
-        ( "immutable", False ),                        # b
+        ( "UNUSED", False ),                           # b
         ( "target", "" ),                              # s
         ( "services", [ "", ], ),                      # as
         ( "ports", [ ( "", "" ), ], ),                 # a(ss)
@@ -76,18 +76,25 @@ class Zone(IO_Object):
         "masquerade": [ "enabled" ],
         "forward-port": [ "to-port", "to-addr" ],
         "rule": [ "family" ],
-        "source": [ "invert" ],
+        "source": [ "invert", "family" ],
         "destination": [ "invert" ],
         "log": [ "prefix", "level" ],
         "reject": [ "type" ],
         }
+
+    @staticmethod
+    def index_of (element):
+        for i, (el, val) in enumerate(Zone.IMPORT_EXPORT_STRUCTURE):
+            if el == element:
+                return i
+        raise FirewallError(UNKNOWN_ERROR)
 
     def __init__(self):
         super(Zone, self).__init__()
         self.version = ""
         self.short = ""
         self.description = ""
-        self.immutable = False
+        self.UNUSED = False
         self.target = DEFAULT_ZONE_TARGET
         self.services = [ ]
         self.ports = [ ]
@@ -146,7 +153,6 @@ class Zone(IO_Object):
         self.version = ""
         self.short = ""
         self.description = ""
-        self.immutable = False
 
         for interface in zone.interfaces:
             if interface not in self.interfaces:
@@ -192,9 +198,9 @@ class zone_ContentHandler(IO_Object_ContentHandler):
                             attrs["name"])
             if "version" in attrs:
                 self.item.version = str(attrs["version"])
-            if "immutable" in attrs and \
-                    attrs["immutable"].lower() in [ "yes", "true" ]:
-                self.item.immutable = True
+            if "immutable" in attrs:
+                log.warning("Ignoring deprecated attribute immutable='%s'" % 
+                            attrs["immutable"])
             if "target" in attrs:
                 target = str(attrs["target"])
                 if target not in ZONE_TARGETS:
@@ -203,9 +209,9 @@ class zone_ContentHandler(IO_Object_ContentHandler):
                     self.item.target = target
 
         elif name == "short":
-            self._element = self.item.short
+            pass
         elif name == "description":
-            self._element = self.item.description
+            pass
         elif name == "service":
             if self._rule:
                 if self._rule.element:
@@ -313,6 +319,9 @@ class zone_ContentHandler(IO_Object_ContentHandler):
             if not "address" in attrs:
                 log.error('Invalid source: Address missing.')
                 return
+            if "family" in attrs:
+                log.warning("Ignoring deprecated attribute family='%s'" %
+                            attrs["family"])
             if "invert" in attrs:
                 log.error('Invalid source: Invertion not allowed here.')
                 return
@@ -435,6 +444,8 @@ def zone_reader(filename, path):
     if not filename.endswith(".xml"):
         raise FirewallError(INVALID_NAME, filename)
     zone.name = filename[:-4]
+    if len(zone.name) > max_zone_name_len():
+        raise FirewallError(INVALID_NAME, filename)
     zone.check_name(zone.name)
     zone.filename = filename
     zone.path = path
@@ -457,7 +468,7 @@ def zone_writer(zone, path=None):
         try:
             shutil.copy2(name, "%s.old" % name)
         except Exception, msg:
-            raise IOError, "Backup of '%s' failed: %s" % (name, msg)
+            raise IOError("Backup of '%s' failed: %s" % (name, msg))
 
     fd = open(name, "w")
     handler = IO_Object_XMLGenerator(fd)
@@ -467,8 +478,6 @@ def zone_writer(zone, path=None):
     attrs = {}
     if zone.version and zone.version != "":
         attrs["version"] = zone.version
-    if zone.immutable:
-        attrs["immutable"] = "yes"
     if zone.target != DEFAULT_ZONE_TARGET:
         attrs["target"] = zone.target
     handler.startElement("zone", attrs)
@@ -476,6 +485,8 @@ def zone_writer(zone, path=None):
 
     # short
     if zone.short and zone.short != "":
+        if isinstance(zone.short, bytes):
+            zone.short = zone.short.decode('utf-8')
         handler.ignorableWhitespace("  ")
         handler.startElement("short", { })
         handler.characters(zone.short)
@@ -484,6 +495,8 @@ def zone_writer(zone, path=None):
 
     # description
     if zone.description and zone.description != "":
+        if isinstance(zone.description, bytes):
+            zone.description = zone.description.decode('utf-8')
         handler.ignorableWhitespace("  ")
         handler.startElement("description", { })
         handler.characters(zone.description)

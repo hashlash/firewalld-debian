@@ -1,0 +1,186 @@
+'\" t
+.\"     Title: firewall-offline-cmd
+.\"    Author: Thomas Woerner <twoerner@redhat.com>
+.\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
+.\"      Date: 
+.\"    Manual: firewall-offline-cmd
+.\"    Source: firewalld 0.3.4
+.\"  Language: English
+.\"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.3.4" "firewall-offline-cmd"
+.\" -----------------------------------------------------------------
+.\" * Define some portability stuff
+.\" -----------------------------------------------------------------
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\" http://bugs.debian.org/507673
+.\" http://lists.gnu.org/archive/html/groff/2009-02/msg00013.html
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.ie \n(.g .ds Aq \(aq
+.el       .ds Aq '
+.\" -----------------------------------------------------------------
+.\" * set default formatting
+.\" -----------------------------------------------------------------
+.\" disable hyphenation
+.nh
+.\" disable justification (adjust text to left margin only)
+.ad l
+.\" -----------------------------------------------------------------
+.\" * MAIN CONTENT STARTS HERE *
+.\" -----------------------------------------------------------------
+.SH "NAME"
+firewall-offline-cmd \- firewalld offline command line client
+.SH "SYNOPSIS"
+.HP \w'\fBfirewall\-offline\-cmd\fR\ 'u
+\fBfirewall\-offline\-cmd\fR [OPTIONS...]
+.SH "DESCRIPTION"
+.PP
+firewall\-offline\-cmd is an offline command line client of the firewalld daemon\&. It should be used only if the firewalld service is not running\&. For example to migrate from system\-config\-firewall/lokkit or in the install environment to configure firewall settings with kickstart\&.
+.PP
+Some lokkit options can not be automatically converted for firewalld, they will result in an error or warning message\&. This tool tries to convert as much as possible, but there are limitations for example with custom rules, modules and masquerading\&.
+.PP
+Check the firewall configuration after using this tool\&.
+.SH "OPTIONS"
+.PP
+The options for
+\fBfirewall\-offline\-cmd\fR
+are nearly identical to the options of
+\fBlokkit\fR\&.
+.PP
+The following options are supported:
+.SS "Help Options"
+.PP
+\fB\-h\fR, \fB\-\-help\fR
+.RS 4
+Prints a short help text and exists\&.
+.RE
+.SS "Status Options"
+.PP
+\fB\-\-enabled\fR
+.RS 4
+Enable the firewall\&. This option is a default option and will activate the firewall if not already enabled as long as the option
+\fB\-\-disabled\fR
+is not given\&.
+.RE
+.PP
+\fB\-\-disabled\fR
+.RS 4
+Disable the firewall by disabling the firewalld service\&.
+.RE
+.SS "General Options"
+.PP
+\fB\-\-addmodule\fR=\fImodule\fR
+.RS 4
+This option will result in a warning message and will be ignored\&.
+.sp
+Handling of netfilter helpers has been merged into services completely\&. Adding or removing netfilter helpers outside of services is therefore not needed anymore\&. For more information on handling netfilter helpers in services, please have a look at
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+\fB\-\-removemodule\fR
+.RS 4
+This option will result in a warning message and will be ignored\&.
+.sp
+Handling of netfilter helpers has been merged into services completely\&. Adding or removing netfilter helpers outside of services is therefore not needed anymore\&. For more information on handling netfilter helpers in services, please have a look at
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+\fB\-s\fR \fIservice\fR, \fB\-\-service\fR=\fIservice\fR
+.RS 4
+Add a service to the default zone\&. This option can be specified multiple times\&.
+.sp
+The service is one of the firewalld provided services\&. To get a list of the supported services, use
+\fBfirewall\-cmd \-\-get\-services\fR\&.
+.RE
+.PP
+\fB\-p\fR \fIportid\fR[\-\fIportid\fR]:\fIprotocol\fR, \fB\-\-port\fR=\fIportid\fR[\-\fIportid\fR]:\fIprotocol\fR
+.RS 4
+Add the port to the default zone\&. This option can be specified multiple times\&.
+.sp
+The port can either be a single port number or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
+.RE
+.PP
+\fB\-t\fR \fIinterface\fR, \fB\-\-trust\fR=\fIinterface\fR
+.RS 4
+This option will result in a warning message\&.
+.sp
+Mark an interface as trusted\&. This option can be specified multiple times\&. The interface will be bound to the trusted zone\&.
+.sp
+If the interface is used in a NetworkManager managed connection or if there is an ifcfg file for this interface, the zone will be changed to the zone defined in the configuration as soon as it gets activated\&. To change the zone of a connection use
+\fBnm\-connection\-editor\fR
+and set the zone to trusted, for an ifcfg file, use an editor and add "ZONE=trusted"\&. If the zone is not defined in the ifcfg file, the firewalld default zone will be used\&.
+.RE
+.PP
+\fB\-m\fR \fIinterface\fR, \fB\-\-masq\fR=\fIinterface\fR
+.RS 4
+This option will result in a warning message\&.
+.sp
+Masquerading will be enabled in the default zone\&. The interface argument will be ignored\&. This is for
+\fIIPv4\fR
+only\&.
+.RE
+.PP
+\fB\-\-custom\-rules\fR=[\fItype\fR:][\fItable\fR:]\fIfilename\fR
+.RS 4
+This option will result in a warning message and will be ignored\&.
+.sp
+Custom rule files are not supoprted by firewalld\&.
+.RE
+.PP
+\fB\-\-forward\-port\fR=if=\fIinterface\fR:port=\fIport\fR:proto=\fIprotocol\fR[:toport=\fIdestination port\fR:][:toaddr=\fIdestination address\fR]
+.RS 4
+This option will result in a warning message\&.
+.sp
+Add the
+\fIIPv4\fR
+forward port in the default zone\&. This option can be specified multiple times\&.
+.sp
+The port can either be a single port number
+\fIportid\fR
+or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&. The destination address is an IP address\&.
+.RE
+.PP
+\fB\-\-block\-icmp\fR=\fIicmptype\fR
+.RS 4
+This option will result in a warning message\&.
+.sp
+Add an ICMP block for
+\fIicmptype\fR
+in the default zone\&. This option can be specified multiple times\&.
+.sp
+The
+\fIicmptype\fR
+is the one of the icmp types firewalld supports\&. To get a listing of supported icmp types:
+\fBfirewall\-cmd \-\-get\-icmptypes\fR
+.RE
+.SH "SEE ALSO"
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+.SH "NOTES"
+.PP
+firewalld home page at fedorahosted\&.org:
+.RS 4
+\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+.RE
+.PP
+More documentation with examples:
+.RS 4
+\m[blue]\fB\%http://fedoraproject.org/wiki/FirewallD\fR\m[]
+.RE
+.SH "AUTHORS"
+.PP
+\fBThomas Woerner\fR <\&twoerner@redhat\&.com\&>
+.RS 4
+Developer
+.RE
+.PP
+\fBJiri Popelka\fR <\&jpopelka@redhat\&.com\&>
+.RS 4
+Developer
+.RE

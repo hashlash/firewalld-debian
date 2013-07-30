@@ -20,7 +20,6 @@
 #
 
 import socket
-import types
 import os.path
 from firewall.core.logger import log
 
@@ -31,7 +30,7 @@ def getPortID(port):
     @return Port id if valid, -1 if port can not be found and -2 if port is too big
     """
     
-    if isinstance(port, types.IntType):
+    if isinstance(port, int):
         id = port
     else:
         if port:
@@ -54,7 +53,7 @@ def getPortRange(ports):
     @return Array containing start and end port id for a valid range or -1 if port can not be found and -2 if port is too big for integer input or -1 for invalid ranges or None if the range is ambiguous.
     """
 
-    if isinstance(ports, types.IntType):
+    if isinstance(ports, int):
         id = getPortID(ports)
         if id >= 0:
             return (id,)
@@ -97,7 +96,7 @@ def portStr(port, delimiter=":"):
         return ""
 
     range = getPortRange(port)
-    if isinstance(range, types.IntType) and range < 0:
+    if isinstance(range, int) and range < 0:
         return None
     elif len(range) == 1:
         return "%s" % range
@@ -125,17 +124,10 @@ def checkIP(ip):
     @return True if address is valid, else False
     """
 
-    if ip != "":
-        splits = ip.split(".")
-        if len(splits) != 4:
-            return False
-        for split in splits:
-            try:
-                l = int(split)
-            except:
-                return False
-            if l < 0 or l > 255:
-                return False
+    try:
+        socket.inet_pton(socket.AF_INET, ip)
+    except socket.error as err:
+        return False
     return True
 
 def checkIP6(ip):
@@ -168,6 +160,8 @@ def checkIPnMask(ip):
                 i = int(mask)
             except:
                 return False
+            if i < 0 or i > 32:
+                return False
     return True
 
 def checkIP6nMask(ip):
@@ -184,6 +178,9 @@ def checkIP6nMask(ip):
             i = int(mask)
         except:
             return False
+        if i < 0 or i > 128:
+            return False
+
     return True
 
 def checkProtocol(protocol):
@@ -304,6 +301,17 @@ def check_address(ipv, source):
         return False
     return True
 
+def check_single_address(ipv, source):
+    if ipv == "ipv4":
+        if not checkIP(source):
+            return False
+    elif ipv == "ipv6":
+        if not checkIP6(source):
+            return False
+    else:
+        return False
+    return True
+
 def uniqify(input):
     # removes duplicates from list, whilst preserving order
     output = []
@@ -311,3 +319,46 @@ def uniqify(input):
         if x not in output:
             output.append(x)
     return output
+
+def ppid_of_pid(pid):
+    """ Get parent for pid """
+    try:
+        f = os.popen("ps -o ppid -h -p %d 2>/dev/null" % pid)
+        pid = int(f.readlines()[0].strip())
+        f.close()
+    except:
+        return None
+    return pid
+
+def max_zone_name_len():
+    """
+    Netfilter limits length of chain to (currently) 28 chars.
+    The longest chain we create is FWDI_<zone>_allow,
+    which leaves 28 - 11 = 17 chars for <zone>.
+    """
+    from firewall.core.base import SHORTCUTS
+    longest_shortcut = max(map (len, SHORTCUTS.values()))
+    return 28 - (longest_shortcut + len("__allow"))
+
+def checkUser(user):
+    if len(user) < 1 or len(user) > os.sysconf('SC_LOGIN_NAME_MAX'):
+        return False
+    return True
+
+def checkUid(uid):
+    if type(uid) == str:
+        try:
+            uid = int(uid)
+        except:
+            return False
+    if uid > 0 or uid <= 2^31-1:
+        return True
+    return False
+
+def checkCommand(command):
+    if len(command) < 1 or len(command) > 1024:
+        return False
+    for ch in [ "|", "\n", "\0" ]:
+        if ch in command:
+            return False
+    return True

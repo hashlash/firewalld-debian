@@ -1,95 +1,152 @@
-.TH firewalld.service 5 "0.3.3" "firewalld.service" "firewalld.service"
+'\" t
+.\"     Title: firewalld.service
+.\"    Author: Thomas Woerner <twoerner@redhat.com>
+.\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
+.\"      Date: 
+.\"    Manual: firewalld.service
+.\"    Source: firewalld 0.3.4
+.\"  Language: English
+.\"
+.TH "FIREWALLD\&.SERVICE" "5" "" "firewalld 0.3.4" "firewalld.service"
+.\" -----------------------------------------------------------------
+.\" * Define some portability stuff
+.\" -----------------------------------------------------------------
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\" http://bugs.debian.org/507673
+.\" http://lists.gnu.org/archive/html/groff/2009-02/msg00013.html
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.ie \n(.g .ds Aq \(aq
+.el       .ds Aq '
+.\" -----------------------------------------------------------------
+.\" * set default formatting
+.\" -----------------------------------------------------------------
+.\" disable hyphenation
 .nh
+.\" disable justification (adjust text to left margin only)
 .ad l
-
-.SH NAME
+.\" -----------------------------------------------------------------
+.\" * MAIN CONTENT STARTS HERE *
+.\" -----------------------------------------------------------------
+.SH "NAME"
 firewalld.service \- firewalld service configuration files
-
-.SH SYNOPSIS
-\fINONE/etc/firewalld/services/<service>.xml\fR
-\fINONE/lib/firewalld/services/<service>.xml\fR
-
-.SH DESCRIPTION
-A \fIfirewalld.service\fR configuration file contains the information for a service.
-
-This example configuration file shows the structure of a service configuration file:
-
+.SH "SYNOPSIS"
+.PP
 .nf
-<?xml version="1.0" encoding="utf-8"?>
-<service version="\fI1.0\fR">
+\fINONE/etc/firewalld/services/service\&.xml\fR
+\fINONE/lib/firewalld/services/service\&.xml\fR
+      
+.fi
+.sp
+.SH "DESCRIPTION"
+.PP
+A firewalld service configuration file provides the information of a service entry for firewalld\&. The most important configuration options are ports, modules and destination addresses\&.
+.PP
+This example configuration file shows the structure of an service configuration file:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+<?xml version="1\&.0" encoding="utf\-8"?>
+<service>
   <short>\fIMy Service\fR</short>
   <description>\fIdescription\fR</description>
   <port port="\fI137\fR" protocol="\fItcp\fR"/>
   <module name="\fInf_conntrack_netbios_ns\fR"/>
-  <destination ipv4="\fI224.0.0.251\fR" ipv6="\fIff02::fb\fR"/>
+  <destination ipv4="\fI224\&.0\&.0\&.251\fR" ipv6="\fIff02::fb\fR"/>
 </service>
+      
 .fi
-
-.SH OPTIONS
-The config can contain these tags and attributes. Some of them are mandatory, others optional.
-
-.SS service
-The mandatory service start and end tag defines the service. This tag can only be used once in a service configuration file. There are optional attributes for services:
-
-\fIversion="\fR<string>\fI"\fR
-.RS 4
-To give the service a version.
+.if n \{\
 .RE
-
-.SS short
-Is an optional start and end tag and is used to give a service a more readable name.
-
-.SS description
-Is an optional start and end tag to have a description for a service.
-
-.SS port
-Is an optional empty-element tag and can be used several times to have more than one port entry. All attributes of a port entry are mandatory:
-
-\fIport="\fR<string>\fI"\fR
+.\}
+.sp
+.SH "OPTIONS"
+.PP
+The config can contain these tags and attributes\&. Some of them are mandatory, others optional\&.
+.SS "service"
+.PP
+The mandatory service start and end tag defines the service\&. This tag can only be used once in a service configuration file\&. There are optional attributes for services:
+.PP
+version="\fIstring\fR"
 .RS 4
-The port or port range string to be enabled. The value is of the form \fI<port>[-<port>]\fR, where port is a port id.
+To give the service a version\&.
 .RE
-
-\fIprotocol="\fR<string>\fI"\fR
+.SS "short"
+.PP
+Is an optional start and end tag and is used to give an icmptype a more readable name\&.
+.SS "description"
+.PP
+Is an optional start and end tag to have a description for a icmptype\&.
+.SS "port"
+.PP
+Is an optional empty\-element tag and can be used several times to have more than one port entry\&. All attributes of a port entry are mandatory:
+.PP
+port="\fIstring\fR"
 .RS 4
-The protocol value can either be \fI"tcp"\fR or \fI"udp"\fR.
+The port
+\fIstring\fR
+can be a single port number or a port range
+\fIportid\fR\-\fIportid\fR
+or also empty to match a protocol only\&.
 .RE
-
-.SS module
-Is an optional empty-element tag and can be used several times to enable more than one netfilter kernel helper for the service. A module entry has exactly one attribute:
-
-\fIname="\fR<string>\fI"\fR
+.PP
+protocol="\fIstring\fR"
 .RS 4
-defines the name of the kernel netfilter helper as a string.
+If a port is given, the protocol value can either be
+\fBtcp\fR
+or
+\fBudp\fR\&. If no port is given, it can be any protocol from
+\fI/etc/protocols\fR
+to have a protocol match only\&.
 .RE
-
-.SS destination
-Is an optional empty-element tag and can be used only once. The destination specifies the destination network as a network IP address (optional with /mask), or a plain IP address. It is also possible to use hostnames, these will only be resolved at service activation and transmitted to the kernel. The use of hostnames is not recommended. For more information in this element, please have a look at \fIiptables\fR(8) and \fIip6tables\fR(8).
-
-This entry has two attributes, at least one of them needs to be specified. If only one of them is specified, the service will only be added to this destination.
-
-\fIipv4="\fR<string>\fI"\fR
+.SS "module"
+.PP
+Is an optional empty\-element tag and can be used several times to enable more than one netfilter kernel helper for the service\&. A module entry has exactly one attribute:
+.PP
+name="\fIstring\fR"
 .RS 4
-The IPv4 destination address.
+Defines the name of the kernel netfilter helper as a string\&.
 .RE
-
-\fIipv6="\fR<string>\fI"\fR
+.SS "destination"
+.PP
+Is an optional empty\-element tag and can be used only once\&. The destination specifies the destination network as a network IP address (optional with /mask), or a plain IP address\&. The use of hostnames is not recommended, because these will only be resolved at service activation and transmitted to the kernel\&. For more information in this element, please have a look at
+\fB\-\-destination\fR
+in
+\fBiptables\fR(8)
+and
+\fBip6tables\fR(8)\&.
+.PP
+ipv4="\fIaddress\fR[/\fImask\fR]"
 .RS 4
-The IPv6 destination address.
+The IPv4 destination address with optional mask\&.
 .RE
-
-.SH SEE ALSO
-\fIfirewalld\fR(1), 
-\fIfirewall-cmd\fR(1)
-\fIfirewalld.icmptype\fR(5), 
-\fIfirewalld.service\fR(5), 
-
-.SH AUTHOR
-\fBThomas Woerner\fR <twoerner@redhat.com>
-.br
-\fBJiri Popelka\fR <jpopelka@redhat.com>
-
-.SH NOTES
-Firewalld home page at fedorahosted.org
+.PP
+ipv6="\fIaddress\fR[/\fImask\fR]"
 .RS 4
-\fBhttp://fedorahosted.org/firewalld/\fR
+The IPv6 destination address with optional mask\&.
+.RE
+.SH "SEE ALSO"
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+.SH "NOTES"
+.PP
+firewalld home page at fedorahosted\&.org:
+.RS 4
+\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+.RE
+.PP
+More documentation with examples:
+.RS 4
+\m[blue]\fB\%http://fedoraproject.org/wiki/FirewallD\fR\m[]
+.RE
+.SH "AUTHORS"
+.PP
+\fBThomas Woerner\fR <\&twoerner@redhat\&.com\&>
+.RS 4
+Developer
+.RE
+.PP
+\fBJiri Popelka\fR <\&jpopelka@redhat\&.com\&>
+.RS 4
+Developer
+.RE

@@ -40,6 +40,7 @@ exception_handler = None
 def handle_exceptions(func, *args, **kwargs):
     """Decorator to handle exceptions
     """
+    global exception_handler
     #while 1:
     try:
         return func(*args, **kwargs)
@@ -93,12 +94,7 @@ class FirewallClientConfigZoneSettings(object):
     def setDescription(self, description):
         self.settings[2] = description
 
-    @handle_exceptions
-    def getImmutable(self):
-        return self.settings[3]
-    @handle_exceptions
-    def setImmutable(self, immutable):
-        self.settings[3] = immutable
+    # self.settings[3] was used for 'immutable'
 
     @handle_exceptions
     def getTarget(self):
@@ -311,7 +307,7 @@ class FirewallClientConfigZone(object):
 
 # service config settings
 
-class FirewallClientConfigServiceSettings(object):
+class FirewallClientServiceSettings(object):
     @handle_exceptions
     def __init__(self, settings=None):
         if settings:
@@ -426,7 +422,7 @@ class FirewallClientConfigService(object):
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
     def getSettings(self):
-        return FirewallClientConfigServiceSettings(list(dbus_to_python(\
+        return FirewallClientServiceSettings(list(dbus_to_python(\
                     self.fw_service.getSettings())))
 
     @slip.dbus.polkit.enable_proxy
@@ -451,7 +447,7 @@ class FirewallClientConfigService(object):
 
 # icmptype config settings
 
-class FirewallClientConfigIcmpTypeSettings(object):
+class FirewallClientIcmpTypeSettings(object):
     @handle_exceptions
     def __init__(self, settings=None):
         if settings:
@@ -530,7 +526,7 @@ class FirewallClientConfigIcmpType(object):
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
     def getSettings(self):
-        return FirewallClientConfigIcmpTypeSettings(list(dbus_to_python(\
+        return FirewallClientIcmpTypeSettings(list(dbus_to_python(\
                     self.fw_icmptype.getSettings())))
 
     @slip.dbus.polkit.enable_proxy
@@ -657,8 +653,6 @@ class FirewallClientConfigPolicies(object):
     def setLockdownWhitelist(self, settings):
         self.fw_policies.setLockdownWhitelist(tuple(settings.settings))
 
-    # TODO: LockdownWhitelistUpdated signal handling
-
 # config
 
 class FirewallClientConfig(object):
@@ -671,7 +665,7 @@ class FirewallClientConfig(object):
                                         dbus_interface=DBUS_INTERFACE_CONFIG)
         self.fw_properties = dbus.Interface(
             self.dbus_obj, dbus_interface='org.freedesktop.DBus.Properties')
-        self.policies = FirewallClientConfigPolicies(self.bus)
+        self._policies = FirewallClientConfigPolicies(self.bus)
 
     # properties
 
@@ -708,6 +702,16 @@ class FirewallClientConfig(object):
     def getZoneByName(self, name):
         path = dbus_to_python(self.fw_config.getZoneByName(name))
         return FirewallClientConfigZone(self.bus, path)
+
+    @slip.dbus.polkit.enable_proxy
+    @handle_exceptions
+    def getZoneOfInterface(self, iface):
+        return dbus_to_python(self.fw_config.getZoneOfInterface(iface))
+
+    @slip.dbus.polkit.enable_proxy
+    @handle_exceptions
+    def getZoneOfSource(self, source):
+        return dbus_to_python(self.fw_config.getZoneOfSource(source))
 
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
@@ -763,6 +767,10 @@ class FirewallClientConfig(object):
         path = self.fw_config.addIcmpType(name, tuple(settings.settings))
         return FirewallClientConfigIcmpType(self.bus, path)
 
+    @slip.dbus.polkit.enable_proxy
+    @handle_exceptions
+    def policies(self):
+        return self._policies
 #
 
 class FirewallClient(object):
@@ -787,10 +795,12 @@ class FirewallClient(object):
         for interface in [ DBUS_INTERFACE,
                            DBUS_INTERFACE_ZONE,
                            DBUS_INTERFACE_DIRECT,
+                           DBUS_INTERFACE_POLICIES,
                            DBUS_INTERFACE_CONFIG,
                            DBUS_INTERFACE_CONFIG_ZONE,
                            DBUS_INTERFACE_CONFIG_SERVICE,
-                           DBUS_INTERFACE_CONFIG_ICMPTYPE ]:
+                           DBUS_INTERFACE_CONFIG_ICMPTYPE,
+                           DBUS_INTERFACE_CONFIG_POLICIES ]:
             self.bus.add_signal_receiver(self._signal_receiver,
                                          dbus_interface=interface,
                                          interface_keyword='interface',
@@ -819,6 +829,8 @@ class FirewallClient(object):
             "forward-port-removed": "ForwardPortRemoved",
             "icmp-block-added": "IcmpBlockAdded",
             "icmp-block-removed": "IcmpBlockRemoved",
+            "richrule-added": "RichRuleAdded",
+            "richrule-removed": "RichRuleRemoved",
             "interface-added": "InterfaceAdded",
             "interface-removed": "InterfaceRemoved",
             "zone-changed": "ZoneOfInterfaceChanged", # DEPRECATED, use zone-of-interface-changed instead
@@ -881,11 +893,21 @@ class FirewallClient(object):
         self.connected = False
 
     @handle_exceptions
+    def getExceptionHandler(self):
+        global exception_handler
+        return exception_handler
+
+    @handle_exceptions
+    def setExceptionHandler(self, handler):
+        global exception_handler
+        exception_handler = handler
+
+    @handle_exceptions
     def connect(self, name, callback, *args):
         if name in self._callbacks:
             self._callback[self._callbacks[name]] = (callback, args)
         else:
-            raise ValueError, "Unknown callback name '%s'" % name
+            raise ValueError("Unknown callback name '%s'" % name)
 
     @handle_exceptions
     def _dbus_connection_changed(self, name, old_owner, new_owner):
@@ -916,11 +938,11 @@ class FirewallClient(object):
         except dbus.exceptions.DBusException as e:
             # ignore dbus errors
             if not self.quiet:
-                print "DBusException", e.get_dbus_message()
+                print ("DBusException", e.get_dbus_message())
             return
         except Exception as e:
             if not self.quiet:
-                print "Exception", e
+                print ("Exception", e)
             return
         self._config = FirewallClientConfig(self.bus)
         self.connected = True
@@ -1032,13 +1054,27 @@ class FirewallClient(object):
 
     # list functions
 
+    @slip.dbus.polkit.enable_proxy
     @handle_exceptions
     def listServices(self):
         return dbus_to_python(self.fw.listServices())
 
+    @slip.dbus.polkit.enable_proxy
+    @handle_exceptions
+    def getServiceSettings(self, service):
+        return FirewallClientServiceSettings(list(dbus_to_python(\
+                    self.fw.getServiceSettings(service))))
+
+    @slip.dbus.polkit.enable_proxy
     @handle_exceptions
     def listIcmpTypes(self):
         return dbus_to_python(self.fw.listIcmpTypes())
+
+    @slip.dbus.polkit.enable_proxy
+    @handle_exceptions
+    def getIcmpTypeSettings(self, icmptype):
+        return FirewallClientIcmpTypeSettings(list(dbus_to_python(\
+                    self.fw.getIcmpTypeSettings(icmptype))))
 
     # default zone
 
@@ -1316,13 +1352,13 @@ class FirewallClient(object):
 
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
-    def removeRule(self, ipv, table, chain, args):
-        self.fw_direct.removeRule(ipv, table, chain, args)
+    def removeRule(self, ipv, table, chain, priority, args):
+        self.fw_direct.removeRule(ipv, table, chain, priority, args)
 
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
-    def queryRule(self, ipv, table, chain, args):
-        return dbus_to_python(self.fw_direct.queryRule(ipv, table, chain, args))
+    def queryRule(self, ipv, table, chain, priority, args):
+        return dbus_to_python(self.fw_direct.queryRule(ipv, table, chain, priority, args))
 
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions

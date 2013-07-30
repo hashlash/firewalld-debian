@@ -1,70 +1,115 @@
-.TH firewalld.icmptype 5 "0.3.3" "firewalld.icmptype" "firewalld.icmptype"
+'\" t
+.\"     Title: firewalld.icmptype
+.\"    Author: Thomas Woerner <twoerner@redhat.com>
+.\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
+.\"      Date: 
+.\"    Manual: firewalld.icmptype
+.\"    Source: firewalld 0.3.4
+.\"  Language: English
+.\"
+.TH "FIREWALLD\&.ICMPTYPE" "5" "" "firewalld 0.3.4" "firewalld.icmptype"
+.\" -----------------------------------------------------------------
+.\" * Define some portability stuff
+.\" -----------------------------------------------------------------
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\" http://bugs.debian.org/507673
+.\" http://lists.gnu.org/archive/html/groff/2009-02/msg00013.html
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.ie \n(.g .ds Aq \(aq
+.el       .ds Aq '
+.\" -----------------------------------------------------------------
+.\" * set default formatting
+.\" -----------------------------------------------------------------
+.\" disable hyphenation
 .nh
+.\" disable justification (adjust text to left margin only)
 .ad l
-
-.SH NAME
+.\" -----------------------------------------------------------------
+.\" * MAIN CONTENT STARTS HERE *
+.\" -----------------------------------------------------------------
+.SH "NAME"
 firewalld.icmptype \- firewalld icmptype configuration files
-
-.SH SYNOPSIS
-\fINONE/etc/firewalld/icmptypes/<icmptype>.xml\fR
-\fINONE/lib/firewalld/icmptypes/<icmptype>.xml\fR
-
-.SH DESCRIPTION
-A \fIfirewalld.icmptype\fR configuration file contains the information for a icmptype.
-
-This example configuration file shows the structure of an Internet Control Message Protocol (ICMP) type configuration file:
-
+.SH "SYNOPSIS"
+.PP
 .nf
-<?xml version="1.0" encoding="utf-8"?>
-<icmptype version="\fI1.0\fR">
+\fINONE/etc/firewalld/icmptypes/icmptype\&.xml\fR
+\fINONE/lib/firewalld/icmptypes/icmptype\&.xml\fR
+      
+.fi
+.sp
+.SH "DESCRIPTION"
+.PP
+A firewalld icmptype configuration file provides the information for an Internet Control Message Protocol (ICMP) type for firewalld\&.
+.PP
+This example configuration file shows the structure of an icmptype configuration file:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+<?xml version="1\&.0" encoding="utf\-8"?>
+<icmptype>
   <short>\fIMy Icmptype\fR</short>
   <description>\fIdescription\fR</description>
   <destination ipv4="\fIyes\fR" ipv6="\fIyes\fR"/>
 </icmptype>
+      
 .fi
-
-.SH OPTIONS
-The config can contain these tags and attributes. Some of them are mandatory, others optional.
-
-.SS icmptype
-The mandatory icmptype start and end tag defines the icmptype. This tag can only be used once in an icmptype configuration file. This tag has optional attributes:
-
-\fIversion="\fR<string>\fI"\fR
-.RS 4
-To give the icmptype a version.
+.if n \{\
 .RE
-
-.SS short
-Is an optional start and end tag and is used to give an icmptype a more readable name.
-
-.SS description
-Is an optional start and end tag to have a description for a icmptype.
-
-.SS destination
-Is an optional empty-element tag and can be used only once. The destination tag specifies if an icmptype entry is available for ipv4 and or ipv6. The default is ipv4 and ipv6.
-
-\fIipv4="\fR<bool>\fI"\fR
+.\}
+.sp
+.SH "OPTIONS"
+.PP
+The config can contain these tags and attributes\&. Some of them are mandatory, others optional\&.
+.SS "icmptype"
+.PP
+The mandatory icmptype start and end tag defines the icmptype\&. This tag can only be used once in an icmptype configuration file\&. This tag has optional attributes:
+.PP
+version="\fIstring\fR"
 .RS 4
-The IPv4 destination flag.
+To give the icmptype a version\&.
 .RE
-
-\fIipv6="\fR<bool>\fI"\fR
+.SS "short"
+.PP
+Is an optional start and end tag and is used to give an icmptype a more readable name\&.
+.SS "description"
+.PP
+Is an optional start and end tag to have a description for a icmptype\&.
+.SS "destination"
+.PP
+Is an optional empty\-element tag and can be used only once\&. The destination tag specifies if an icmptype entry is available for IPv4 and/or IPv6\&. The default is IPv4 and IPv6, where this tag can be missing\&.
+.PP
+ipv4="\fIbool\fR"
 .RS 4
-The IPv6 destination flag.
+Describes if the icmptype is available for IPv4\&.
 .RE
-
-.SH SEE ALSO
-\fIfirewalld\fR(1), 
-\fIfirewall-cmd\fR(1)
-\fIfirewalld.service\fR(5), 
-\fIfirewalld.zone\fR(5), 
-
-.SH AUTHOR
-\fBThomas Woerner\fR <twoerner@redhat.com>
-.br
-\fBJiri Popelka\fR <jpopelka@redhat.com>
-
-.SH NOTES
-Firewalld home page at fedorahosted.org
+.PP
+ipv6="\fIbool\fR"
 .RS 4
-\fBhttp://fedorahosted.org/firewalld/\fR
+Describes if the icmptype is available for IPv6\&.
+.RE
+.SH "SEE ALSO"
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+.SH "NOTES"
+.PP
+firewalld home page at fedorahosted\&.org:
+.RS 4
+\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+.RE
+.PP
+More documentation with examples:
+.RS 4
+\m[blue]\fB\%http://fedoraproject.org/wiki/FirewallD\fR\m[]
+.RE
+.SH "AUTHORS"
+.PP
+\fBThomas Woerner\fR <\&twoerner@redhat\&.com\&>
+.RS 4
+Developer
+.RE
+.PP
+\fBJiri Popelka\fR <\&jpopelka@redhat\&.com\&>
+.RS 4
+Developer
+.RE

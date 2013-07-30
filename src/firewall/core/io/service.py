@@ -23,7 +23,7 @@ import xml.sax as sax
 import os
 import shutil
 
-from firewall.config import _, ETC_FIREWALLD
+from firewall.config import ETC_FIREWALLD
 from firewall.errors import *
 from firewall import functions
 from firewall.core.io.io_object import *
@@ -64,13 +64,21 @@ class Service(IO_Object):
     def _check_config(self, config, item):
         if item == "ports":
             for port in config:
-                check_port(port[0])
-                check_protocol(port[1])
+                if port[0] != "":
+                    check_port(port[0])
+                    check_protocol(port[1])
+                else:
+                    # only protocol
+                    if not functions.checkProtocol(port[1]):
+                        raise FirewallError(INVALID_PROTOCOL, port[1])
+
         elif item == "destination":
             for destination in config:
                 if destination not in [ "ipv4", "ipv6" ]:
                     raise FirewallError(INVALID_DESTINATION, destination)
-                # TODO: check IP address
+                if not functions.check_address(destination, config[destination]):
+                    raise FirewallError(INVALID_ADDRESS, config[destination])
+                    
 
 # PARSER
 
@@ -85,9 +93,9 @@ class service_ContentHandler(IO_Object_ContentHandler):
             if "version" in attrs:
                 self.item.version = str(attrs["version"])
         elif name == "short":
-            self._element = self.item.short
+            pass
         elif name == "description":
-            self._element = self.item.description
+            pass
         elif name == "port":
             self.item.ports.append((str(attrs["port"]),
                                        str(attrs["protocol"])))
@@ -131,7 +139,7 @@ def service_writer(service, path=None):
         try:
             shutil.copy2(name, "%s.old" % name)
         except Exception, msg:
-            raise IOError, "Backup of '%s' failed: %s" % (name, msg)
+            raise IOError("Backup of '%s' failed: %s" % (name, msg))
 
     fd = open(name, "w")
     handler = IO_Object_XMLGenerator(fd)
@@ -146,6 +154,8 @@ def service_writer(service, path=None):
 
     # short
     if service.short and service.short != "":
+        if isinstance(service.short, bytes):
+            service.short = service.short.decode('utf-8')
         handler.ignorableWhitespace("  ")
         handler.startElement("short", { })
         handler.characters(service.short)
@@ -154,6 +164,8 @@ def service_writer(service, path=None):
 
     # description
     if service.description and service.description != "":
+        if isinstance(service.description, bytes):
+            service.description = service.description.decode('utf-8')
         handler.ignorableWhitespace("  ")
         handler.startElement("description", { })
         handler.characters(service.description)

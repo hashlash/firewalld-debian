@@ -2,6 +2,7 @@ SUBDIRS = config doc po shell-completion src
 
 EXTRA_DIST = \
 	COPYING \
+	README \
 	autogen.sh \
 	${PACKAGE_NAME}.spec \
 	fix_python_shebang.sh
@@ -41,6 +42,14 @@ tag:
 	git tag -f $(PACKAGE_TAG)
 	git push --all
 	git push --tags
+
+dist: clean-docs update-docs
+
+update-docs:
+	make -C doc/xml
+
+clean-docs:
+	make -C doc/xml clean
 
 archive: update-po $(desktop_DATA) tag dist
 	scp "${PACKAGE_NAME}-$(PACKAGE_VERSION).tar.bz2" fedorahosted.org:${PACKAGE_NAME}

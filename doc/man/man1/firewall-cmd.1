@@ -1,574 +1,1298 @@
-.TH firewall-cmd 1 "0.3.3" "" "FirewallD Utilities"
-.nh
-.ad l
 '\" t
-
-.SH NAME
+.\"     Title: firewall-cmd
+.\"    Author: Thomas Woerner <twoerner@redhat.com>
+.\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
+.\"      Date: 
+.\"    Manual: firewall-cmd
+.\"    Source: firewalld 0.3.4
+.\"  Language: English
+.\"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.4" "firewall-cmd"
+.\" -----------------------------------------------------------------
+.\" * Define some portability stuff
+.\" -----------------------------------------------------------------
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\" http://bugs.debian.org/507673
+.\" http://lists.gnu.org/archive/html/groff/2009-02/msg00013.html
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.ie \n(.g .ds Aq \(aq
+.el       .ds Aq '
+.\" -----------------------------------------------------------------
+.\" * set default formatting
+.\" -----------------------------------------------------------------
+.\" disable hyphenation
+.nh
+.\" disable justification (adjust text to left margin only)
+.ad l
+.\" -----------------------------------------------------------------
+.\" * MAIN CONTENT STARTS HERE *
+.\" -----------------------------------------------------------------
+.SH "NAME"
 firewall-cmd \- firewalld command line client
-
-
-.SH SYNOPSIS
-.IP \fBfirewall-cmd\fR\ \fB[OPTIONS..]\fR
-
-.SH DESCRIPTION
-\fBfirewall-cmd\fR is the command line client of the firewalld daemon. It provides interface to manage runtime and permanent configuration.
-
-.SH OPTIONS
-
+.SH "SYNOPSIS"
+.HP \w'\fBfirewall\-cmd\fR\ 'u
+\fBfirewall\-cmd\fR [OPTIONS...]
+.SH "DESCRIPTION"
+.PP
+firewall\-cmd is the command line client of the firewalld daemon\&. It provides interface to manage runtime and permanent configuration\&.
+.PP
+The runtime configuration in firewalld is separated from the permanent configuration\&. This means that things can get changed in the runtime or permanent configuration\&.
+.SH "OPTIONS"
+.PP
 The following options are supported:
-
-.SS Help Options
-.TP
-\fB-h\fR, \fB--help\fR
-Print a description of the options of firewall-cmd.
-.TP
-\fB-V\fR, \fB--version\fR
-Print the version string of firewalld.
-
-.SS Status Options
-.TP
-\fB--state\fR
-Check whether the firewalld daemon is active (i.e. running). Returns an exit code 0 if it is active, \fINOT_RUNNING\fR (see \fIEXIT CODES\fR) otherwise. This will also print the state to STDOUT.
-.TP
-\fB--reload\fR
-Reload firewall rules and keep state information.
-.TP
-\fB--complete-reload\fR
-Reload firewall completely, even netfilter kernel modules. This will most likely terminate active connections, because state information is lost. This option should only be used in case of severe firewall problems. For example if there are state information problems that no connection can be established with correct firewall rules.
-
-.SS Panic Options
-.TP
-\fB--panic-on\fR
-Enable panic mode. All incoming and outgoing packets are dropped, active connections will expire. Enable this only if there are serious problems with your network environment. For example if the machine is getting hacked in.
-.TP
-\fB--panic-off\fR
-Disable panic mode again. After disabling panic mode established connections might work again, if panic mode was enabled for a short period of time.
-.TP
-\fB--query-panic\fR
-Returns 0 if panic mode is enabled, 1 otherwise.
-
-.SS Lockdown Options
-Local applications or services are able to change the firewall configuration if they are running as root (example: libvirt) or are authenticated using PolicyKit. With this feature administrator can lock the firewall configuration so that only applications on lockdown whitelist are able to request firewall changes.
-
-The lockdown access check limits D-Bus methods that are changing firewall rules. Query, list and get methods are not limited.
-
-The lockdown feature is a very light version of user and application policies for firewalld and is turned off by default.
-
-.TP
-\fB--lockdown-on\fR
-Enable lockdown.
-.TP
-\fB--lockdown-off\fR
-Disable lockdown.
-.TP
-\fB--query-lockdown\fR
-Query whether lockdown is enabled. Returns 0 if lockdown is enabled, 1 otherwise.
-
-.SS Lockdown Whitelist Options
-The lockdown whitelist can contain \fIcommands\fR, \fIcontexts\fR, \fIusers\fR and \fIuser ids\fR.
-
-If a command entry on the whitelist ends with an asterisk '*', then all command lines starting with the command will match. If the '*' is not there the absolute command inclusive arguments must match.
-
-Commands for user root and others is not always the same. Example: As root /bin/firewall-cmd is used, as a normal user /usr/bin/firewall-cmd is be used on Fedora. 
-
-The context is the security context of a running application or service. To get the context of a running application use
-
-ps -e --context 
-
-Warning: If the context is unconfined, then this will open access for more than the desired application. 
-
-.TP
-\fB--list-lockdown-whitelist-commands\fR
-List all command lines that are on the whitelist. 
-
-.TP
-\fB--add-lockdown-whitelist-command\fR=\fI<command>\fR
-Add the command \fI<command>\fR to the whitelist.
-
-.TP
-\fB--remove-lockdown-whitelist-command\fR=\fI<command>\fR
-Remove the command \fI<command>\fR from the whitelist.
-
-.TP
-\fB--query-lockdown-whitelist-command\fR=\fI<command>\fR
-Query whether the command \fI<command>\fR is on the whitelist. Returns 0 if true, 1 otherwise.
-
-.TP
-\fB--list-lockdown-whitelist-contexts\fR
-List all contexts that are on the whitelist.
-
-.TP
-\fB--add-lockdown-whitelist-context\fR=\fI<context>\fR
-Add the context \fI<context>\fR to the whitelist.
-
-.TP
-\fB--remove-lockdown-whitelist-context\fR=\fI<context>\fR
-Remove the context \fI<context>\fR from the whitelist.
-
-.TP
-\fB--query-lockdown-whitelist-context\fR=\fI<context>\fR
-Query whether the context \fI<context>\fR is on the whitelist. Returns 0 if true, 1 otherwise.
-
-.TP
-\fB--list-lockdown-whitelist-uids\fR
-List all user ids that are on the whitelist.
-
-.TP
-\fB--add-lockdown-whitelist-uid\fR=\fI<uid>\fR
-Add the user id \fI<uid>\fR to the whitelist.
-
-.TP
-\fB--remove-lockdown-whitelist-uid\fR=\fI<uid>\fR
-Remove the user id \fI<uid>\fR from the whitelist.
-
-.TP
-\fB--query-lockdown-whitelist-uid\fR=\fI<uid>\fR
-Query whether the user id \fI<uid>\fR is on the whitelist. Returns 0 if true, 1 otherwise.
-
-.TP
-\fB--list-lockdown-whitelist-users\fR
-List all user names that are on the whitelist.
-
-.TP
-\fB--add-lockdown-whitelist-user\fR=\fI<user>\fR
-Add the user name \fI<user>\fR to the whitelist.
-
-.TP
-\fB--remove-lockdown-whitelist-user\fR=\fI<user>\fR
-Remove the user name \fI<user>\fR from the whitelist.
-
-.TP
-\fB--query-lockdown-whitelist-user\fR=\fI<user>\fR
-Query whether the user name \fI<user>\fR is on the whitelist. Returns 0 if true, 1 otherwise.
-
-.SS Zone Options
-.TP
-\fB--get-default-zone\fR
-Print default zone for connections and interfaces. By default this is \fIpublic\fR.
-.TP
-\fB--set-default-zone\fR=\fI<zone>\fR
-Set default zone for connections and interfaces where no zone has been selected. Setting the default zone changes the zone for the connections or interfaces, that are using the default zone. This is a permanent change.
-.TP
-\fB--get-zones\fR
-Print predefined zones as a space separated list.
-.TP
-\fB--get-services\fR
-Print predefined services as a space separated list.
-.TP
-\fB--get-icmptypes\fR
-Print predefined icmptypes as a space separated list.
-.TP
-\fB--get-active-zones\fR
-Print currently active zones altogether with interfaces in these zones. The output format is:
- <zone1>: <interface1> <interface2> ..
- <zone2>: <interface3> ..
-.TP
-\fB--get-zone-of-interface\fR=\fI<interface>\fR
-Print a zone of the interface \fI<interface>\fR or nothing if the interface does not belong to a zone.
-.TP
-\fB--list-all-zones\fR
-List all actions added for or all zones. The output format is:
- <zone>
-   interfaces: <interface1> ..
-   services: <service1> ..
-   ports: <port1> ..
-   forward-ports: <forward port1> ..
-   icmp-blocks: <icmp type1> ..
-
- ..
-
-.SS Options to Handle Bindings of Interfaces
-Options in this and the following section affect only one particular zone.
-If used with \fB--zone\fR=\fI<zone>\fR, they affect zone \fI<zone>\fR.
-If \fB--zone\fR=\fI<zone>\fR is omitted, they affect default zone (see \fB--get-default-zone\fR).
-For a list of predefined zones use \fI--get-zones\fR.
-An interface name is a string up to 16 characters long, that may not contain \fI' '\fR, \fI'/'\fR, \fI'!'\fR and \fI'*'\fR.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--list-interfaces\fR
-List interfaces that are bound to the zone \fI<zone>\fR as a space separated list. If zone is omitted, the default zone will be used.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--add-interface\fR=\fI<interface>\fR
-Bind interface \fI<interface>\fR to zone \fI<zone>\fR. If zone is omitted, the default zone will be used.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--change-interface\fR=\fI<interface>\fR
-Change the zone the interface \fI<interface>\fR is bound to to zone \fI<zone>\fR. If zone is omitted, default zone will be used. If the old and the new zone are the same, the call will be ignored without an error. If the interface has not been bound to a zone before, it will behave like \fI--add-interface\fR.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--query-interface\fR=\fI<interface>\fR
-Query whether the interface \fI<interface>\fR is bound to the zone \fI<zone>\fR. Returns 0 if true, 1 otherwise.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--remove-interface\fR=\fI<interface>\fR
-Remove the binding of interface \fI<interface>\fR from zone \fI<zone>\fR. If zone is omitted, the default zone will be used.
-
-
-.SS Options to Handle Bindings of Sources
-Options in this and the following section affect only one particular zone.
-If used with \fB--zone\fR=\fI<zone>\fR, they affect zone \fI<zone>\fR.
-If \fB--zone\fR=\fI<zone>\fR is omitted, they affect default zone (see \fB--get-default-zone\fR).
-For a list of predefined zones use \fI--get-zones\fR.
-A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6. The network family (IPv4/IPv6) will be automatically discovered. For IPv4, the mask can be a network mask or a plain number. For IPv6 the mask is a plain number.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--list-sources\fR
-List source addresses that are bound to the zone \fI<zone>\fR as a space separated list. If zone is omitted, the default zone will be used.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--add-source\fR=\fI<source>\fR
-Bind source\fI<source>\fR to zone \fI<zone>\fR. If zone is omitted, the default zone will be used.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--change-source\fR=\fI<source>\fR
-Change the zone the source \fI<source>\fR is bound to to zone \fI<zone>\fR. If zone is omitted, the default zone will be used. If the old and the new zone are the same, the call will be ignored without an error. If the source has not been bound to a zone before, it will behave like \fI--add-source\fR.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--query-source\fR=\fI<source>\fR
-Query whether the source \fI<source>\fR is bound to the zone \fI<zone>\fR. Returns 0 if true, 1 otherwise.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--remove-source\fR=\fI<source>\fR
-Remove the binding for source \fI<source>\fR from zone \fI<zone>\fR. If zone is omitted, the default zone will be used.
-
-.SS Options to Adapt and Query Zones
-For possible \fIACTION\fRs, please have a look at the \fBAction Options for Use with Options to Adapt and Query Zones\fR section further down. For rich language rules, please have a look at the section \fBRich Language\fR.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--add-rich-rule\fR='\fI<rule>\fR' [\fB--timeout\fR=\fI<seconds>\fR]
-Add rich language rule '\fI<rule\fR' for zone \fI<zone>\fR. This option can be specified multiple times. If zone is omitted, the default zone will be used. To get the default zone use \fB--get-default-zone\fR. If a timeout is supplied, the \fI<rule>\fR(s) will be active for the amount of seconds and will be removed automatically afterwards.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--remove-rich-rule\fR='\fI<rule>\fR'
-Remove rich language rule '\fI<rule\fR' for zone \fI<zone>\fR. This option can be specified multiple times. If zone is omitted, the default zone will be used. To get the default zone use \fB--get-default-zone\fR. If a timeout is supplied, the \fIACTION\fR(s) will be active for the amount of seconds and will be removed automatically afterwards.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--query-rich-rule\fR='\fI<rule>\fR'
-Return whether a rich language rule '\fI<rule>\fR' has been added for the zone \fI<zone>\fR. If zone is omitted, the default zone will be used. There is no output. Returns 0 if true, 1 otherwise.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--add-\fR\fIACTION\fR [\fB--timeout\fR=\fI<seconds>\fR]
-Add \fIACTION\fR for zone \fI<zone>\fR. This option can be specified multiple times. If zone is omitted, the default zone will be used. To get the default zone use \fB--get-default-zone\fR. If a timeout is supplied, the \fIACTION\fR(s) will be active for the amount of seconds and will be removed automatically afterwards.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--remove-\fR\fIACTION\fR
-Remove an \fIACTION\fR from the zone \fI<zone>\fR. This option can be specified multiple times. If zone is omitted, the default zone will be used. If the \fIACTION\fR was added with a timeout, it will be removed also.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--query-\fR\fIACTION\fR
-Return whether an \fIACTION\fR has been added for the zone \fI<zone>\fR. If zone is omitted, the default zone will be used. There is no output. Returns 0 if true, 1 otherwise.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--add-masquerade\fR [\fB--timeout\fR=\fI<seconds>\fR]
-Enable masquerade for zone \fI<zone>\fR. If zone is omitted, the default zone will be used. If a timeout is supplied, masquerading will be active for the amount of seconds. Masquerading is useful if the machine is a router and machines connected over an interface in another zone should be able to use the first connection.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--remove-masquerade\fR
-Disable masquerade for zone \fI<zone>\fR. If zone is omitted, the default zone will be used. If the masquerading was enabled with a timeout, it will be disabled also.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--query-masquerade\fR
-Return whether masquerading has been enabled for the zone \fI<zone>\fR. If zone is omitted, the default zone will be used. There is no output. Returns 0 if true, 1 otherwise.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--list-services\fR
-List services added for zone \fI<zone>\fR as a space separated list. If zone is omitted, the default zone will be used. For a list of all predefined services use \fI--get-services\fR.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--list-ports\fR
-List ports added for zone \fI<zone>\fR as a space separated list. A port is of the form \fI<port>\fR[-\fI<port>\fR]/\fI<protocol>\fR, it can be either a port and protocol pair or a port range with a protocol. If zone is omitted, the default zone will be used.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--list-icmp-blocks\fR
-List Internet Control Message Protocol (ICMP) type blocks added for zone \fI<zone>\fR as a space separated list. If zone is omitted, the default zone will be used. For a list of all predefined icmptypes use \fI--get-icmptypes\fR.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--list-forward-ports\fR
-List forward port added for zone \fI<zone>\fR as a space separated list. If zone is omitted, the default zone will be used.
-.TP
-[\fB--zone\fR=\fI<zone>\fR] \fB--list-all\fR
-List all actions added for or enabled in zone \fI<zone>\fR. If zone is omitted, the default zone will be used.
-
-.SS Rich Language
-
-With the rich language more complex firewall rules can be created in an easy to understand way. The language will use keywords with values and will be an abstract representation of ip*tables rules. Zones can be configured using this language, the current configuration will still be supported. 
-
-The rich language extends the current zone elements (service, port, icmp-block, masquerade and forward-port) with additional source and destination addresses, logging, actions and limits for logs and actions. 
-
-rule [family="<rule family>"]
-  [ source address="<address>" [invert="True"] ]
-  [ destination address="<address>" [invert="True"] ]
-  [ <element> ]
-  [ log [prefix="<prefix text>"] [level="<log level>"] ]
-  [ audit type="<audit type>" ]
-  <action>
-
-A rule is part of a zone. A zone can contain several rules. If some rules interact/contradict, the first rule that matches the packet "wins". If the rule family is provided, it can be either "ipv4" or "ipv6", which limits the rule to IPv4 or IPv6. If the rule family is not provided, the rule will be added for IPv4 and IPv6. If source or destination addresses are used in a rule, then the rule family need to be provided. This is also the case for port/packet forwarding.
-
-\fBSource\fR
-
-With the source address the origin of a connection attempt can be limited to the source address. A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6. The network family (IPv4/IPv6) will be automatically discovered. For IPv4, the mask can be a network mask or a plain number. For IPv6 the mask is a plain number. The use of host names is not supported. It is possible to invert the sense of an address by adding \fBinvert\fR=\fI"true"\fR or \fBinvert\fR=\fI"yes"\fR. All but the used address with match.
-
-\fBDestination\fR
-
-With the destination address the target can be limited to the destination address. The destination address is using the same syntax as the source address.
-
-The use of source and destination addresses is optional and the use of a destination addresses is not possible with all elements. This depends on the use of destination addresses for example in service entries.
-
-The element can be exactly one of the element types \fIservice\fR, \fIport\fR, \fIprotocol\fR, \fImasquerade\fR, \fIicmp-block\fR and \fIforward-port\fR. 
-
-\fBService\fR
-
-service name="<service name>"
-
-The service <service name> will be added to the rule. The service name is one of the firewalld provided services. To get a list of the supported services, use firewall-cmd \fI--get-services\fR.
-
-If a service provides a destination address, it will conflict with a destination address in the rule and will result in an error. The services using destination addresses internally are mostly services using multicast.
-
-\fBPort\fR
-
-port port="<port value>" protocol="tcp|udp"
-
-The port <value> can either be a single port number or a port range <id>-<id>. The protocol can either be \fI"tcp"\fR or \fI"udp"\fR.
-
-\fBProtocol\fR
-
-protocol value="<protocol value>"
-
-The protocol value can be either a protocol id number or a protocol name. For allowed protocol entries, please have a look at \fI/etc/protocols\fR.
-
-\fBICMP-Block\fR
-
-icmp-block name="<icmptype name>"
-
-The icmptype is the one of the icmp types firewalld supports. To get a listing of supported icmp types: firewall-cmd --get-icmptypes
-
-It is not allowed to specify an action here. icmp-block uses the action reject internally.
-
-\fBMasquerade\fR
-
-masquerade
-
-Turn on masquerading in the rule. A source address can be provided to limit masquerading to this area, but not a destination address.
-
-It is not allowed to specify an action here.
-
-\fBForward-Port\fR
-
-forward-port port="<port value>" protocol="tcp|udp" to-port="<port value>" to-address="<address>"
-
-Forward port/packets from local port <value> with protocol "tcp" or "udp" to either another port locally or to another machine or to another port on another machine.
-
-The port <value> can either be a single port number or a port range <id>-<id>. The destination address is a simple ip address.
-
-It is not allowed to specify an action here. forward-port uses the action accept internally.
-
-\fBLog\fR
-
-Log new connection attempts to the rule with kernel logging for example in syslog. You can define a prefix text that will be added to the log message as a prefix. Log level can be one of "emerg", "alert", "crit", "err", "warn", "notice", "info" or "debug". The use of log is optional.
-
-It is possible to limit logging:
-
-log [prefix="<prefix text>"] [level="<log level>"] limit value="<rate/duration>"
-
-The rate is a natural positive number [1, ..], the duration of of "s", "m", "h", "d". "s" means seconds, "m" minutes, "h" hours and "d" days. The maximum limit value is "1/d" which means at maximum one log entry per day.
-
-\fBAudit\fR
-
-Audit provides an alternative way for logging using audit records sent to the service auditd. The audit type can be one of "ACCEPT", "REJECT" or "DROP". The use of audit is optional.
-
-Also audit can be limited using the limit tag.
-
-\fBActions\fR
-
-An action can be one of \fIaccept\fR, \fIreject\fR or \fIdrop\fR.
-
-The rule can either contain an element or also a source only. If the rule contains an element, then new connection matching the element will be handled with the action. If the rule does not contain an element, then everything from the source address will be handled with the action (requires firewalld version 0.3.1).
-
-accept | reject [type="<reject type>"] | drop
-
-With accept all new connection attempts will be granted. With reject they will not be accepted and there source will get a reject message. The reject type can be set to use an other value. With drop all packets will be dropped immediately, there is no information sent to the source.
-
-\fBInformation about logging and actions\fR
-
-Logging can be done with the LOG and also with audit. A new chain is added to all zones: <zone>_log. This will be jumped into before the deny chain to be able to have a proper ordering.
-
-The rules or parts of them are placed in separate chains according to the action of the rule:
-
- <zone>_log
- <zone>_deny
- <zone>_allow
-
-Then all logging rules will be placed in the <zone>_log chain, which will be walked first. All reject and drop rules will be placed in the <zone>_deny chain, which will be walked after the log chain. All accept rules will be placed in the <zone>_allow chain, which will be walked after the deny chain. If a rule contains log and also deny or allow actions, the parts are placed in the matching chains.
-
-\fBExample 1:\fR Enable new IPv4 and IPv6 connections for protocol \fI'ah'\fR
-
-rule protocol value="ah" accept
-
-\fBExample 2:\fR Allow new IPv4 and IPv6 connections for service ftp and log 1 per minute using audit
-
-rule service name="ftp" audit type="ACCEPT" limit value="1/m" audit accept
-
-\fBExample 3:\fR Allow new IPv4 connections from address 192.168.0.0/24 for service tftp and log 1 per minutes using syslog
-
-rule family="ipv4" source address="192.168.0.0/24" service name="tftp" log prefix="tftp" level="info" limit value="1/m" accept
-
-\fBExample 4:\fR New IPv6 connections from 1:2:3:4:6:: to service radius are all rejected and logged at a rate of 3 per minute. New IPv6 connections from other sources are accepted.
-
-rule family="ipv6" source address="1:2:3:4:6::" service name="radius" log prefix="dns" level="info" limit value="3/m" reject
-rule family="ipv6" service name="radius" accept
-
-\fBExample 5:\fR Forward IPv6 port/packets receiving from 1:2:3:4:6:: on port 4011 with protocol tcp to 1::2:3:4:7 on port 4012
-
-rule family="ipv6" source address="1:2:3:4:6::" forward-port to-addr="1::2:3:4:7" to-port="4012" protocol="tcp" port="4011"
-
-\fBExample 6:\fR White-list source address to allow all connections from this source
-
-rule family="ipv4" source address="192.168.2.2" accept
-
-\fBExample 7:\fR Black-list source address to reject all connections from this source
-
-rule family="ipv4" source address="192.168.2.3" reject
-
-\fBExample 8:\fR Black-list source address to drop all connections from this source
-
-rule family="ipv4" source address="192.168.2.4" drop
-
-
-.SS Action Options for Use with Options to Adapt and Query Zones
-These \fIACTION\fRs are used in \fB--add-\fR\fIACTION\fR, \fB--remove-\fR\fIACTION\fR and \fB--query-\fR\fIACTION\fR as described in previous section.
-.TP
-\fBservice\fR=\fI<service>\fR
-Use one of the predefined services. For a list of all predefined services use \fI--get-services\fR.
-.TP
-\fBport\fR=\fI<port>\fR[-\fI<port>\fR]/\fI<protocol>\fR
-Use a port \fI<port>\fR or port range \fI<port>-<port>\fR altogether with a protocol. A port is a port number \fI[1..65535]\fR. The protocol can be either \fItcp\fR or \fIudp\fR.
-.TP
-\fBicmp-block\fR=\fI<icmptype>\fR
-Use one of the predefined ICMP types. For a list of all predefined ICMP types use \fI--get-icmptypes\fR.
-.TP
-\fBforward-port\fR=port=\fI<port>\fR[-\fI<port>\fR]:proto=\fI<protocol>\fR:toport=\fI<port>\fR[-\fI<port>\fR]
-Use port or packet forwarding. The source and the destination ports are a port or port range altogether with a protocol. The protocol can be either \fItcp\fR or \fIudp\fR.
-Forward from the local port \fIport\fR to the local port \fItoport\fR.
-.TP
-\fBforward-port\fR=port=\fI<port>\fR[-\fI<port>\fR]:proto=\fI<protocol>\fR:toaddr=\fI<address>\fR
-Forward from the local port \fIport\fR to the same port on host \fItoaddr\fR.
-.TP
-\fBforward-port\fR=port=\fI<port>\fR[-\fI<port>\fR]:proto=\fI<protocol>\fR:toport=\fI<port>\fR[-\fI<port>\fR]:toaddr=\fI<address>\fR
-Forward from the local port \fIport\fR to port \fItoport\fR on host \fItoaddr\fR.
-
-.SS Permanent Options
-The permanent options can be used to set options permanently. These changes are not effective immediately, only after service restart/reload or system reboot. The following options are possible to be used:
-
-.TP
-\fB--permanent\fR { \fB--get-zones\fR | \fB--get-services\fR | \fB--get-icmptypes\fR }
-.TP
-\fB--permanent\fR [\fB--zone\fR=\fI<zone>\fR] { \fB--list-services\fR | \fB--list-ports\fR | \fB--list-icmp-blocks\fR | \fB--list-forward-ports\fR }
-.TP
-\fB--permanent\fR [\fB--zone\fR=\fI<zone>\fR] { \fB--add-\fR\fIACTION\fR | \fB--remove-\fR\fIACTION\fR | \fB--query-\fR\fIACTION\fR }
-.TP
-\fB--permanent\fR [\fB--zone\fR=\fI<zone>\fR] { \fB--add-masquerade\fR | \fB--remove-masquerade\fR | \fB--query-masquerade\fR }
-
-For a detailed description, please have a look at the non-permanent options.
-
-.SS Direct Options
-The direct options give a more direct access to the firewall. With \fIipv4\fR it will be for IPv4 (\fIiptables\fR(8)), with \fIipv6\fR for IPv6 (\fIip6tables\fR(8)) and with \fIeb\fR for ethernet bridges (\fIebtables\fR(8)).
-
-.TP
-\fB--direct\fR \fB--passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<args>\fR
-Pass a command through to the firewall. \fI<args>\fR can be all iptables, ip6tables and ebtables command line arguments.
-.TP
-\fB--direct\fR \fB--add-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<table>\fR \fI<chain>\fR
-Add a new chain with name \fI<chain>\fR to table \fI<table>\fR.
-.TP
-\fB--direct\fR \fB--remove-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<table>\fR \fI<chain>\fR
-Remove a chain with name \fI<chain>\fR from table \fI<table>\fR.
-.TP
-\fB--direct\fR \fB--query-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<table>\fR \fI<chain>\fR
-Return whether a chain with name \fI<chain>\fR exists in table \fI<table>\fR. Returns 0 if true, 1 otherwise.
-.TP
-\fB--direct\fR \fB--get-chains\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<table>\fR
-Get all chains added to table \fI<table>\fR as a space separated list.
-.TP
-\fB--direct\fR \fB--add-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<table>\fR \fI<chain>\fR \fI<priority>\fR \fI<args>\fR
-Add a rule with the arguments \fI<args>\fR to chain \fI<chain>\fR in table \fI<table>\fR with priority \fI<priority>\fR.
-The \fI<priority>\fR is used to order rules. Priority 0 means add rule on top of the chain, with a higher priority the rule will be added further down. Rules with the same priority are on the same level and the order of these rules is not fixed and may change. If you want to make sure that a rule will be added after another one, use a low priority for the first and a higher for the following.
-.TP
-\fB--direct\fR \fB--remove-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<table>\fR \fI<chain>\fR \fI<args>\fR
-Remove a rule with the arguments \fI<args>\fR from chain \fI<chain>\fR in table \fI<table>\fR.
-.TP
-\fB--direct\fR \fB--query-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<table>\fR \fI<chain>\fR \fI<args>\fR
-Return whether a rule with the arguments \fI<args>\fR exists in chain \fI<chain>\fR in table \fI<table>\fR. Returns 0 if true, 1 otherwise.
-.TP
-\fB--direct\fR \fB--get-rules\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fI<table>\fR \fI<chain>\fR
-Get all rules added to chain \fI<chain>\fR in table \fI<table>\fR as a newline separated list of arguments.
-
-.SH EXIT CODES
-
-On success 0 is returned. In case of error one of the following error codes:
-
-.TS
-allbox tab(=) nospaces;
-l nw(1i).
-\fBString\fR = \fBCode\fR
-ALREADY_ENABLED     =   11
-NOT_ENABLED         =   12
-COMMAND_FAILED      =   13
-NO_IPV6_NAT         =   14
-PANIC_MODE          =   15
-ZONE_ALREADY_SET    =   16
-UNKNOWN_INTERFACE   =   17
-ZONE_CONFLICT       =   18
-IMMUTABLE           =   19
-BUILTIN_CHAIN       =   20
-EBTABLES_NO_REJECT  =   21
-NOT_OVERLOADABLE    =   22
-NO_DEFAULTS         =   23
-BUILTIN_ZONE        =   24
-BUILTIN_SERVICE     =   25
-BUILTIN_ICMPTYPE    =   26
-NAME_CONFLICT       =   27
-NAME_MISMATCH       =   28
-PARSE_ERROR         =   29
-ACCESS_DENIED       =   30
-UNKNOWN_SOURCE      =   31
-INVALID_ACTION      =  100
-INVALID_SERVICE     =  101
-INVALID_PORT        =  102
-INVALID_PROTOCOL    =  103
-INVALID_INTERFACE   =  104
-INVALID_ADDR        =  105
-INVALID_FORWARD     =  106
-INVALID_ICMPTYPE    =  107
-INVALID_TABLE       =  108
-INVALID_CHAIN       =  109
-INVALID_TARGET      =  110
-INVALID_IPV         =  111
-INVALID_ZONE        =  112
-INVALID_PROPERTY    =  113
-INVALID_VALUE       =  114
-INVALID_OBJECT      =  115
-INVALID_NAME        =  116
-INVALID_FILENAME    =  117
-INVALID_DIRECTORY   =  118
-INVALID_TYPE        =  119
-INVALID_SETTING     =  120
-INVALID_DESTINATION =  121
-INVALID_RULE        =  122
-INVALID_LIMIT       =  123
-INVALID_FAMILY      =  124
-INVALID_LOG_LEVEL   =  125
-INVALID_AUDIT_TYPE  =  126
-INVALID_MARK        =  127
-MISSING_TABLE       =  200
-MISSING_CHAIN       =  201
-MISSING_PORT        =  202
-MISSING_PROTOCOL    =  203
-MISSING_ADDR        =  204
-MISSING_NAME        =  205
-MISSING_SETTING     =  206
-MISSING_FAMILY      =  207
-NOT_RUNNING         =  252
-NOT_AUTHORIZED      =  253
-UNKNOWN_ERROR       =  254
-
-.TE
-
-.SH SEE ALSO
-\fIfirewalld\fR(1), 
-\fIfirewalld.conf\fR(5), 
-\fIfirewalld.icmptype\fR(5), 
-\fIfirewalld.service\fR(5), 
-\fIfirewalld.zone\fR(5)
-
-.SH AUTHOR
-\fBThomas Woerner\fR <twoerner@redhat.com>
-.br
-\fBJiri Popelka\fR <jpopelka@redhat.com>
-
-.SH NOTES
-Firewalld home page at fedorahosted.org
-.RS
-\fBhttp://fedorahosted.org/firewalld/\fR
+.SS "General Options"
+.PP
+\fB\-h\fR, \fB\-\-help\fR
+.RS 4
+Prints a short help text and exists\&.
 .RE
-More documentation with examples
-.RS
-\fBhttp://fedoraproject.org/wiki/FirewallD/\fR
+.PP
+\fB\-V\fR, \fB\-\-version\fR
+.RS 4
+Print the version string of firewalld\&. This option is not combinable with other options\&.
+.RE
+.PP
+\fB\-q\fR, \fB\-\-quiet\fR
+.RS 4
+Do not print status messages\&.
+.RE
+.SS "Status Options"
+.PP
+\fB\-\-state\fR
+.RS 4
+Check whether the firewalld daemon is active (i\&.e\&. running)\&. Returns an exit code 0 if it is active,
+\fINOT_RUNNING\fR
+otherwise (see
+the section called \(lqEXIT CODES\(rq)\&. This will also print the state to
+\fISTDOUT\fR\&.
+.RE
+.PP
+\fB\-\-reload\fR
+.RS 4
+Reload firewall rules and keep state information\&.
+.RE
+.PP
+\fB\-\-complete\-reload\fR
+.RS 4
+Reload firewall completely, even netfilter kernel modules\&. This will most likely terminate active connections, because state information is lost\&. This option should only be used in case of severe firewall problems\&. For example if there are state information problems that no connection can be established with correct firewall rules\&.
+.RE
+.SS "Permanent Options"
+.PP
+\fB\-\-permanent\fR
+.RS 4
+The permanent option
+\fB\-\-permanent\fR
+can be used to set options permanently\&. These changes are not effective immediately, only after service restart/reload or system reboot\&. Without the
+\fB\-\-permanent\fR
+option, a change will only be part of the runtime configuration\&. The
+\fB\-\-permanent\fR
+option can not be used with all options\&.
+.sp
+If you want to make a change in runtime and permanent configuration, use the same call with and without the\fB\-\-permanent\fR
+option\&.
+.sp
+The
+\fB\-\-permanent\fR
+option can be optionally added to all options further down where it is supported\&.
+.RE
+.SS "Zone Options"
+.PP
+\fB\-\-get\-default\-zone\fR
+.RS 4
+Print default zone for connections and interfaces\&.
+.RE
+.PP
+\fB\-\-set\-default\-zone\fR=\fIzone\fR
+.RS 4
+Set default zone for connections and interfaces where no zone has been selected\&. Setting the default zone changes the zone for the connections or interfaces, that are using the default zone\&.
+.sp
+This is a runtime and permanent change\&.
+.RE
+.PP
+\fB\-\-get\-active\-zones\fR
+.RS 4
+Print currently active zones altogether with interfaces and sources used in these zones\&. Active zones are zones, that have a binding to an interface or source\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIzone1\fR
+  interfaces: \fIinterface1\fR \fIinterface2\fR \&.\&.
+  sources: \fIsource1\fR \&.\&.
+\fIzone2\fR
+  interfaces: \fIinterface3\fR \&.\&.
+\fIzone3\fR
+  sources: \fIsource2\fR \&.\&.
+	      
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+If there are no interfaces or sources bound to the zone, the corresponding line will be omitted\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-get\-zones\fR
+.RS 4
+Print predefined zones as a space separated list\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-get\-services\fR
+.RS 4
+Print predefined services as a space separated list\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-get\-icmptypes\fR
+.RS 4
+Print predefined icmptypes as a space separated list\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-get\-zone\-of\-interface\fR=\fIinterface\fR
+.RS 4
+Print the name of the zone the
+\fIinterface\fR
+is bound to or
+\fIno zone\fR\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-get\-zone\-of\-source\fR=\fIsource\fR[/\fImask\fR]
+.RS 4
+Print the name of the zone the
+\fIsource\fR[/\fImask\fR]
+is bound to or
+\fIno zone\fR\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-list\-all\-zones\fR
+.RS 4
+List everything added for or enabled in all zones\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIzone1\fR
+  interfaces: \fIinterface1\fR \&.\&.
+  sources: \fIsource1\fR \&.\&.
+  services: \fIservice1\fR \&.\&.
+  ports: \fIport1\fR \&.\&.
+  forward\-ports:
+        \fIforward\-port1\fR
+        \&.\&.
+  icmp\-blocks: \fIicmp\-type1\fR \&.\&.
+  rich rules:
+        \fIrich\-rule1\fR
+        \&.\&.
+\&.\&.
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+.RE
+.SS "Options to Adapt and Query Zones"
+.PP
+Options in this section affect only one particular zone\&. If used with
+\fB\-\-zone\fR=\fIzone\fR
+option, they affect the zone
+\fIzone\fR\&. If the option is omitted, they affect default zone (see
+\fB\-\-get\-default\-zone\fR)\&.
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-all\fR
+.RS 4
+List everything added for or enabled in
+\fIzone\fR\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-services\fR
+.RS 4
+List services added for
+\fIzone\fR
+as a space separated list\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-service\fR=\fIservice\fR [\fB\-\-timeout\fR=\fIseconds\fR]
+.RS 4
+Add a service for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the amount of seconds and will be removed automatically afterwards\&.
+.sp
+The service is one of the firewalld provided services\&. To get a list of the supported services, use
+\fBfirewall\-cmd \-\-get\-services\fR\&.
+.sp
+The
+\fB\-\-timeout\fR
+option is not combinable with the
+\fB\-\-permanent\fR
+option\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-service\fR=\fIservice\fR
+.RS 4
+Remove a service from
+\fIzone\fR\&. This option can be specified multiple times\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-service\fR=\fIservice\fR
+.RS 4
+Return whether
+\fIservice\fR
+has been added for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-ports\fR
+.RS 4
+List ports added for
+\fIzone\fR
+as a space separated list\&. A port is of the form
+\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR, it can be either a port and protocol pair or a port range with a protocol\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR [\fB\-\-timeout\fR=\fIseconds\fR]
+.RS 4
+Add the port for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the amount of seconds and will be removed automatically afterwards\&.
+.sp
+The port can either be a single port number or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
+.sp
+The
+\fB\-\-timeout\fR
+option is not combinable with the
+\fB\-\-permanent\fR
+option\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Remove the port from
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Return whether the port has been added for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-icmp\-blocks\fR
+.RS 4
+List Internet Control Message Protocol (ICMP) type blocks added for
+\fIzone\fR
+as a space separated list\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-icmp\-block\fR=\fIicmptype\fR [\fB\-\-timeout\fR=\fIseconds\fR]
+.RS 4
+Add an ICMP block for
+\fIicmptype\fR
+for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the amount of seconds and will be removed automatically afterwards\&.
+.sp
+The
+\fIicmptype\fR
+is the one of the icmp types firewalld supports\&. To get a listing of supported icmp types:
+\fBfirewall\-cmd \-\-get\-icmptypes\fR
+.sp
+The
+\fB\-\-timeout\fR
+option is not combinable with the
+\fB\-\-permanent\fR
+option\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-icmp\-block\fR=\fIicmptype\fR
+.RS 4
+Remove the ICMP block for
+\fIicmptype\fR
+from
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-icmp\-block\fR=\fIicmptype\fR
+.RS 4
+Return whether an ICMP block for
+\fIicmptype\fR
+has been added for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-forward\-ports\fR
+.RS 4
+List
+\fIIPv4\fR
+forward ports added for
+\fIzone\fR
+as a space separated list\&. If zone is omitted, default zone will be used\&.
+.sp
+For
+\fIIPv6\fR
+forward ports, please use the rich language\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]] [\fB\-\-timeout\fR=\fIseconds\fR]
+.RS 4
+Add the
+\fIIPv4\fR
+forward port for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the amount of seconds and will be removed automatically afterwards\&.
+.sp
+The port can either be a single port number
+\fIportid\fR
+or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&. The destination address is a simple IP address\&.
+.sp
+The
+\fB\-\-timeout\fR
+option is not combinable with the
+\fB\-\-permanent\fR
+option\&.
+.sp
+For
+\fIIPv6\fR
+forward ports, please use the rich language\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]]
+.RS 4
+Remove the
+\fIIPv4\fR
+forward port from
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+.sp
+For
+\fIIPv6\fR
+forward ports, please use the rich language\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]]
+.RS 4
+Return whether the
+\fIIPv4\fR
+forward port has been added for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+.sp
+For
+\fIIPv6\fR
+forward ports, please use the rich language\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-masquerade\fR [\fB\-\-timeout\fR=\fIseconds\fR]
+.RS 4
+Enable
+\fIIPv4\fR
+masquerade for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. If a timeout is supplied, masquerading will be active for the amount of seconds\&. Masquerading is useful if the machine is a router and machines connected over an interface in another zone should be able to use the first connection\&.
+.sp
+The
+\fB\-\-timeout\fR
+option is not combinable with the
+\fB\-\-permanent\fR
+option\&.
+.sp
+For
+\fIIPv6\fR
+masquerading, please use the rich language\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-masquerade\fR
+.RS 4
+Disable
+\fIIPv4\fR
+masquerade for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. If the masquerading was enabled with a timeout, it will be disabled also\&.
+.sp
+For
+\fIIPv6\fR
+masquerading, please use the rich language\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-masquerade\fR
+.RS 4
+Return whether
+\fIIPv4\fR
+masquerading has been enabled for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+.sp
+For
+\fIIPv6\fR
+masquerading, please use the rich language\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-rich\-rules\fR
+.RS 4
+List rich language rules added for
+\fIzone\fR
+as a newline separated list\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq [\fB\-\-timeout\fR=\fIseconds\fR]
+.RS 4
+Add rich language rule \*(Aq\fIrule\fR\*(Aq for
+\fIzone\fR\&. This option can be specified multiple times\&. If zone is omitted, default zone will be used\&. If a timeout is supplied, the
+\fIrule\fR
+will be active for the amount of seconds and will be removed automatically afterwards\&.
+.sp
+For the rich language rule syntax, please have a look at
+\fBfirewalld.richlanguage\fR(5)\&.
+.sp
+The
+\fB\-\-timeout\fR
+option is not combinable with the
+\fB\-\-permanent\fR
+option\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq
+.RS 4
+Remove rich language rule \*(Aq\fIrule\fR\*(Aq from
+\fIzone\fR\&. This option can be specified multiple times\&. If zone is omitted, default zone will be used\&.
+.sp
+For the rich language rule syntax, please have a look at
+\fBfirewalld.richlanguage\fR(5)\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq
+.RS 4
+Return whether a rich language rule \*(Aq\fIrule\fR\*(Aq has been added for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+.sp
+For the rich language rule syntax, please have a look at
+\fBfirewalld.richlanguage\fR(5)\&.
+.RE
+.SS "Options to Handle Bindings of Interfaces"
+.PP
+Binding an interface to a zone means that this zone settings are used to restrict traffic via the interface\&.
+.PP
+Options in this section affect only one particular zone\&. If used with
+\fB\-\-zone\fR=\fIzone\fR
+option, they affect the zone
+\fIzone\fR\&. If the option is omitted, they affect default zone (see
+\fB\-\-get\-default\-zone\fR)\&.
+.PP
+For a list of predefined zones use
+\fBfirewall\-cmd \-\-get\-zones\fR\&.
+.PP
+An interface name is a string up to 16 characters long, that may not contain
+\fB\*(Aq \*(Aq\fR,
+\fB\*(Aq/\*(Aq\fR,
+\fB\*(Aq!\*(Aq\fR
+and
+\fB\*(Aq*\*(Aq\fR\&.
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-interfaces\fR
+.RS 4
+List interfaces that are bound to zone
+\fIzone\fR
+as a space separated list\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-interface\fR=\fIinterface\fR
+.RS 4
+Bind interface
+\fIinterface\fR
+to zone
+\fIzone\fR\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-change\-interface\fR=\fIinterface\fR
+.RS 4
+Change zone the interface
+\fIinterface\fR
+is bound to to zone
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. If old and new zone are the same, the call will be ignored without an error\&. If the interface has not been bound to a zone before, it will behave like
+\fB\-\-add\-interface\fR\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-interface\fR=\fIinterface\fR
+.RS 4
+Query whether interface
+\fIinterface\fR
+is bound to zone
+\fIzone\fR\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-interface\fR=\fIinterface\fR
+.RS 4
+Remove binding of interface
+\fIinterface\fR
+from zone
+\fIzone\fR\&. If zone is omitted, default zone will be used\&.
+.RE
+.SS "Options to Handle Bindings of Sources"
+.PP
+Binding a source to a zone means that this zone settings will be used to restrict traffic from this source\&.
+.PP
+A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
+.PP
+Options in this section affect only one particular zone\&. If used with
+\fB\-\-zone\fR=\fIzone\fR
+option, they affect the zone
+\fIzone\fR\&. If the option is omitted, they affect default zone (see
+\fB\-\-get\-default\-zone\fR)\&.
+.PP
+For a list of predefined zones use
+\fBfirewall\-cmd \fR\fB[\fB\-\-permanent\fR]\fR\fB \-\-get\-zones\fR\&.
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-sources\fR
+.RS 4
+List sources that are bound to zone
+\fIzone\fR
+as a space separated list\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-source\fR=\fIsource\fR[/\fImask\fR]
+.RS 4
+Bind source
+\fIsource\fR[/\fImask\fR]
+to zone
+\fIzone\fR\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-change\-source\fR=\fIsource\fR[/\fImask\fR]
+.RS 4
+Change zone the source
+\fIsource\fR[/\fImask\fR]
+is bound to to zone
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. If old and new zone are the same, the call will be ignored without an error\&. If the source has not been bound to a zone before, it will behave like
+\fB\-\-add\-source\fR\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\fR=\fIsource\fR[/\fImask\fR]
+.RS 4
+Query whether the source
+\fIsource\fR[/\fImask\fR]
+is bound to the zone
+\fIzone\fR\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-source\fR=\fIsource\fR[/\fImask\fR]
+.RS 4
+Remove binding of source
+\fIsource\fR[/\fImask\fR]
+from zone
+\fIzone\fR\&. If zone is omitted, default zone will be used\&.
+.RE
+.SS "Direct Options"
+.PP
+The direct options give a more direct access to the firewall\&. These options require user to know basic iptables concepts, i\&.e\&.
+\fItable\fR
+(filter/mangle/nat/\&.\&.\&.),
+\fIchain\fR
+(INPUT/OUTPUT/FORWARD/\&.\&.\&.),
+\fIcommands\fR
+(\-A/\-D/\-I/\&.\&.\&.),
+\fIparameters\fR
+(\-p/\-s/\-d/\-j/\&.\&.\&.) and
+\fItargets\fR
+(ACCEPT/DROP/REJECT/\&.\&.\&.)\&.
+.PP
+Direct options should be used only as a last resort when it\*(Aqs not possible to use for example
+\fB\-\-add\-service\fR=\fIservice\fR
+or
+\fB\-\-add\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq\&.
+.PP
+The first argument of each option has to be
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&. With
+\fIipv4\fR
+it will be for IPv4 (\fBiptables\fR(8)), with
+\fIipv6\fR
+for IPv6 (\fBip6tables\fR(8)) and with
+\fIeb\fR
+for ethernet bridges (\fBebtables\fR(8))\&.
+.PP
+\fB\-\-direct\fR \fB\-\-get\-chains\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR
+.RS 4
+Get all chains added to table
+\fItable\fR
+as a space separated list\&.
+.sp
+This option concerns only chains previously added with
+\fB\-\-direct \-\-add\-chain\fR\&.
+.RE
+.PP
+\fB\-\-direct\fR \fB\-\-add\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+.RS 4
+Add a new chain with name
+\fIchain\fR
+to table
+\fItable\fR\&.
+.sp
+There already exist basic chains to use with direct options, for example
+\fIINPUT_direct\fR
+chain (see
+\fIiptables\-save | grep direct\fR
+output for all of them)\&. These chains are jumped into before chains for zones, i\&.e\&. every rule put into
+\fIINPUT_direct\fR
+will be checked before rules in zones\&.
+.RE
+.PP
+\fB\-\-direct\fR \fB\-\-remove\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+.RS 4
+Remove the chain with name
+\fIchain\fR
+from table
+\fItable\fR\&.
+.RE
+.PP
+\fB\-\-direct\fR \fB\-\-query\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+.RS 4
+Return whether a chain with name
+\fIchain\fR
+exists in table
+\fItable\fR\&. Returns 0 if true, 1 otherwise\&.
+.sp
+This option concerns only chains previously added with
+\fB\-\-direct \-\-add\-chain\fR\&.
+.RE
+.PP
+\fB\-\-direct\fR \fB\-\-get\-rules\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+.RS 4
+Get all rules added to chain
+\fIchain\fR
+in table
+\fItable\fR
+as a newline separated list of the priority and arguments\&.
+.RE
+.PP
+\fB\-\-direct\fR \fB\-\-add\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
+.RS 4
+Add a rule with the arguments
+\fIargs\fR
+to chain
+\fIchain\fR
+in table
+\fItable\fR
+with priority
+\fIpriority\fR\&.
+.sp
+The
+\fIpriority\fR
+is used to order rules\&. Priority 0 means add rule on top of the chain, with a higher priority the rule will be added further down\&. Rules with the same priority are on the same level and the order of these rules is not fixed and may change\&. If you want to make sure that a rule will be added after another one, use a low priority for the first and a higher for the following\&.
+.RE
+.PP
+\fB\-\-direct\fR \fB\-\-remove\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
+.RS 4
+Remove a rule with
+\fIpriority\fR
+and the arguments
+\fIargs\fR
+from chain
+\fIchain\fR
+in table
+\fItable\fR\&.
+.RE
+.PP
+\fB\-\-direct\fR \fB\-\-query\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
+.RS 4
+Return whether a rule with
+\fIpriority\fR
+and the arguments
+\fIargs\fR
+exists in chain
+\fIchain\fR
+in table
+\fItable\fR\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+\fB\-\-direct\fR \fB\-\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
+.RS 4
+Pass a command through to the firewall\&.
+\fIargs\fR
+can be all
+\fBiptables\fR,
+\fBip6tables\fR
+and
+\fBebtables\fR
+command line arguments\&.
+.RE
+.SS "Lockdown Options"
+.PP
+Local applications or services are able to change the firewall configuration if they are running as root (example: libvirt) or are authenticated using PolicyKit\&. With this feature administrators can lock the firewall configuration so that only applications on lockdown whitelist are able to request firewall changes\&.
+.PP
+The lockdown access check limits D\-Bus methods that are changing firewall rules\&. Query, list and get methods are not limited\&.
+.PP
+The lockdown feature is a very light version of user and application policies for firewalld and is turned off by default\&.
+.PP
+\fB\-\-lockdown\-on\fR
+.RS 4
+Enable lockdown\&.
+.sp
+This is a runtime and permanent change\&.
+.RE
+.PP
+\fB\-\-lockdown\-off\fR
+.RS 4
+Disable lockdown\&.
+.sp
+This is a runtime and permanent change\&.
+.RE
+.PP
+\fB\-\-query\-lockdown\fR
+.RS 4
+Query whether lockdown is enabled\&. Returns 0 if lockdown is enabled, 1 otherwise\&.
+.RE
+.SS "Lockdown Whitelist Options"
+.PP
+The lockdown whitelist can contain
+\fIcommands\fR,
+\fIcontexts\fR,
+\fIusers\fR
+and
+\fIuser ids\fR\&.
+.PP
+If a command entry on the whitelist ends with an asterisk \*(Aq*\*(Aq, then all command lines starting with the command will match\&. If the \*(Aq*\*(Aq is not there the absolute command inclusive arguments must match\&.
+.PP
+Commands for user root and others is not always the same\&. Example: As root
+\fB/bin/firewall\-cmd\fR
+is used, as a normal user
+\fB/usr/bin/firewall\-cmd\fR
+is be used on Fedora\&.
+.PP
+The context is the security (SELinux) context of a running application or service\&. To get the context of a running application use
+\fBps \-e \-\-context\fR\&.
+.PP
+\fBWarning:\fR
+If the context is unconfined, then this will open access for more than the desired application\&.
+.PP
+The lockdown whitelist entries are checked in the following order:
+.RS 4
+1\&. \fIcontext\fR
+.RE
+.RS 4
+2\&. \fIuid\fR
+.RE
+.RS 4
+3\&. \fIuser\fR
+.RE
+.RS 4
+4\&. \fIcommand\fR
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-list\-lockdown\-whitelist\-commands\fR
+.RS 4
+List all command lines that are on the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-add\-lockdown\-whitelist\-command\fR=\fIcommand\fR
+.RS 4
+Add the
+\fIcommand\fR
+to the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-remove\-lockdown\-whitelist\-command\fR=\fIcommand\fR
+.RS 4
+Remove the
+\fIcommand\fR
+from the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-query\-lockdown\-whitelist\-command\fR=\fIcommand\fR
+.RS 4
+Query whether the
+\fIcommand\fR
+is on the whitelist\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-list\-lockdown\-whitelist\-contexts\fR
+.RS 4
+List all contexts that are on the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-add\-lockdown\-whitelist\-context\fR=\fIcontext\fR
+.RS 4
+Add the context
+\fIcontext\fR
+to the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-remove\-lockdown\-whitelist\-context\fR=\fIcontext\fR
+.RS 4
+Remove the
+\fIcontext\fR
+from the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-query\-lockdown\-whitelist\-context\fR=\fIcontext\fR
+.RS 4
+Query whether the
+\fIcontext\fR
+is on the whitelist\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-list\-lockdown\-whitelist\-uids\fR
+.RS 4
+List all user ids that are on the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-add\-lockdown\-whitelist\-uid\fR=\fIuid\fR
+.RS 4
+Add the user id
+\fIuid\fR
+to the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-remove\-lockdown\-whitelist\-uid\fR=\fIuid\fR
+.RS 4
+Remove the user id
+\fIuid\fR
+from the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-query\-lockdown\-whitelist\-uid\fR=\fIuid\fR
+.RS 4
+Query whether the user id
+\fIuid\fR
+is on the whitelist\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-list\-lockdown\-whitelist\-users\fR
+.RS 4
+List all user names that are on the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-add\-lockdown\-whitelist\-user\fR=\fIuser\fR
+.RS 4
+Add the user name
+\fIuser\fR
+to the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-remove\-lockdown\-whitelist\-user\fR=\fIuser\fR
+.RS 4
+Remove the user name
+\fIuser\fR
+from the whitelist\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-query\-lockdown\-whitelist\-user\fR=\fIuser\fR
+.RS 4
+Query whether the user name
+\fIuser\fR
+is on the whitelist\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.SS "Panic Options"
+.PP
+\fB\-\-panic\-on\fR
+.RS 4
+Enable panic mode\&. All incoming and outgoing packets are dropped, active connections will expire\&. Enable this only if there are serious problems with your network environment\&. For example if the machine is getting hacked in\&.
+.sp
+This is a runtime only change\&.
+.RE
+.PP
+\fB\-\-panic\-off\fR
+.RS 4
+Disable panic mode\&. After disabling panic mode established connections might work again, if panic mode was enabled for a short period of time\&.
+.sp
+This is a runtime only change\&.
+.RE
+.PP
+\fB\-\-query\-panic\fR
+.RS 4
+Returns 0 if panic mode is enabled, 1 otherwise\&.
+.RE
+.SH "EXIT CODES"
+.PP
+On success 0 is returned\&. In case of error one of the following error codes:
+.TS
+allbox tab(:);
+lB rB.
+T{
+String
+T}:T{
+Code
+T}
+.T&
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r
+l r.
+T{
+ALREADY_ENABLED
+T}:T{
+11
+T}
+T{
+NOT_ENABLED
+T}:T{
+12
+T}
+T{
+COMMAND_FAILED
+T}:T{
+13
+T}
+T{
+NO_IPV6_NAT
+T}:T{
+14
+T}
+T{
+PANIC_MODE
+T}:T{
+15
+T}
+T{
+ZONE_ALREADY_SET
+T}:T{
+16
+T}
+T{
+UNKNOWN_INTERFACE
+T}:T{
+17
+T}
+T{
+ZONE_CONFLICT
+T}:T{
+18
+T}
+T{
+BUILTIN_CHAIN
+T}:T{
+19
+T}
+T{
+EBTABLES_NO_REJECT
+T}:T{
+20
+T}
+T{
+NOT_OVERLOADABLE
+T}:T{
+21
+T}
+T{
+NO_DEFAULTS
+T}:T{
+22
+T}
+T{
+BUILTIN_ZONE
+T}:T{
+23
+T}
+T{
+BUILTIN_SERVICE
+T}:T{
+24
+T}
+T{
+BUILTIN_ICMPTYPE
+T}:T{
+25
+T}
+T{
+NAME_CONFLICT
+T}:T{
+26
+T}
+T{
+NAME_MISMATCH
+T}:T{
+27
+T}
+T{
+PARSE_ERROR
+T}:T{
+28
+T}
+T{
+ACCESS_DENIED
+T}:T{
+29
+T}
+T{
+UNKNOWN_SOURCE
+T}:T{
+30
+T}
+T{
+INVALID_ACTION
+T}:T{
+100
+T}
+T{
+INVALID_SERVICE
+T}:T{
+101
+T}
+T{
+INVALID_PORT
+T}:T{
+102
+T}
+T{
+INVALID_PROTOCOL
+T}:T{
+103
+T}
+T{
+INVALID_INTERFACE
+T}:T{
+104
+T}
+T{
+INVALID_ADDR
+T}:T{
+105
+T}
+T{
+INVALID_FORWARD
+T}:T{
+106
+T}
+T{
+INVALID_ICMPTYPE
+T}:T{
+107
+T}
+T{
+INVALID_TABLE
+T}:T{
+108
+T}
+T{
+INVALID_CHAIN
+T}:T{
+109
+T}
+T{
+INVALID_TARGET
+T}:T{
+110
+T}
+T{
+INVALID_IPV
+T}:T{
+111
+T}
+T{
+INVALID_ZONE
+T}:T{
+112
+T}
+T{
+INVALID_PROPERTY
+T}:T{
+113
+T}
+T{
+INVALID_VALUE
+T}:T{
+114
+T}
+T{
+INVALID_OBJECT
+T}:T{
+115
+T}
+T{
+INVALID_NAME
+T}:T{
+116
+T}
+T{
+INVALID_FILENAME
+T}:T{
+117
+T}
+T{
+INVALID_DIRECTORY
+T}:T{
+118
+T}
+T{
+INVALID_TYPE
+T}:T{
+119
+T}
+T{
+INVALID_SETTING
+T}:T{
+120
+T}
+T{
+INVALID_DESTINATION
+T}:T{
+121
+T}
+T{
+INVALID_RULE
+T}:T{
+122
+T}
+T{
+INVALID_LIMIT
+T}:T{
+123
+T}
+T{
+INVALID_FAMILY
+T}:T{
+124
+T}
+T{
+INVALID_LOG_LEVEL
+T}:T{
+125
+T}
+T{
+INVALID_AUDIT_TYPE
+T}:T{
+126
+T}
+T{
+INVALID_MARK
+T}:T{
+127
+T}
+T{
+MISSING_TABLE
+T}:T{
+200
+T}
+T{
+MISSING_CHAIN
+T}:T{
+201
+T}
+T{
+MISSING_PORT
+T}:T{
+202
+T}
+T{
+MISSING_PROTOCOL
+T}:T{
+203
+T}
+T{
+MISSING_ADDR
+T}:T{
+204
+T}
+T{
+MISSING_NAME
+T}:T{
+205
+T}
+T{
+MISSING_SETTING
+T}:T{
+206
+T}
+T{
+MISSING_FAMILY
+T}:T{
+207
+T}
+T{
+NOT_RUNNING
+T}:T{
+252
+T}
+T{
+NOT_AUTHORIZED
+T}:T{
+253
+T}
+T{
+UNKNOWN_ERROR
+T}:T{
+254
+T}
+.TE
+.sp 1
+.SH "SEE ALSO"
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+.SH "NOTES"
+.PP
+firewalld home page at fedorahosted\&.org:
+.RS 4
+\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+.RE
+.PP
+More documentation with examples:
+.RS 4
+\m[blue]\fB\%http://fedoraproject.org/wiki/FirewallD\fR\m[]
+.RE
+.SH "AUTHORS"
+.PP
+\fBThomas Woerner\fR <\&twoerner@redhat\&.com\&>
+.RS 4
+Developer
+.RE
+.PP
+\fBJiri Popelka\fR <\&jpopelka@redhat\&.com\&>
+.RS 4
+Developer
+.RE

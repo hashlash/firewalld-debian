@@ -79,19 +79,10 @@ class FirewallConfig:
     def get_firewalld_conf(self):
         return self._firewalld_conf
 
-    def enable_lockdown(self):
-        self._firewalld_conf.set("lockdown", "yes")
-        self._firewalld_conf.write()
-
-    def disable_lockdown(self):
-        self._firewalld_conf.set("lockdown", "no")
-        self._firewalld_conf.write()
-
     # policies
 
     def set_policies(self, policies):
         self._policies = policies
-        print self._policies
 
     def get_policies(self):
         return self._policies
@@ -99,7 +90,8 @@ class FirewallConfig:
     # icmptypes
 
     def get_icmptypes(self):
-        return list(set(self._icmptypes.keys() + self._default_icmptypes.keys()))
+        return list(set(list(self._icmptypes.keys()) + \
+                        list(self._default_icmptypes.keys())))
 
     def add_icmptype(self, obj):
         if obj.default:
@@ -260,7 +252,8 @@ class FirewallConfig:
     # services
 
     def get_services(self):
-        return list(set(self._services.keys() + self._default_services.keys()))
+        return list(set(list(self._services.keys()) + \
+                        list(self._default_services.keys())))
 
     def add_service(self, obj):
         if obj.default:
@@ -421,7 +414,8 @@ class FirewallConfig:
     # zones
 
     def get_zones(self):
-        return list(set(self._zones.keys() + self._default_zones.keys()))
+        return list(set(self._zones.keys() + \
+                        self._default_zones.keys()))
 
     def add_zone(self, obj):
         if obj.default:

@@ -23,7 +23,7 @@ import xml.sax as sax
 import os
 import shutil
 
-from firewall.config import _, ETC_FIREWALLD
+from firewall.config import ETC_FIREWALLD
 from firewall.errors import *
 from firewall import functions
 from firewall.core.io.io_object import *
@@ -74,9 +74,9 @@ class icmptype_ContentHandler(IO_Object_ContentHandler):
             if "version" in attrs:
                 self.item.version = str(attrs["version"])
         elif name == "short":
-            self._element = self.item.short
+            pass
         elif name == "description":
-            self._element = self.item.description
+            pass
         elif name == "destination":
             for x in [ "ipv4", "ipv6" ]:
                 if x in attrs and \
@@ -111,7 +111,7 @@ def icmptype_writer(icmptype, path=None):
         try:
             shutil.copy2(name, "%s.old" % name)
         except Exception, msg:
-            raise IOError, "Backup of '%s' failed: %s" % (name, msg)
+            raise IOError("Backup of '%s' failed: %s" % (name, msg))
 
     fd = open(name, "w")
     handler = IO_Object_XMLGenerator(fd)
@@ -126,6 +126,8 @@ def icmptype_writer(icmptype, path=None):
 
     # short
     if icmptype.short and icmptype.short != "":
+        if isinstance(icmptype.short, bytes):
+            icmptype.short = icmptype.short.decode('utf-8')
         handler.ignorableWhitespace("  ")
         handler.startElement("short", { })
         handler.characters(icmptype.short)
@@ -134,6 +136,8 @@ def icmptype_writer(icmptype, path=None):
 
     # description
     if icmptype.description and icmptype.description != "":
+        if isinstance(icmptype.description, bytes):
+            icmptype.description = icmptype.description.decode('utf-8')
         handler.ignorableWhitespace("  ")
         handler.startElement("description", { })
         handler.characters(icmptype.description)
