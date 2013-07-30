@@ -1,158 +1,317 @@
-.TH firewalld.zone 5 "0.3.3" "firewalld.zone" "firewalld.zone"
+'\" t
+.\"     Title: firewalld.zone
+.\"    Author: Thomas Woerner <twoerner@redhat.com>
+.\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
+.\"      Date: 
+.\"    Manual: firewalld.zone
+.\"    Source: firewalld 0.3.4
+.\"  Language: English
+.\"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.3.4" "firewalld.zone"
+.\" -----------------------------------------------------------------
+.\" * Define some portability stuff
+.\" -----------------------------------------------------------------
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\" http://bugs.debian.org/507673
+.\" http://lists.gnu.org/archive/html/groff/2009-02/msg00013.html
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.ie \n(.g .ds Aq \(aq
+.el       .ds Aq '
+.\" -----------------------------------------------------------------
+.\" * set default formatting
+.\" -----------------------------------------------------------------
+.\" disable hyphenation
 .nh
+.\" disable justification (adjust text to left margin only)
 .ad l
-
-.SH NAME
+.\" -----------------------------------------------------------------
+.\" * MAIN CONTENT STARTS HERE *
+.\" -----------------------------------------------------------------
+.SH "NAME"
 firewalld.zone \- firewalld zone configuration files
-
-.SH SYNOPSIS
-\fINONE/etc/firewalld/zones/<zone>.xml\fR
-\fINONE/lib/firewalld/zones/<zone>.xml\fR
-
-.SH DESCRIPTION
-A \fIfirewalld.zone\fR configuration file contains the information for a zone. These are the zone name, services, ports, icmp-blocks, masquerade and forward-ports in an XML file format.
-
-This example configuration file shows the structure of a zone configuration file:
-
+.SH "SYNOPSIS"
+.PP
 .nf
-<?xml version="1.0" encoding="utf-8"?>
-<zone version="\fI1.0\fR" immutable="\fIFalse\fR">
-  <short>\fIMy Zone\fR</short>
-  <description>\fIdescription\fR</description>
-  <interface name="\fIeth29\fR"/>
-  <source family="\fIipv4\fR" address="\fI192.168.0.0/24\fR"/>
-  <source family="\fIipv6\fR" address="\fI1:2:3:4::\fR"/>
-  <service name="\fIssh\fR"/>
-  <port port="\fI21\fR" protocol="\fItcp\fR"/>
-  <icmp-block name="\fIsource-quench\fR"/>
-  <masquerade enabled="\fINo\fR"/>
-  <forward-port port="\fI443-445\fR" protocol="\fItcp\fR" to-port="\fI444\fR" to-addr="\fI192.168.0.2\fR"/>
-</zone>
+\fINONE/etc/firewalld/zones/zone\&.xml\fR
+\fINONE/lib/firewalld/zones/zone\&.xml\fR
+      
 .fi
-
-.SH OPTIONS
-The config can contain these tags and attributes. Some of them are mandatory, others optional.
-
-.SS zone
-The mandatory zone start and end tag defines the zone. This tag can only be used once in a zone configuration file. There are optional attributes for zones:
-
-\fIversion="\fR<string>\fI"\fR
+.sp
+.SH "DESCRIPTION"
+.PP
+A firewalld zone configuration file contains the information for a zone\&. These are the zone description, services, ports, icmp\-blocks, masquerade, forward\-ports and rich language rules in an XML file format\&. The file name has to be
+\fIzone_name\fR\&.xml where length of
+\fIzone_name\fR
+is currently limited to 17 chars\&.
+.PP
+This is the structure of a zone configuration file:
+.sp
+.if n \{\
 .RS 4
-To give the zone a version.
+.\}
+.nf
+<?xml version="1\&.0" encoding="utf\-8"?>
+<zone [version="\fIversionstring\fR"] [target="\fIACCEPT\fR|\fI%%REJECT%%\fR|\fIDROP\fR"]>
+  [ <short>\fIshort description\fR</short> ]
+  [ <description>\fIdescription\fR</description> ]
+  [ <interface name="\fIstring\fR"/> ]
+  [ <source address="\fIaddress\fR[/\fImask\fR]"/> ]
+  [ <service name="\fIstring\fR"/> ]
+  [ <port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> ]
+  [ <icmp\-block name="\fIstring\fR"/> ]
+  [ <masquerade enabled="\fIbool\fR"/> ]
+  [ <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIipv4address\fR"]/> ]
+  [
+    <rule [invert="\fIipv4\fR|\fIipv6\fR"]>
+    [ <source address="\fIaddress\fR[/\fImask\fR]" [invert="\fIbool\fR"]/> ]
+    [ <destination address="\fIaddress\fR[/\fImask\fR]" [invert="\fIbool\fR"]/> ]
+    [
+      <service name="\fIstring\fR"/> |
+      <port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> |
+      <protocol value="\fIprotocol\fR"/> |
+      <icmp\-block name="\fIicmptype\fR"/> |
+      <masquerade/> |
+      <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIaddress\fR"]/>
+    ]
+    [ <log [prefix="\fIprefixtext\fR"] [level="\fIemerg\fR|\fIalert\fR|\fIcrit\fR|\fIerr\fR|\fIwarn\fR|\fInotice\fR|\fIinfo\fR|\fIdebug\fR"]/> [<limit value="\fIrate\fR/\fIduration\fR"/>] </log> ]
+    [ <audit> [<limit value="\fIrate\fR/\fIduration\fR"/>] </audit> ]
+    [ <accept/> | <reject [type="\fIrejecttype\fR"]/> | <drop/> ]
+    </rule>
+  ]
+</zone>
+      
+.fi
+.if n \{\
 .RE
-
-\fIimmutable="\fR<bool>\fI"\fR
+.\}
+.PP
+The config can contain these tags and attributes\&. Some of them are mandatory, others optional\&.
+.SS "zone"
+.PP
+The mandatory zone start and end tag defines the zone\&. This tag can only be used once in a zone configuration file\&. There are optional attributes for zones:
+.PP
+version="\fIstring\fR"
 .RS 4
-Can be used to mark a zone as immutable. That means that the zone can not get modified. Possible values are \fIyes\fR or \fItrue\fR, the default value is \fIfalse\fR.
+To give the zone a version\&.
 .RE
-
-\fItarget="\fR[ACCEPT|%%REJECT%%|DROP]\fI"\fR
+.PP
+target="\fIACCEPT\fR|\fI%%REJECT%%\fR|\fIDROP\fR"
 .RS 4
-Can be used to accept, reject or drop every packet. \fIACCEPT\fR target is used in \fItrusted\fR zone, \fI%%REJECT%%\fR in \fIblock\fR zone and \fIDROP\fR in \fIdrop\fR zone.
+Can be used to accept, reject or drop every packet\&. The
+\fIACCEPT\fR
+target is used in the trusted zone, every packet will be accepted\&. The
+\fI%%REJECT%%\fR
+target is used in the block zone, every packet will be rejected with the default firewalld reject type\&. The
+\fIDROP\fR
+target is used in the drop zone, every packet will be dropped\&. The default target is
+\fI{chain}_ZONE_{zone}\fR
+and will be used if the target is not specified\&. If other than the default target is used, all settings except interface and source are ignored, because the first rule created in firewall for this zone is \*(Aqjump to
+\fItarget\fR\*(Aq\&.
 .RE
-
-.SS short
-Is an optional start and end tag and is used to give a zone a more readable name.
-
-.SS description
-Is an optional start and end tag to have a description for a zone.
-
-.SS interface
-Is an optional empty-element tag and can be used several times. It can be used to bind an interface to a zone. An interface entry has exactly one attribute:
-
-\fIname="\fR<string>\fI"\fR
+.SS "short"
+.PP
+Is an optional start and end tag and is used to give a zone a more readable name\&.
+.SS "description"
+.PP
+Is an optional start and end tag to have a description for a zone\&.
+.SS "interface"
+.PP
+Is an optional empty\-element tag and can be used several times\&. It can be used to bind an interface to a zone\&. An interface entry has exactly one attribute:
+.PP
+name="\fIstring\fR"
 .RS 4
-The name of the interface to be bound to the zone.
+The name of the interface to be bound to the zone\&.
 .RE
-
-.SS source
-Is an optional empty-element tag and can be used several times. It can be used to bind a source address or source address range to a zone. A source entry has exactly two attributes:
-
-\fIfamily="\fRipv4|ipv6\fI"\fR
+.SS "source"
+.PP
+Is an optional empty\-element tag and can be used several times\&. It can be used to bind a source address or source address range to a zone\&. A source entry has exactly one attribute:
+.PP
+address="\fIaddress\fR[/\fImask\fR]"
 .RS 4
-The family of the address. It can be either \fIipv4\fR or \fIipv6\fR.
+The source to be bound to the zone\&. The source is either an IP address or a network IP address with a mask for IPv4 or IPv6\&. The network family (IPv4/IPv6) will be automatically discovered\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
 .RE
-
-\fIaddress="\fR<string>\fI"\fR
+.SS "service"
+.PP
+Is an optional empty\-element tag and can be used several times to have more than one service entry enabled\&. A service entry has exactly one attribute:
+.PP
+name="\fIstring\fR"
 .RS 4
-The address or address range.
+The name of the service to be enabled\&. To get a list of valid service names
+\fBfirewall\-cmd \-\-list=services\fR
+can be used\&.
 .RE
-
-.SS service
-Is an optional empty-element tag and can be used several times to have more than one service entry enabled. A service entry has exactly one attribute:
-
-\fIname="\fR<string>\fI"\fR
+.SS "port"
+.PP
+Is an optional empty\-element tag and can be used several times to have more than one port entry\&. All attributes of a port entry are mandatory:
+.PP
+port="\fIportid\fR[\-\fIportid\fR]"
 .RS 4
-The name of the service to be enabled. To get a list of valid service names \fIfirewall-cmd --list=services\fR can be used.
+The port can either be a single port number
+\fIportid\fR
+or a port range
+\fIportid\fR\-\fIportid\fR\&.
 .RE
-
-.SS port
-Is an optional empty-element tag and can be used several times to have more than one port entry. All attributes of a port entry are mandatory:
-
-\fIport="\fR<string>\fI"\fR
+.PP
+protocol="\fItcp\fR|\fIudp\fR"
 .RS 4
-The port or port range string to be enabled. The value is of the form \fI<port>[-<port>]\fR, where port is a port id. It can also be empty for a protocol only match.
+The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
 .RE
-
-\fIprotocol="\fR<string>\fI"\fR
+.SS "icmp\-block"
+.PP
+Is an optional empty\-element tag and can be used several times to have more than one icmp\-block entry\&. Each icmp\-block tag has exactly one mandatory attribute:
+.PP
+name="\fIstring\fR"
 .RS 4
-The protocol value can be \fI"tcp"\fR and \fI"udp"\fR if port is not set \fI"ah"\fR and \fI"esp"\fR.
+The name of the Internet Control Message Protocol (ICMP) type to be blocked\&. To get a list of valid ICMP types
+\fBfirewall\-cmd \-\-list=icmptypes\fR
+can be used\&.
 .RE
-
-.SS icmp-block
-Is an optional empty-element tag and can be used several times to have more than one icmp-block entry. Each icmp-block tag has exactly one mandatory attribute:
-
-\fIname="\fR<string>\fI"\fR
+.SS "masquerade"
+.PP
+Is an optional empty\-element tag and can be used only once in a zone configuration\&. This is not usable for IPv6\&. The masquerade tag entry has exactly one mandatory attribute:
+.PP
+enabled="\fIbool\fR"
 .RS 4
-The name of the Internet Control Message Protocol (ICMP) type to be blocked. To get a list of valid ICMP types \fIfirewall-cmd --list=icmptypes\fR can be used.
+If set to
+\fIyes\fR
+or
+\fItrue\fR, masquerading is enabled for the zone\&. If set to
+\fIno\fR
+or
+\fIfalse\fR, the masquerade tag has no effect and can be removed from the config file\&.
 .RE
-
-.SS masquerade
-Is an optional empty-element tag and can be used only once in a zone configuration. This is not usable for IPv6. The masquerade tag entry has exactly one mandatory attribute:
-
-\fIenabled="\fR<bool>\fI"\fR
-.RS 4
-If set to \fIyes\fR or \fItrue\fR, masquerading is enabled for the zone. If \fIno\fR or \fIfalse\fR, the masquerade tag can be removed.
-.RE
-
-.SS forward-port
-Is an optional empty-element tag and can be used several times to have more than one port or packet forward entry. This is not usable for IPv6. There are mandatory and also optional attributes for forward ports:
-
-Mandatory attributes:
-
-\fIport="\fR<string>\fI"\fR
+.SS "forward\-port"
+.PP
+Is an optional empty\-element tag and can be used several times to have more than one port or packet forward entry\&. This is for IPv4 only\&. Use rich language rules for IPv6\&. There are mandatory and also optional attributes for forward ports:
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
 .br
-\fIprotocol="\fR<string>\fI"\fR
+.ps +1
+\fBMandatory attributes:\fR
 .RS 4
-These are the same as the entries for the port tag and define the local source port or port range and protocol.
-.RE
-
-Optional attributes (at least has to be specified):
-
-\fIto-port="\fR<string>\fI"\fR
+.PP
+The local port and protocol to be forwarded\&.
+.PP
+port="\fIportid\fR[\-\fIportid\fR]"
 .RS 4
-The local or remote port or port range to forward to. If omitted, the value of the \fIport=\fR attribute will be used altogether with the \fIto-addr=\fRq attribute.
+The port can either be a single port number
+\fIportid\fR
+or a port range
+\fIportid\fR\-\fIportid\fR\&.
 .RE
-
-\fIto-addr="\fR<string>\fI"\fR
+.PP
+protocol="\fItcp\fR|\fIudp\fR"
 .RS 4
-If specified, the destination IPv4 IP address of the port forwarding.
-
+The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
 .RE
-
-
-.SH SEE ALSO
-\fIfirewalld\fR(1), 
-\fIfirewall-cmd\fR(1)
-\fIfirewalld.icmptype\fR(5), 
-\fIfirewalld.service\fR(5), 
-
-.SH AUTHOR
-\fBThomas Woerner\fR <twoerner@redhat.com>
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
 .br
-\fBJiri Popelka\fR <jpopelka@redhat.com>
-
-.SH NOTES
-Firewalld home page at fedorahosted.org
+.ps +1
+\fBOptional attributes:\fR
 .RS 4
-\fBhttp://fedorahosted.org/firewalld/\fR
+.PP
+The destination of the forward\&. For local forwarding add
+\fBto\-port\fR
+only\&. For remote forwarding add
+\fBto\-addr\fR
+and use
+\fBto\-port\fR
+optionally if the destination port on the destination machine should be different\&.
+.PP
+to\-port="\fIportid\fR[\-\fIportid\fR]"
+.RS 4
+The estination port or port range to forward to\&. If omitted, the value of the port= attribute will be used altogether with the to\-addr attribute\&.
+.RE
+.PP
+to\-addr="\fIaddress\fR"
+.RS 4
+The destination IPv4 IP address\&.
+.RE
+.RE
+.SS "rule"
+.PP
+Is an optional element tag and can be used several times to have more than one rich language rule entry\&.
+.PP
+The general rule structure:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+<rule [invert="\fIipv4\fR|\fIipv6\fR"]/>
+  [ <source address="\fIaddress\fR[/\fImask\fR]" [invert="\fIbool\fR"]/> ]
+  [ <destination address="\fIaddress\fR[/\fImask\fR]" [invert="\fIbool\fR"]/> ]
+  [
+    <service name="\fIstring\fR"/> |
+    <port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> |
+    <protocol value="\fIprotocol\fR"/> |
+    <icmp\-block name="\fIicmptype\fR"/> |
+    <masquerade/> |
+    <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIaddress\fR"]/>
+  ]
+  [ <log [prefix="\fIprefixtext\fR"] [level="\fIemerg\fR|\fIalert\fR|\fIcrit\fR|\fIerr\fR|\fIwarn\fR|\fInotice\fR|\fIinfo\fR|\fIdebug\fR"]/> [<limit value="\fIrate\fR/\fIduration\fR"/>] </log> ]
+  [ <audit> [<limit value="\fIrate\fR/\fIduration\fR"/>] </audit> ]
+  [ <accept/> | <reject [type="\fIrejecttype\fR"]/> | <drop/> ]
+</rule>
+      
+.fi
+.if n \{\
+.RE
+.\}
+.PP
+Rule structure for source black or white listing:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+<rule [invert="\fIipv4\fR|\fIipv6\fR"]/>
+  <source address="\fIaddress\fR[/\fImask\fR]" [invert="\fIbool\fR"]/>
+  [ <log [prefix="\fIprefixtext\fR"] [level="\fIemerg\fR|\fIalert\fR|\fIcrit\fR|\fIerr\fR|\fIwarn\fR|\fInotice\fR|\fIinfo\fR|\fIdebug\fR"]/> [<limit value="\fIrate\fR/\fIduration\fR"/>] </log> ]
+  [ <audit> [<limit value="\fIrate\fR/\fIduration\fR"/>] </audit> ]
+  <accept/> | <reject [type="\fIrejecttype\fR"]/> | <drop/>
+</rule>
+      
+.fi
+.if n \{\
+.RE
+.\}
+.PP
+For a full description on rich language rules, please have a look at
+\fBfirewalld.richlanguage\fR(5)\&.
+.SH "SEE ALSO"
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+.SH "NOTES"
+.PP
+firewalld home page at fedorahosted\&.org:
+.RS 4
+\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+.RE
+.PP
+More documentation with examples:
+.RS 4
+\m[blue]\fB\%http://fedoraproject.org/wiki/FirewallD\fR\m[]
+.RE
+.SH "AUTHORS"
+.PP
+\fBThomas Woerner\fR <\&twoerner@redhat\&.com\&>
+.RS 4
+Developer
+.RE
+.PP
+\fBJiri Popelka\fR <\&jpopelka@redhat\&.com\&>
+.RS 4
+Developer
+.RE

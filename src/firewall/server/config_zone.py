@@ -77,8 +77,8 @@ class FirewallDConfigZone(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def Get(self, interface_name, property_name, sender=None):
         # get a property
-        interface_name = str(interface_name)
-        property_name = str(property_name)
+        interface_name = dbus_to_python(interface_name)
+        property_name = dbus_to_python(property_name)
         log.debug1("config.zone.%d.Get('%s', '%s')", self.id,
                    interface_name, property_name)
 
@@ -107,7 +107,7 @@ class FirewallDConfigZone(slip.dbus.service.Object):
                          out_signature='a{sv}')
     @dbus_handle_exceptions
     def GetAll(self, interface_name, sender=None):
-        interface_name = str(interface_name)
+        interface_name = dbus_to_python(interface_name)
         log.debug1("config.zone.%d.GetAll('%s')", self.id, interface_name)
 
         if interface_name != DBUS_INTERFACE_CONFIG_ZONE:
@@ -126,8 +126,8 @@ class FirewallDConfigZone(slip.dbus.service.Object):
     @dbus_service_method(dbus.PROPERTIES_IFACE, in_signature='ssv')
     @dbus_handle_exceptions
     def Set(self, interface_name, property_name, new_value, sender=None):
-        interface_name = str(interface_name)
-        property_name = str(property_name)
+        interface_name = dbus_to_python(interface_name)
+        property_name = dbus_to_python(property_name)
         new_value = dbus_to_python(new_value)
         log.debug1("config.zone.%d.Set('%s', '%s', '%s')", self.id,
                    interface_name, property_name, new_value)
@@ -157,6 +157,24 @@ class FirewallDConfigZone(slip.dbus.service.Object):
         log.debug1("config.zone.%d.getSettings()", self.id)
         return self.config.get_zone_config(self.obj)
 
+    def _checkDuplicateInterfacesSources(self, settings):
+        """Assignment of interfaces/sources to zones is different from other
+           zone settings in the sense that particular interface/zone can be
+           part of only one zone. So make sure added interfaces/sources have
+           not already been bound to another zone."""
+        old_settings = self.config.get_zone_config(self.obj)
+        idx_i = Zone.index_of("interfaces")
+        idx_s = Zone.index_of("sources")
+        added_ifaces = set(settings[idx_i]) - set(old_settings[idx_i])
+        added_sources = set(settings[idx_s]) - set(old_settings[idx_s])
+
+        for iface in added_ifaces:
+            if self.parent.getZoneOfInterface(iface):
+                raise FirewallError(ZONE_CONFLICT)    # or move to new zone ?
+        for source in added_sources:
+            if self.parent.getZoneOfSource(source):
+                raise FirewallError(ZONE_CONFLICT)    # or move to new zone ?
+
     @dbus_service_method(DBUS_INTERFACE_CONFIG_ZONE, in_signature=Zone.DBUS_SIGNATURE)
     @dbus_handle_exceptions
     def update(self, settings, sender=None):
@@ -165,6 +183,7 @@ class FirewallDConfigZone(slip.dbus.service.Object):
         settings = dbus_to_python(settings)
         log.debug1("config.zone.%d.update('...')", self.id)
         self.parent.accessCheck(sender)
+        self._checkDuplicateInterfacesSources(settings)
         self.obj = self.config.set_zone_config(self.obj, settings)
         self.Updated(self.obj.name)
 
@@ -207,7 +226,7 @@ class FirewallDConfigZone(slip.dbus.service.Object):
     def rename(self, name, sender=None):
         """rename zone
         """
-        name = str(name)
+        name = dbus_to_python(name)
         log.debug1("config.zone.%d.rename('%s')", self.id, name)
         self.parent.accessCheck(sender)
         new_zone = self.config.rename_zone(self.obj, name)

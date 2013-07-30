@@ -23,7 +23,7 @@ import time
 from firewall.core.base import *
 from firewall.core.logger import log
 from firewall.functions import portStr, checkIPnMask, checkIP6nMask, \
-    checkProtocol, enable_ip_forwarding
+    checkProtocol, enable_ip_forwarding, check_single_address
 from firewall.core.rich import *
 from firewall.errors import *
 
@@ -42,7 +42,7 @@ class FirewallZone:
     # zones
 
     def get_zones(self):
-        return self._zones.keys()
+        return list(self._zones.keys())
 
     def get_zone_of_interface(self, interface):
         interface_id = self.__interface_id(interface)
@@ -68,7 +68,9 @@ class FirewallZone:
         # transform errors into warnings
         try:
             f(name, *args)
-        except FirewallError as msg:
+        except FirewallError as error:
+            msg = str(error)
+            code = FirewallError.get_code(msg)
             log.warning("%s: %s" % (name, msg))
 
     def add_zone(self, obj):
@@ -102,7 +104,7 @@ class FirewallZone:
         for args in obj.interfaces:
             self._error2warning(self.remove_interface, obj.name, args)
         for args in obj.sources:
-            self._error2warning(self.remove_source, obj.name, *args)
+            self._error2warning(self.remove_source, obj.name, args)
         for args in obj.icmp_blocks:
             self._error2warning(self.remove_icmp_block, obj.name, args)
         for args in obj.forward_ports:
@@ -119,23 +121,11 @@ class FirewallZone:
         obj.settings.clear()
         del self._zones[zone]
 
-    def is_immutable(self, zone):
-        z = self._fw.check_zone(zone)
-        return self._zones[z].immutable
-
-    def check_immutable(self, zone):
-        if self.is_immutable(zone):
-            raise FirewallError(IMMUTABLE, zone)
-
     # dynamic chain handling
 
     def __chain(self, zone, create, table, chain):
         if zone in self._chains and table in self._chains[zone] and \
                 chain in self._chains[zone][table]:
-            return
-
-        # do not create chains for immuable zones
-        if self.is_immutable(zone):
             return
 
         chains = [ ]
@@ -431,7 +421,7 @@ class FirewallZone:
         return self.__interface_id(interface) in self.get_settings(zone)["interfaces"]
 
     def get_interfaces(self, zone):
-        return self.get_settings(zone)["interfaces"].keys()
+        return list(self.get_settings(zone)["interfaces"].keys())
 
     # SOURCES
 
@@ -478,8 +468,9 @@ class FirewallZone:
                     # DROP is not supported in nat table
                     continue
                 # append rule
-                rule = [ "%s_ZONES" % chain, "-t", table,
-                         opt, source, "-j", target ]
+                action = "-g" if "_ZONE_" in target else "-j"
+                rule = [ "%s_ZONES_SOURCE" % chain, "-t", table,
+                         opt, source, action, target ]
                 rules.append((ipv, rule))
 
         # handle rules
@@ -569,7 +560,7 @@ class FirewallZone:
         if destination:
             if destination.invert:
                 command.append("!")
-            command += [ "-s", destination.addr ]
+            command += [ "-d", destination.addr ]
 
     def __rule_limit(self, limit):
         if limit:
@@ -657,7 +648,9 @@ class FirewallZone:
 
                 table = "filter"
                 chains.append([table, "INPUT" ])
-                modules += svc.modules
+                if type(rule.action) == Rich_Accept:
+                    # only load modules for accept action
+                    modules += svc.modules
                 target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"],
                                                     zone=zone)
 
@@ -883,14 +876,14 @@ class FirewallZone:
                 raise FirewallError(INVALID_RULE, "Unknown element %s" % 
                                     type(rule.element))
 
-        if self.handle_cmr(zone, chains, modules, rules, enable) != None:
+        msg = self.handle_cmr(zone, chains, modules, rules, enable)
+        if msg != None:
             raise FirewallError(COMMAND_FAILED, msg)
 
         return mark_id
 
     def add_rule(self, zone, rule, timeout=0, sender=None):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -907,7 +900,6 @@ class FirewallZone:
 
     def remove_rule(self, zone, rule):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -930,7 +922,7 @@ class FirewallZone:
         return self.__rule_id(rule) in self.get_settings(zone)["rules"]
 
     def get_rules(self, zone):
-        return self.get_settings(zone)["rules"].keys()
+        return list(self.get_settings(zone)["rules"].keys())
 
     # SERVICES
 
@@ -999,7 +991,6 @@ class FirewallZone:
 
     def add_service(self, zone, service, timeout=0, sender=None):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1016,7 +1007,6 @@ class FirewallZone:
 
     def remove_service(self, zone, service):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1035,7 +1025,7 @@ class FirewallZone:
         return (self.__service_id(service) in self.get_settings(zone)["services"])
 
     def get_services(self, zone):
-        return self.get_settings(zone)["services"].keys()
+        return list(self.get_settings(zone)["services"].keys())
 
     # PORTS
 
@@ -1074,7 +1064,6 @@ class FirewallZone:
 
     def add_port(self, zone, port, protocol, timeout=0, sender=None):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1091,7 +1080,6 @@ class FirewallZone:
 
     def remove_port(self, zone, port, protocol):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1110,7 +1098,7 @@ class FirewallZone:
         return self.__port_id(port, protocol) in self.get_settings(zone)["ports"]
 
     def get_ports(self, zone):
-        return self.get_settings(zone)["ports"].keys()
+        return list(self.get_settings(zone)["ports"].keys())
 
     # PROTOCOLS
 
@@ -1154,7 +1142,6 @@ class FirewallZone:
 
     def add_masquerade(self, zone, timeout=0, sender=None):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1171,7 +1158,6 @@ class FirewallZone:
 
     def remove_masquerade(self, zone):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1197,7 +1183,7 @@ class FirewallZone:
         if toport:
             self._fw.check_port(toport)
         if toaddr:
-            self._fw.check_address(ipv, toaddr)
+            check_single_address(ipv, toaddr)
         if not toport and not toaddr:
             raise FirewallError(INVALID_FORWARD)
 
@@ -1269,7 +1255,6 @@ class FirewallZone:
     def add_forward_port(self, zone, port, protocol, toport=None,
                          toaddr=None, timeout=0, sender=None):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1289,7 +1274,6 @@ class FirewallZone:
     def remove_forward_port(self, zone, port, protocol, toport=None,
                             toaddr=None):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1314,7 +1298,7 @@ class FirewallZone:
         return forward_id in self.get_settings(zone)["forward_ports"]
 
     def get_forward_ports(self, zone):
-        return self.get_settings(zone)["forward_ports"].keys()
+        return list(self.get_settings(zone)["forward_ports"].keys())
 
     # ICMP BLOCK
 
@@ -1368,7 +1352,6 @@ class FirewallZone:
 
     def add_icmp_block(self, zone, icmp, timeout=0, sender=None):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1385,7 +1368,6 @@ class FirewallZone:
 
     def remove_icmp_block(self, zone, icmp):
         _zone = self._fw.check_zone(zone)
-        self.check_immutable(_zone)
         self._fw.check_panic()
         _obj = self._zones[_zone]
 
@@ -1404,4 +1386,4 @@ class FirewallZone:
         return self.__icmp_block_id(icmp) in self.get_settings(zone)["icmp_blocks"]
 
     def get_icmp_blocks(self, zone):
-        return self.get_settings(zone)["icmp_blocks"].keys()
+        return list(self.get_settings(zone)["icmp_blocks"].keys())
