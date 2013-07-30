@@ -1,6 +1,8 @@
 firewalld (0.3.4-1) UNRELEASED; urgency=low
 
   * New upstream release.
+  * Add Build-Depends on xsltproc, docbook-xsl and docbook-xml for the man
+    pages which are created from docbook sources now.
 
  -- Michael Biebl <biebl@debian.org>  Tue, 30 Jul 2013 20:58:36 +0200
 
