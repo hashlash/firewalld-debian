@@ -76,14 +76,13 @@ NORMAL_UNINSTALL = :
 PRE_UNINSTALL = :
 POST_UNINSTALL = :
 subdir = doc/xml
-DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/Makefile.am \
-	$(srcdir)/transform-html.xsl.in $(srcdir)/transform-man.xsl.in
+DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/Makefile.am
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
 am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
 mkinstalldirs = $(install_sh) -d
-CONFIG_CLEAN_FILES = transform-html.xsl transform-man.xsl
+CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -205,7 +204,6 @@ PATH_SEPARATOR = @PATH_SEPARATOR@
 PKG_CONFIG = @PKG_CONFIG@
 PKG_CONFIG_LIBDIR = @PKG_CONFIG_LIBDIR@
 PKG_CONFIG_PATH = @PKG_CONFIG_PATH@
-PREFIX = @PREFIX@
 PYTHON = @PYTHON@
 PYTHON_EXEC_PREFIX = @PYTHON_EXEC_PREFIX@
 PYTHON_PLATFORM = @PYTHON_PLATFORM@
@@ -215,7 +213,6 @@ SED = @SED@
 SET_MAKE = @SET_MAKE@
 SHELL = @SHELL@
 STRIP = @STRIP@
-SYSCONFDIR = @SYSCONFDIR@
 SYSTEMD_UNITDIR = @SYSTEMD_UNITDIR@
 USE_NLS = @USE_NLS@
 USE_SYSTEMD = @USE_SYSTEMD@
@@ -274,7 +271,8 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 EXTRA_DIST = $(HTMLS:../html/%.html=%.xml) \
-	authors.xml notes.xml seealso.xml errorcodes.xml
+	authors.xml notes.xml seealso.xml errorcodes.xml \
+	transform-man.xsl.in transform-html.xsl.in
 
 man_MANS = $(man1_MANS) $(man5_MANS)
 HTMLS = $(man1_MANS:../man/man1/%.1=../html/%.html) $(man5_MANS:../man/man5/%.5=../html/%.html)
@@ -287,6 +285,7 @@ man1_MANS = \
 
 man5_MANS = \
 	../man/man5/firewalld.conf.5 \
+	../man/man5/firewalld.direct.5 \
 	../man/man5/firewalld.icmptype.5 \
 	../man/man5/firewalld.lockdown-whitelist.5 \
 	../man/man5/firewalld.richlanguage.5 \
@@ -295,13 +294,18 @@ man5_MANS = \
 	../man/man5/firewalld.zones.5
 
 CLEAN_FILES = *~ errorcodes.xml
-DISTCLEANFILES = $(man_MANS) $(HTMLS)
+DISTCLEANFILES = $(man_MANS) $(HTMLS) transform-*.xsl
 
 #SGML_CATALOG_FILES
 #XSLTPROC_FLAGS = --catalogs --nonet --xinclude
 XSLTPROC_FLAGS = --nonet --xinclude 
 XSLTPROC_MAN_FLAGS = $(XSLTPROC_FLAGS) transform-man.xsl
 XSLTPROC_HTML_FLAGS = $(XSLTPROC_FLAGS) transform-html.xsl
+edit = sed \
+	-e 's|\@PREFIX\@|$(prefix)|' \
+	-e 's|\@SYSCONFDIR\@|$(sysconfdir)|' \
+	-e 's|\@PACKAGE_STRING\@|$(PACKAGE_STRING)|'
+
 all: all-am
 
 .SUFFIXES:
@@ -335,10 +339,6 @@ $(top_srcdir)/configure:  $(am__configure_deps)
 $(ACLOCAL_M4):  $(am__aclocal_m4_deps)
 	cd $(top_builddir) && $(MAKE) $(AM_MAKEFLAGS) am--refresh
 $(am__aclocal_m4_deps):
-transform-html.xsl: $(top_builddir)/config.status $(srcdir)/transform-html.xsl.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-transform-man.xsl: $(top_builddir)/config.status $(srcdir)/transform-man.xsl.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
 install-man1: $(man1_MANS) $(man_MANS)
 	@$(NORMAL_INSTALL)
 	@list1='$(man1_MANS)'; \
@@ -606,6 +606,11 @@ errorcodes.xml: ../../src/firewall/errors.py
 		sed -e 's/^/\<row\>\<entry\>/g' \
 			-e 's/ *= */\<\/entry\>\<entry\>/g' \
 			-e 's/$$/\<\/entry\>\<\/row\>/g' > $@
+
+transform-man.xsl: transform-man.xsl.in
+	$(edit) $< >$@
+transform-html.xsl: transform-html.xsl.in
+	$(edit) $< >$@
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

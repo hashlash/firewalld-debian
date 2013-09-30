@@ -64,7 +64,7 @@ def handle_exceptions(func, *args, **kwargs):
 
 # zone config setings
 
-class FirewallClientConfigZoneSettings(object):
+class FirewallClientZoneSettings(object):
     @handle_exceptions
     def __init__(self, settings = None):
         if settings:
@@ -105,7 +105,7 @@ class FirewallClientConfigZoneSettings(object):
 
     @handle_exceptions
     def getServices(self):
-        return self.settings[5]
+        return sorted(self.settings[5])
     @handle_exceptions
     def setServices(self, services):
         self.settings[5] = services
@@ -141,7 +141,7 @@ class FirewallClientConfigZoneSettings(object):
 
     @handle_exceptions
     def getIcmpBlocks(self):
-        return self.settings[7]
+        return sorted(self.settings[7])
     @handle_exceptions
     def setIcmpBlocks(self, icmpblocks):
         self.settings[7] = icmpblocks
@@ -196,7 +196,7 @@ class FirewallClientConfigZoneSettings(object):
 
     @handle_exceptions
     def getInterfaces(self):
-        return self.settings[10]
+        return sorted(self.settings[10])
     @handle_exceptions
     def setInterfaces(self, interfaces):
         self.settings[10] = interfaces
@@ -214,7 +214,7 @@ class FirewallClientConfigZoneSettings(object):
 
     @handle_exceptions
     def getSources(self):
-        return self.settings[11]
+        return sorted(self.settings[11])
     @handle_exceptions
     def setSources(self, sources):
         self.settings[11] = sources
@@ -282,7 +282,7 @@ class FirewallClientConfigZone(object):
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
     def getSettings(self):
-        return FirewallClientConfigZoneSettings(list(dbus_to_python(\
+        return FirewallClientZoneSettings(list(dbus_to_python(\
                     self.fw_zone.getSettings())))
 
     @slip.dbus.polkit.enable_proxy
@@ -356,7 +356,7 @@ class FirewallClientServiceSettings(object):
 
     @handle_exceptions
     def getModules(self):
-        return self.settings[4]
+        return sorted(self.settings[4])
     @handle_exceptions
     def setModules(self, modules):
         self.settings[4] = modules
@@ -490,9 +490,16 @@ class FirewallClientIcmpTypeSettings(object):
     def removeDestination(self, destination):
         if destination in self.settings[3]:
             self.settings[3].remove(destination)
+        # empty means all
+        elif not self.settings[3]:
+            self.setDestinations(list(set(['ipv4','ipv6']) - \
+                                      set([destination])))
+
     @handle_exceptions
     def queryDestination(self, destination):
-        return destination in self.settings[3]
+        # empty means all
+        return not self.settings[3] or \
+               destination in self.settings[3]
 
 # icmptype config
 
@@ -551,7 +558,7 @@ class FirewallClientConfigIcmpType(object):
 
 # config.policies lockdown whitelist
 
-class FirewallClientConfigPoliciesLockdownWhitelist(object):
+class FirewallClientPoliciesLockdownWhitelist(object):
     @handle_exceptions
     def __init__(self, settings=None):
         if settings:
@@ -561,7 +568,7 @@ class FirewallClientConfigPoliciesLockdownWhitelist(object):
 
     @handle_exceptions
     def getCommands(self):
-        return self.settings[0]
+        return sorted(self.settings[0])
     @handle_exceptions
     def setCommands(self, commands):
         self.settings[0] = commands
@@ -579,7 +586,7 @@ class FirewallClientConfigPoliciesLockdownWhitelist(object):
 
     @handle_exceptions
     def getContexts(self):
-        return self.settings[1]
+        return sorted(self.settings[1])
     @handle_exceptions
     def setContexts(self, contexts):
         self.settings[1] = contexts
@@ -597,7 +604,7 @@ class FirewallClientConfigPoliciesLockdownWhitelist(object):
 
     @handle_exceptions
     def getUsers(self):
-        return self.settings[2]
+        return sorted(self.settings[2])
     @handle_exceptions
     def setUsers(self, users):
         self.settings[2] = users
@@ -615,7 +622,7 @@ class FirewallClientConfigPoliciesLockdownWhitelist(object):
 
     @handle_exceptions
     def getUids(self):
-        return self.settings[3]
+        return sorted(self.settings[3])
     @handle_exceptions
     def setUids(self, uids):
         self.settings[3] = uids
@@ -645,7 +652,7 @@ class FirewallClientConfigPolicies(object):
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
     def getLockdownWhitelist(self):
-        return FirewallClientConfigPoliciesLockdownWhitelist( \
+        return FirewallClientPoliciesLockdownWhitelist( \
             list(dbus_to_python(self.fw_policies.getLockdownWhitelist())))
 
     @slip.dbus.polkit.enable_proxy

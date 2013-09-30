@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zones
-.\"    Source: firewalld 0.3.4
+.\"    Source: firewalld 0.3.5
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONES" "5" "" "firewalld 0.3.4" "firewalld.zones"
+.TH "FIREWALLD\&.ZONES" "5" "" "firewalld 0.3.5" "firewalld.zones"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -169,9 +169,9 @@ A public WIFI network connection for example should be mainly untrusted, a wired
 To configure or add zones you can either use one of the firewalld interfaces to handle and change the configuration: These are the graphical configuration tool firewall\-config, the command line tool
 \fBfirewall\-cmd\fR
 or the D\-BUS interface\&. Or you can create or copy a zone file in one of the configuration directories\&.
-\fINONE/lib/firewalld/zones\fR
+\fI/usr/lib/firewalld/zones\fR
 is used for default and fallback configurations and
-\fINONE/etc/firewalld/zones\fR
+\fI/usr/etc/firewalld/zones\fR
 is used for user created and customized configuration files\&.
 .SS "How to set or change a zone for a connection?"
 .PP
@@ -182,7 +182,7 @@ If the connection is controlled by NetworkManager, you can also use
 \fBnm\-connection\-editor\fR
 to change the zone\&.
 .SH "SEE ALSO"
-\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
 .SH "NOTES"
 .PP
 firewalld home page at fedorahosted\&.org:

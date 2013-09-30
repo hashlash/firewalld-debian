@@ -4,19 +4,22 @@
 #
 # Translators:
 # Adam Pribyl <pribyl@lowlevel.cz>, 2007-2010
-# zdenek <chmelarz@centrum.cz>, 2013
+# Zdenek Chmelar <chmelarz@gmail.com>, 2013
 # Jan Varta <jan.varta@atlas.cz>, 2012
+# jpopelka <jpopelka@redhat.com>, 2013
+# jpopelka <jpopelka@redhat.com>, 2013
 # jpopelka <jpopelka@redhat.com>, 2013
 # Milan Kerslager <milan@kerslager.cz>, 2009-2010
 # Miloslav Trmač <mitr@volny.cz>, 2002-2005,2008
 # Nikola Štohanzl <niko@srnet.cz>, 2006
+# Zdenek Chmelar <chmelarz@gmail.com>, 2013
 msgid ""
 msgstr ""
 "Project-Id-Version: firewalld\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2013-07-30 19:54+0200\n"
-"PO-Revision-Date: 2013-04-26 07:40+0000\n"
-"Last-Translator: jpopelka <jpopelka@redhat.com>\n"
+"POT-Creation-Date: 2013-09-30 12:20+0200\n"
+"PO-Revision-Date: 2013-08-06 09:54+0000\n"
+"Last-Translator: twoerner <twoerner@redhat.com>\n"
 "Language-Team: Czech (http://www.transifex.com/projects/p/fedora/language/"
 "cs/)\n"
 "Language: cs\n"
@@ -25,7 +28,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: ../config/firewall-applet.desktop.in.h:1 ../src/firewall-applet:212
+#: ../config/firewall-applet.desktop.in.h:1 ../src/firewall-applet:219
 msgid "Firewall Applet"
 msgstr "Firewall Aplet"
 
@@ -70,49 +73,49 @@ msgstr "FirewallD nestartuje, je již spuštěn."
 msgid "Fork #1 failed: %d (%s)"
 msgstr "Fork #1 selhal: %d (%s)"
 
-#: ../src/firewall-applet:99
+#: ../src/firewall-applet:106
 #, c-format
 msgid "Select zone for interface '%s'"
 msgstr "Vyberte zónu pro rozhraní '%s'"
 
-#: ../src/firewall-applet:155
-#, fuzzy, c-format
+#: ../src/firewall-applet:162
+#, c-format
 msgid "Select zone for source %s"
-msgstr "Vyberte zónu pro rozhraní '%s'"
+msgstr ""
 
-#: ../src/firewall-applet:261
+#: ../src/firewall-applet:263
 msgid "Shields Up"
 msgstr "Zapnout štíty"
 
-#: ../src/firewall-applet:274
+#: ../src/firewall-applet:276
 msgid "Enable Notifications"
 msgstr "Povolit upozornění"
 
-#: ../src/firewall-applet:287
+#: ../src/firewall-applet:289
 msgid "Edit Firewall Settings..."
 msgstr "Editovat nastavení firewallu..."
 
-#: ../src/firewall-applet:295 ../src/firewall-config.glade.h:30
+#: ../src/firewall-applet:297 ../src/firewall-config.glade.h:31
 msgid "Change Zones of Connections..."
 msgstr "Nastavení zón připojení..."
 
-#: ../src/firewall-applet:302
+#: ../src/firewall-applet:304
 msgid "Configure Shields UP/Down Zones..."
 msgstr "Nastav zóny zapnutých/vypnutých štítů..."
 
-#: ../src/firewall-applet:311
+#: ../src/firewall-applet:313
 msgid "Block all network traffic"
 msgstr "Blokovat veškerý síťový provoz"
 
-#: ../src/firewall-applet:340
+#: ../src/firewall-applet:342
 msgid "Configure Shields Up/Down Zones"
 msgstr "Nastav zóny zapnutých/vypnutých štítů"
 
-#: ../src/firewall-applet:350
+#: ../src/firewall-applet:352
 msgid "Here you can select the zones used for Shields Up and Shields Down."
 msgstr "Zde můžete vybrat zóny použité pro zapnuté štíty a vypnuté štíty."
 
-#: ../src/firewall-applet:358
+#: ../src/firewall-applet:360
 msgid ""
 "This feature is useful for people using the default zones mostly. For users, "
 "that are changing zones of connections, it might be of limited use."
@@ -120,98 +123,96 @@ msgstr ""
 "Tato vlastnost je užitečná pro osoby využívající převážně implicitní zóny. "
 "Pro uživatele, kteří mění zóny připojení, může být toto použití omezující. "
 
-#: ../src/firewall-applet:373
+#: ../src/firewall-applet:375
 msgid "Shields Up Zone:"
 msgstr "Zóna zapnutých štítů:"
 
-#: ../src/firewall-applet:384
+#: ../src/firewall-applet:386
 msgid "Shields Down Zone:"
 msgstr "Zóna vypnutých štítů:"
 
-#: ../src/firewall-applet:535
+#: ../src/firewall-applet:537
 msgid "Connections"
 msgstr "Připojení"
 
-#: ../src/firewall-applet:577 ../src/firewall-applet:605
-#: ../src/firewall-applet:629 ../src/firewall-config.glade.h:40
+#: ../src/firewall-applet:579 ../src/firewall-applet:607
+#: ../src/firewall-applet:631 ../src/firewall-config.glade.h:43
 msgid "Zone"
 msgstr "Zóna"
 
-#: ../src/firewall-applet:591 ../src/firewall-config.glade.h:66
+#: ../src/firewall-applet:593 ../src/firewall-config.glade.h:69
 msgid "Interfaces"
 msgstr "Rozhraní"
 
-#: ../src/firewall-applet:616 ../src/firewall-config.glade.h:68
-#, fuzzy
+#: ../src/firewall-applet:618 ../src/firewall-config.glade.h:71
 msgid "Sources"
-msgstr "Zdroj"
+msgstr ""
 
-#: ../src/firewall-applet:708
+#: ../src/firewall-applet:717
 msgid "Connection to FirewallD established."
 msgstr "Komunikace s FirewallD aktivní."
 
-#: ../src/firewall-applet:717
+#: ../src/firewall-applet:726
 msgid "Connection to FirewallD lost."
 msgstr "Komunikace s FirewallD ztracena."
 
-#: ../src/firewall-applet:764
+#: ../src/firewall-applet:773
 msgid "FirewallD has been reloaded."
 msgstr "FirewallD byl znovu-nahrán"
 
-#: ../src/firewall-applet:841
+#: ../src/firewall-applet:850
 msgid "No connection to firewall daemon"
 msgstr "Žádné spojení s démonem firewallu"
 
-#: ../src/firewall-applet:847
+#: ../src/firewall-applet:856
 msgid "PANIC MODE"
 msgstr "PANIC MODE"
 
-#: ../src/firewall-applet:854
-#, fuzzy, c-format
+#: ../src/firewall-applet:863
+#, c-format
 msgid "Default Zone: '%s'"
-msgstr "Základní zóna: %s"
+msgstr ""
 
-#: ../src/firewall-applet:862
+#: ../src/firewall-applet:871
 msgid ""
 "Zone '{zone}' active for connection '{connection}' on interface '{interface}'"
 msgstr ""
 "Zóna '{zone}' aktivní pro spojení '{connection}' přes rozhraní '{interface}'"
 
-#: ../src/firewall-applet:865
+#: ../src/firewall-applet:874
 msgid "Zone '{zone}' active for interface '{interface}'"
 msgstr "Zóna '{zone}' aktivní pro rozhraní '{interface}'"
 
-#: ../src/firewall-applet:873
-#, fuzzy
+#: ../src/firewall-applet:882
 msgid "Zone '{zone}' active for source {source}"
-msgstr "Zóna '{zone}' aktivní pro rozhraní '{interface}'"
+msgstr ""
 
-#: ../src/firewall-applet:877
+#: ../src/firewall-applet:886
 msgid "No Active Zones."
 msgstr "Žádné aktivní zóny."
 
-#: ../src/firewall-applet:886
+#: ../src/firewall-applet:895
 #, c-format
 msgid "Default zone changed to '%s'."
 msgstr "Základní zóna se změnila na '%s'."
 
-#: ../src/firewall-applet:910
+#: ../src/firewall-applet:919
 msgid "All network traffic is blocked."
 msgstr "Veškerý síťový provoz je blokován."
 
-#: ../src/firewall-applet:911
+#: ../src/firewall-applet:920
 msgid "Network traffic is not blocked anymore."
 msgstr "Síťový provoz již není blokován."
 
-#: ../src/firewall-applet:926 ../src/firewall-applet:966
+#: ../src/firewall-applet:935 ../src/firewall-applet:975
 msgid "activated"
 msgstr "aktivováno"
 
-#: ../src/firewall-applet:927 ../src/firewall-applet:967
+#: ../src/firewall-applet:936 ../src/firewall-applet:976
 msgid "deactivated"
 msgstr "deaktivováno"
 
-#: ../src/firewall-applet:930
+#: ../src/firewall-applet:939
 msgid ""
 "Zone '{zone}' {activated_deactivated} for connection '{connection}' on "
 "interface '{interface}'"
@@ -219,309 +220,311 @@ msgstr ""
 "Zóna '{zone}' {activated_deactivated} pro spojení '{connection}' na rozhraní "
 "'{interface}'"
 
-#: ../src/firewall-applet:935
+#: ../src/firewall-applet:944
 msgid "Zone '{zone}' {activated_deactivated} for interface '{interface}'"
 msgstr "Zóna '{zone}' {activated_deactivated} pro rozhraní '{interface}'"
 
-#: ../src/firewall-applet:957
+#: ../src/firewall-applet:966
 #, c-format
 msgid "Zone '%s' activated for interface '%s'"
 msgstr "Zóna '%s' aktivována pro rozhraní '%s'"
 
-#: ../src/firewall-applet:969
-#, fuzzy
+#: ../src/firewall-applet:978
 msgid "Zone '{zone}' {activated_deactivated} for source '{source}'"
-msgstr "Zóna '{zone}' {activated_deactivated} pro rozhraní '{interface}'"
+msgstr ""
 
-#: ../src/firewall-applet:992
-#, fuzzy, c-format
+#: ../src/firewall-applet:1001
+#, c-format
 msgid "Zone '%s' activated for source '%s'"
-msgstr "Zóna '%s' aktivována pro rozhraní '%s'"
+msgstr ""
 
-#: ../src/firewall-applet:1057
+#: ../src/firewall-applet:1066
 msgid "Firewall-applet"
 msgstr "Firewall-aplet"
 
-#: ../src/firewall-config:72
+#: ../src/firewall-config:79
 msgid "Connected."
 msgstr "Připojeno."
 
-#: ../src/firewall-config:73
+#: ../src/firewall-config:80
 msgid "No connection."
 msgstr "Nepřipojeno."
 
-#: ../src/firewall-config:74
+#: ../src/firewall-config:81
 msgid "Waiting ..."
 msgstr "Čekání..."
 
-#: ../src/firewall-config:75
+#: ../src/firewall-config:82
 msgid "Retrying ..."
 msgstr "Opakování..."
 
-#: ../src/firewall-config:76
+#: ../src/firewall-config:83
 #, c-format
 msgid "Used by network connection '%s'"
 msgstr ""
 
-#: ../src/firewall-config:77
+#: ../src/firewall-config:84
 msgid "enabled"
 msgstr ""
 
-#: ../src/firewall-config:78
+#: ../src/firewall-config:85
 msgid "disabled"
 msgstr ""
 
-#: ../src/firewall-config:88
+#: ../src/firewall-config:95
 msgid "Failed to load icons."
 msgstr "Nahrání ikon selhalo."
 
-#: ../src/firewall-config:115
-#, c-format
-msgid "%s is missing"
-msgstr "Chybí %s"
+#: ../src/firewall-config:122
+msgid "NetworkManager connection editor is missing."
+msgstr ""
 
-#: ../src/firewall-config:232 ../src/firewall-config:1389
+#: ../src/firewall-config:239 ../src/firewall-config:1396
 msgid "Runtime Configuration"
 msgstr "Běhová konfigurace"
 
-#: ../src/firewall-config:233
+#: ../src/firewall-config:240
 msgid "Permanent Configuration"
 msgstr "Trvalá konfigurace"
 
-#: ../src/firewall-config:294 ../src/firewall-config.glade.h:71
+#: ../src/firewall-config:301 ../src/firewall-config.glade.h:74
 msgid "Service"
 msgstr "Služba"
 
-#: ../src/firewall-config:301 ../src/firewall-config:342
-#: ../src/firewall-config:580
+#: ../src/firewall-config:308 ../src/firewall-config:349
+#: ../src/firewall-config:587
 msgid "Port"
 msgstr "Port"
 
-#: ../src/firewall-config:303 ../src/firewall-config:344
-#: ../src/firewall-config:582 ../src/firewall-config.glade.h:116
+#: ../src/firewall-config:310 ../src/firewall-config:351
+#: ../src/firewall-config:589 ../src/firewall-config.glade.h:119
 msgid "Protocol"
 msgstr "Protokol"
 
-#: ../src/firewall-config:346
+#: ../src/firewall-config:353
 msgid "To Port"
 msgstr "Cílový port"
 
-#: ../src/firewall-config:348
+#: ../src/firewall-config:355
 msgid "To Address"
 msgstr "Cílová adresa:"
 
-#: ../src/firewall-config:385
+#: ../src/firewall-config:392
 msgid "Icmp Type"
 msgstr "Icmp typ"
 
-#: ../src/firewall-config:400
+#: ../src/firewall-config:407
 msgid "Family"
 msgstr ""
 
-#: ../src/firewall-config:402
+#: ../src/firewall-config:409
 msgid "Action"
 msgstr ""
 
-#: ../src/firewall-config:404
+#: ../src/firewall-config:411
 msgid "Element"
 msgstr ""
 
-#: ../src/firewall-config:406
-#, fuzzy
+#: ../src/firewall-config:413
 msgid "Src"
-msgstr "Zdroj"
+msgstr ""
 
-#: ../src/firewall-config:408
+#: ../src/firewall-config:415
 msgid "Dest"
 msgstr ""
 
-#: ../src/firewall-config:410
+#: ../src/firewall-config:417
 msgid "log"
 msgstr ""
 
-#: ../src/firewall-config:412
+#: ../src/firewall-config:419
 msgid "Audit"
 msgstr ""
 
-#: ../src/firewall-config:892 ../src/firewall-config:1578
-#: ../src/firewall-config:1615
+#: ../src/firewall-config:899 ../src/firewall-config:1588
+#: ../src/firewall-config:1625
 msgid "Warning"
 msgstr "Varování"
 
-#: ../src/firewall-config:901
+#: ../src/firewall-config:908
 msgid "Error"
 msgstr "Chyba"
 
-#: ../src/firewall-config:1203 ../src/firewall-config:2331
+#: ../src/firewall-config:1206 ../src/firewall-config:2347
 msgid "accept"
 msgstr ""
 
-#: ../src/firewall-config:1205 ../src/firewall-config:2333
-#: ../src/firewall-config:2421
+#: ../src/firewall-config:1208 ../src/firewall-config:2349
+#: ../src/firewall-config:2437
 msgid "reject"
 msgstr ""
 
-#: ../src/firewall-config:1207 ../src/firewall-config:2338
+#: ../src/firewall-config:1210 ../src/firewall-config:2354
 msgid "drop"
 msgstr ""
 
-#: ../src/firewall-config:1209 ../src/firewall-config:1242
-#: ../src/firewall-config:1246
+#: ../src/firewall-config:1212 ../src/firewall-config:1246
+#: ../src/firewall-config:1251
 msgid "limit"
 msgstr ""
 
-#: ../src/firewall-config:1220 ../src/firewall-config:1882
-#: ../src/firewall-config:2021 ../src/firewall-config:2295
-#: ../src/firewall-config.glade.h:145
-#, fuzzy
+#: ../src/firewall-config:1223 ../src/firewall-config:1896
+#: ../src/firewall-config:2039 ../src/firewall-config:2311
+#: ../src/firewall-config.glade.h:148
 msgid "service"
-msgstr "<služba>"
+msgstr ""
 
-#: ../src/firewall-config:1222 ../src/firewall-config:1888
-#: ../src/firewall-config:2023 ../src/firewall-config:2298
-#: ../src/firewall-config.glade.h:146
+#: ../src/firewall-config:1225 ../src/firewall-config:1902
+#: ../src/firewall-config:2041 ../src/firewall-config:2314
+#: ../src/firewall-config.glade.h:149
 msgid "port"
 msgstr ""
 
-#: ../src/firewall-config:1225 ../src/firewall-config:1893
-#: ../src/firewall-config:2032 ../src/firewall-config:2304
-#: ../src/firewall-config.glade.h:147
-#, fuzzy
-msgid "protocol"
-msgstr "Protokol"
-
-#: ../src/firewall-config:1227 ../src/firewall-config:1898
-#: ../src/firewall-config:2318 ../src/firewall-config:2433
+#: ../src/firewall-config:1228 ../src/firewall-config:1907
+#: ../src/firewall-config:2050 ../src/firewall-config:2320
 #: ../src/firewall-config.glade.h:150
-#, fuzzy
-msgid "masquerade"
-msgstr "Maškarádování"
+msgid "protocol"
+msgstr ""
 
-#: ../src/firewall-config:1240
-msgid "level"
+#: ../src/firewall-config:1230 ../src/firewall-config:1912
+#: ../src/firewall-config:2334 ../src/firewall-config:2449
+#: ../src/firewall-config.glade.h:153
+msgid "masquerade"
 msgstr ""
 
 #: ../src/firewall-config:1244
+msgid "level"
+msgstr ""
+
+#: ../src/firewall-config:1248 ../src/firewall-config:1253
 msgid "yes"
 msgstr ""
 
-#: ../src/firewall-config:1332
+#: ../src/firewall-config:1339
 msgid "Invalid name"
 msgstr "Neplatné jméno"
 
-#: ../src/firewall-config:1335
+#: ../src/firewall-config:1342
 msgid "Name already exists"
 msgstr "Jméno již existuje"
 
-#: ../src/firewall-config:1575
+#: ../src/firewall-config:1585
 #, c-format
 msgid "Zone '%s': Service '%s' is not available."
 msgstr "Zóna '%s': Služba '%s' není dostupná."
 
-#: ../src/firewall-config:1579 ../src/firewall-config:1616
+#: ../src/firewall-config:1589 ../src/firewall-config:1626
 msgid "Remove"
 msgstr "Odebrat"
 
-#: ../src/firewall-config:1579 ../src/firewall-config:1616
+#: ../src/firewall-config:1589 ../src/firewall-config:1626
 msgid "Ignore"
 msgstr "Ignorovat"
 
-#: ../src/firewall-config:1612
+#: ../src/firewall-config:1622
 #, c-format
 msgid "Zone '%s': ICMP type '%s' is not available."
 msgstr "Zóna '%s': ICMP typ '%s' není dostupný."
 
-#: ../src/firewall-config:1739
+#: ../src/firewall-config:1749
 msgid "Built-in zone, rename not supported."
 msgstr "Vestavěná zóna, přejmenování není možné."
 
-#: ../src/firewall-config:1845 ../src/firewall-config:2270
-#: ../src/firewall-config.glade.h:130
+#: ../src/firewall-config:1859 ../src/firewall-config:2286
+#: ../src/firewall-config.glade.h:133
 msgid "second"
 msgstr ""
 
-#: ../src/firewall-config:1846 ../src/firewall-config:2271
-#: ../src/firewall-config.glade.h:131
+#: ../src/firewall-config:1860 ../src/firewall-config:2287
+#: ../src/firewall-config.glade.h:134
 msgid "minute"
 msgstr ""
 
-#: ../src/firewall-config:1847 ../src/firewall-config:2272
-#: ../src/firewall-config.glade.h:132
+#: ../src/firewall-config:1861 ../src/firewall-config:2288
+#: ../src/firewall-config.glade.h:135
 msgid "hour"
 msgstr ""
 
-#: ../src/firewall-config:1848 ../src/firewall-config:2273
-#: ../src/firewall-config.glade.h:133
+#: ../src/firewall-config:1862 ../src/firewall-config:2289
+#: ../src/firewall-config.glade.h:136
 msgid "day"
 msgstr ""
 
-#: ../src/firewall-config:1849 ../src/firewall-config:2274
-#: ../src/firewall-config.glade.h:136
-msgid "info"
-msgstr ""
-
-#: ../src/firewall-config:1850 ../src/firewall-config:2275
-#: ../src/firewall-config.glade.h:137
-msgid "notice"
-msgstr ""
-
-#: ../src/firewall-config:1851 ../src/firewall-config:2276
-#: ../src/firewall-config.glade.h:138
-msgid "debug"
-msgstr ""
-
-#: ../src/firewall-config:1852 ../src/firewall-config:2277
-#, fuzzy
-msgid "warning"
-msgstr "Varování"
-
-#: ../src/firewall-config:1853 ../src/firewall-config:2278
-#, fuzzy
-msgid "error"
-msgstr "Chyba"
-
-#: ../src/firewall-config:1854 ../src/firewall-config:2279
-#: ../src/firewall-config.glade.h:141
-msgid "alert"
-msgstr ""
-
-#: ../src/firewall-config:1855 ../src/firewall-config:2280
-msgid "critical"
-msgstr ""
-
-#: ../src/firewall-config:1856 ../src/firewall-config:2281
+#: ../src/firewall-config:1863 ../src/firewall-config:2290
+#: ../src/firewall-config.glade.h:139
 msgid "emergency"
 msgstr ""
 
-#: ../src/firewall-config:1901 ../src/firewall-config:2034
-#: ../src/firewall-config:2307 ../src/firewall-config.glade.h:148
+#: ../src/firewall-config:1864 ../src/firewall-config:2291
+#: ../src/firewall-config.glade.h:140
+msgid "alert"
+msgstr ""
+
+#: ../src/firewall-config:1865 ../src/firewall-config:2292
+#: ../src/firewall-config.glade.h:141
+msgid "critical"
+msgstr ""
+
+#: ../src/firewall-config:1866 ../src/firewall-config:2293
+#: ../src/firewall-config.glade.h:142
+msgid "error"
+msgstr ""
+
+#: ../src/firewall-config:1867 ../src/firewall-config:2294
+#: ../src/firewall-config.glade.h:143
+msgid "warning"
+msgstr ""
+
+#: ../src/firewall-config:1868 ../src/firewall-config:2295
+#: ../src/firewall-config.glade.h:144
+msgid "notice"
+msgstr ""
+
+#: ../src/firewall-config:1869 ../src/firewall-config:2296
+#: ../src/firewall-config.glade.h:145
+msgid "info"
+msgstr ""
+
+#: ../src/firewall-config:1870 ../src/firewall-config:2297
+#: ../src/firewall-config.glade.h:146
+msgid "debug"
+msgstr ""
+
+#: ../src/firewall-config:1915 ../src/firewall-config:2052
+#: ../src/firewall-config:2323 ../src/firewall-config.glade.h:151
 msgid "icmp-block"
 msgstr ""
 
-#: ../src/firewall-config:1906 ../src/firewall-config:2036
-#: ../src/firewall-config:2310 ../src/firewall-config:2441
-#: ../src/firewall-config.glade.h:149
-#, fuzzy
+#: ../src/firewall-config:1920 ../src/firewall-config:2054
+#: ../src/firewall-config:2326 ../src/firewall-config:2457
+#: ../src/firewall-config.glade.h:152
 msgid "forward-port"
-msgstr "Přidat přesměrování portu"
+msgstr ""
 
-#: ../src/firewall-config:2014 ../src/firewall-config:2216
-#: ../src/firewall-config:2230 ../src/firewall-config:2285
-#: ../src/firewall-config:2389
+#: ../src/firewall-config:2032 ../src/firewall-config:2232
+#: ../src/firewall-config:2246 ../src/firewall-config:2301
+#: ../src/firewall-config:2405
 msgid "ipv4"
 msgstr ""
 
-#: ../src/firewall-config:2016 ../src/firewall-config:2218
-#: ../src/firewall-config:2232 ../src/firewall-config:2287
-#: ../src/firewall-config:2391
+#: ../src/firewall-config:2034 ../src/firewall-config:2234
+#: ../src/firewall-config:2248 ../src/firewall-config:2303
+#: ../src/firewall-config:2407
 msgid "ipv6"
 msgstr ""
 
-#: ../src/firewall-config:3249
+#: ../src/firewall-config:3053
+msgid ""
+"Forwarding to another system is only useful if the interface is "
+"masqueraded.\n"
+"Do you want to masquerade this zone ?"
+msgstr ""
+
+#: ../src/firewall-config:3297
 msgid "Built-in service, rename not supported."
 msgstr "Vestavěná služba, přejmenování není možné."
 
-#: ../src/firewall-config:3608
+#: ../src/firewall-config:3661
 msgid "Built-in icmp, rename not supported."
 msgstr "Vestavěné Icmp, přejmenování není možné."
 
@@ -534,21 +537,21 @@ msgid "Port and Protocol"
 msgstr "Port a protokol"
 
 #: ../src/firewall-config.glade.h:3
-#, fuzzy
 msgid "Please enter the command line."
-msgstr "Prosím vložte jméno modulu."
+msgstr ""
 
 #: ../src/firewall-config.glade.h:4
-#, fuzzy
 msgid "Please enter the context."
-msgstr "Prosím vložte jméno modulu."
+msgstr ""
 
 #: ../src/firewall-config.glade.h:5
-msgid "System Default Zone"
-msgstr "Základní systémová zóna"
+#, fuzzy
+msgid "Default Zone"
+msgstr "Základní zóna:"
 
 #: ../src/firewall-config.glade.h:6
-msgid "Please select the system default zone from the list below."
+#, fuzzy
+msgid "Please select default zone from the list below."
 msgstr "Prosím vyberte základní systémovou zónu ze seznamu dole."
 
 #: ../src/firewall-config.glade.h:7
@@ -644,39 +647,54 @@ msgstr "_Možnosti"
 msgid "Reload Firewalld"
 msgstr "Znovunahrát Firewalld"
 
-#: ../src/firewall-config.glade.h:31
-msgid "Change Zones of Connections"
-msgstr "Nastavení zón připojení"
+#: ../src/firewall-config.glade.h:30
+msgid ""
+"Reloads firewall rules. Current permanent configuration will become new "
+"runtime configuration. i.e. all runtime only changes done until reload are "
+"lost with reload if they have not been also in permanent configuration."
+msgstr ""
 
 #: ../src/firewall-config.glade.h:32
+#, fuzzy
+msgid "Change which zone a network connection belongs to."
+msgstr "Nastavení zón připojení..."
+
+#: ../src/firewall-config.glade.h:33
 msgid "Change Default Zone"
 msgstr "Změnit základní zónu"
 
-#: ../src/firewall-config.glade.h:33
+#: ../src/firewall-config.glade.h:34
+#, fuzzy
+msgid "Change default zone for connections or interfaces."
+msgstr "Nastavení zón připojení..."
+
+#: ../src/firewall-config.glade.h:35
+msgid "Panic mode means that all incoming and outgoing packets are dropped."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:36
 msgid "Panic Mode"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:34
+#: ../src/firewall-config.glade.h:37
+msgid ""
+"Lockdown locks firewall configuration so that only applications on lockdown "
+"whitelist are able to change it."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:38
 msgid "Lockdown"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:35
+#: ../src/firewall-config.glade.h:39
 msgid "_Help"
 msgstr "_Nápověda"
 
-#: ../src/firewall-config.glade.h:36
-msgid ""
-"Reloads firewalld: Current permanent configuration will become the new "
-"runtime configuration."
-msgstr ""
-"Znovunačtení firewalld: Současná trvalá konfigurace se použije jako běhová "
-"konfigurace"
-
-#: ../src/firewall-config.glade.h:37
+#: ../src/firewall-config.glade.h:40
 msgid "Current View:"
 msgstr "Současný náhled:"
 
-#: ../src/firewall-config.glade.h:38
+#: ../src/firewall-config.glade.h:41
 msgid ""
 "Currently visible configuration. Runtime configuration is the actual active "
 "configuration. Permanent configuration will be active after service or "
@@ -686,7 +704,7 @@ msgstr ""
 "Trvalá konfigurace se aktivuje po znovuzavedení nebo restartu služby nebo "
 "systému."
 
-#: ../src/firewall-config.glade.h:39
+#: ../src/firewall-config.glade.h:42
 msgid ""
 "A firewalld zone defines the level of trust for network connections, "
 "interfaces and source addresses bound to the zone. The zone combines "
@@ -695,62 +713,56 @@ msgid ""
 "addresses."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:41
+#: ../src/firewall-config.glade.h:44
 msgid "Add Zone"
 msgstr "Přidat zónu"
 
-#: ../src/firewall-config.glade.h:42
+#: ../src/firewall-config.glade.h:45
 msgid "Edit Zone"
 msgstr "Editace zóny"
 
-#: ../src/firewall-config.glade.h:43
+#: ../src/firewall-config.glade.h:46
 msgid "Remove Zone"
 msgstr "Smazat zónu"
 
-#: ../src/firewall-config.glade.h:44
+#: ../src/firewall-config.glade.h:47
 msgid "Load Zone Defaults"
 msgstr "Nahrát základní nastavení zóny"
 
-#: ../src/firewall-config.glade.h:45
-#, fuzzy
+#: ../src/firewall-config.glade.h:48
 msgid ""
 "Here you can define which services are trusted in the zone. Trusted services "
 "are accessible from all hosts and networks that can reach the machine from "
 "connections, interfaces and sources bound to this zone."
 msgstr ""
-"Nadefinujte, které služby jsou důvěryhodné. Tyto služby budou dostupné ze "
-"všech počítačů a počítačových sítí."
 
-#: ../src/firewall-config.glade.h:46
+#: ../src/firewall-config.glade.h:49
 msgid "Services"
 msgstr "Služby"
 
-#: ../src/firewall-config.glade.h:47
-#, fuzzy
+#: ../src/firewall-config.glade.h:50
 msgid ""
 "Add additional ports or port ranges, which need to be accessible for all "
 "hosts or networks that can connect to the machine."
 msgstr ""
-"Přidejte další porty nebo rozsahy portů, které je nutné ponechat přístupné "
-"pro všechny počítače a počítačové sítě."
 
-#: ../src/firewall-config.glade.h:48
+#: ../src/firewall-config.glade.h:51
 msgid "Add Port"
 msgstr "Přidat port"
 
-#: ../src/firewall-config.glade.h:49
+#: ../src/firewall-config.glade.h:52
 msgid "Edit Port"
 msgstr "Editovat port"
 
-#: ../src/firewall-config.glade.h:50
+#: ../src/firewall-config.glade.h:53
 msgid "Remove Port"
 msgstr "Smazat port"
 
-#: ../src/firewall-config.glade.h:51
+#: ../src/firewall-config.glade.h:54
 msgid "Ports"
 msgstr "Porty"
 
-#: ../src/firewall-config.glade.h:52
+#: ../src/firewall-config.glade.h:55
 msgid ""
 "Masquerading allows you to set up a host or router that connects your local "
 "network to the internet. Your local network will not be visible and the "
@@ -761,22 +773,22 @@ msgstr ""
 "dostupná a všechny vnitřní počítače budou vystupovat jako jedna IP adresa "
 "jednoho počítače. Maškarádování funguje pouze pro IPv4."
 
-#: ../src/firewall-config.glade.h:53
+#: ../src/firewall-config.glade.h:56
 msgid "Masquerade zone"
 msgstr "Povolit maškarádu v zóně"
 
-#: ../src/firewall-config.glade.h:54
+#: ../src/firewall-config.glade.h:57
 msgid ""
 "If you enable masquerading, IP forwarding will be enabled for your IPv4 "
 "networks."
 msgstr ""
 "Pokud povolíte maškarádu, IP forwarding bude povolen pro vaše IPv4 sítě."
 
-#: ../src/firewall-config.glade.h:55
+#: ../src/firewall-config.glade.h:58
 msgid "Masquerading"
 msgstr "Maškarádování"
 
-#: ../src/firewall-config.glade.h:56
+#: ../src/firewall-config.glade.h:59
 msgid ""
 "Add entries to forward ports either from one port to another on the local "
 "system or from the local system to another system. Forwarding to another "
@@ -788,19 +800,19 @@ msgstr ""
 "Přeposílání na jiný systém je užitečné pouze pokud je rozhraní "
 "maškarádované. Přeposílání portů funguje pouze na IPv4."
 
-#: ../src/firewall-config.glade.h:57
+#: ../src/firewall-config.glade.h:60
 msgid "Add Forward Port"
 msgstr "Přidat přesměrování portu"
 
-#: ../src/firewall-config.glade.h:58
+#: ../src/firewall-config.glade.h:61
 msgid "Edit Forward Port"
 msgstr "Editovat přesměrování portu"
 
-#: ../src/firewall-config.glade.h:59
+#: ../src/firewall-config.glade.h:62
 msgid "Remove Forward Port"
 msgstr "Odebrat přesměrování portu"
 
-#: ../src/firewall-config.glade.h:60
+#: ../src/firewall-config.glade.h:63
 msgid ""
 "The Internet Control Message Protocol (ICMP) is mainly used to send error "
 "messages between networked computers, but additionally for informational "
@@ -810,7 +822,7 @@ msgstr ""
 "posílání chybových zpráv mezi počítači v síti, ale také pro informační "
 "zprávy typ požadavek a odpověď (ping)."
 
-#: ../src/firewall-config.glade.h:61
+#: ../src/firewall-config.glade.h:64
 msgid ""
 "Mark the ICMP types in the list, which should be rejected. All other ICMP "
 "types are allowed to pass the firewall. The default is no limitation."
@@ -819,56 +831,55 @@ msgstr ""
 "ICMP typy budou  procházet firewallem. Implicitně jsou zprávy vpouštěny bez "
 "omezení."
 
-#: ../src/firewall-config.glade.h:62
+#: ../src/firewall-config.glade.h:65
 msgid "ICMP Filter"
 msgstr "ICMP filtr"
 
-#: ../src/firewall-config.glade.h:63
+#: ../src/firewall-config.glade.h:66
 msgid "Here you can set rich language rules for the zone."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:64
+#: ../src/firewall-config.glade.h:67
 msgid "Rich Rules"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:65
+#: ../src/firewall-config.glade.h:68
 msgid ""
 "Add entries to bind interfaces to the zone. If the interface will be used by "
 "a connection, the zone will be set to the zone specified in the connection."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:67
+#: ../src/firewall-config.glade.h:70
 msgid "Add entries to bind source addresses or areas to the zone."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:69
-#, fuzzy
+#: ../src/firewall-config.glade.h:72
 msgid "Zones"
-msgstr "Zóna"
+msgstr ""
 
-#: ../src/firewall-config.glade.h:70
+#: ../src/firewall-config.glade.h:73
 msgid ""
 "A firewalld service is a combination of ports, protocols, modules and "
 "destination addresses."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:72
+#: ../src/firewall-config.glade.h:75
 msgid "Add Service"
 msgstr "Přidat službu"
 
-#: ../src/firewall-config.glade.h:73
+#: ../src/firewall-config.glade.h:76
 msgid "Edit Service"
 msgstr "Editovat službu"
 
-#: ../src/firewall-config.glade.h:74
+#: ../src/firewall-config.glade.h:77
 msgid "Remove Service"
 msgstr "Odstranit službu"
 
-#: ../src/firewall-config.glade.h:75
+#: ../src/firewall-config.glade.h:78
 msgid "Load Service Defaults"
 msgstr "Nahrát původní nastavení služby"
 
-#: ../src/firewall-config.glade.h:76
+#: ../src/firewall-config.glade.h:79
 msgid ""
 "Add additional ports or port ranges, which need to be accessible for all "
 "hosts or networks. You can also add protocols without specific ports."
@@ -876,31 +887,31 @@ msgstr ""
 "Přidat další porty nebo jejich rozsah, které potřebujete mít přístupné pro "
 "všechny počítače a sítě. Můžete přidávat i protokoly bez specifikace portů."
 
-#: ../src/firewall-config.glade.h:77
+#: ../src/firewall-config.glade.h:80
 msgid "Add Entry"
 msgstr "Přidat položku"
 
-#: ../src/firewall-config.glade.h:78
+#: ../src/firewall-config.glade.h:81
 msgid "Edit Entry"
 msgstr "Editovat položku"
 
-#: ../src/firewall-config.glade.h:79
+#: ../src/firewall-config.glade.h:82
 msgid "Remove Entry"
 msgstr "Odstranit položku"
 
-#: ../src/firewall-config.glade.h:80
+#: ../src/firewall-config.glade.h:83
 msgid "Ports and Protocols"
 msgstr "Porty a Protokoly"
 
-#: ../src/firewall-config.glade.h:81
+#: ../src/firewall-config.glade.h:84
 msgid "Netfilter helper modules"
 msgstr "Netfilter moduly"
 
-#: ../src/firewall-config.glade.h:82
+#: ../src/firewall-config.glade.h:85
 msgid "Modules"
 msgstr "Moduly"
 
-#: ../src/firewall-config.glade.h:83
+#: ../src/firewall-config.glade.h:86
 msgid ""
 "If you specify destination addresses, the service entry will be limited to "
 "the destination address and type. If both entries are empty, there is no "
@@ -910,303 +921,271 @@ msgstr ""
 "adrese a typu. Pokud jsou oba vstupy prázdné, nejsou aplikována žádná "
 "omezení."
 
-#: ../src/firewall-config.glade.h:84
+#: ../src/firewall-config.glade.h:87
 msgid "IPv4:"
 msgstr "IPv4:"
 
-#: ../src/firewall-config.glade.h:85
+#: ../src/firewall-config.glade.h:88
 msgid "IPv6:"
 msgstr "IPv6:"
 
-#: ../src/firewall-config.glade.h:86
-#, fuzzy
+#: ../src/firewall-config.glade.h:89
 msgid ""
 "Services can only be changed in the permanent configuration view. The "
 "runtime configuration of services is fixed."
 msgstr ""
-"Znovunačtení firewalld: Současná trvalá konfigurace se použije jako běhová "
-"konfigurace"
 
-#: ../src/firewall-config.glade.h:87
+#: ../src/firewall-config.glade.h:90
 msgid ""
 "A firewalld icmptype provides the information for an Internet Control "
 "Message Protocol (ICMP) type for firewalld."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:88
+#: ../src/firewall-config.glade.h:91
 msgid "Add ICMP Type"
 msgstr "Přidat typ ICMP"
 
-#: ../src/firewall-config.glade.h:89
+#: ../src/firewall-config.glade.h:92
 msgid "Edit ICMP Type"
 msgstr "Editovat typ ICMP"
 
-#: ../src/firewall-config.glade.h:90
+#: ../src/firewall-config.glade.h:93
 msgid "Remove ICMP Type"
 msgstr "Odstranit typ ICMP"
 
-#: ../src/firewall-config.glade.h:91
+#: ../src/firewall-config.glade.h:94
 msgid "Load ICMP Type Defaults"
 msgstr "Nahrát základní typ ICMP"
 
-#: ../src/firewall-config.glade.h:92
-msgid ""
-"If you specify destination addresses, the ICMP Type entry will be limited to "
-"the destination."
+#: ../src/firewall-config.glade.h:95
+msgid "Specify whether this ICMP Type is available for IPv4 and/or IPv6."
 msgstr ""
-"Pokud specifikujete cílovou adresu, bude typ ICMP limitován pouze pro cíl."
 
-#: ../src/firewall-config.glade.h:93
+#: ../src/firewall-config.glade.h:96
 msgid "IPv4"
 msgstr "IPv4"
 
-#: ../src/firewall-config.glade.h:94
+#: ../src/firewall-config.glade.h:97
 msgid "IPv6"
 msgstr "IPv6"
 
-#: ../src/firewall-config.glade.h:95
+#: ../src/firewall-config.glade.h:98
 msgid ""
 "ICMP Types can only be changed in the permanent configuration view. The "
 "runtime configuration of ICMP Types is fixed."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:96
-#, fuzzy
+#: ../src/firewall-config.glade.h:99
 msgid "ICMP Types"
-msgstr "ICMP typ"
+msgstr ""
 
-#: ../src/firewall-config.glade.h:97
+#: ../src/firewall-config.glade.h:100
 msgid ""
 "The lockdown feature is a light version of user and application policies for "
 "firewalld. It limits changes to the firewall. The lockdown whitelist can "
 "contain commands, contexts, users and user ids."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:98
+#: ../src/firewall-config.glade.h:101
 msgid "Lockdown Whitelist"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:99
+#: ../src/firewall-config.glade.h:102
 msgid ""
 "The context is the security (SELinux) context of a running application or "
 "service. To get the context of a running application use ps -e --context."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:100
+#: ../src/firewall-config.glade.h:103
 msgid "Contexts"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:101
+#: ../src/firewall-config.glade.h:104
 msgid ""
 "If a command entry on the whitelist ends with an asterisk '*', then all "
 "command lines starting with the command will match. If the '*' is not there "
 "the absolute command inclusive arguments must match."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:102
+#: ../src/firewall-config.glade.h:105
 msgid "Command lines"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:103
+#: ../src/firewall-config.glade.h:106
 msgid "User names."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:104
+#: ../src/firewall-config.glade.h:107
 msgid "User names"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:105
+#: ../src/firewall-config.glade.h:108
 msgid "User ids."
 msgstr ""
 
-#: ../src/firewall-config.glade.h:106
+#: ../src/firewall-config.glade.h:109
 msgid "User Ids"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:107
+#: ../src/firewall-config.glade.h:110
 msgid "Default Zone:"
 msgstr "Základní zóna:"
 
-#: ../src/firewall-config.glade.h:108
+#: ../src/firewall-config.glade.h:111
 msgid "Current default zone of the system."
 msgstr "Současná výchozí zóna systému."
 
-#: ../src/firewall-config.glade.h:109
+#: ../src/firewall-config.glade.h:112
 msgid "Lockdown:"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:110
+#: ../src/firewall-config.glade.h:113
 msgid "Panic Mode:"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:111
+#: ../src/firewall-config.glade.h:114
 msgid "Please enter the module name."
 msgstr "Prosím vložte jméno modulu."
 
-#: ../src/firewall-config.glade.h:112
+#: ../src/firewall-config.glade.h:115
 msgid "Please enter a port and protocol."
 msgstr "Prosím vložte port a protokol."
 
-#: ../src/firewall-config.glade.h:113
+#: ../src/firewall-config.glade.h:116
 msgid "Port and/or Protocol"
 msgstr "Port a/nebo Protokol"
 
-#: ../src/firewall-config.glade.h:114
+#: ../src/firewall-config.glade.h:117
 msgid "Please enter a port and/or a protocol."
 msgstr "Prosím vložte port a/nebo protokol."
 
-#: ../src/firewall-config.glade.h:115
+#: ../src/firewall-config.glade.h:118
 msgid "Other Protocol:"
 msgstr "Další protokol:"
 
-#: ../src/firewall-config.glade.h:117
-#, fuzzy
-msgid "Please enter a protocol."
-msgstr "Prosím vložte port a protokol."
-
-#: ../src/firewall-config.glade.h:118
-msgid "Rich Rule"
-msgstr ""
-
-#: ../src/firewall-config.glade.h:119
-#, fuzzy
-msgid "Please enter a rich rule."
-msgstr "Prosím vložte jméno modulu."
-
 #: ../src/firewall-config.glade.h:120
-msgid "For host or network white or blacklisting deactivate the element."
+msgid "Please enter a protocol."
 msgstr ""
 
 #: ../src/firewall-config.glade.h:121
-#, fuzzy
-msgid "Source:"
-msgstr "Zdroj"
+msgid "Rich Rule"
+msgstr ""
 
 #: ../src/firewall-config.glade.h:122
-#, fuzzy
-msgid "Destination:"
-msgstr "Cíl"
+msgid "Please enter a rich rule."
+msgstr ""
 
 #: ../src/firewall-config.glade.h:123
-msgid "Log:"
+msgid "For host or network white or blacklisting deactivate the element."
 msgstr ""
 
 #: ../src/firewall-config.glade.h:124
-msgid "Audit:"
+msgid "Source:"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:125
-msgid "ipv4 and ipv6"
+msgid "Destination:"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:126
-msgid "inverted"
+msgid "Log:"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:127
-msgid "with Type:"
+msgid "Audit:"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:128
-msgid "With limit:"
+msgid "ipv4 and ipv6"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:129
+msgid "inverted"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:130
+msgid "with Type:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:131
+msgid "With limit:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:132
 msgid "/"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:134
+#: ../src/firewall-config.glade.h:137
 msgid "Prefix:"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:135
+#: ../src/firewall-config.glade.h:138
 msgid "Level:"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:139
-msgid "warn"
-msgstr ""
-
-#: ../src/firewall-config.glade.h:140
-msgid "err"
-msgstr ""
-
-#: ../src/firewall-config.glade.h:142
-msgid "crit"
-msgstr ""
-
-#: ../src/firewall-config.glade.h:143
-msgid "emerg"
-msgstr ""
-
-#: ../src/firewall-config.glade.h:144
+#: ../src/firewall-config.glade.h:147
 msgid "Element:"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:151
+#: ../src/firewall-config.glade.h:154
 msgid "Family:"
 msgstr ""
 
-#: ../src/firewall-config.glade.h:152
-#, fuzzy
-msgid "Action:"
-msgstr "Popis:"
-
-#: ../src/firewall-config.glade.h:153
-msgid "Base Service Settings"
-msgstr "Hlavní nastavení služeb"
-
-#: ../src/firewall-config.glade.h:154
-msgid "Please configure base service settings:"
-msgstr "Prosím nastavte hlavní nastavení služeb:"
-
 #: ../src/firewall-config.glade.h:155
-msgid "Please select a service."
+msgid "Action:"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:156
-msgid "User ID"
-msgstr ""
+msgid "Base Service Settings"
+msgstr "Hlavní nastavení služeb"
 
 #: ../src/firewall-config.glade.h:157
-#, fuzzy
-msgid "Please enter the user id."
-msgstr "Prosím vložte jméno modulu."
+msgid "Please configure base service settings:"
+msgstr "Prosím nastavte hlavní nastavení služeb:"
 
 #: ../src/firewall-config.glade.h:158
-msgid "User name"
+msgid "Please select a service."
 msgstr ""
 
 #: ../src/firewall-config.glade.h:159
-#, fuzzy
-msgid "Please enter the user name."
-msgstr "Prosím vložte jméno modulu."
+msgid "User ID"
+msgstr ""
 
 #: ../src/firewall-config.glade.h:160
+msgid "Please enter the user id."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:161
+msgid "User name"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:162
+msgid "Please enter the user name."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:163
 msgid "Base Zone Settings"
 msgstr "Nastavení hlavní zóny"
 
-#: ../src/firewall-config.glade.h:161
+#: ../src/firewall-config.glade.h:164
 msgid "Please configure base zone settings:"
 msgstr "Prosím vložte nastavení hlavní zóny:"
 
-#: ../src/firewall-config.glade.h:162
+#: ../src/firewall-config.glade.h:165
 msgid "Target:"
 msgstr "Cíl:"
 
-#: ../src/firewall-config.glade.h:163
+#: ../src/firewall-config.glade.h:166
 msgid "Default Target"
 msgstr "Základní cíl:"
 
 #: ../src/firewall-offline-cmd:45
-#, fuzzy
 msgid "Error:"
-msgstr "Chyba"
+msgstr ""
 
 #: ../src/firewall-offline-cmd:48
-#, fuzzy
 msgid "Warning:"
-msgstr "Varování"
+msgstr ""
 
 #: ../src/firewall-offline-cmd:68
 #, c-format
@@ -1259,56 +1238,58 @@ msgid "<module>"
 msgstr "<modul>"
 
 #: ../src/firewall-offline-cmd:159
-#, fuzzy
 msgid "Ignored option, was used to enable an iptables module"
-msgstr "Zakázat modul iptables"
+msgstr ""
 
 #: ../src/firewall-offline-cmd:163
-#, fuzzy
 msgid "Ignored option, was used to disable an iptables module"
-msgstr "Zakázat modul iptables"
+msgstr ""
 
-#: ../src/firewall-offline-cmd:167
+#: ../src/firewall-offline-cmd:167 ../src/firewall-offline-cmd:172
 msgid "<service>"
 msgstr "<služba>"
 
 #: ../src/firewall-offline-cmd:168
-msgid "Enable a service in the default zone (example: ssh"
+msgid "Enable a service in the default zone (example: ssh)"
 msgstr ""
 
-#: ../src/firewall-offline-cmd:171
+#: ../src/firewall-offline-cmd:173
+msgid "Disable a service in the default zone (example: ssh)"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:176
 msgid "<port>[-<port>]:<protocol>"
 msgstr "<port>[-<port>]:<protokol>"
 
-#: ../src/firewall-offline-cmd:173
+#: ../src/firewall-offline-cmd:178
 msgid "Enable a port in the default zone (example: ssh:tcp)"
 msgstr ""
 
-#: ../src/firewall-offline-cmd:177 ../src/firewall-offline-cmd:181
+#: ../src/firewall-offline-cmd:182 ../src/firewall-offline-cmd:186
 msgid "<interface>"
 msgstr "<rozhraní>"
 
-#: ../src/firewall-offline-cmd:178
+#: ../src/firewall-offline-cmd:183
 msgid "Bind an interface to the trusted zone"
 msgstr ""
 
-#: ../src/firewall-offline-cmd:182
+#: ../src/firewall-offline-cmd:187
 msgid ""
 "Enables masquerading in the default zone, interface argument is ignored. "
 "This is IPv4 only."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:185
+#: ../src/firewall-offline-cmd:190
 msgid "[<type>:][<table>:]<filename>"
 msgstr "[<typ>:][<tabulka>:]<jméno_souboru>"
 
-#: ../src/firewall-offline-cmd:187
+#: ../src/firewall-offline-cmd:192
 msgid ""
 "Ignored option. Was used to add custom rules to the firewall (Example: ipv4:"
 "filter:/etc/sysconfig/ipv4_filter_addon)"
 msgstr ""
 
-#: ../src/firewall-offline-cmd:191
+#: ../src/firewall-offline-cmd:196
 msgid ""
 "if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
 "toaddr=<destination address>]"
@@ -1316,140 +1297,138 @@ msgstr ""
 "if=<rozhraní>:port=<port>:proto=<protokol>[:toport=<cílový port>][:"
 "toaddr=<cílová adresa>]"
 
-#: ../src/firewall-offline-cmd:195
-#, fuzzy
+#: ../src/firewall-offline-cmd:200
 msgid ""
 "Forward the port with protocol for the interface to either another local "
 "destination port (no destination address given) or to an other destination "
 "address with an optional destination port. This will be added to the default "
 "zone. This is IPv4 only."
 msgstr ""
-"Přesměrovat protokol s daným portem pro dané rozhraní buď na jiný místní "
-"port (bez cílové adresy) nebo na jinou adresu s možností uvést i cílový "
-"port. Pouze pro IPv4."
 
-#: ../src/firewall-offline-cmd:200
+#: ../src/firewall-offline-cmd:205
 msgid "<icmp type>"
 msgstr "<icmp typ>"
 
-#: ../src/firewall-offline-cmd:201
-#, fuzzy
+#: ../src/firewall-offline-cmd:206
 msgid ""
-"Block this ICMP type in in the default zone. The default is to accept all "
-"ICMP types."
+"Block this ICMP type in the default zone. The default is to accept all ICMP "
+"types."
 msgstr ""
-"Blokovat tento ICMP typ. Ve výchozím stavu se přijímají všechny typy ICMP."
 
-#: ../src/firewall-offline-cmd:212
+#: ../src/firewall-offline-cmd:217
 #, c-format
 msgid "no such option: %s"
 msgstr "neexistuje volba: %s"
 
-#: ../src/firewall-offline-cmd:227
+#: ../src/firewall-offline-cmd:232
 msgid ""
 "This tool tries to convert system-config-firewall/lokkit options as much as "
 "possible to firewalld, but there are limitations for example with custom "
 "rules, modules and masquerading."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:233
+#: ../src/firewall-offline-cmd:238
 #, c-format
 msgid "If no options are given, the configuration from '%s' be migrated."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:281
+#: ../src/firewall-offline-cmd:286
 #, c-format
 msgid "%s option requires an argument"
 msgstr "%s volba vyžaduje argument"
 
-#: ../src/firewall-offline-cmd:284
+#: ../src/firewall-offline-cmd:289
 msgid "%(option)s option requires %(count)s arguments"
 msgstr "volba %(option)s vyžaduje %(count)s parametrů"
 
-#: ../src/firewall-offline-cmd:298
+#: ../src/firewall-offline-cmd:303
 #, c-format
 msgid "%s option does not take a value"
 msgstr "%s volba nepřijímá hodnotu"
 
-#: ../src/firewall-offline-cmd:355
+#: ../src/firewall-offline-cmd:360
 msgid "Problem parsing arguments."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:361
+#: ../src/firewall-offline-cmd:366
 #, c-format
 msgid "Opening of '%s' failed, exiting."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:382
-#, fuzzy, c-format
+#: ../src/firewall-offline-cmd:396
+#, c-format
 msgid "Opening default zone '%s'"
-msgstr "Základní zóna: %s"
+msgstr ""
 
-#: ../src/firewall-offline-cmd:387
+#: ../src/firewall-offline-cmd:401
 #, c-format
 msgid "Unable to open default zone '%s', exiting."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:399
+#: ../src/firewall-offline-cmd:413
 #, c-format
 msgid "Unable to open zone '%s', exiting."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:416
+#: ../src/firewall-offline-cmd:426
 #, c-format
 msgid "The device '%s' will be bound to the %s zone."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:424
+#: ../src/firewall-offline-cmd:434
 #, c-format
 msgid "Ignoring custom-rule file '%s'"
 msgstr ""
 
-#: ../src/firewall-offline-cmd:429
+#: ../src/firewall-offline-cmd:439
 #, c-format
 msgid "Ignoring addmodule '%s'"
 msgstr ""
 
-#: ../src/firewall-offline-cmd:432
+#: ../src/firewall-offline-cmd:442
 #, c-format
 msgid "Ignoring removemodule '%s'"
 msgstr ""
 
-#: ../src/firewall-offline-cmd:437
+#: ../src/firewall-offline-cmd:447
 #, c-format
 msgid "Device '%s' was masqueraded, enabling masquerade for the default zone."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:444
+#: ../src/firewall-offline-cmd:454
 #, c-format
 msgid "Adding port '%s/%s' to default zone."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:452
+#: ../src/firewall-offline-cmd:462
+#, c-format
+msgid "Removing service '%s' from default zone."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:469
 #, c-format
 msgid "Adding service '%s' to default zone."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:459
+#: ../src/firewall-offline-cmd:476
 #, c-format
 msgid "Adding icmpblock '%s' to default zone."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:468
+#: ../src/firewall-offline-cmd:485
 #, c-format
 msgid "Adding forward port %s:%s:%s:%s to default zone."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:476
-#, fuzzy
+#: ../src/firewall-offline-cmd:493
 msgid "No changes to default zone needed."
-msgstr "Změna základní zóny systému."
+msgstr ""
 
-#: ../src/firewall-offline-cmd:480
+#: ../src/firewall-offline-cmd:497
 msgid "Changed trusted zone configuration."
 msgstr ""
 
-#: ../src/firewall-offline-cmd:482
+#: ../src/firewall-offline-cmd:499
 msgid ""
 "If one of the trusted interfaces is used for a connection with "
 "NetworkManager or if there is an ifcfg file for this interface, the zone "
@@ -1460,87 +1439,21 @@ msgid ""
 "file, the firewalld default zone will be used."
 msgstr ""
 
-#~ msgid "Address:"
-#~ msgstr "Adresa:"
+#~ msgid "System Default Zone"
+#~ msgstr "Základní systémová zóna"
 
-#~ msgid "ICMP Type Settings"
-#~ msgstr "Nastavení typu ICMP"
-
-#~ msgid "Here you can configure the ICMP type settings used in zones."
-#~ msgstr "Zde můžete konfigurovat nastavení typu ICMP použitého v zónách."
-
-#~ msgid "Edit Services"
-#~ msgstr "Editace služeb"
-
-#~ msgid "Edit ICMP Types"
-#~ msgstr "Editace typu ICMP"
-
-#~ msgid "Service Settings"
-#~ msgstr "Nastavení služeb"
-
-#~ msgid "Here you can configure the services settings used in zones."
-#~ msgstr "Zde můžete konfigurovat nastavení služeb použitých v zónách."
-
-#~ msgid "Immutable:"
-#~ msgstr "Neměnné:"
-
-#~ msgid "Enable an iptables module"
-#~ msgstr "Povolit modul iptables"
-
-#~ msgid "Open the firewall for a service (e.g, ssh)"
-#~ msgstr "Propustit firewallem službu (např. ssh)"
-
-#~ msgid "Open specific ports in the firewall (e.g, ssh:tcp)"
-#~ msgstr "Otevřít ve firewallu konkrétní porty (např. ssh:tcp)"
-
-#~ msgid "Allow all traffic on the specified device"
-#~ msgstr "Povolit všechen provoz na zadaném zařízení"
-
-#~ msgid "Masquerades traffic from the specified device. This is IPv4 only."
-#~ msgstr "Maškarádovat provoz ze zadaného zařízení. Pouze pro IPv4."
+#~ msgid "Change Zones of Connections"
+#~ msgstr "Nastavení zón připojení"
 
 #~ msgid ""
-#~ "Specify a custom rules file for inclusion in the firewall, after the "
-#~ "default rules. Default protocol type: ipv4, default table: filter. "
-#~ "(Example: ipv4:filter:/etc/sysconfig/ipv4_filter_addon)"
+#~ "Reloads firewalld: Current permanent configuration will become the new "
+#~ "runtime configuration."
 #~ msgstr ""
-#~ "Určete soubor s vlastními pravidly pro přidání do firewallu. Bude zařazen "
-#~ "za výchozí pravidla. Výchozí typ protokolu: ipv4, výchozí tabulka: filter "
-#~ "(např.: ipv4:filter:/etc/sysconfig/ipv4_filter_addon)."
-
-#~ msgid "Usage: %s [-h|--help] [--debug[=<level>]] [--nofork]"
-#~ msgstr "Použití: %s [-h|--help] [--debug[=<level>]] [--nofork]"
-
-#~ msgid "Unknown option '%s'"
-#~ msgstr "Neznámý parametr '%s'"
-
-#~ msgid "Not using slip"
-#~ msgstr "Není možné použít python-slip"
-
-#~ msgid "Retry"
-#~ msgstr "Opakovat"
-
-#~ msgid "Zone is immutable, no customization possible."
-#~ msgstr "Zóna je neměnná, úprava není dostupná."
-
-#~ msgid "Builtin, remove not possible."
-#~ msgstr "Vestavěné. Odstranění není možné."
+#~ "Znovunačtení firewalld: Současná trvalá konfigurace se použije jako "
+#~ "běhová konfigurace"
 
 #~ msgid ""
-#~ "If you remove system settings, the default configuration will be used "
-#~ "after reload or restart."
+#~ "If you specify destination addresses, the ICMP Type entry will be limited "
+#~ "to the destination."
 #~ msgstr ""
-#~ "Pokud smažete systémové nastavení, po reloadu nebo restartu bude použito "
-#~ "základní nastavení."
-
-#~ msgid "Edit service entries for use in zones."
-#~ msgstr "Editace služeb pro použití v zónách."
-
-#~ msgid "Edit ICMP types for use as ICMP blocks in zones."
-#~ msgstr "Editace typů ICMP pro použití ICMP bloků v zónách."
-
-#~ msgid "The %s '%s' has changed, applying new settings."
-#~ msgstr "%s '%s' bylo změněno, aplikuji nové nastavení."
-
-#~ msgid "Backwards compatibility, aliased to --enabled"
-#~ msgstr "Zpětná kompatibilita, alias pro --enabled"
+#~ "Pokud specifikujete cílovou adresu, bude typ ICMP limitován pouze pro cíl."

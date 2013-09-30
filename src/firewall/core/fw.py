@@ -26,6 +26,7 @@ from firewall import functions
 from firewall.core import ipXtables
 from firewall.core import ebtables
 from firewall.core import modules
+from firewall.core.base import IPV6_NAT
 from firewall.core.fw_icmptype import FirewallIcmpType
 from firewall.core.fw_service import FirewallService
 from firewall.core.fw_zone import FirewallZone
@@ -77,7 +78,7 @@ class Firewall:
         self._min_mark = FALLBACK_MINIMAL_MARK # will be overloaded by firewalld.conf
         self.cleanup_on_exit = True
 
-    def start(self):
+    def _start(self):
         # check if iptables, ip6tables and ebtables are usable, else disable
 
         try:
@@ -97,13 +98,10 @@ class Firewall:
             self.ebtables_enabled = False
 
         if not self.ip4tables_enabled and not self.ip6tables_enabled:
-            log.fatal("No IPv4 and IPv6 firewall.")            
+            log.fatal("No IPv4 and IPv6 firewall.")
             sys.exit(1)
 
         # initialize firewall
-        self._flush()
-        self._set_policy("ACCEPT")
-
         default_zone = FALLBACK_ZONE
 
         # load firewalld config
@@ -201,6 +199,7 @@ class Firewall:
                 for arg in args:
                     self.direct.passthrough(ipv, arg)
             # TODO: copy obj into config interface
+        self.config.set_direct(copy.deepcopy(obj))
 
         # check if default_zone is a valid zone
         if default_zone not in self.zone.get_zones():
@@ -221,6 +220,11 @@ class Firewall:
         self.zone.change_default_zone(None, self._default_zone)
 
         self._state = "RUNNING"
+
+    def start(self):
+        self._flush()
+        self._set_policy("ACCEPT")        
+        self._start()
 
     def _loader(self, path, reader_type, combine=False):
         # combine: several zone files are getting combined into one obj
@@ -442,6 +446,9 @@ class Firewall:
             default_rules = ebtables.DEFAULT_RULES
 
         for table in default_rules:
+            if not IPV6_NAT and ipv == "ipv6" and table == "nat":
+                # no nat for IPv6
+                continue
             prefix = [ "-t", table ]
             for rule in default_rules[table]:
                 _rule = prefix + rule.split()
@@ -508,6 +515,8 @@ class Firewall:
                 return self._ebtables.set_rule(rule)
         else:
             raise FirewallError(INVALID_IPV, ipv)
+
+        return ""
 
     # check functions
 
@@ -581,17 +590,15 @@ class Firewall:
         _direct_config = self.direct.get_config()
         _old_dz = self.get_default_zone()
 
+        # stop
+        self._set_policy("DROP")
+        self._flush()
         if stop:
-            self.stop()
-        else:
-            self.cleanup()
-            self._flush()
-            self._set_policy("ACCEPT")
-        self.start()
+            self._modules.unload_firewall_modules()
+        self.cleanup()
 
         # start
-        if _panic:
-            self.enable_panic_mode()
+        self._start()
 
         # handle interfaces in the default zone and move them to the new 
         # default zone if it changed
@@ -624,6 +631,13 @@ class Firewall:
 
         # restore direct config
         self.direct.set_config(_direct_config)
+
+        # enable panic mode again if it has been enabled before or set policy 
+        # to ACCEPT
+        if _panic:
+            self.enable_panic_mode()
+        else:
+            self._set_policy("ACCEPT")
 
     # STATE
 

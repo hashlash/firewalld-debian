@@ -212,7 +212,6 @@ PATH_SEPARATOR = @PATH_SEPARATOR@
 PKG_CONFIG = @PKG_CONFIG@
 PKG_CONFIG_LIBDIR = @PKG_CONFIG_LIBDIR@
 PKG_CONFIG_PATH = @PKG_CONFIG_PATH@
-PREFIX = @PREFIX@
 PYTHON = @PYTHON@
 PYTHON_EXEC_PREFIX = @PYTHON_EXEC_PREFIX@
 PYTHON_PLATFORM = @PYTHON_PLATFORM@
@@ -222,7 +221,6 @@ SED = @SED@
 SET_MAKE = @SET_MAKE@
 SHELL = @SHELL@
 STRIP = @STRIP@
-SYSCONFDIR = @SYSCONFDIR@
 SYSTEMD_UNITDIR = @SYSTEMD_UNITDIR@
 USE_NLS = @USE_NLS@
 USE_SYSTEMD = @USE_SYSTEMD@
@@ -370,6 +368,7 @@ EXTRA_DIST = \
 	services/tftp.xml \
 	services/transmission-client.xml \
 	services/vnc-server.xml \
+	services/wbem-https.xml \
 	zones/block.xml \
 	zones/dmz.xml \
 	zones/drop.xml \
