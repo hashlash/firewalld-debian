@@ -3,6 +3,11 @@ firewalld (0.3.5-1) UNRELEASED; urgency=low
   * New upstream release.
   * Use dh-systemd to properly register the systemd service file.
     (Closes: #715250)
+  * debian/patches/02-IPv6-NAT-check.patch: Don't use uname and a simple
+    kernel version check to determine whether the kernel supports IPv6 NAT.
+    This fails with the  Debian kernel versioning scheme and isn't a
+    sufficient check anyway. Instead execute "ip6tables -t nat -L" and check
+    the return code.
 
  -- Michael Biebl <biebl@debian.org>  Tue, 01 Oct 2013 00:29:02 +0200
 
