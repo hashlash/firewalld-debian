@@ -1,0 +1,1394 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+#
+# Translators:
+msgid ""
+msgstr ""
+"Project-Id-Version: firewalld\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2013-09-30 12:20+0200\n"
+"PO-Revision-Date: 2013-08-06 09:54+0000\n"
+"Last-Translator: twoerner <twoerner@redhat.com>\n"
+"Language-Team: Spanish (Spain) (http://www.transifex.com/projects/p/fedora/"
+"language/es_ES/)\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../config/firewall-applet.desktop.in.h:1 ../src/firewall-applet:219
+msgid "Firewall Applet"
+msgstr ""
+
+#: ../config/firewall-config.desktop.in.h:1
+msgid "Firewall"
+msgstr ""
+
+#: ../config/firewall-config.desktop.in.h:2 ../src/firewall-config.glade.h:26
+msgid "Firewall Configuration"
+msgstr ""
+
+#: ../src/firewall/client.py:53
+msgid "Authorization failed."
+msgstr ""
+
+#: ../src/firewall/core/io/io_object.py:147
+#, python-format
+msgid "Unexpected element '%s'"
+msgstr ""
+
+#: ../src/firewall/core/io/io_object.py:154
+#, python-format
+msgid "Element '%s': missing '%s' attribute"
+msgstr ""
+
+#: ../src/firewall/core/io/io_object.py:162
+#, python-format
+msgid "Element '%s': unexpected attribute '%s'"
+msgstr ""
+
+#: ../src/firewalld:59 ../src/firewall-offline-cmd:38
+#, c-format
+msgid "You need to be root to run %s."
+msgstr ""
+
+#: ../src/firewalld:82
+msgid "Not starting FirewallD, already running."
+msgstr ""
+
+#: ../src/firewalld:135
+#, c-format
+msgid "Fork #1 failed: %d (%s)"
+msgstr ""
+
+#: ../src/firewall-applet:106
+#, c-format
+msgid "Select zone for interface '%s'"
+msgstr ""
+
+#: ../src/firewall-applet:162
+#, c-format
+msgid "Select zone for source %s"
+msgstr ""
+
+#: ../src/firewall-applet:263
+msgid "Shields Up"
+msgstr ""
+
+#: ../src/firewall-applet:276
+msgid "Enable Notifications"
+msgstr ""
+
+#: ../src/firewall-applet:289
+msgid "Edit Firewall Settings..."
+msgstr ""
+
+#: ../src/firewall-applet:297 ../src/firewall-config.glade.h:31
+msgid "Change Zones of Connections..."
+msgstr ""
+
+#: ../src/firewall-applet:304
+msgid "Configure Shields UP/Down Zones..."
+msgstr ""
+
+#: ../src/firewall-applet:313
+msgid "Block all network traffic"
+msgstr ""
+
+#: ../src/firewall-applet:342
+msgid "Configure Shields Up/Down Zones"
+msgstr ""
+
+#: ../src/firewall-applet:352
+msgid "Here you can select the zones used for Shields Up and Shields Down."
+msgstr ""
+
+#: ../src/firewall-applet:360
+msgid ""
+"This feature is useful for people using the default zones mostly. For users, "
+"that are changing zones of connections, it might be of limited use."
+msgstr ""
+
+#: ../src/firewall-applet:375
+msgid "Shields Up Zone:"
+msgstr ""
+
+#: ../src/firewall-applet:386
+msgid "Shields Down Zone:"
+msgstr ""
+
+#: ../src/firewall-applet:537
+msgid "Connections"
+msgstr ""
+
+#: ../src/firewall-applet:579 ../src/firewall-applet:607
+#: ../src/firewall-applet:631 ../src/firewall-config.glade.h:43
+msgid "Zone"
+msgstr ""
+
+#: ../src/firewall-applet:593 ../src/firewall-config.glade.h:69
+msgid "Interfaces"
+msgstr ""
+
+#: ../src/firewall-applet:618 ../src/firewall-config.glade.h:71
+msgid "Sources"
+msgstr ""
+
+#: ../src/firewall-applet:717
+msgid "Connection to FirewallD established."
+msgstr ""
+
+#: ../src/firewall-applet:726
+msgid "Connection to FirewallD lost."
+msgstr ""
+
+#: ../src/firewall-applet:773
+msgid "FirewallD has been reloaded."
+msgstr ""
+
+#: ../src/firewall-applet:850
+msgid "No connection to firewall daemon"
+msgstr ""
+
+#: ../src/firewall-applet:856
+msgid "PANIC MODE"
+msgstr ""
+
+#: ../src/firewall-applet:863
+#, c-format
+msgid "Default Zone: '%s'"
+msgstr ""
+
+#: ../src/firewall-applet:871
+msgid ""
+"Zone '{zone}' active for connection '{connection}' on interface '{interface}'"
+msgstr ""
+
+#: ../src/firewall-applet:874
+msgid "Zone '{zone}' active for interface '{interface}'"
+msgstr ""
+
+#: ../src/firewall-applet:882
+msgid "Zone '{zone}' active for source {source}"
+msgstr ""
+
+#: ../src/firewall-applet:886
+msgid "No Active Zones."
+msgstr ""
+
+#: ../src/firewall-applet:895
+#, c-format
+msgid "Default zone changed to '%s'."
+msgstr ""
+
+#: ../src/firewall-applet:919
+msgid "All network traffic is blocked."
+msgstr ""
+
+#: ../src/firewall-applet:920
+msgid "Network traffic is not blocked anymore."
+msgstr ""
+
+#: ../src/firewall-applet:935 ../src/firewall-applet:975
+msgid "activated"
+msgstr ""
+
+#: ../src/firewall-applet:936 ../src/firewall-applet:976
+msgid "deactivated"
+msgstr ""
+
+#: ../src/firewall-applet:939
+msgid ""
+"Zone '{zone}' {activated_deactivated} for connection '{connection}' on "
+"interface '{interface}'"
+msgstr ""
+
+#: ../src/firewall-applet:944
+msgid "Zone '{zone}' {activated_deactivated} for interface '{interface}'"
+msgstr ""
+
+#: ../src/firewall-applet:966
+#, c-format
+msgid "Zone '%s' activated for interface '%s'"
+msgstr ""
+
+#: ../src/firewall-applet:978
+msgid "Zone '{zone}' {activated_deactivated} for source '{source}'"
+msgstr ""
+
+#: ../src/firewall-applet:1001
+#, c-format
+msgid "Zone '%s' activated for source '%s'"
+msgstr ""
+
+#: ../src/firewall-applet:1066
+msgid "Firewall-applet"
+msgstr ""
+
+#: ../src/firewall-config:79
+msgid "Connected."
+msgstr ""
+
+#: ../src/firewall-config:80
+msgid "No connection."
+msgstr ""
+
+#: ../src/firewall-config:81
+msgid "Waiting ..."
+msgstr ""
+
+#: ../src/firewall-config:82
+msgid "Retrying ..."
+msgstr ""
+
+#: ../src/firewall-config:83
+#, c-format
+msgid "Used by network connection '%s'"
+msgstr ""
+
+#: ../src/firewall-config:84
+msgid "enabled"
+msgstr ""
+
+#: ../src/firewall-config:85
+msgid "disabled"
+msgstr ""
+
+#: ../src/firewall-config:95
+msgid "Failed to load icons."
+msgstr ""
+
+#: ../src/firewall-config:122
+msgid "NetworkManager connection editor is missing."
+msgstr ""
+
+#: ../src/firewall-config:239 ../src/firewall-config:1396
+msgid "Runtime Configuration"
+msgstr ""
+
+#: ../src/firewall-config:240
+msgid "Permanent Configuration"
+msgstr ""
+
+#: ../src/firewall-config:301 ../src/firewall-config.glade.h:74
+msgid "Service"
+msgstr ""
+
+#: ../src/firewall-config:308 ../src/firewall-config:349
+#: ../src/firewall-config:587
+msgid "Port"
+msgstr ""
+
+#: ../src/firewall-config:310 ../src/firewall-config:351
+#: ../src/firewall-config:589 ../src/firewall-config.glade.h:119
+msgid "Protocol"
+msgstr ""
+
+#: ../src/firewall-config:353
+msgid "To Port"
+msgstr ""
+
+#: ../src/firewall-config:355
+msgid "To Address"
+msgstr ""
+
+#: ../src/firewall-config:392
+msgid "Icmp Type"
+msgstr ""
+
+#: ../src/firewall-config:407
+msgid "Family"
+msgstr ""
+
+#: ../src/firewall-config:409
+msgid "Action"
+msgstr ""
+
+#: ../src/firewall-config:411
+msgid "Element"
+msgstr ""
+
+#: ../src/firewall-config:413
+msgid "Src"
+msgstr ""
+
+#: ../src/firewall-config:415
+msgid "Dest"
+msgstr ""
+
+#: ../src/firewall-config:417
+msgid "log"
+msgstr ""
+
+#: ../src/firewall-config:419
+msgid "Audit"
+msgstr ""
+
+#: ../src/firewall-config:899 ../src/firewall-config:1588
+#: ../src/firewall-config:1625
+msgid "Warning"
+msgstr ""
+
+#: ../src/firewall-config:908
+msgid "Error"
+msgstr ""
+
+#: ../src/firewall-config:1206 ../src/firewall-config:2347
+msgid "accept"
+msgstr ""
+
+#: ../src/firewall-config:1208 ../src/firewall-config:2349
+#: ../src/firewall-config:2437
+msgid "reject"
+msgstr ""
+
+#: ../src/firewall-config:1210 ../src/firewall-config:2354
+msgid "drop"
+msgstr ""
+
+#: ../src/firewall-config:1212 ../src/firewall-config:1246
+#: ../src/firewall-config:1251
+msgid "limit"
+msgstr ""
+
+#: ../src/firewall-config:1223 ../src/firewall-config:1896
+#: ../src/firewall-config:2039 ../src/firewall-config:2311
+#: ../src/firewall-config.glade.h:148
+msgid "service"
+msgstr ""
+
+#: ../src/firewall-config:1225 ../src/firewall-config:1902
+#: ../src/firewall-config:2041 ../src/firewall-config:2314
+#: ../src/firewall-config.glade.h:149
+msgid "port"
+msgstr ""
+
+#: ../src/firewall-config:1228 ../src/firewall-config:1907
+#: ../src/firewall-config:2050 ../src/firewall-config:2320
+#: ../src/firewall-config.glade.h:150
+msgid "protocol"
+msgstr ""
+
+#: ../src/firewall-config:1230 ../src/firewall-config:1912
+#: ../src/firewall-config:2334 ../src/firewall-config:2449
+#: ../src/firewall-config.glade.h:153
+msgid "masquerade"
+msgstr ""
+
+#: ../src/firewall-config:1244
+msgid "level"
+msgstr ""
+
+#: ../src/firewall-config:1248 ../src/firewall-config:1253
+msgid "yes"
+msgstr ""
+
+#: ../src/firewall-config:1339
+msgid "Invalid name"
+msgstr ""
+
+#: ../src/firewall-config:1342
+msgid "Name already exists"
+msgstr ""
+
+#: ../src/firewall-config:1585
+#, c-format
+msgid "Zone '%s': Service '%s' is not available."
+msgstr ""
+
+#: ../src/firewall-config:1589 ../src/firewall-config:1626
+msgid "Remove"
+msgstr ""
+
+#: ../src/firewall-config:1589 ../src/firewall-config:1626
+msgid "Ignore"
+msgstr ""
+
+#: ../src/firewall-config:1622
+#, c-format
+msgid "Zone '%s': ICMP type '%s' is not available."
+msgstr ""
+
+#: ../src/firewall-config:1749
+msgid "Built-in zone, rename not supported."
+msgstr ""
+
+#: ../src/firewall-config:1859 ../src/firewall-config:2286
+#: ../src/firewall-config.glade.h:133
+msgid "second"
+msgstr ""
+
+#: ../src/firewall-config:1860 ../src/firewall-config:2287
+#: ../src/firewall-config.glade.h:134
+msgid "minute"
+msgstr ""
+
+#: ../src/firewall-config:1861 ../src/firewall-config:2288
+#: ../src/firewall-config.glade.h:135
+msgid "hour"
+msgstr ""
+
+#: ../src/firewall-config:1862 ../src/firewall-config:2289
+#: ../src/firewall-config.glade.h:136
+msgid "day"
+msgstr ""
+
+#: ../src/firewall-config:1863 ../src/firewall-config:2290
+#: ../src/firewall-config.glade.h:139
+msgid "emergency"
+msgstr ""
+
+#: ../src/firewall-config:1864 ../src/firewall-config:2291
+#: ../src/firewall-config.glade.h:140
+msgid "alert"
+msgstr ""
+
+#: ../src/firewall-config:1865 ../src/firewall-config:2292
+#: ../src/firewall-config.glade.h:141
+msgid "critical"
+msgstr ""
+
+#: ../src/firewall-config:1866 ../src/firewall-config:2293
+#: ../src/firewall-config.glade.h:142
+msgid "error"
+msgstr ""
+
+#: ../src/firewall-config:1867 ../src/firewall-config:2294
+#: ../src/firewall-config.glade.h:143
+msgid "warning"
+msgstr ""
+
+#: ../src/firewall-config:1868 ../src/firewall-config:2295
+#: ../src/firewall-config.glade.h:144
+msgid "notice"
+msgstr ""
+
+#: ../src/firewall-config:1869 ../src/firewall-config:2296
+#: ../src/firewall-config.glade.h:145
+msgid "info"
+msgstr ""
+
+#: ../src/firewall-config:1870 ../src/firewall-config:2297
+#: ../src/firewall-config.glade.h:146
+msgid "debug"
+msgstr ""
+
+#: ../src/firewall-config:1915 ../src/firewall-config:2052
+#: ../src/firewall-config:2323 ../src/firewall-config.glade.h:151
+msgid "icmp-block"
+msgstr ""
+
+#: ../src/firewall-config:1920 ../src/firewall-config:2054
+#: ../src/firewall-config:2326 ../src/firewall-config:2457
+#: ../src/firewall-config.glade.h:152
+msgid "forward-port"
+msgstr ""
+
+#: ../src/firewall-config:2032 ../src/firewall-config:2232
+#: ../src/firewall-config:2246 ../src/firewall-config:2301
+#: ../src/firewall-config:2405
+msgid "ipv4"
+msgstr ""
+
+#: ../src/firewall-config:2034 ../src/firewall-config:2234
+#: ../src/firewall-config:2248 ../src/firewall-config:2303
+#: ../src/firewall-config:2407
+msgid "ipv6"
+msgstr ""
+
+#: ../src/firewall-config:3053
+msgid ""
+"Forwarding to another system is only useful if the interface is "
+"masqueraded.\n"
+"Do you want to masquerade this zone ?"
+msgstr ""
+
+#: ../src/firewall-config:3297
+msgid "Built-in service, rename not supported."
+msgstr ""
+
+#: ../src/firewall-config:3661
+msgid "Built-in icmp, rename not supported."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:1
+msgid "Address"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:2
+msgid "Port and Protocol"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:3
+msgid "Please enter the command line."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:4
+msgid "Please enter the context."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:5
+msgid "Default Zone"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:6
+msgid "Please select default zone from the list below."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:7
+msgid "Port Forwarding"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:8
+msgid ""
+"Please select the source and destination options according to your needs."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:9
+msgid "Port / Port Range:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:10
+msgid "IP address:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:11
+msgid "Protocol:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:12
+msgid "Destination"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:13
+msgid "Source"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:14
+msgid "Local forwarding"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:15
+msgid "Forward to another port"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:16
+msgid ""
+"If you enable local forwarding, you have to specify a port. This port has to "
+"be different to the source port."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:17
+msgid "Base ICMP Type Settings"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:18
+msgid "Please configure base ICMP type settings:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:19
+msgid "Bold entries are mandatory, all others are optional."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:20
+msgid "Name:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:21
+msgid "Version:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:22
+msgid "Short:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:23
+msgid "Description:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:24
+msgid "ICMP Type"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:25
+msgid "Please select an ICMP type"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:27
+msgid "_File"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:28
+msgid "_Options"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:29
+msgid "Reload Firewalld"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:30
+msgid ""
+"Reloads firewall rules. Current permanent configuration will become new "
+"runtime configuration. i.e. all runtime only changes done until reload are "
+"lost with reload if they have not been also in permanent configuration."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:32
+msgid "Change which zone a network connection belongs to."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:33
+msgid "Change Default Zone"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:34
+msgid "Change default zone for connections or interfaces."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:35
+msgid "Panic mode means that all incoming and outgoing packets are dropped."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:36
+msgid "Panic Mode"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:37
+msgid ""
+"Lockdown locks firewall configuration so that only applications on lockdown "
+"whitelist are able to change it."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:38
+msgid "Lockdown"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:39
+msgid "_Help"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:40
+msgid "Current View:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:41
+msgid ""
+"Currently visible configuration. Runtime configuration is the actual active "
+"configuration. Permanent configuration will be active after service or "
+"system reload or restart."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:42
+msgid ""
+"A firewalld zone defines the level of trust for network connections, "
+"interfaces and source addresses bound to the zone. The zone combines "
+"services, ports, protocols, masquerading, port/packet forwarding, icmp "
+"filters and rich rules. The zone can be bound to interfaces and source "
+"addresses."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:44
+msgid "Add Zone"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:45
+msgid "Edit Zone"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:46
+msgid "Remove Zone"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:47
+msgid "Load Zone Defaults"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:48
+msgid ""
+"Here you can define which services are trusted in the zone. Trusted services "
+"are accessible from all hosts and networks that can reach the machine from "
+"connections, interfaces and sources bound to this zone."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:49
+msgid "Services"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:50
+msgid ""
+"Add additional ports or port ranges, which need to be accessible for all "
+"hosts or networks that can connect to the machine."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:51
+msgid "Add Port"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:52
+msgid "Edit Port"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:53
+msgid "Remove Port"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:54
+msgid "Ports"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:55
+msgid ""
+"Masquerading allows you to set up a host or router that connects your local "
+"network to the internet. Your local network will not be visible and the "
+"hosts appear as a single address on the internet. Masquerading is IPv4 only."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:56
+msgid "Masquerade zone"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:57
+msgid ""
+"If you enable masquerading, IP forwarding will be enabled for your IPv4 "
+"networks."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:58
+msgid "Masquerading"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:59
+msgid ""
+"Add entries to forward ports either from one port to another on the local "
+"system or from the local system to another system. Forwarding to another "
+"system is only useful if the interface is masqueraded. Port forwarding is "
+"IPv4 only."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:60
+msgid "Add Forward Port"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:61
+msgid "Edit Forward Port"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:62
+msgid "Remove Forward Port"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:63
+msgid ""
+"The Internet Control Message Protocol (ICMP) is mainly used to send error "
+"messages between networked computers, but additionally for informational "
+"messages like ping requests and replies."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:64
+msgid ""
+"Mark the ICMP types in the list, which should be rejected. All other ICMP "
+"types are allowed to pass the firewall. The default is no limitation."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:65
+msgid "ICMP Filter"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:66
+msgid "Here you can set rich language rules for the zone."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:67
+msgid "Rich Rules"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:68
+msgid ""
+"Add entries to bind interfaces to the zone. If the interface will be used by "
+"a connection, the zone will be set to the zone specified in the connection."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:70
+msgid "Add entries to bind source addresses or areas to the zone."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:72
+msgid "Zones"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:73
+msgid ""
+"A firewalld service is a combination of ports, protocols, modules and "
+"destination addresses."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:75
+msgid "Add Service"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:76
+msgid "Edit Service"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:77
+msgid "Remove Service"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:78
+msgid "Load Service Defaults"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:79
+msgid ""
+"Add additional ports or port ranges, which need to be accessible for all "
+"hosts or networks. You can also add protocols without specific ports."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:80
+msgid "Add Entry"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:81
+msgid "Edit Entry"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:82
+msgid "Remove Entry"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:83
+msgid "Ports and Protocols"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:84
+msgid "Netfilter helper modules"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:85
+msgid "Modules"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:86
+msgid ""
+"If you specify destination addresses, the service entry will be limited to "
+"the destination address and type. If both entries are empty, there is no "
+"limitation."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:87
+msgid "IPv4:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:88
+msgid "IPv6:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:89
+msgid ""
+"Services can only be changed in the permanent configuration view. The "
+"runtime configuration of services is fixed."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:90
+msgid ""
+"A firewalld icmptype provides the information for an Internet Control "
+"Message Protocol (ICMP) type for firewalld."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:91
+msgid "Add ICMP Type"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:92
+msgid "Edit ICMP Type"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:93
+msgid "Remove ICMP Type"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:94
+msgid "Load ICMP Type Defaults"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:95
+msgid "Specify whether this ICMP Type is available for IPv4 and/or IPv6."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:96
+msgid "IPv4"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:97
+msgid "IPv6"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:98
+msgid ""
+"ICMP Types can only be changed in the permanent configuration view. The "
+"runtime configuration of ICMP Types is fixed."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:99
+msgid "ICMP Types"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:100
+msgid ""
+"The lockdown feature is a light version of user and application policies for "
+"firewalld. It limits changes to the firewall. The lockdown whitelist can "
+"contain commands, contexts, users and user ids."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:101
+msgid "Lockdown Whitelist"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:102
+msgid ""
+"The context is the security (SELinux) context of a running application or "
+"service. To get the context of a running application use ps -e --context."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:103
+msgid "Contexts"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:104
+msgid ""
+"If a command entry on the whitelist ends with an asterisk '*', then all "
+"command lines starting with the command will match. If the '*' is not there "
+"the absolute command inclusive arguments must match."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:105
+msgid "Command lines"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:106
+msgid "User names."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:107
+msgid "User names"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:108
+msgid "User ids."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:109
+msgid "User Ids"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:110
+msgid "Default Zone:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:111
+msgid "Current default zone of the system."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:112
+msgid "Lockdown:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:113
+msgid "Panic Mode:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:114
+msgid "Please enter the module name."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:115
+msgid "Please enter a port and protocol."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:116
+msgid "Port and/or Protocol"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:117
+msgid "Please enter a port and/or a protocol."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:118
+msgid "Other Protocol:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:120
+msgid "Please enter a protocol."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:121
+msgid "Rich Rule"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:122
+msgid "Please enter a rich rule."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:123
+msgid "For host or network white or blacklisting deactivate the element."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:124
+msgid "Source:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:125
+msgid "Destination:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:126
+msgid "Log:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:127
+msgid "Audit:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:128
+msgid "ipv4 and ipv6"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:129
+msgid "inverted"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:130
+msgid "with Type:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:131
+msgid "With limit:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:132
+msgid "/"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:137
+msgid "Prefix:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:138
+msgid "Level:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:147
+msgid "Element:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:154
+msgid "Family:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:155
+msgid "Action:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:156
+msgid "Base Service Settings"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:157
+msgid "Please configure base service settings:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:158
+msgid "Please select a service."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:159
+msgid "User ID"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:160
+msgid "Please enter the user id."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:161
+msgid "User name"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:162
+msgid "Please enter the user name."
+msgstr ""
+
+#: ../src/firewall-config.glade.h:163
+msgid "Base Zone Settings"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:164
+msgid "Please configure base zone settings:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:165
+msgid "Target:"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:166
+msgid "Default Target"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:45
+msgid "Error:"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:48
+msgid "Warning:"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:68
+#, c-format
+msgid "port range %s is not unique."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:70
+#, c-format
+msgid "%s is not a valid range (start port >= end port)."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:75
+#, c-format
+msgid "%s is not a valid protocol."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:77
+#, c-format
+msgid "invalid port definition %s."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:87 ../src/firewall-offline-cmd:97
+#, c-format
+msgid "Invalid argument %s"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:111
+msgid "option %(option)s: invalid forward_port '%(value)s': %(error)s."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:122
+msgid "option %(option)s: invalid forward_port '%(value)s'."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:129
+#, c-format
+msgid "invalid interface '%s'."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:149
+msgid "Enable firewall (default)"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:152
+msgid "Disable firewall"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:158 ../src/firewall-offline-cmd:162
+msgid "<module>"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:159
+msgid "Ignored option, was used to enable an iptables module"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:163
+msgid "Ignored option, was used to disable an iptables module"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:167 ../src/firewall-offline-cmd:172
+msgid "<service>"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:168
+msgid "Enable a service in the default zone (example: ssh)"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:173
+msgid "Disable a service in the default zone (example: ssh)"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:176
+msgid "<port>[-<port>]:<protocol>"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:178
+msgid "Enable a port in the default zone (example: ssh:tcp)"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:182 ../src/firewall-offline-cmd:186
+msgid "<interface>"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:183
+msgid "Bind an interface to the trusted zone"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:187
+msgid ""
+"Enables masquerading in the default zone, interface argument is ignored. "
+"This is IPv4 only."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:190
+msgid "[<type>:][<table>:]<filename>"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:192
+msgid ""
+"Ignored option. Was used to add custom rules to the firewall (Example: ipv4:"
+"filter:/etc/sysconfig/ipv4_filter_addon)"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:196
+msgid ""
+"if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
+"toaddr=<destination address>]"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:200
+msgid ""
+"Forward the port with protocol for the interface to either another local "
+"destination port (no destination address given) or to an other destination "
+"address with an optional destination port. This will be added to the default "
+"zone. This is IPv4 only."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:205
+msgid "<icmp type>"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:206
+msgid ""
+"Block this ICMP type in the default zone. The default is to accept all ICMP "
+"types."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:217
+#, c-format
+msgid "no such option: %s"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:232
+msgid ""
+"This tool tries to convert system-config-firewall/lokkit options as much as "
+"possible to firewalld, but there are limitations for example with custom "
+"rules, modules and masquerading."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:238
+#, c-format
+msgid "If no options are given, the configuration from '%s' be migrated."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:286
+#, c-format
+msgid "%s option requires an argument"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:289
+msgid "%(option)s option requires %(count)s arguments"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:303
+#, c-format
+msgid "%s option does not take a value"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:360
+msgid "Problem parsing arguments."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:366
+#, c-format
+msgid "Opening of '%s' failed, exiting."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:396
+#, c-format
+msgid "Opening default zone '%s'"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:401
+#, c-format
+msgid "Unable to open default zone '%s', exiting."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:413
+#, c-format
+msgid "Unable to open zone '%s', exiting."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:426
+#, c-format
+msgid "The device '%s' will be bound to the %s zone."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:434
+#, c-format
+msgid "Ignoring custom-rule file '%s'"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:439
+#, c-format
+msgid "Ignoring addmodule '%s'"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:442
+#, c-format
+msgid "Ignoring removemodule '%s'"
+msgstr ""
+
+#: ../src/firewall-offline-cmd:447
+#, c-format
+msgid "Device '%s' was masqueraded, enabling masquerade for the default zone."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:454
+#, c-format
+msgid "Adding port '%s/%s' to default zone."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:462
+#, c-format
+msgid "Removing service '%s' from default zone."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:469
+#, c-format
+msgid "Adding service '%s' to default zone."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:476
+#, c-format
+msgid "Adding icmpblock '%s' to default zone."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:485
+#, c-format
+msgid "Adding forward port %s:%s:%s:%s to default zone."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:493
+msgid "No changes to default zone needed."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:497
+msgid "Changed trusted zone configuration."
+msgstr ""
+
+#: ../src/firewall-offline-cmd:499
+msgid ""
+"If one of the trusted interfaces is used for a connection with "
+"NetworkManager or if there is an ifcfg file for this interface, the zone "
+"will be changed to the zone defined in the configuration as soon as it gets "
+"activated. To change the zone of a connection use <command>nm-connection-"
+"editor</command> and set the zone to trusted, for an ifcfg file, use an "
+"editor and add \"ZONE=trusted\". If the zone is not defined in the ifcfg "
+"file, the firewalld default zone will be used."
+msgstr ""

@@ -1,7 +1,8 @@
 XSLTPROC = xsltproc
 
 EXTRA_DIST = $(HTMLS:../html/%.html=%.xml) \
-	authors.xml notes.xml seealso.xml errorcodes.xml
+	authors.xml notes.xml seealso.xml errorcodes.xml \
+	transform-man.xsl.in transform-html.xsl.in
 
 man_MANS = $(man1_MANS) $(man5_MANS)
 HTMLS = $(man1_MANS:../man/man1/%.1=../html/%.html) $(man5_MANS:../man/man5/%.5=../html/%.html)
@@ -15,6 +16,7 @@ man1_MANS = \
 
 man5_MANS = \
 	../man/man5/firewalld.conf.5 \
+	../man/man5/firewalld.direct.5 \
 	../man/man5/firewalld.icmptype.5 \
 	../man/man5/firewalld.lockdown-whitelist.5 \
 	../man/man5/firewalld.richlanguage.5 \
@@ -23,7 +25,7 @@ man5_MANS = \
 	../man/man5/firewalld.zones.5
 
 CLEAN_FILES = *~ errorcodes.xml
-DISTCLEANFILES = $(man_MANS) $(HTMLS)
+DISTCLEANFILES = $(man_MANS) $(HTMLS) transform-*.xsl
 
 #SGML_CATALOG_FILES
 #XSLTPROC_FLAGS = --catalogs --nonet --xinclude
@@ -57,3 +59,13 @@ errorcodes.xml: ../../src/firewall/errors.py
 		sed -e 's/^/\<row\>\<entry\>/g' \
 			-e 's/ *= */\<\/entry\>\<entry\>/g' \
 			-e 's/$$/\<\/entry\>\<\/row\>/g' > $@
+
+edit = sed \
+	-e 's|\@PREFIX\@|$(prefix)|' \
+	-e 's|\@SYSCONFDIR\@|$(sysconfdir)|' \
+	-e 's|\@PACKAGE_STRING\@|$(PACKAGE_STRING)|'
+
+transform-man.xsl: transform-man.xsl.in
+	$(edit) $< >$@
+transform-html.xsl: transform-html.xsl.in
+	$(edit) $< >$@
