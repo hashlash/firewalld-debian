@@ -1,6 +1,8 @@
 firewalld (0.3.5-1) UNRELEASED; urgency=low
 
   * New upstream release.
+  * Use dh-systemd to properly register the systemd service file.
+    (Closes: #715250)
 
  -- Michael Biebl <biebl@debian.org>  Tue, 01 Oct 2013 00:29:02 +0200
 

@@ -5,6 +5,7 @@ Maintainer: Utopia Maintenance Team <pkg-utopia-maintainers@lists.alioth.debian.
 Uploaders: Michael Biebl <biebl@debian.org>
 Build-Depends:
  debhelper (>= 9),
+ dh-systemd,
  pkg-config,
  intltool,
  python (>= 2.6.6-3~),
