@@ -8,6 +8,7 @@ firewalld (0.3.5-1) UNRELEASED; urgency=low
     This fails with the  Debian kernel versioning scheme and isn't a
     sufficient check anyway. Instead execute "ip6tables -t nat -L" and check
     the return code.
+  * Install autostart file for firewall-applet.
 
  -- Michael Biebl <biebl@debian.org>  Tue, 01 Oct 2013 00:29:02 +0200
 
