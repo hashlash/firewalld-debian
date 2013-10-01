@@ -1,4 +1,4 @@
-firewalld (0.3.5-1) UNRELEASED; urgency=low
+firewalld (0.3.5-1) unstable; urgency=low
 
   * New upstream release.
   * Use dh-systemd to properly register the systemd service file.
@@ -10,7 +10,7 @@ firewalld (0.3.5-1) UNRELEASED; urgency=low
     the return code.
   * Install autostart file for firewall-applet.
 
- -- Michael Biebl <biebl@debian.org>  Tue, 01 Oct 2013 00:29:02 +0200
+ -- Michael Biebl <biebl@debian.org>  Tue, 01 Oct 2013 02:08:54 +0200
 
 firewalld (0.3.4-1) unstable; urgency=low
 
