@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.3.5
+.\"    Source: firewalld 0.3.6
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.5" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.6" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -613,7 +613,15 @@ for IPv6 (\fBip6tables\fR(8)) and with
 \fIeb\fR
 for ethernet bridges (\fBebtables\fR(8))\&.
 .PP
-\fB\-\-direct\fR \fB\-\-get\-chains\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-all\-chains\fR
+.RS 4
+Get all chains added to all tables\&.
+.sp
+This option concerns only chains previously added with
+\fB\-\-direct \-\-add\-chain\fR\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-chains\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR
 .RS 4
 Get all chains added to table
 \fItable\fR
@@ -623,7 +631,7 @@ This option concerns only chains previously added with
 \fB\-\-direct \-\-add\-chain\fR\&.
 .RE
 .PP
-\fB\-\-direct\fR \fB\-\-add\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-add\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
 .RS 4
 Add a new chain with name
 \fIchain\fR
@@ -639,7 +647,7 @@ output for all of them)\&. These chains are jumped into before chains for zones,
 will be checked before rules in zones\&.
 .RE
 .PP
-\fB\-\-direct\fR \fB\-\-remove\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-remove\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
 .RS 4
 Remove the chain with name
 \fIchain\fR
@@ -647,7 +655,7 @@ from table
 \fItable\fR\&.
 .RE
 .PP
-\fB\-\-direct\fR \fB\-\-query\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-query\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
 .RS 4
 Return whether a chain with name
 \fIchain\fR
@@ -658,7 +666,12 @@ This option concerns only chains previously added with
 \fB\-\-direct \-\-add\-chain\fR\&.
 .RE
 .PP
-\fB\-\-direct\fR \fB\-\-get\-rules\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-all\-rules\fR
+.RS 4
+Get all rules added to all chains in all tables as a newline separated list of the priority and arguments\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-rules\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
 .RS 4
 Get all rules added to chain
 \fIchain\fR
@@ -667,7 +680,7 @@ in table
 as a newline separated list of the priority and arguments\&.
 .RE
 .PP
-\fB\-\-direct\fR \fB\-\-add\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-add\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
 .RS 4
 Add a rule with the arguments
 \fIargs\fR
@@ -683,7 +696,7 @@ The
 is used to order rules\&. Priority 0 means add rule on top of the chain, with a higher priority the rule will be added further down\&. Rules with the same priority are on the same level and the order of these rules is not fixed and may change\&. If you want to make sure that a rule will be added after another one, use a low priority for the first and a higher for the following\&.
 .RE
 .PP
-\fB\-\-direct\fR \fB\-\-remove\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-remove\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
 .RS 4
 Remove a rule with
 \fIpriority\fR
@@ -695,7 +708,7 @@ in table
 \fItable\fR\&.
 .RE
 .PP
-\fB\-\-direct\fR \fB\-\-query\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-query\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
 .RS 4
 Return whether a rule with
 \fIpriority\fR
@@ -717,6 +730,37 @@ can be all
 and
 \fBebtables\fR
 command line arguments\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-get\-all\-passthroughs\fR
+.RS 4
+Get all permanent passthrough as a newline separated list of the ipv value and arguments\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-get\-passthroughs\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR }
+.RS 4
+Get all permanent passthrough rules for the ipv value as a newline separated list of the priority and arguments\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-add\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
+.RS 4
+Add a permanent passthrough rule with the arguments
+\fIargs\fR
+for the ipv value\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-remove\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
+.RS 4
+Remove a permanent passthrough rule with the arguments
+\fIargs\fR
+for the ipv value\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-query\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
+.RS 4
+Return whether a permanent passthrough rule with the arguments
+\fIargs\fR
+exists for the ipv value\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .SS "Lockdown Options"
 .PP
@@ -904,6 +948,41 @@ This is a runtime only change\&.
 .RS 4
 Returns 0 if panic mode is enabled, 1 otherwise\&.
 .RE
+.SH "EXAMPLES"
+.PP
+For more examples see
+\m[blue]\fB\%http://fedoraproject.org/wiki/FirewallD\fR\m[]
+.SS "Example 1"
+.PP
+Enable http service in default zone\&. This is runtime only change, i\&.e\&. effective until restart\&.
+.PP
+.if n \{\
+.RS 4
+.\}
+.nf
+firewall\-cmd \-\-add\-service=http
+	
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+.SS "Example 2"
+.PP
+Enable port 443/tcp immediately and permanently in default zone\&. To make the change effective immediately and also after restart we need two commands\&. The first command makes the change in runtime configuration, i\&.e\&. makes it effective immediately, until restart\&. The second command makes the change in permanent configuration, i\&.e\&. makes it effective after restart\&.
+.PP
+.if n \{\
+.RS 4
+.\}
+.nf
+firewall\-cmd \-\-add\-port=443/tcp
+firewall\-cmd \-\-permanent \-\-add\-port=443/tcp
+	
+.fi
+.if n \{\
+.RE
+.\}
+.sp
 .SH "EXIT CODES"
 .PP
 On success 0 is returned\&. In case of error one of the following error codes:

@@ -17,7 +17,8 @@ polkit1_action_DATA = $(polkit1_action_FILES:.in=)
 dbus_policydir = $(sysconfdir)/dbus-1/system.d
 dist_dbus_policy_DATA = FirewallD.conf
 
-gsettings_in_file = org.fedoraproject.FirewallApplet.gschema.xml.in
+gsettings_in_file = org.fedoraproject.FirewallApplet.gschema.xml.in \
+	org.fedoraproject.FirewallConfig.gschema.xml.in
 gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
 
 BUILT_SOURCES = \
@@ -59,12 +60,12 @@ EXTRA_DIST = \
 	services/amanda-client.xml \
 	services/bacula-client.xml \
 	services/bacula.xml \
-	services/cluster-suite.xml \
 	services/dhcpv6-client.xml \
 	services/dhcpv6.xml \
 	services/dhcp.xml \
 	services/dns.xml \
 	services/ftp.xml \
+	services/high-availability.xml \
 	services/https.xml \
 	services/http.xml \
 	services/imaps.xml \
