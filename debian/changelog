@@ -1,9 +1,9 @@
-firewalld (0.3.6-1) UNRELEASED; urgency=low
+firewalld (0.3.6-1) unstable; urgency=low
 
   * New upstream release.
   * Remove debian/patches/02-IPv6-NAT-check.patch, merged upstream.
 
- -- Michael Biebl <biebl@debian.org>  Thu, 03 Oct 2013 00:54:03 +0200
+ -- Michael Biebl <biebl@debian.org>  Thu, 03 Oct 2013 00:58:11 +0200
 
 firewalld (0.3.5-1) unstable; urgency=low
 
