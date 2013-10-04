@@ -29,8 +29,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: firewalld\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2013-10-02 16:14+0200\n"
-"PO-Revision-Date: 2013-10-01 23:00+0000\n"
+"POT-Creation-Date: 2013-10-04 17:28+0200\n"
+"PO-Revision-Date: 2013-10-03 19:50+0000\n"
 "Last-Translator: Roman Spirgi <bigant@fedoraproject.org>\n"
 "Language-Team: German <trans-de@lists.fedoraproject.org>\n"
 "Language: de\n"
@@ -85,9 +85,9 @@ msgid "Fork #1 failed: %d (%s)"
 msgstr "Fork #1 fehlgeschlagen: %d (%s)"
 
 #: ../src/firewall-applet:106 ../src/firewall-config:4967
-#, fuzzy, c-format
+#, c-format
 msgid "Select zone for connection '%s'"
-msgstr "»%s«-Zone aktiviert für »%s«-Schnittstelle "
+msgstr " Zone für Verbindung »%s« auswählen"
 
 #: ../src/firewall-applet:185
 #, c-format
@@ -301,11 +301,11 @@ msgstr "NetworkManager-Verbindungseditor fehlt."
 
 #: ../src/firewall-config:356 ../src/firewall-config:1643
 msgid "Runtime"
-msgstr ""
+msgstr "Runtime"
 
 #: ../src/firewall-config:357
 msgid "Permanent"
-msgstr ""
+msgstr "Permanent"
 
 #: ../src/firewall-config:418 ../src/firewall-config.glade.h:102
 msgid "Service"
@@ -372,7 +372,7 @@ msgstr "Fehler"
 
 #: ../src/firewall-config:1142
 msgid "Changes applied."
-msgstr ""
+msgstr "Änderungen angewendet."
 
 #: ../src/firewall-config:1425 ../src/firewall-config:2603
 msgid "accept"
@@ -584,18 +584,16 @@ msgid "Direct Chain"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:8
-#, fuzzy
 msgid "Please select ipv and table and enter the chain name."
-msgstr "Bitte wählen Sie die Standardzone aus der unteren Liste."
+msgstr ""
 
 #: ../src/firewall-config.glade.h:9
 msgid "ipv:"
-msgstr ""
+msgstr "ipv:"
 
 #: ../src/firewall-config.glade.h:10
-#, fuzzy
 msgid "Table:"
-msgstr "aktiviert"
+msgstr ""
 
 #: ../src/firewall-config.glade.h:11
 msgid "nat"
@@ -607,7 +605,7 @@ msgstr ""
 
 #: ../src/firewall-config.glade.h:13
 msgid "security"
-msgstr ""
+msgstr "Sicherheit"
 
 #: ../src/firewall-config.glade.h:14
 msgid "Chain:"
@@ -619,29 +617,27 @@ msgstr ""
 
 #: ../src/firewall-config.glade.h:16
 msgid "Direct Passthrough Rule"
-msgstr ""
+msgstr "Direkte Weiterleitungsregel"
 
 #: ../src/firewall-config.glade.h:17
-#, fuzzy
 msgid "Please select ipv and enter the args."
-msgstr "Bitte einen Dienst auswählen."
+msgstr "Bitte wählen Sie IP-Version und geben Sie die Argumente ein."
 
 #: ../src/firewall-config.glade.h:18
 msgid "Args:"
-msgstr ""
+msgstr "Argumente:"
 
 #: ../src/firewall-config.glade.h:19
-#, fuzzy
 msgid "Direct Rule"
-msgstr "Umfassende Regel"
+msgstr "Direkte Regel"
 
 #: ../src/firewall-config.glade.h:20
 msgid "Please select ipv and table, chain priority and enter the args."
-msgstr ""
+msgstr "Bitte wählen Sie ipv und table, "
 
 #: ../src/firewall-config.glade.h:21
 msgid "Priority:"
-msgstr ""
+msgstr "Priorität:"
 
 #: ../src/firewall-config.glade.h:22
 msgid "Port Forwarding"
@@ -786,16 +782,15 @@ msgstr "Sperrung"
 
 #: ../src/firewall-config.glade.h:54
 msgid "_View"
-msgstr ""
+msgstr "_Ansicht"
 
 #: ../src/firewall-config.glade.h:55
 msgid "ICMP Types"
 msgstr "ICMP-Typen"
 
 #: ../src/firewall-config.glade.h:56
-#, fuzzy
 msgid "Direct Configuration"
-msgstr "Firewall-Konfiguration"
+msgstr "Direkte Konfiguration:"
 
 #: ../src/firewall-config.glade.h:57
 msgid "Lockdown Whitelist"
@@ -806,9 +801,8 @@ msgid "_Help"
 msgstr "_Hilfe"
 
 #: ../src/firewall-config.glade.h:59
-#, fuzzy
 msgid "Configuration:"
-msgstr "Runtime-Konfiguration"
+msgstr "Konfiguration:"
 
 #: ../src/firewall-config.glade.h:60
 msgid ""
@@ -970,19 +964,16 @@ msgid "Here you can set rich language rules for the zone."
 msgstr "Hier können umfassende Sprachregeln für die Zone definiert werden"
 
 #: ../src/firewall-config.glade.h:86
-#, fuzzy
 msgid "Add Rich Rule"
-msgstr "Umfassende Regel"
+msgstr "Umfassende Regel hinzufügen"
 
 #: ../src/firewall-config.glade.h:87
-#, fuzzy
 msgid "Edit Rich Rule"
-msgstr "Umfassende Regel"
+msgstr "Umfassende Regel bearbeiten"
 
 #: ../src/firewall-config.glade.h:88
-#, fuzzy
 msgid "Remove Rich Rule"
-msgstr "Umfassende Regel"
+msgstr "Umfassende Regel entfernen"
 
 #: ../src/firewall-config.glade.h:89
 msgid "Rich Rules"
@@ -998,19 +989,16 @@ msgstr ""
 "Verbindung angegebenen Zone gesetzt."
 
 #: ../src/firewall-config.glade.h:91
-#, fuzzy
 msgid "Add Interface"
-msgstr "<interface>"
+msgstr "Schnittstelle hinzufügen"
 
 #: ../src/firewall-config.glade.h:92
-#, fuzzy
 msgid "Edit Interface"
-msgstr "<interface>"
+msgstr "Schnittstelle bearbeiten"
 
 #: ../src/firewall-config.glade.h:93
-#, fuzzy
 msgid "Remove Interface"
-msgstr "Dienst entfernen"
+msgstr "Schnittstelle entfernen"
 
 #: ../src/firewall-config.glade.h:95
 msgid "Add entries to bind source addresses or areas to the zone."
@@ -1019,19 +1007,16 @@ msgstr ""
 "verknüpfen."
 
 #: ../src/firewall-config.glade.h:96
-#, fuzzy
 msgid "Add Source"
-msgstr "Dienst hinzufügen"
+msgstr "Quelle hinzufügen"
 
 #: ../src/firewall-config.glade.h:97
-#, fuzzy
 msgid "Edit Source"
-msgstr "Dienst bearbeiten"
+msgstr "Quelle bearbeiten"
 
 #: ../src/firewall-config.glade.h:98
-#, fuzzy
 msgid "Remove Source"
-msgstr "Dienst entfernen"
+msgstr "Quelle entfernen"
 
 #: ../src/firewall-config.glade.h:100
 msgid "Zones"
@@ -1188,14 +1173,12 @@ msgid "Add Chain"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:131
-#, fuzzy
 msgid "Edit Chain"
-msgstr "Zone bearbeiten"
+msgstr ""
 
 #: ../src/firewall-config.glade.h:132
-#, fuzzy
 msgid "Remove Chain"
-msgstr "Zone entfernen"
+msgstr ""
 
 #: ../src/firewall-config.glade.h:133
 msgid "Chains"
@@ -1217,24 +1200,20 @@ msgid ""
 msgstr ""
 
 #: ../src/firewall-config.glade.h:136
-#, fuzzy
 msgid "Add Rule"
-msgstr "Zone hinzufügen"
+msgstr "Regel hinzufügen"
 
 #: ../src/firewall-config.glade.h:137
-#, fuzzy
 msgid "Edit Rule"
-msgstr "Zone bearbeiten"
+msgstr "Regel bearbeiten"
 
 #: ../src/firewall-config.glade.h:138
-#, fuzzy
 msgid "Remove Rule"
-msgstr "Zone entfernen"
+msgstr "Regel löschen"
 
 #: ../src/firewall-config.glade.h:139
-#, fuzzy
 msgid "Rules"
-msgstr "Umfassende Regeln"
+msgstr "Regeln"
 
 #: ../src/firewall-config.glade.h:140
 msgid ""
@@ -1244,7 +1223,7 @@ msgid ""
 msgstr ""
 
 #: ../src/firewall-config.glade.h:141
-msgid "Passthrough rules can only be modified for the permanet configuration."
+msgid "Passthrough rules can only be modified for the permanent configuration."
 msgstr ""
 
 #: ../src/firewall-config.glade.h:142
@@ -1260,9 +1239,8 @@ msgid "Edit Passthrough"
 msgstr ""
 
 #: ../src/firewall-config.glade.h:145
-#, fuzzy
 msgid "Remove Passthrough"
-msgstr "Zone entfernen"
+msgstr ""
 
 #: ../src/firewall-config.glade.h:146
 msgid "Passthrough"
@@ -1289,19 +1267,16 @@ msgstr ""
 "verwenden Sie ps -e --context."
 
 #: ../src/firewall-config.glade.h:149
-#, fuzzy
 msgid "Add Context"
-msgstr "Kontexte"
+msgstr "Kontext hinzufügen"
 
 #: ../src/firewall-config.glade.h:150
-#, fuzzy
 msgid "Edit Context"
-msgstr "Zone bearbeiten"
+msgstr "Kontext bearbeiten"
 
 #: ../src/firewall-config.glade.h:151
-#, fuzzy
 msgid "Remove Context"
-msgstr "Zone entfernen"
+msgstr "Kontext entfernen"
 
 #: ../src/firewall-config.glade.h:152
 msgid "Contexts"
@@ -1319,19 +1294,16 @@ msgstr ""
 "Argumenten übereinstimmen."
 
 #: ../src/firewall-config.glade.h:154
-#, fuzzy
 msgid "Add Command Line"
-msgstr "Kommandozeilen"
+msgstr "Kommandozeile hinzufügen"
 
 #: ../src/firewall-config.glade.h:155
-#, fuzzy
 msgid "Edit Command Line"
-msgstr "Kommandozeilen"
+msgstr "Kommandozeile bearbeiten"
 
 #: ../src/firewall-config.glade.h:156
-#, fuzzy
 msgid "Remove Command Line"
-msgstr "Kommandozeilen"
+msgstr "Kommandozeile entfernen"
 
 #: ../src/firewall-config.glade.h:157
 msgid "Command lines"
@@ -1342,19 +1314,16 @@ msgid "User names."
 msgstr "Benutzernamen."
 
 #: ../src/firewall-config.glade.h:159
-#, fuzzy
 msgid "Add User Name"
-msgstr "Benutzername"
+msgstr "Benutzername hinzufügen"
 
 #: ../src/firewall-config.glade.h:160
-#, fuzzy
 msgid "Edit User Name"
-msgstr "Benutzername"
+msgstr "Benutzername bearbeiten"
 
 #: ../src/firewall-config.glade.h:161
-#, fuzzy
 msgid "Remove User Name"
-msgstr "Dienst entfernen"
+msgstr "Benutzername entfernen"
 
 #: ../src/firewall-config.glade.h:162
 msgid "User names"
@@ -1365,19 +1334,16 @@ msgid "User ids."
 msgstr "Benutzerkennungen."
 
 #: ../src/firewall-config.glade.h:164
-#, fuzzy
 msgid "Add User Id"
-msgstr "Benutzerkennungen"
+msgstr "Benutzer-ID hinzufügen"
 
 #: ../src/firewall-config.glade.h:165
-#, fuzzy
 msgid "Edit User Id"
-msgstr "Benutzerkennungen"
+msgstr "Benutzer-ID bearbeiten"
 
 #: ../src/firewall-config.glade.h:166
-#, fuzzy
 msgid "Remove User Id"
-msgstr "Dienst entfernen"
+msgstr "Benutzer-ID entfernen"
 
 #: ../src/firewall-config.glade.h:167
 msgid "User Ids"
@@ -1793,20 +1759,20 @@ msgstr "Dienst  »%s« zur Standardzone hinzufügen."
 msgid "Adding icmpblock '%s' to default zone."
 msgstr "Icmpblock  »%s« zur Standardzone hinzufügen."
 
-#: ../src/firewall-offline-cmd:485
+#: ../src/firewall-offline-cmd:486
 #, c-format
 msgid "Adding forward port %s:%s:%s:%s to default zone."
 msgstr "Weiterleitungsport %s:%s:%s:%s zur Standardzone hinzufügen."
 
-#: ../src/firewall-offline-cmd:493
+#: ../src/firewall-offline-cmd:494
 msgid "No changes to default zone needed."
 msgstr "Keine Änderung der Standardzone erforderlich."
 
-#: ../src/firewall-offline-cmd:497
+#: ../src/firewall-offline-cmd:498
 msgid "Changed trusted zone configuration."
 msgstr "Konfiguration der vertrauenswürdigen Zone geändert."
 
-#: ../src/firewall-offline-cmd:499
+#: ../src/firewall-offline-cmd:500
 msgid ""
 "If one of the trusted interfaces is used for a connection with "
 "NetworkManager or if there is an ifcfg file for this interface, the zone "
@@ -1824,9 +1790,3 @@ msgstr ""
 "Datei fügen Sie mit einem Editor die Zeile »ZONE=trusted« ein. Wenn die Zone "
 "nicht in der ifcfg-Datei definiert ist, wird die firewalld-Standardzone "
 "verwendet."
-
-#~ msgid "Permanent Configuration"
-#~ msgstr "Dauerhafte Konfiguration"
-
-#~ msgid "Current View:"
-#~ msgstr "Aktuelle Ansicht:"
