@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.3.6.2
+.\"    Source: firewalld 0.3.7
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.6.2" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.7" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -239,7 +239,7 @@ Remove a service from
 Return whether
 \fIservice\fR
 has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-ports\fR
@@ -277,7 +277,7 @@ Remove the port from
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
 .RS 4
 Return whether the port has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-icmp\-blocks\fR
@@ -319,7 +319,7 @@ from
 Return whether an ICMP block for
 \fIicmptype\fR
 has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-forward\-ports\fR
@@ -378,7 +378,7 @@ forward ports, please use the rich language\&.
 Return whether the
 \fIIPv4\fR
 forward port has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
 .sp
 For
 \fIIPv6\fR
@@ -420,7 +420,7 @@ masquerading, please use the rich language\&.
 Return whether
 \fIIPv4\fR
 masquerading has been enabled for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
 .sp
 For
 \fIIPv6\fR
@@ -463,7 +463,7 @@ For the rich language rule syntax, please have a look at
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq
 .RS 4
 Return whether a rich language rule \*(Aq\fIrule\fR\*(Aq has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. There is no output\&. Returns 0 if true, 1 otherwise\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
 .sp
 For the rich language rule syntax, please have a look at
 \fBfirewalld.richlanguage\fR(5)\&.

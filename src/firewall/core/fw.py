@@ -26,7 +26,6 @@ from firewall import functions
 from firewall.core import ipXtables
 from firewall.core import ebtables
 from firewall.core import modules
-from firewall.core.base import IPV6_NAT
 from firewall.core.fw_icmptype import FirewallIcmpType
 from firewall.core.fw_service import FirewallService
 from firewall.core.fw_zone import FirewallZone
@@ -78,22 +77,17 @@ class Firewall:
         self._min_mark = FALLBACK_MINIMAL_MARK # will be overloaded by firewalld.conf
         self.cleanup_on_exit = True
 
-    def _start(self):
+    def _check_tables(self):
         # check if iptables, ip6tables and ebtables are usable, else disable
-
-        try:
-            self.rule("ipv4", [ "-L" ])
-        except:
+        if not "filter" in ipXtables.ip4tables_available_tables:
             log.warning("iptables not usable, disabling IPv4 firewall.")
             self.ip4tables_enabled = False
-        try:
-            self.rule("ipv6", [ "-L" ])
-        except:
+
+        if not "filter" in ipXtables.ip6tables_available_tables:
             log.warning("ip6tables not usable, disabling IPv6 firewall.")
             self.ip6tables_enabled = False
-        try:
-            self.rule("eb", [ "-L" ])
-        except:
+
+        if not "filter" in ebtables.ebtables_available_tables:
             log.error("ebtables not usable, disabling ethernet bridge firewall.")
             self.ebtables_enabled = False
 
@@ -101,6 +95,7 @@ class Firewall:
             log.fatal("No IPv4 and IPv6 firewall.")
             sys.exit(1)
 
+    def _start(self):
         # initialize firewall
         default_zone = FALLBACK_ZONE
 
@@ -224,8 +219,9 @@ class Firewall:
         self._state = "RUNNING"
 
     def start(self):
+        self._check_tables()
         self._flush()
-        self._set_policy("ACCEPT")        
+        self._set_policy("ACCEPT")
         self._start()
 
     def _loader(self, path, reader_type, combine=False):
@@ -367,6 +363,16 @@ class Firewall:
             if insert and not enable and isinstance(rule[1], int):
                 rule.pop(1)
 
+            table = None
+            for t in ipXtables.CHAINS.keys():
+                if t in rule:
+                    table = t
+            if table and not self.is_table_available(ipv, table):
+                if ((ipv == "ipv4" and self.ip4tables_enabled) or
+                    (ipv == "ipv6" and self.ip6tables_enabled)):
+                    log.error("Unable to add %s into %s %s" % (rule, ipv, table))
+                continue
+
             # run
             try:
                 self.rule(ipv, [ append_delete[enable], ] + rule)
@@ -392,6 +398,12 @@ class Firewall:
             # drop insert rule number if it exists
             if insert and not enable and isinstance(rule[1], int):
                 rule.pop(1)
+
+            if not self.is_table_available(ipv, table):
+                if ((ipv == "ipv4" and self.ip4tables_enabled) or
+                    (ipv == "ipv6" and self.ip6tables_enabled)):
+                    log.error("Unable to add %s into %s %s" % (rule, ipv, table))
+                continue
 
             # run
             try:
@@ -439,8 +451,12 @@ class Firewall:
                         del self._module_refcount[module]
         return None
 
-    # apply default rules
+    def is_table_available(self, ipv, table):
+        return ((ipv == "ipv4" and table in ipXtables.ip4tables_available_tables) or
+                (ipv == "ipv6" and table in ipXtables.ip6tables_available_tables) or
+                (ipv == "eb" and table in ebtables.ebtables_available_tables))
 
+    # apply default rules
     def __apply_default_rules(self, ipv):
         if ipv in [ "ipv4", "ipv6" ]:
             default_rules = ipXtables.DEFAULT_RULES
@@ -448,8 +464,7 @@ class Firewall:
             default_rules = ebtables.DEFAULT_RULES
 
         for table in default_rules:
-            if not IPV6_NAT and ipv == "ipv6" and table == "nat":
-                # no nat for IPv6
+            if not self.is_table_available(ipv, table):
                 continue
             prefix = [ "-t", table ]
             for rule in default_rules[table]:
@@ -470,12 +485,16 @@ class Firewall:
     # flush and policy
 
     def _flush(self):
-        self._ip4tables.flush()
-        self._ip6tables.flush()
+        if self.ip4tables_enabled:
+            self._ip4tables.flush()
+        if self.ip6tables_enabled:
+            self._ip6tables.flush()
 
     def _set_policy(self, policy, which="used"):
-        self._ip4tables.set_policy(policy, which)
-        self._ip6tables.set_policy(policy, which)
+        if self.ip4tables_enabled:
+            self._ip4tables.set_policy(policy, which)
+        if self.ip6tables_enabled:
+            self._ip6tables.set_policy(policy, which)
 
     # rule function used in handle_ functions
 

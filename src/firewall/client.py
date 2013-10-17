@@ -33,6 +33,8 @@ from firewall.config.dbus import *
 from firewall.dbus_utils import dbus_to_python
 import dbus
 from decorator import decorator
+from firewall.functions import b2u
+from firewall.core.rich import Rich_Rule
 
 exception_handler = None
 
@@ -45,22 +47,22 @@ def handle_exceptions(func, *args, **kwargs):
     try:
         return func(*args, **kwargs)
     except dbus.exceptions.DBusException as e:
-        dbus_message = e.get_dbus_message()
+        dbus_message = e.get_dbus_message() # returns unicode
         dbus_name = e.get_dbus_name()
         if not exception_handler:
             raise
         if "NotAuthorizedException" in dbus_name:
-            exception_handler(_("Authorization failed."))
+            exception_handler("NotAuthorizedException")
         else:
             if dbus_message:
                 exception_handler(dbus_message)
             else:
-                exception_handler(str(e))
+                exception_handler(b2u(str(e)))
     except Exception as e:
         if not exception_handler:
             raise
         else:
-            exception_handler(str(e))
+            exception_handler(b2u(str(e)))
 
 # zone config setings
 
@@ -235,17 +237,21 @@ class FirewallClientZoneSettings(object):
         return self.settings[12]
     @handle_exceptions
     def setRichRules(self, rules):
+        rules = [ str(Rich_Rule(rule_str=r)) for r in rules ]
         self.settings[12] = rules
     @handle_exceptions
     def addRichRule(self, rule):
+        rule = str(Rich_Rule(rule_str=rule))
         if rule not in self.settings[12]:
             self.settings[12].append(rule)
     @handle_exceptions
     def removeRichRule(self, rule):
+        rule = str(Rich_Rule(rule_str=rule))
         if rule in self.settings[12]:
             self.settings[12].remove(rule)
     @handle_exceptions
     def queryRichRule(self, rule):
+        rule = str(Rich_Rule(rule_str=rule))
         return rule in self.settings[12]
 
 
