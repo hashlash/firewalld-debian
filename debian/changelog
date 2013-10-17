@@ -1,8 +1,8 @@
-firewalld (0.3.7-1) UNRELEASED; urgency=low
+firewalld (0.3.7-1) unstable; urgency=low
 
   * New upstream release.
 
- -- Michael Biebl <biebl@debian.org>  Thu, 17 Oct 2013 18:00:46 +0200
+ -- Michael Biebl <biebl@debian.org>  Thu, 17 Oct 2013 18:01:20 +0200
 
 firewalld (0.3.6.2-1) unstable; urgency=low
 
