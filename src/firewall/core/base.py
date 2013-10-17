@@ -19,21 +19,6 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-import os
-import subprocess
-
-# Check if kernel supports IPv6 NAT
-# http://kernelnewbies.org/Linux_3.7
-command = ["ip6tables", "-t", "nat", "-L"]
-
-with open(os.devnull, "w") as fnull:
-    result = subprocess.call(command, stdout = fnull, stderr = fnull)
-
-if result == 0:
-    IPV6_NAT = True
-else:
-    IPV6_NAT = False
-
 DEFAULT_ZONE_TARGET = "{chain}_{zone}"
 ZONE_TARGETS = [ "ACCEPT", "%%REJECT%%", "DROP", DEFAULT_ZONE_TARGET ]
 
@@ -44,28 +29,4 @@ SHORTCUTS = {
     "FORWARD_IN": "FWDI",
     "FORWARD_OUT": "FWDO",
     "OUTPUT": "OUT",
-}
-
-INTERFACE_ZONE_OPTS = {
-    "PREROUTING": "-i",
-    "POSTROUTING": "-o",
-    "INPUT": "-i",
-    "FORWARD_IN": "-i",
-    "FORWARD_OUT": "-o",
-    "OUTPUT": "-o",
-}
-
-ZONE_CHAINS = {
-    "filter": {
-        "INPUT": [ "ipv4", "ipv6" ],
-        "FORWARD_IN": [ "ipv4", "ipv6" ],
-        "FORWARD_OUT": [ "ipv4", "ipv6" ],
-        },
-    "nat": {
-        "PREROUTING": [ "ipv4", "ipv6" ] if IPV6_NAT else [ "ipv4" ],
-        "POSTROUTING": [ "ipv4", "ipv6" ] if IPV6_NAT else [ "ipv4" ],
-        },
-    "mangle": {
-        "PREROUTING": [ "ipv4", "ipv6" ] if IPV6_NAT else [ "ipv4" ],
-        },
 }
