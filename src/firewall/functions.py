@@ -22,7 +22,11 @@
 import socket
 import os.path
 import shlex, pipes
+import string
+import sys
 from firewall.core.logger import log
+
+PY2 = sys.version < '3'
 
 def getPortID(port):
     """ Check and Get port id from port string or port id using socket.getservbyname
@@ -62,7 +66,7 @@ def getPortRange(ports):
 
     splits = ports.split("-")
     matched = [ ]
-    for i in xrange(len(splits), 0, -1):
+    for i in range(len(splits), 0, -1):
         id1 = getPortID("-".join(splits[:i]))
         port2 = "-".join(splits[i:])
         if len(port2) > 0:
@@ -289,25 +293,19 @@ def check_port(port):
 
 def check_address(ipv, source):
     if ipv == "ipv4":
-        if not checkIPnMask(source):
-            return False
+        return checkIPnMask(source)
     elif ipv == "ipv6":
-        if not checkIP6nMask(source):
-            return False
+        return checkIP6nMask(source)
     else:
         return False
-    return True
 
 def check_single_address(ipv, source):
     if ipv == "ipv4":
-        if not checkIP(source):
-            return False
+        return checkIP(source)
     elif ipv == "ipv6":
-        if not checkIP6(source):
-            return False
+        return checkIP6(source)
     else:
         return False
-    return True
 
 def uniqify(input):
     # removes duplicates from list, whilst preserving order
@@ -340,6 +338,11 @@ def max_zone_name_len():
 def checkUser(user):
     if len(user) < 1 or len(user) > os.sysconf('SC_LOGIN_NAME_MAX'):
         return False
+    for c in user:
+        if c not in string.ascii_letters and \
+           c not in string.digits and \
+           c not in [ ".", "-", "_", "$" ]:
+            return False
     return True
 
 def checkUid(uid):
@@ -348,7 +351,7 @@ def checkUid(uid):
             uid = int(uid)
         except:
             return False
-    if uid > 0 or uid <= 2^31-1:
+    if uid >= 0 or uid <= 2**31-1:
         return True
     return False
 
@@ -358,6 +361,26 @@ def checkCommand(command):
     for ch in [ "|", "\n", "\0" ]:
         if ch in command:
             return False
+    if command[0] != "/":
+        return False
+    return True
+
+def checkContext(context):
+    splits = context.split(":")
+    if len(splits) not in [4, 5]:
+        return False
+    # user ends with _u if not root
+    if splits[0] != "root" and splits[0][-2:] != "_u":
+        return False
+    # role ends with _r
+    if splits[1][-2:] != "_r":
+        return False
+    # type ends with _t
+    if splits[2][-2:] != "_t":
+        return False
+    # level might also contain :
+    if len(splits[3]) < 1:
+        return False
     return True
 
 def joinArgs(args):
@@ -367,10 +390,19 @@ def joinArgs(args):
         return " ".join(pipes.quote(a) for a in args)
 
 def splitArgs(string):
+    if PY2:
+        # Python2's shlex doesn't like unicode
+        string = u2b(string)
     return shlex.split(string)
 
 def b2u(string):
     """ bytes to unicode """
     if isinstance(string, bytes):
         return string.decode('utf-8', 'replace')
+    return string
+
+def u2b(string):
+    """ unicode to bytes """
+    if not isinstance(string, bytes):
+        return string.encode('utf-8', 'replace')
     return string

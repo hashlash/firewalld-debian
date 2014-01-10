@@ -46,6 +46,10 @@
 <row><entry>INVALID_LOG_LEVEL</entry><entry>125</entry></row>
 <row><entry>INVALID_AUDIT_TYPE</entry><entry>126</entry></row>
 <row><entry>INVALID_MARK</entry><entry>127</entry></row>
+<row><entry>INVALID_CONTEXT</entry><entry>128</entry></row>
+<row><entry>INVALID_COMMAND</entry><entry>129</entry></row>
+<row><entry>INVALID_USER</entry><entry>130</entry></row>
+<row><entry>INVALID_UID</entry><entry>131</entry></row>
 <row><entry>MISSING_TABLE</entry><entry>200</entry></row>
 <row><entry>MISSING_CHAIN</entry><entry>201</entry></row>
 <row><entry>MISSING_PORT</entry><entry>202</entry></row>
