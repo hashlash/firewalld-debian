@@ -21,6 +21,7 @@
 
 import xml.sax as sax
 import os
+import io
 import shutil
 
 from firewall.config import ETC_FIREWALLD
@@ -61,6 +62,14 @@ class Service(IO_Object):
         self.modules = [ ]
         self.destination = { }
 
+    def cleanup(self):
+        self.version = ""
+        self.short = ""
+        self.description = ""
+        del self.ports[:]
+        del self.modules[:]
+        self.destination.clear()
+
     def _check_config(self, config, item):
         if item == "ports":
             for port in config:
@@ -77,39 +86,36 @@ class Service(IO_Object):
                 if destination not in [ "ipv4", "ipv6" ]:
                     raise FirewallError(INVALID_DESTINATION, destination)
                 if not functions.check_address(destination, config[destination]):
-                    raise FirewallError(INVALID_ADDRESS, config[destination])
-                    
+                    raise FirewallError(INVALID_ADDR, config[destination])
 
 # PARSER
 
 class service_ContentHandler(IO_Object_ContentHandler):
     def startElement(self, name, attrs):
         self.item.parser_check_element_attrs(name, attrs)
-
         if name == "service":
             if "name" in attrs:
                 log.warning("Ignoring deprecated attribute name='%s'" % 
                             attrs["name"])
             if "version" in attrs:
-                self.item.version = str(attrs["version"])
+                self.item.version = attrs["version"]
         elif name == "short":
             pass
         elif name == "description":
             pass
         elif name == "port":
-            self.item.ports.append((str(attrs["port"]),
-                                       str(attrs["protocol"])))
+            self.item.ports.append((attrs["port"], attrs["protocol"]))
         elif name == "destination":
             for x in [ "ipv4", "ipv6" ]:
                 if x in attrs:
-                    s = str(attrs[x])
+                    s = attrs[x]
                     if x == "ipv4" and not functions.checkIPnMask(s):
                         raise FirewallError(INVALID_DESTINATION, s)
                     if x == "ipv6" and not functions.checkIP6nMask(s):
                         raise FirewallError(INVALID_DESTINATION, s)
-                    self.item.destination[x] = str(attrs[x])
+                    self.item.destination[x] = attrs[x]
         elif name == "module":
-            self.item.modules.append(str(attrs["name"]))
+            self.item.modules.append(attrs["name"])
 
 def service_reader(filename, path):
     service = Service()
@@ -126,6 +132,8 @@ def service_reader(filename, path):
     name = "%s/%s" % (path, filename)
     with open(name, "r") as f:
         parser.parse(f)
+    del handler
+    del parser
     return service
 
 def service_writer(service, path=None):
@@ -139,11 +147,11 @@ def service_writer(service, path=None):
     if os.path.exists(name):
         try:
             shutil.copy2(name, "%s.old" % name)
-        except Exception, msg:
+        except Exception as msg:
             raise IOError("Backup of '%s' failed: %s" % (name, msg))
 
-    fd = open(name, "w")
-    handler = IO_Object_XMLGenerator(fd)
+    f = io.open(name, mode='wt', encoding='UTF-8')
+    handler = IO_Object_XMLGenerator(f)
     handler.startDocument()
 
     # start service element
@@ -157,9 +165,7 @@ def service_writer(service, path=None):
     if service.short and service.short != "":
         handler.ignorableWhitespace("  ")
         handler.startElement("short", { })
-        handler.characters(service.short.decode('utf-8')
-                           if isinstance(service.short, bytes)
-                           else service.short)
+        handler.characters(service.short)
         handler.endElement("short")
         handler.ignorableWhitespace("\n")
 
@@ -167,9 +173,7 @@ def service_writer(service, path=None):
     if service.description and service.description != "":
         handler.ignorableWhitespace("  ")
         handler.startElement("description", { })
-        handler.characters(service.description.decode('utf-8')
-                           if isinstance(service.description, bytes)
-                           else service.description)
+        handler.characters(service.description)
         handler.endElement("description")
         handler.ignorableWhitespace("\n")
 
@@ -195,4 +199,5 @@ def service_writer(service, path=None):
     handler.endElement('service')
     handler.ignorableWhitespace("\n")
     handler.endDocument()
-    fd.close()
+    f.close()
+    del handler

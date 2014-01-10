@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.3.7
+.\"    Source: firewalld 0.3.8
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.7" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.8" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -708,6 +708,18 @@ in table
 \fItable\fR\&.
 .RE
 .PP
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-remove\-rules\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
+.RS 4
+Remove all rules in the chain with name
+\fIchain\fR
+exists in table
+\fItable\fR\&.
+.sp
+This option concerns only rules previously added with
+\fB\-\-direct \-\-add\-rule\fR
+in this chain\&.
+.RE
+.PP
 [\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-query\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
 .RS 4
 Return whether a rule with
@@ -1053,6 +1065,10 @@ l r
 l r
 l r
 l r
+l r
+l r
+l r
+l r
 l r.
 T{
 ALREADY_ENABLED
@@ -1293,6 +1309,26 @@ T{
 INVALID_MARK
 T}:T{
 127
+T}
+T{
+INVALID_CONTEXT
+T}:T{
+128
+T}
+T{
+INVALID_COMMAND
+T}:T{
+129
+T}
+T{
+INVALID_USER
+T}:T{
+130
+T}
+T{
+INVALID_UID
+T}:T{
+131
 T}
 T{
 MISSING_TABLE

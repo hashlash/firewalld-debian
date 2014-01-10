@@ -26,7 +26,7 @@ from firewall.functions import portStr, checkIPnMask, checkIP6nMask, \
     checkProtocol, enable_ip_forwarding, check_single_address
 from firewall.core.rich import *
 from firewall.errors import *
-from ipXtables import ip4tables_available_tables, ip6tables_available_tables
+from firewall.core.ipXtables import ip4tables_available_tables, ip6tables_available_tables
 
 mangle = []
 if "mangle" in ip4tables_available_tables:
@@ -73,14 +73,12 @@ INTERFACE_ZONE_OPTS = {
 class FirewallZone:
     def __init__(self, fw):
         self._fw = fw
-        self.__init_vars()
-
-    def __init_vars(self):
         self._chains = { }
         self._zones = { }
 
     def cleanup(self):
-        self.__init_vars()
+        self._chains.clear()
+        self._zones.clear()
 
     # zones
 
@@ -195,6 +193,22 @@ class FirewallZone:
                                      "-j", "%s_deny" % (_zone) ]))
                 rules.append((ipv, [ _zone, 3, "-t", table,
                                      "-j", "%s_allow" % (_zone) ]))
+
+                # handle trust and block zones:
+                # add an additional rule with the zone target (accept, reject or
+                # drop) to the base _zone, with the following limitations:
+                # - REJECT is only valid in the INPUT, FORWARD and
+                # - OUTPUT chains, and user-defined chains which are only 
+                #   called from those chains
+                # - DROP is not supported in nat table
+                target = self._zones[zone].target
+                if target != DEFAULT_ZONE_TARGET and not \
+                   ((target in [ "REJECT", "%%REJECT%%" ] and \
+                     chain not in [ "INPUT", "FORWARD_IN", "FORWARD_OUT",
+                                    "OUTPUT" ]) or \
+                    (target == "DROP" and table == "nat")):
+                    rules.append((ipv, [ _zone, 4, "-t", table,
+                                         "-j", self._zones[zone].target ]))
 
         if create:
             # handle chains first
@@ -371,21 +385,11 @@ class FirewallZone:
                     # create needed chains if not done already
                     if enable:
                         self.add_chain(zone, table, chain)
-
-                    # handle trust and block zone directly, accept or reject
-                    # others will be placed into the proper zone chains
+                    # handle all zones in the same way here, now
+                    # trust and block zone targets are handled now in __chain
                     opt = INTERFACE_ZONE_OPTS[chain]
-                    target = self._zones[zone].target.format(
+                    target = DEFAULT_ZONE_TARGET.format(
                         chain=SHORTCUTS[chain], zone=zone)
-                    if target in [ "REJECT", "%%REJECT%%" ] and \
-                            chain not in [ "INPUT", "FORWARD_IN", "FORWARD_OUT", "OUTPUT" ]:
-                        # REJECT is only valid in the INPUT, FORWARD and
-                        # OUTPUT chains, and user-defined chains which are 
-                        # only called from those chains
-                        continue
-                    if target == "DROP" and table == "nat":
-                        # DROP is not supported in nat table
-                        continue
                     action = "-g" if "_ZONE_" in target else "-j"
                     rule = [ "%s_ZONES" % chain, "-t", table,
                              opt, interface, action, target ]
@@ -1229,7 +1233,8 @@ class FirewallZone:
         if toport:
             self._fw.check_port(toport)
         if toaddr:
-            check_single_address(ipv, toaddr)
+            if not check_single_address(ipv, toaddr):
+                raise FirewallError(INVALID_ADDR, toaddr)
         if not toport and not toaddr:
             raise FirewallError(INVALID_FORWARD)
 

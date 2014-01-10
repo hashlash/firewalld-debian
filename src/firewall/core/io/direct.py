@@ -21,6 +21,7 @@
 
 import xml.sax as sax
 import os
+import io
 import shutil
 
 from firewall.fw_types import *
@@ -46,22 +47,22 @@ class direct_ContentHandler(IO_Object_ContentHandler):
             if not self.direct:
                 log.error("Parse Error: chain outside of direct")
                 return
-            ipv = str(attrs["ipv"])
-            table = str(attrs["table"])
-            chain = str(attrs["chain"])
+            ipv = attrs["ipv"]
+            table = attrs["table"]
+            chain = attrs["chain"]
             self.item.add_chain(ipv, table, chain)
 
         elif name == "rule":
             if not self.direct:
                 log.error("Parse Error: rule outside of direct")
                 return
-            ipv = str(attrs["ipv"])
+            ipv = attrs["ipv"]
             if ipv not in [ "ipv4", "ipv6", "eb" ]:
                 raise FirewallError(INVALID_IPV, ipv)
-            table = str(attrs["table"])
-            chain = str(attrs["chain"])
+            table = attrs["table"]
+            chain = attrs["chain"]
             try:
-                priority = int(str(attrs["priority"]))
+                priority = int(attrs["priority"])
             except:
                 log.error("Parse Error: %s is not a valid priority" % 
                           attrs["priority"])
@@ -72,7 +73,7 @@ class direct_ContentHandler(IO_Object_ContentHandler):
             if not self.direct:
                 log.error("Parse Error: command outside of direct")
                 return
-            ipv = str(attrs["ipv"])
+            ipv = attrs["ipv"]
             self._passthrough = [ipv]
 
         else:
@@ -124,7 +125,9 @@ class Direct(IO_Object):
     def __init__(self, filename):
         super(Direct, self).__init__()
         self.filename = filename
-        self.clear()
+        self.chains = LastUpdatedOrderedDict()
+        self.rules = LastUpdatedOrderedDict()
+        self.passthroughs = LastUpdatedOrderedDict()
 
     def _check_config(self, config, item):
         pass
@@ -150,7 +153,7 @@ class Direct(IO_Object):
         return tuple(ret)
 
     def import_config(self, config):
-        self.clear()
+        self.cleanup()
         self.check_config(config)
         for i,(element,value) in enumerate(self.IMPORT_EXPORT_STRUCTURE):
             if element == "chains":
@@ -163,10 +166,10 @@ class Direct(IO_Object):
                 for x in config[i]:
                     self.add_passthrough(*x)
 
-    def clear(self):
-        self.chains = LastUpdatedOrderedDict()
-        self.rules = LastUpdatedOrderedDict()
-        self.passthroughs = LastUpdatedOrderedDict()
+    def cleanup(self):
+        self.chains.clear()
+        self.rules.clear()
+        self.passthroughs.clear()
 
     def output(self):
         print ("chains")
@@ -301,13 +304,15 @@ class Direct(IO_Object):
     # read
 
     def read(self):
-        self.clear()
+        self.cleanup()
         if not self.filename.endswith(".xml"):
             raise FirewallError(INVALID_NAME, self.filename)
         handler = direct_ContentHandler(self)
         parser = sax.make_parser()
         parser.setContentHandler(handler)
-        parser.parse(self.filename)
+        with open(self.filename, "r") as f:
+            parser.parse(f)
+
 
     def write(self):
         if os.path.exists(self.filename):
@@ -316,8 +321,8 @@ class Direct(IO_Object):
             except Exception as msg:
                 raise IOError("Backup of '%s' failed: %s" % (self.filename, msg))
 
-        fd = open(self.filename, "w")
-        handler = IO_Object_XMLGenerator(fd)
+        f = io.open(self.filename, mode='wt', encoding='UTF-8')
+        handler = IO_Object_XMLGenerator(f)
         handler.startDocument()
 
         # start whitelist element
@@ -362,4 +367,5 @@ class Direct(IO_Object):
         handler.endElement("direct")
         handler.ignorableWhitespace("\n")
         handler.endDocument()
-        fd.close()
+        f.close()
+        del handler

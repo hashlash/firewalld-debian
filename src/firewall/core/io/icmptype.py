@@ -21,6 +21,7 @@
 
 import xml.sax as sax
 import os
+import io
 import shutil
 
 from firewall.config import ETC_FIREWALLD
@@ -55,6 +56,12 @@ class IcmpType(IO_Object):
         self.description = ""
         self.destination = [ ]
 
+    def cleanup(self):
+        self.version = ""
+        self.short = ""
+        self.description = ""        
+        del self.destination[:]
+
     def _check_config(self, config, item):
         if item == "destination":
             for destination in config:
@@ -72,7 +79,7 @@ class icmptype_ContentHandler(IO_Object_ContentHandler):
                 log.warning("Ignoring deprecated attribute name='%s'" % 
                             attrs["name"])
             if "version" in attrs:
-                self.item.version = str(attrs["version"])
+                self.item.version = attrs["version"]
         elif name == "short":
             pass
         elif name == "description":
@@ -98,6 +105,8 @@ def icmptype_reader(filename, path):
     name = "%s/%s" % (path, filename)
     with open(name, "r") as f:
         parser.parse(f)
+    del handler
+    del parser
     return icmptype
 
 def icmptype_writer(icmptype, path=None):
@@ -111,11 +120,11 @@ def icmptype_writer(icmptype, path=None):
     if os.path.exists(name):
         try:
             shutil.copy2(name, "%s.old" % name)
-        except Exception, msg:
+        except Exception as msg:
             raise IOError("Backup of '%s' failed: %s" % (name, msg))
 
-    fd = open(name, "w")
-    handler = IO_Object_XMLGenerator(fd)
+    f = io.open(name, mode='wt', encoding='UTF-8')
+    handler = IO_Object_XMLGenerator(f)
     handler.startDocument()
 
     # start icmptype element
@@ -129,9 +138,7 @@ def icmptype_writer(icmptype, path=None):
     if icmptype.short and icmptype.short != "":
         handler.ignorableWhitespace("  ")
         handler.startElement("short", { })
-        handler.characters(icmptype.short.decode('utf-8')
-                           if isinstance(icmptype.short, bytes)
-                           else icmptype.short)
+        handler.characters(icmptype.short)
         handler.endElement("short")
         handler.ignorableWhitespace("\n")
 
@@ -139,9 +146,7 @@ def icmptype_writer(icmptype, path=None):
     if icmptype.description and icmptype.description != "":
         handler.ignorableWhitespace("  ")
         handler.startElement("description", { })
-        handler.characters(icmptype.description.decode('utf-8')
-                           if isinstance(icmptype.description, bytes)
-                           else icmptype.description)
+        handler.characters(icmptype.description)
         handler.endElement("description")
         handler.ignorableWhitespace("\n")
 
@@ -158,4 +163,5 @@ def icmptype_writer(icmptype, path=None):
     handler.endElement('icmptype')
     handler.ignorableWhitespace("\n")
     handler.endDocument()
-    fd.close()
+    f.close()
+    del handler
