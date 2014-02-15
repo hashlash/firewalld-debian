@@ -13,7 +13,7 @@ Build-Depends:
  xsltproc,
  docbook-xsl,
  docbook-xml
-Standards-Version: 3.9.4
+Standards-Version: 3.9.5
 Vcs-Git: git://git.debian.org/git/pkg-utopia/firewalld.git
 Vcs-Browser: http://git.debian.org/?p=pkg-utopia/firewalld.git;a=summary
 Homepage: https://fedorahosted.org/firewalld/

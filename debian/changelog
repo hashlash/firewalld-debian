@@ -1,6 +1,7 @@
 firewalld (0.3.9.3-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Bump Standards-Version to 3.9.5. No further changes.
 
  -- Michael Biebl <biebl@debian.org>  Sat, 15 Feb 2014 02:59:10 +0100
 
