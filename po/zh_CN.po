@@ -9,16 +9,17 @@
 # Leah Liu <weliu@redhat.com>, 2005-2006
 # Sarah Wang <sarahs@redhat.com>, 2003-2005
 # Tommy He <lovenemesis@gmail.com>, 2012-2013
-# zsun <zamirs@163.com>, 2013
+# zsun <zamirs@163.com>, 2013-2014
 # zsun <zamirs@163.com>, 2013
 msgid ""
 msgstr ""
 "Project-Id-Version: firewalld\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2013-11-05 16:00+0100\n"
-"PO-Revision-Date: 2013-10-03 08:49+0000\n"
-"Last-Translator: jpopelka <jpopelka@redhat.com>\n"
-"Language-Team: Chinese (China) <trans-zh_cn@lists.fedoraproject.org>\n"
+"POT-Creation-Date: 2014-02-05 17:43+0100\n"
+"PO-Revision-Date: 2014-02-03 09:30+0000\n"
+"Last-Translator: zsun <zamirs@163.com>\n"
+"Language-Team: Chinese (China) (http://www.transifex.com/projects/p/fedora/"
+"language/zh_CN/)\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -66,10 +67,10 @@ msgstr "不能启动 FirewallD，已在运行。"
 msgid "Fork #1 failed: %d (%s)"
 msgstr "分支 #1 失败：%d （%s）"
 
-#: ../src/firewall-applet:106 ../src/firewall-config:4969
+#: ../src/firewall-applet:106 ../src/firewall-config:4999
 #, c-format
 msgid "Select zone for connection '%s'"
-msgstr ""
+msgstr "为连接 '%s' 选择区域"
 
 #: ../src/firewall-applet:185
 #, c-format
@@ -276,13 +277,13 @@ msgstr "载入图标失败。"
 msgid "NetworkManager connection editor is missing."
 msgstr "NetworkManager 连接编辑器已丢失。"
 
-#: ../src/firewall-config:356 ../src/firewall-config:1647
+#: ../src/firewall-config:356 ../src/firewall-config:1650
 msgid "Runtime"
-msgstr ""
+msgstr "运行时"
 
 #: ../src/firewall-config:357
 msgid "Permanent"
-msgstr ""
+msgstr "永久"
 
 #: ../src/firewall-config:418 ../src/firewall-config.glade.h:102
 msgid "Service"
@@ -338,198 +339,200 @@ msgstr "日志"
 msgid "Audit"
 msgstr "审计"
 
-#: ../src/firewall-config:1094 ../src/firewall-config:1842
-#: ../src/firewall-config:1880
+#: ../src/firewall-config:1095 ../src/firewall-config:1840
+#: ../src/firewall-config:1878
 msgid "Warning"
 msgstr "警告"
 
-#: ../src/firewall-config:1103
+#: ../src/firewall-config:1104
 msgid "Error"
 msgstr "错误"
 
-#: ../src/firewall-config:1142
+#: ../src/firewall-config:1143
 msgid "Changes applied."
-msgstr ""
+msgstr "变更已生效。"
 
-#: ../src/firewall-config:1425 ../src/firewall-config:2607
+#: ../src/firewall-config:1426 ../src/firewall-config:2625
 msgid "accept"
 msgstr "接受"
 
-#: ../src/firewall-config:1427 ../src/firewall-config:2609
-#: ../src/firewall-config:2697
+#: ../src/firewall-config:1428 ../src/firewall-config:2627
+#: ../src/firewall-config:2737
 msgid "reject"
 msgstr "拒绝"
 
-#: ../src/firewall-config:1429 ../src/firewall-config:2614
+#: ../src/firewall-config:1432 ../src/firewall-config:2632
 msgid "drop"
 msgstr "丢弃"
 
-#: ../src/firewall-config:1431 ../src/firewall-config:1465
-#: ../src/firewall-config:1470
+#: ../src/firewall-config:1434 ../src/firewall-config:1468
+#: ../src/firewall-config:1473
 msgid "limit"
 msgstr "限制"
 
-#: ../src/firewall-config:1442 ../src/firewall-config:2156
-#: ../src/firewall-config:2300 ../src/firewall-config:2571
-#: ../src/firewall-config.glade.h:206
+#: ../src/firewall-config:1445 ../src/firewall-config:2164
+#: ../src/firewall-config:2318 ../src/firewall-config:2589
+#: ../src/firewall-config.glade.h:207
 msgid "service"
 msgstr "服务"
 
-#: ../src/firewall-config:1444 ../src/firewall-config:2162
-#: ../src/firewall-config:2302 ../src/firewall-config:2574
-#: ../src/firewall-config.glade.h:207
+#: ../src/firewall-config:1447 ../src/firewall-config:2170
+#: ../src/firewall-config:2320 ../src/firewall-config:2592
+#: ../src/firewall-config.glade.h:208
 msgid "port"
 msgstr "端口"
 
-#: ../src/firewall-config:1447 ../src/firewall-config:2167
-#: ../src/firewall-config:2311 ../src/firewall-config:2580
-#: ../src/firewall-config.glade.h:208
+#: ../src/firewall-config:1450 ../src/firewall-config:2175
+#: ../src/firewall-config:2329 ../src/firewall-config:2598
+#: ../src/firewall-config.glade.h:209
 msgid "protocol"
 msgstr "协议"
 
-#: ../src/firewall-config:1449 ../src/firewall-config:2172
-#: ../src/firewall-config:2594 ../src/firewall-config:2709
-#: ../src/firewall-config.glade.h:211
+#: ../src/firewall-config:1452 ../src/firewall-config:2180
+#: ../src/firewall-config:2612 ../src/firewall-config:2749
+#: ../src/firewall-config.glade.h:212
 msgid "masquerade"
 msgstr "伪装"
 
-#: ../src/firewall-config:1463
+#: ../src/firewall-config:1466
 msgid "level"
 msgstr "等级"
 
-#: ../src/firewall-config:1467 ../src/firewall-config:1472
+#: ../src/firewall-config:1470 ../src/firewall-config:1475
 msgid "yes"
 msgstr "是"
 
-#: ../src/firewall-config:1599
+#: ../src/firewall-config:1602
 msgid "Authorization failed."
 msgstr "认证失败。"
 
-#: ../src/firewall-config:1602
+#: ../src/firewall-config:1605
 msgid "Invalid name"
 msgstr "无效的名称"
 
-#: ../src/firewall-config:1606
+#: ../src/firewall-config:1609
 msgid "Name already exists"
 msgstr "名称已存在"
 
-#: ../src/firewall-config:1839
+#: ../src/firewall-config:1837
 #, c-format
 msgid "Zone '%s': Service '%s' is not available."
 msgstr "区域 '%s': 服务 '%s' 不可用。"
 
-#: ../src/firewall-config:1843 ../src/firewall-config:1881
+#: ../src/firewall-config:1841 ../src/firewall-config:1879
 msgid "Remove"
 msgstr "移除"
 
-#: ../src/firewall-config:1843 ../src/firewall-config:1881
+#: ../src/firewall-config:1841 ../src/firewall-config:1879
 msgid "Ignore"
 msgstr "忽略"
 
-#: ../src/firewall-config:1877
+#: ../src/firewall-config:1875
 #, c-format
 msgid "Zone '%s': ICMP type '%s' is not available."
 msgstr "区域 '%s': ICMP 类型 '%s' 不可用。"
 
-#: ../src/firewall-config:2007
+#: ../src/firewall-config:2018
 msgid "Built-in zone, rename not supported."
 msgstr "预置区域，不支持重命名。"
 
-#: ../src/firewall-config:2119 ../src/firewall-config:2546
-#: ../src/firewall-config.glade.h:191
+#: ../src/firewall-config:2127 ../src/firewall-config:2564
+#: ../src/firewall-config.glade.h:192
 msgid "second"
 msgstr "秒"
 
-#: ../src/firewall-config:2120 ../src/firewall-config:2547
-#: ../src/firewall-config.glade.h:192
+#: ../src/firewall-config:2128 ../src/firewall-config:2565
+#: ../src/firewall-config.glade.h:193
 msgid "minute"
 msgstr "分"
 
-#: ../src/firewall-config:2121 ../src/firewall-config:2548
-#: ../src/firewall-config.glade.h:193
+#: ../src/firewall-config:2129 ../src/firewall-config:2566
+#: ../src/firewall-config.glade.h:194
 msgid "hour"
 msgstr "小时"
 
-#: ../src/firewall-config:2122 ../src/firewall-config:2549
-#: ../src/firewall-config.glade.h:194
+#: ../src/firewall-config:2130 ../src/firewall-config:2567
+#: ../src/firewall-config.glade.h:195
 msgid "day"
 msgstr "天"
 
-#: ../src/firewall-config:2123 ../src/firewall-config:2550
-#: ../src/firewall-config.glade.h:197
+#: ../src/firewall-config:2131 ../src/firewall-config:2568
+#: ../src/firewall-config.glade.h:198
 msgid "emergency"
 msgstr "紧急"
 
-#: ../src/firewall-config:2124 ../src/firewall-config:2551
-#: ../src/firewall-config.glade.h:198
+#: ../src/firewall-config:2132 ../src/firewall-config:2569
+#: ../src/firewall-config.glade.h:199
 msgid "alert"
 msgstr "警告"
 
-#: ../src/firewall-config:2125 ../src/firewall-config:2552
-#: ../src/firewall-config.glade.h:199
+#: ../src/firewall-config:2133 ../src/firewall-config:2570
+#: ../src/firewall-config.glade.h:200
 msgid "critical"
 msgstr "严重"
 
-#: ../src/firewall-config:2126 ../src/firewall-config:2553
-#: ../src/firewall-config.glade.h:200
+#: ../src/firewall-config:2134 ../src/firewall-config:2571
+#: ../src/firewall-config.glade.h:201
 msgid "error"
 msgstr "错误"
 
-#: ../src/firewall-config:2127 ../src/firewall-config:2554
-#: ../src/firewall-config.glade.h:201
+#: ../src/firewall-config:2135 ../src/firewall-config:2572
+#: ../src/firewall-config.glade.h:202
 msgid "warning"
 msgstr "警告"
 
-#: ../src/firewall-config:2128 ../src/firewall-config:2555
-#: ../src/firewall-config.glade.h:202
+#: ../src/firewall-config:2136 ../src/firewall-config:2573
+#: ../src/firewall-config.glade.h:203
 msgid "notice"
 msgstr "提醒"
 
-#: ../src/firewall-config:2129 ../src/firewall-config:2556
-#: ../src/firewall-config.glade.h:203
+#: ../src/firewall-config:2137 ../src/firewall-config:2574
+#: ../src/firewall-config.glade.h:204
 msgid "info"
 msgstr "信息"
 
-#: ../src/firewall-config:2130 ../src/firewall-config:2557
-#: ../src/firewall-config.glade.h:204
+#: ../src/firewall-config:2138 ../src/firewall-config:2575
+#: ../src/firewall-config.glade.h:205
 msgid "debug"
 msgstr "除错"
 
-#: ../src/firewall-config:2175 ../src/firewall-config:2313
-#: ../src/firewall-config:2583 ../src/firewall-config.glade.h:209
+#: ../src/firewall-config:2183 ../src/firewall-config:2331
+#: ../src/firewall-config:2601 ../src/firewall-config.glade.h:210
 msgid "icmp-block"
 msgstr "ICMP 阻拦"
 
-#: ../src/firewall-config:2180 ../src/firewall-config:2315
-#: ../src/firewall-config:2586 ../src/firewall-config:2717
-#: ../src/firewall-config.glade.h:210
+#: ../src/firewall-config:2188 ../src/firewall-config:2333
+#: ../src/firewall-config:2604 ../src/firewall-config:2757
+#: ../src/firewall-config.glade.h:211
 msgid "forward-port"
 msgstr "转发端口"
 
-#: ../src/firewall-config:2293 ../src/firewall-config:2492
-#: ../src/firewall-config:2506 ../src/firewall-config:2561
-#: ../src/firewall-config:2665
+#: ../src/firewall-config:2311 ../src/firewall-config:2510
+#: ../src/firewall-config:2524 ../src/firewall-config:2579
+#: ../src/firewall-config:2680 ../src/firewall-config:2705
 msgid "ipv4"
 msgstr "ipv4"
 
-#: ../src/firewall-config:2295 ../src/firewall-config:2494
-#: ../src/firewall-config:2508 ../src/firewall-config:2563
-#: ../src/firewall-config:2667
+#: ../src/firewall-config:2313 ../src/firewall-config:2512
+#: ../src/firewall-config:2526 ../src/firewall-config:2581
+#: ../src/firewall-config:2682 ../src/firewall-config:2707
 msgid "ipv6"
 msgstr "ipv6"
 
-#: ../src/firewall-config:3325
+#: ../src/firewall-config:3365
 msgid ""
 "Forwarding to another system is only useful if the interface is "
 "masqueraded.\n"
 "Do you want to masquerade this zone ?"
 msgstr ""
+"转发至其他系统琴在端口伪装时才有用。\n"
+"您想要伪装该区域吗？"
 
-#: ../src/firewall-config:3572
+#: ../src/firewall-config:3607
 msgid "Built-in service, rename not supported."
 msgstr "预置服务，不支持重命名。"
 
-#: ../src/firewall-config:3944
+#: ../src/firewall-config:3974
 msgid "Built-in icmp, rename not supported."
 msgstr "预置 ICMP，不支持重命名。"
 
@@ -551,71 +554,71 @@ msgstr "请输入上下文。"
 
 #: ../src/firewall-config.glade.h:5
 msgid "Default Zone"
-msgstr ""
+msgstr "默认区域"
 
 #: ../src/firewall-config.glade.h:6
 msgid "Please select default zone from the list below."
-msgstr ""
+msgstr "请从下面列表选择默认区域。"
 
 #: ../src/firewall-config.glade.h:7
 msgid "Direct Chain"
-msgstr ""
+msgstr "直接链"
 
 #: ../src/firewall-config.glade.h:8
 msgid "Please select ipv and table and enter the chain name."
-msgstr ""
+msgstr "请选择 IPV 及表并输入链名。"
 
 #: ../src/firewall-config.glade.h:9
 msgid "ipv:"
-msgstr ""
+msgstr "ipv："
 
 #: ../src/firewall-config.glade.h:10
 msgid "Table:"
-msgstr ""
+msgstr "表："
 
 #: ../src/firewall-config.glade.h:11
 msgid "nat"
-msgstr ""
+msgstr "nat"
 
 #: ../src/firewall-config.glade.h:12
 msgid "raw"
-msgstr ""
+msgstr "raw"
 
 #: ../src/firewall-config.glade.h:13
 msgid "security"
-msgstr ""
+msgstr "security"
 
 #: ../src/firewall-config.glade.h:14
 msgid "Chain:"
-msgstr ""
+msgstr "链："
 
 #: ../src/firewall-config.glade.h:15
 msgid "eb"
-msgstr ""
+msgstr "eb"
 
 #: ../src/firewall-config.glade.h:16
 msgid "Direct Passthrough Rule"
-msgstr ""
+msgstr "直接穿通规则"
 
 #: ../src/firewall-config.glade.h:17
 msgid "Please select ipv and enter the args."
-msgstr ""
+msgstr "请选择 IPV 并输入参数。"
 
 #: ../src/firewall-config.glade.h:18
 msgid "Args:"
-msgstr ""
+msgstr "参数："
 
 #: ../src/firewall-config.glade.h:19
 msgid "Direct Rule"
-msgstr ""
+msgstr "直接规则"
 
 #: ../src/firewall-config.glade.h:20
 msgid "Please select ipv and table, chain priority and enter the args."
-msgstr ""
+msgstr "请选择 IPV 及表、链优先级并输入参数。"
 
 #: ../src/firewall-config.glade.h:21
 msgid "Priority:"
-msgstr ""
+msgstr "优先级："
 
 #: ../src/firewall-config.glade.h:22
 msgid "Port Forwarding"
@@ -714,10 +717,12 @@ msgid ""
 "runtime configuration. i.e. all runtime only changes done until reload are "
 "lost with reload if they have not been also in permanent configuration."
 msgstr ""
+"重载防火墙规则。当前永久配置将变成新的运行时配置。例如所有仅在运行时配置所做"
+"的变更若未在永久配置中操作，将在重载后丢失。"
 
 #: ../src/firewall-config.glade.h:47
 msgid "Change which zone a network connection belongs to."
-msgstr ""
+msgstr "更改网络连接所属的区域。"
 
 #: ../src/firewall-config.glade.h:48
 msgid "Change Default Zone"
@@ -725,11 +730,11 @@ msgstr "改变默认区域"
 
 #: ../src/firewall-config.glade.h:49
 msgid "Change default zone for connections or interfaces."
-msgstr ""
+msgstr "更改连接或接口的默认区域。"
 
 #: ../src/firewall-config.glade.h:50
 msgid "Panic mode means that all incoming and outgoing packets are dropped."
-msgstr ""
+msgstr "应急模式意味着将丢弃所有传入和传出的包。"
 
 #: ../src/firewall-config.glade.h:51
 msgid "Panic Mode"
@@ -739,7 +744,7 @@ msgstr "应急模式"
 msgid ""
 "Lockdown locks firewall configuration so that only applications on lockdown "
 "whitelist are able to change it."
-msgstr ""
+msgstr "锁定可以对防火墙配置进行加锁，只允许锁定白名单上的应用程序进行改动。"
 
 #: ../src/firewall-config.glade.h:53
 msgid "Lockdown"
@@ -747,7 +752,7 @@ msgstr "锁定"
 
 #: ../src/firewall-config.glade.h:54
 msgid "_View"
-msgstr ""
+msgstr "查看(V)"
 
 #: ../src/firewall-config.glade.h:55
 msgid "ICMP Types"
@@ -755,7 +760,7 @@ msgstr "ICMP 类型"
 
 #: ../src/firewall-config.glade.h:56
 msgid "Direct Configuration"
-msgstr ""
+msgstr "直接配置"
 
 #: ../src/firewall-config.glade.h:57
 msgid "Lockdown Whitelist"
@@ -767,7 +772,7 @@ msgstr "帮助(_H)"
 
 #: ../src/firewall-config.glade.h:59
 msgid "Configuration:"
-msgstr ""
+msgstr "配置："
 
 #: ../src/firewall-config.glade.h:60
 msgid ""
@@ -915,15 +920,15 @@ msgstr "在这里你可以为区域设定富语言规则。"
 
 #: ../src/firewall-config.glade.h:86
 msgid "Add Rich Rule"
-msgstr ""
+msgstr "添加富规则"
 
 #: ../src/firewall-config.glade.h:87
 msgid "Edit Rich Rule"
-msgstr ""
+msgstr "编辑富规则"
 
 #: ../src/firewall-config.glade.h:88
 msgid "Remove Rich Rule"
-msgstr ""
+msgstr "移除富规则"
 
 #: ../src/firewall-config.glade.h:89
 msgid "Rich Rules"
@@ -939,15 +944,15 @@ msgstr ""
 
 #: ../src/firewall-config.glade.h:91
 msgid "Add Interface"
-msgstr ""
+msgstr "添加接口"
 
 #: ../src/firewall-config.glade.h:92
 msgid "Edit Interface"
-msgstr ""
+msgstr "编辑接口"
 
 #: ../src/firewall-config.glade.h:93
 msgid "Remove Interface"
-msgstr ""
+msgstr "移除接口"
 
 #: ../src/firewall-config.glade.h:95
 msgid "Add entries to bind source addresses or areas to the zone."
@@ -955,15 +960,15 @@ msgstr "为与此区域绑定来源地址或范围添加条目。"
 
 #: ../src/firewall-config.glade.h:96
 msgid "Add Source"
-msgstr ""
+msgstr "添加来源"
 
 #: ../src/firewall-config.glade.h:97
 msgid "Edit Source"
-msgstr ""
+msgstr "编辑来源"
 
 #: ../src/firewall-config.glade.h:98
 msgid "Remove Source"
-msgstr ""
+msgstr "移除来源"
 
 #: ../src/firewall-config.glade.h:100
 msgid "Zones"
@@ -1070,7 +1075,7 @@ msgstr "载入默认 ICMP 类型"
 
 #: ../src/firewall-config.glade.h:123
 msgid "Specify whether this ICMP Type is available for IPv4 and/or IPv6."
-msgstr ""
+msgstr "指定是否该 ICMP 类型可用于 IPv4 和/或 IPv6。"
 
 #: ../src/firewall-config.glade.h:124
 msgid "IPv4"
@@ -1094,6 +1099,9 @@ msgid ""
 "commands, parameters and targets. Direct configuration should be used only "
 "as a last resort when it is not possible to use other firewalld features."
 msgstr ""
+"直接配置给予直接访问防火墙方式。这些选项需要用户了解基本的 iptables 概念，比"
+"如表、链、命令、参数和目标。直接配置应该仅用于当其他 firewalld 功能都不可用时"
+"的最后手段。"
 
 #: ../src/firewall-config.glade.h:128
 msgid ""
@@ -1101,31 +1109,33 @@ msgid ""
 "will be for iptables, with ipv6 for ip6tables and with eb for ethernet "
 "bridges (ebtables)."
 msgstr ""
+"每个操作的 IPV 参数应为 ipv4 或 ipv6 或 eb。ipv4 用于 iptables，ipv6 用于 "
+"ip6tables，eb 用于以太网桥接(ebtables)。"
 
 #: ../src/firewall-config.glade.h:129
 msgid "Additional chains for use with rules."
-msgstr ""
+msgstr "与规则共同生效的附加链"
 
 #: ../src/firewall-config.glade.h:130
 msgid "Add Chain"
-msgstr ""
+msgstr "添加链"
 
 #: ../src/firewall-config.glade.h:131
 msgid "Edit Chain"
-msgstr ""
+msgstr "编辑链"
 
 #: ../src/firewall-config.glade.h:132
 msgid "Remove Chain"
-msgstr ""
+msgstr "移除链"
 
 #: ../src/firewall-config.glade.h:133
 msgid "Chains"
-msgstr ""
+msgstr "链"
 
 #: ../src/firewall-config.glade.h:134
 msgid ""
 "Add a rule with the arguments args to a chain in a table with a priority."
-msgstr ""
+msgstr "添加一个包含参数的规则至具备优先级信息的表中。"
 
 #: ../src/firewall-config.glade.h:135
 msgid ""
@@ -1136,22 +1146,25 @@ msgid ""
 "after another one, use a low priority for the first and a higher for the "
 "following."
 msgstr ""
+"优先级用于规则排序。优先级0 代表在链顶端添加规则，更大的优先级将添加到链下"
+"方。优先级相同的规则将具备相同的级别，排序并不固定并有可能变化。如果您想要确"
+"保一个规则会在另外一个后添加，需为前者指定低优先级而为后者指定高优先级。"
 
 #: ../src/firewall-config.glade.h:136
 msgid "Add Rule"
-msgstr ""
+msgstr "添加规则"
 
 #: ../src/firewall-config.glade.h:137
 msgid "Edit Rule"
-msgstr ""
+msgstr "编辑规则"
 
 #: ../src/firewall-config.glade.h:138
 msgid "Remove Rule"
-msgstr ""
+msgstr "移除规则"
 
 #: ../src/firewall-config.glade.h:139
 msgid "Rules"
-msgstr ""
+msgstr "规则"
 
 #: ../src/firewall-config.glade.h:140
 msgid ""
@@ -1159,30 +1172,32 @@ msgid ""
 "not placed in special chains. All iptables, ip6tables and ebtables options "
 "can be used."
 msgstr ""
+"穿通规则将被直接传递给防火墙而不会放置到特殊链中。可以使用所有 iptables、"
+"ip6tables 和 ebtables 选项。"
 
 #: ../src/firewall-config.glade.h:141
 msgid "Passthrough rules can only be modified for the permanent configuration."
-msgstr ""
+msgstr "穿通规则仅能在永久配置中变更。"
 
 #: ../src/firewall-config.glade.h:142
 msgid "Please be careful with passthrough rules to not damage the firewall."
-msgstr ""
+msgstr "请小心使用穿通规则，不要损害防火墙。"
 
 #: ../src/firewall-config.glade.h:143
 msgid "Add Passthrough"
-msgstr ""
+msgstr "添加穿通"
 
 #: ../src/firewall-config.glade.h:144
 msgid "Edit Passthrough"
-msgstr ""
+msgstr "编辑穿通"
 
 #: ../src/firewall-config.glade.h:145
 msgid "Remove Passthrough"
-msgstr ""
+msgstr "移除穿通"
 
 #: ../src/firewall-config.glade.h:146
 msgid "Passthrough"
-msgstr ""
+msgstr "穿通"
 
 #: ../src/firewall-config.glade.h:147
 msgid ""
@@ -1203,15 +1218,15 @@ msgstr ""
 
 #: ../src/firewall-config.glade.h:149
 msgid "Add Context"
-msgstr ""
+msgstr "添加上下文"
 
 #: ../src/firewall-config.glade.h:150
 msgid "Edit Context"
-msgstr ""
+msgstr "编辑上下文"
 
 #: ../src/firewall-config.glade.h:151
 msgid "Remove Context"
-msgstr ""
+msgstr "移除上下文"
 
 #: ../src/firewall-config.glade.h:152
 msgid "Contexts"
@@ -1228,15 +1243,15 @@ msgstr ""
 
 #: ../src/firewall-config.glade.h:154
 msgid "Add Command Line"
-msgstr ""
+msgstr "添加命令行"
 
 #: ../src/firewall-config.glade.h:155
 msgid "Edit Command Line"
-msgstr ""
+msgstr "编辑命令行"
 
 #: ../src/firewall-config.glade.h:156
 msgid "Remove Command Line"
-msgstr ""
+msgstr "移除命令行"
 
 #: ../src/firewall-config.glade.h:157
 msgid "Command lines"
@@ -1248,15 +1263,15 @@ msgstr "用户名。"
 
 #: ../src/firewall-config.glade.h:159
 msgid "Add User Name"
-msgstr ""
+msgstr "添加用户名"
 
 #: ../src/firewall-config.glade.h:160
 msgid "Edit User Name"
-msgstr ""
+msgstr "编辑用户名"
 
 #: ../src/firewall-config.glade.h:161
 msgid "Remove User Name"
-msgstr ""
+msgstr "移除用户名"
 
 #: ../src/firewall-config.glade.h:162
 msgid "User names"
@@ -1268,15 +1283,15 @@ msgstr "用户 ID。"
 
 #: ../src/firewall-config.glade.h:164
 msgid "Add User Id"
-msgstr ""
+msgstr "添加用户 ID"
 
 #: ../src/firewall-config.glade.h:165
 msgid "Edit User Id"
-msgstr ""
+msgstr "编辑用户 ID"
 
 #: ../src/firewall-config.glade.h:166
 msgid "Remove User Id"
-msgstr ""
+msgstr "移除用户 ID"
 
 #: ../src/firewall-config.glade.h:167
 msgid "User Ids"
@@ -1359,78 +1374,84 @@ msgid "inverted"
 msgstr "反转"
 
 #: ../src/firewall-config.glade.h:188
+msgid ""
+"To enable this Action has to be 'reject' and Family either 'ipv4' or "
+"'ipv6' (not both)."
+msgstr "若启用该项，操作需为'reject'并且家族选择'ipv4'或'ipv6'(但不能同时选择)"
+
+#: ../src/firewall-config.glade.h:189
 msgid "with Type:"
 msgstr "及类型："
 
-#: ../src/firewall-config.glade.h:189
+#: ../src/firewall-config.glade.h:190
 msgid "With limit:"
 msgstr "包含限制："
 
-#: ../src/firewall-config.glade.h:190
+#: ../src/firewall-config.glade.h:191
 msgid "/"
 msgstr "/"
 
-#: ../src/firewall-config.glade.h:195
+#: ../src/firewall-config.glade.h:196
 msgid "Prefix:"
 msgstr "前缀："
 
-#: ../src/firewall-config.glade.h:196
+#: ../src/firewall-config.glade.h:197
 msgid "Level:"
 msgstr "等级："
 
-#: ../src/firewall-config.glade.h:205
+#: ../src/firewall-config.glade.h:206
 msgid "Element:"
 msgstr "元素："
 
-#: ../src/firewall-config.glade.h:212
+#: ../src/firewall-config.glade.h:213
 msgid "Family:"
 msgstr "家族："
 
-#: ../src/firewall-config.glade.h:213
+#: ../src/firewall-config.glade.h:214
 msgid "Action:"
 msgstr "操作："
 
-#: ../src/firewall-config.glade.h:214
+#: ../src/firewall-config.glade.h:215
 msgid "Base Service Settings"
 msgstr "基本服务设定"
 
-#: ../src/firewall-config.glade.h:215
+#: ../src/firewall-config.glade.h:216
 msgid "Please configure base service settings:"
 msgstr "请配置基本服务设定:"
 
-#: ../src/firewall-config.glade.h:216
+#: ../src/firewall-config.glade.h:217
 msgid "Please select a service."
 msgstr "请选择一个服务。"
 
-#: ../src/firewall-config.glade.h:217
+#: ../src/firewall-config.glade.h:218
 msgid "User ID"
 msgstr "用户 ID"
 
-#: ../src/firewall-config.glade.h:218
+#: ../src/firewall-config.glade.h:219
 msgid "Please enter the user id."
 msgstr "请输入用户 ID。"
 
-#: ../src/firewall-config.glade.h:219
+#: ../src/firewall-config.glade.h:220
 msgid "User name"
 msgstr "用户名"
 
-#: ../src/firewall-config.glade.h:220
+#: ../src/firewall-config.glade.h:221
 msgid "Please enter the user name."
 msgstr "请输入用户名。"
 
-#: ../src/firewall-config.glade.h:221
+#: ../src/firewall-config.glade.h:222
 msgid "Base Zone Settings"
 msgstr "基本区域设定:"
 
-#: ../src/firewall-config.glade.h:222
+#: ../src/firewall-config.glade.h:223
 msgid "Please configure base zone settings:"
 msgstr "请配置基本区域设定:"
 
-#: ../src/firewall-config.glade.h:223
+#: ../src/firewall-config.glade.h:224
 msgid "Target:"
 msgstr "目标:"
 
-#: ../src/firewall-config.glade.h:224
+#: ../src/firewall-config.glade.h:225
 msgid "Default Target"
 msgstr "默认目标"
 
@@ -1506,11 +1527,11 @@ msgstr "<service>"
 
 #: ../src/firewall-offline-cmd:168
 msgid "Enable a service in the default zone (example: ssh)"
-msgstr "启用默认区域中的一种协议 ( 例：ssh )"
+msgstr "启用默认区域中的一种服务 ( 例：ssh )"
 
 #: ../src/firewall-offline-cmd:173
 msgid "Disable a service in the default zone (example: ssh)"
-msgstr ""
+msgstr "禁用默认区域中的一种服务 ( 例：ssh )"
 
 #: ../src/firewall-offline-cmd:176
 msgid "<port>[-<port>]:<protocol>"
@@ -1616,80 +1637,80 @@ msgstr "问题传递参数。"
 msgid "Opening of '%s' failed, exiting."
 msgstr "打开'%s' 失败，退出。"
 
-#: ../src/firewall-offline-cmd:396
+#: ../src/firewall-offline-cmd:394
 #, c-format
 msgid "Opening default zone '%s'"
 msgstr "打开默认区域 '%s' "
 
-#: ../src/firewall-offline-cmd:401
+#: ../src/firewall-offline-cmd:399
 #, c-format
 msgid "Unable to open default zone '%s', exiting."
 msgstr "无法打开默认区域 '%s'  ，退出。"
 
-#: ../src/firewall-offline-cmd:413
+#: ../src/firewall-offline-cmd:411
 #, c-format
 msgid "Unable to open zone '%s', exiting."
 msgstr "无法打开区域 '%s'  ，退出。"
 
-#: ../src/firewall-offline-cmd:426
+#: ../src/firewall-offline-cmd:424
 #, c-format
 msgid "The device '%s' will be bound to the %s zone."
 msgstr "设备'%s' 将被绑定至区域 %s 。"
 
-#: ../src/firewall-offline-cmd:434
+#: ../src/firewall-offline-cmd:432
 #, c-format
 msgid "Ignoring custom-rule file '%s'"
 msgstr "忽略自定义规则文件 '%s' "
 
-#: ../src/firewall-offline-cmd:439
+#: ../src/firewall-offline-cmd:437
 #, c-format
 msgid "Ignoring addmodule '%s'"
 msgstr "忽略增加模块 '%s' "
 
-#: ../src/firewall-offline-cmd:442
+#: ../src/firewall-offline-cmd:440
 #, c-format
 msgid "Ignoring removemodule '%s'"
 msgstr "忽略移除模块 '%s' "
 
-#: ../src/firewall-offline-cmd:447
+#: ../src/firewall-offline-cmd:445
 #, c-format
 msgid "Device '%s' was masqueraded, enabling masquerade for the default zone."
 msgstr "设备 '%s' 使用伪装，为默认区域开启伪装。"
 
-#: ../src/firewall-offline-cmd:454
+#: ../src/firewall-offline-cmd:452
 #, c-format
 msgid "Adding port '%s/%s' to default zone."
 msgstr "将端口 '%s/%s' 添加到默认区域。"
 
-#: ../src/firewall-offline-cmd:462
+#: ../src/firewall-offline-cmd:460
 #, c-format
 msgid "Removing service '%s' from default zone."
-msgstr ""
+msgstr "从默认区域移除服务 '%s'"
 
-#: ../src/firewall-offline-cmd:469
+#: ../src/firewall-offline-cmd:467
 #, c-format
 msgid "Adding service '%s' to default zone."
 msgstr "将服务 '%s' 添加到默认区域。"
 
-#: ../src/firewall-offline-cmd:476
+#: ../src/firewall-offline-cmd:474
 #, c-format
 msgid "Adding icmpblock '%s' to default zone."
 msgstr "将 ICMP 阻止 '%s' 添加到默认区域。"
 
-#: ../src/firewall-offline-cmd:486
+#: ../src/firewall-offline-cmd:484
 #, c-format
 msgid "Adding forward port %s:%s:%s:%s to default zone."
 msgstr "将 %s:%s:%s:%s 端口转发添加到默认区域"
 
-#: ../src/firewall-offline-cmd:494
+#: ../src/firewall-offline-cmd:492
 msgid "No changes to default zone needed."
 msgstr "不需要改变默认区域。"
 
-#: ../src/firewall-offline-cmd:498
+#: ../src/firewall-offline-cmd:496
 msgid "Changed trusted zone configuration."
 msgstr "更改信任区域配置。"
 
-#: ../src/firewall-offline-cmd:500
+#: ../src/firewall-offline-cmd:498
 msgid ""
 "If one of the trusted interfaces is used for a connection with "
 "NetworkManager or if there is an ifcfg file for this interface, the zone "

@@ -50,7 +50,7 @@ class Zone(IO_Object):
         ( "rules_str", [ "" ] ),                       # as
         )
     DBUS_SIGNATURE = '(sssbsasa(ss)asba(ssss)asasas)'
-    ADDITIONAL_ALNUM_CHARS = [ "_" ]
+    ADDITIONAL_ALNUM_CHARS = [ "_", "/" ]
     PARSER_REQUIRED_ELEMENT_ATTRS = {
         "short": None,
         "description": None,
@@ -106,6 +106,7 @@ class Zone(IO_Object):
         self.fw_config = None # to be able to check services and a icmp_blocks
         self.rules = [ ]
         self.combined = False
+        self.applied = False
 
     def cleanup(self):
         self.version = ""
@@ -123,6 +124,7 @@ class Zone(IO_Object):
         self.fw_config = None # to be able to check services and a icmp_blocks
         del self.rules[:]
         self.combined = False        
+        self.applied = False
 
     def __getattr__(self, name):
         if name == "rules_str":
@@ -163,6 +165,11 @@ class Zone(IO_Object):
                 if fwd_port[3]:
                     if not checkIP(fwd_port[3]):
                         raise FirewallError(INVALID_ADDR, fwd_port[3])
+
+    def check_name(self, name):
+        super(Zone, self).check_name(name)
+        if name[0] == '/' or name [-1] == '/' or name.count('/') > 1:
+            raise FirewallError(INVALID_NAME, name)
 
     def combine(self, zone):
         self.combined = True
@@ -272,16 +279,16 @@ class zone_ContentHandler(IO_Object_ContentHandler):
             if attrs["name"] not in self.item.icmp_blocks:
                 self.item.icmp_blocks.append(attrs["name"])
         elif name == "masquerade":
+            if "enabled" in attrs:
+                log.warning("Ignoring deprecated attribute enabled='%s'" %
+                            attrs["enabled"])
             if self._rule:
-                if "enabled" in attrs:
-                    log.warning('Invalid rule: Masquerade attribute ignored in rule.')
                 if self._rule.element:
                     log.error('Invalid rule: More than one element, ignoring.')
                     self._rule_error = True
                     return
                 self._rule.element = Rich_Masquerade()
-                return
-            if attrs["enabled"].lower() in [ "yes", "true" ]:
+            else:
                 self.item.masquerade = True
         elif name == "forward-port":
             to_port = ""
@@ -491,6 +498,10 @@ def zone_writer(zone, path=None):
         except Exception as msg:
             raise IOError("Backup of '%s' failed: %s" % (name, msg))
 
+    dirpath = os.path.dirname(name)
+    if dirpath.startswith(ETC_FIREWALLD) and not os.path.exists(dirpath):
+        os.mkdir(dirpath, 0o750)
+
     f = io.open(name, mode='wt', encoding='UTF-8')
     handler = IO_Object_XMLGenerator(f)
     handler.startDocument()
@@ -553,7 +564,7 @@ def zone_writer(zone, path=None):
     # masquerade
     if zone.masquerade:
         handler.ignorableWhitespace("  ")
-        handler.simpleElement("masquerade", { "enabled": "Yes" })
+        handler.simpleElement("masquerade", { })
         handler.ignorableWhitespace("\n")
 
     # forward-ports
@@ -653,6 +664,7 @@ def zone_writer(zone, path=None):
 
         # audit
         if rule.audit:
+            attrs = {}
             if rule.audit.limit:
                 handler.ignorableWhitespace("    ")
                 handler.startElement("audit", { })

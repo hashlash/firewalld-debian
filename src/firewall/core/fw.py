@@ -68,6 +68,13 @@ class Firewall:
 
         self.__init_vars()
 
+    def __repr__(self):
+        return '%s(%r, %r, %r, %r, %r, %r, %r, %r, %r, %r, %r)' % \
+            (self.__class__, self.ip4tables_enabled, self.ip6tables_enabled,
+             self.ebtables_enabled, self._state, self._panic,
+             self._default_zone, self._module_refcount, self._marks,
+             self._min_mark, self.cleanup_on_exit, self.ipv6_rpfilter_enabled)
+
     def __init_vars(self):
         self._state = "INIT"
         self._panic = False
@@ -76,6 +83,7 @@ class Firewall:
         self._marks = [ ]
         self._min_mark = FALLBACK_MINIMAL_MARK # will be overloaded by firewalld.conf
         self.cleanup_on_exit = True
+        self.ipv6_rpfilter_enabled = True
 
     def _check_tables(self):
         # check if iptables, ip6tables and ebtables are usable, else disable
@@ -132,6 +140,18 @@ class Firewall:
                         # already enabled, this is probably reload
                         pass
 
+            if self._firewalld_conf.get("IPv6_rpfilter"):
+                value = self._firewalld_conf.get("IPv6_rpfilter")
+                if value != None:
+                    if value.lower() in [ "no", "false" ]:
+                        self.ipv6_rpfilter_enabled = False
+                    if value.lower() in [ "yes", "true" ]:
+                        self.ipv6_rpfilter_enabled = True
+            if self.ipv6_rpfilter_enabled:
+                log.debug1("IPv6 rpfilter is enabled")
+            else:
+                log.debug1("IPV6 rpfilter is disabled")
+
         self.config.set_firewalld_conf(copy.deepcopy(self._firewalld_conf))
 
         # apply default rules
@@ -178,6 +198,9 @@ class Firewall:
                 error = True
         if error:
             sys.exit(1)
+
+        # apply settings for loaded zones
+        self.zone.apply_zones()
 
         # load direct rules
         log.debug1("Loading direct rules file '%s'" % FIREWALLD_DIRECT)
@@ -275,23 +298,35 @@ class Firewall:
                     self.config.add_service(copy.deepcopy(obj))
                 elif reader_type == "zone":
                     obj = zone_reader(filename, path)
-                    if not combine:
-                        if obj.name in self.zone.get_zones():
-                            orig_obj = self.zone.get_zone(obj.name)
-                            if orig_obj.combined:
-                                raise FirewallError(NOT_OVERLOADABLE,
-                                                    "%s is a combined zone" % \
-                                                        obj.name)
+                    if combine:
+                        # Change name for permanent configuration
+                        obj.name = "%s/%s" % (
+                            os.path.basename(path),
+                            os.path.basename(filename)[0:-4])
+                        obj.check_name(obj.name)
+                    # Copy object before combine
+                    config_obj = copy.deepcopy(obj)
+                    if obj.name in self.zone.get_zones():
+                        orig_obj = self.zone.get_zone(obj.name)
+                        self.zone.remove_zone(orig_obj.name)
+                        if orig_obj.combined:
+                            log.debug1("  Combining %s '%s' ('%s/%s')",
+                                        reader_type, obj.name,
+                                        path, filename)
+                            obj.combine(orig_obj)
+                        else:
                             log.debug1("  Overloads %s '%s' ('%s/%s')",
                                        reader_type,
                                        orig_obj.name, orig_obj.path,
                                        orig_obj.filename)
-                            self.zone.remove_zone(orig_obj.name)
-                        self.zone.add_zone(obj)
-                        # add a deep copy to the configuration interface
-                        self.config.add_zone(copy.deepcopy(obj))
-                    else:
+                    self.config.add_zone(config_obj)
+                    if combine:
+                        log.debug1("  Combining %s '%s' ('%s/%s')",
+                                   reader_type, combined_zone.name,
+                                   path, filename)
                         combined_zone.combine(obj)
+                    else:
+                        self.zone.add_zone(obj)
                 else:
                     log.fatal("Unknown reader type %s", reader_type)
             except FirewallError as msg:
@@ -483,6 +518,16 @@ class Firewall:
     def _apply_default_rules(self):
         for ipv in [ "ipv4", "ipv6", "eb" ]:
             self.__apply_default_rules(ipv)
+
+        if self.ipv6_rpfilter_enabled:
+            if self.is_table_available("ipv6", "raw"):
+                rule = [ "-t", "raw", "-I", "PREROUTING", "1",
+                         "-p", "icmpv6", "--icmpv6-type=router-advertisement",
+                         "-j", "ACCEPT" ]       # RHBZ#1058505
+                self.rule("ipv6", rule)
+                rule = [ "-t", "raw", "-I", "PREROUTING", "2",
+                         "-m", "rpfilter", "--invert", "-j", "DROP" ]
+                self.rule("ipv6", rule)
 
     # flush and policy
 

@@ -571,8 +571,8 @@ class FirewallConfig(object):
             "richRuleDialogActionRejectBox")
         self.richRuleDialogActionRejectTypeCheck = builder.get_object( \
             "richRuleDialogActionRejectTypeCheck")
-        self.richRuleDialogActionRejectTypeEntry = builder.get_object( \
-            "richRuleDialogActionRejectTypeEntry")
+        self.richRuleDialogActionRejectTypeCombobox = builder.get_object( \
+            "richRuleDialogActionRejectTypeCombobox")
         self.richRuleDialogActionLimitCheck = builder.get_object( \
             "richRuleDialogActionLimitCheck")
         self.richRuleDialogActionLimitBox = builder.get_object( \
@@ -856,6 +856,7 @@ class FirewallConfig(object):
 
         self.fw = client.FirewallClient(wait=1)
         self.fw.setExceptionHandler(self._exception_handler)
+        self.fw.setNotAuthorizedLoop(True)
 
         self.fw.connect("panic-mode-enabled", self.panic_mode_enabled_cb)
         self.fw.connect("panic-mode-disabled", self.panic_mode_disabled_cb)
@@ -1425,6 +1426,8 @@ class FirewallConfig(object):
                 action = _("accept")
             elif type(obj.action) == Rich_Reject:
                 action = _("reject")
+                if obj.action.type != None:
+                    action += "\n" + obj.action.type
             elif type(obj.action) == Rich_Drop:
                 action = _("drop")
             if obj.action.limit:
@@ -1577,10 +1580,10 @@ class FirewallConfig(object):
     def conf_zone_added_cb(self, zone):
         if self.runtime_view:
             return
-        self.zoneStore.append([zone, Pango.Weight.NORMAL])
+        self.load_zones()
 
     def conf_zone_updated_cb(self, zone):
-        if zone != self.get_active_zone():
+        if self.runtime_view or zone != self.get_active_zone():
             return
         self.onChangeZone()
 
@@ -1795,15 +1798,10 @@ class FirewallConfig(object):
             default = False
             builtin = False
         else:
-            old_handler = self.fw.getExceptionHandler()
-            # we want to handle exceptions ourselves
-            self.fw.setExceptionHandler(None)
             try:
                 zone = self.fw.config().getZoneByName(active_zone)
             except:
-                self.fw.setExceptionHandler(old_handler)
                 return
-            self.fw.setExceptionHandler(old_handler)
 
             # load permanent configuration
             settings = zone.getSettings()
@@ -1827,7 +1825,7 @@ class FirewallConfig(object):
         iter = self.serviceStore.get_iter_first()
         while iter:
             name = self.serviceStore.get_value(iter, 1)
-            if name in services:
+            if name in _services:
                 self.serviceStore.set_value(iter, 0, True)
                 _services.remove(name)
             else:
@@ -1865,7 +1863,7 @@ class FirewallConfig(object):
         iter = self.icmpStore.get_iter_first()
         while iter:
             name = self.icmpStore.get_value(iter, 1)
-            if name in icmpblocks:
+            if name in _icmpblocks:
                 self.icmpStore.set_value(iter, 0, True)
                 _icmpblocks.remove(name)
             else:
@@ -1937,26 +1935,39 @@ class FirewallConfig(object):
         self.changes_applied()
         self.onChangeZone()
 
-    def entry_changed(self, entry, allowed_chars, max_chars=-1):
+    def entry_changed(self, entry, allowed_chars, modify=None):
         "Remove all disallowed characters and truncate length."
         origtext = entry.get_text()
         newtext = origtext
         for char in origtext:
             if char not in allowed_chars:
                 newtext = newtext.replace(char, "")
+        OK = len(newtext) > 0
+        if modify:
+            OK,newtext = modify(newtext)
+
         if newtext != origtext:
             entry.set_text(newtext)
-
-        if (max_chars != -1) and (len(origtext) > max_chars):
-            newtext = origtext[:max_chars]
-            entry.set_text(newtext)
+        return OK
 
     def onZoneBaseDialogChanged(self, *args):
+        def check_zone_name(zone):
+            max_len = max_zone_name_len()
+            parts = zone.split('/')
+            if len(parts) < 2:
+                return (True, zone)
+            if len(parts[0]) > max_len:
+                parts[0] = parts[0][:max_len]
+            zone = '/'.join(parts[:2])
+            OK = len(zone) > 1 and zone[0] != '/' and zone[-1] != '/'
+            return (OK, zone)
+
+        OK=True
         if args and (args[0] == self.zoneBaseDialogNameEntry):
             additional_chars = "".join(Zone.ADDITIONAL_ALNUM_CHARS)
             allowed_chars = string.ascii_letters+string.digits+additional_chars
-            self.entry_changed(args[0], allowed_chars, max_zone_name_len())
-        self.zoneBaseDialogOkButton.set_sensitive(True)
+            OK = self.entry_changed(args[0], allowed_chars, check_zone_name)
+        self.zoneBaseDialogOkButton.set_sensitive(OK)
 
     def onZoneBaseDialogTargetCheckToggled(self, check):
         val = check.get_active()
@@ -2059,9 +2070,6 @@ class FirewallConfig(object):
             self.fw.config().addZone(name, settings)
         self.changes_applied()
 
-        self.load_zones()
-        self.onChangeZone()
-
     def onAddRichRule(self, *args):
         self.add_edit_rich_rule(True)
 
@@ -2097,7 +2105,7 @@ class FirewallConfig(object):
         self.richRuleDialogActionCheck.set_active(False)
         self.richRuleDialogActionCombobox.set_active(0)
         self.richRuleDialogActionRejectTypeCheck.set_active(False)
-        self.richRuleDialogActionRejectTypeEntry.set_text("")
+        self.richRuleDialogActionRejectTypeCombobox.set_active(0)
         self.richRuleDialogActionLimitCheck.set_active(False)
         self.richRuleDialogActionLimitRateEntry.set_text("")
         self.richRuleDialogActionLimitDurationCombobox.set_active(0)
@@ -2180,7 +2188,7 @@ class FirewallConfig(object):
                                      _("forward-port"))
                 s = "%s/%s" % (old_obj.element.port, old_obj.element.protocol)
                 if old_obj.element.to_port != "":
-                    s += " ➙%s" % old_obj.element.to_port
+                    s += " >%s" % old_obj.element.to_port
                 if old_obj.element.to_address != "":
                     s += " @%s" % old_obj.element.to_address
                 self.richRuleDialogElementChooser.set_text(s)
@@ -2193,9 +2201,19 @@ class FirewallConfig(object):
                     action = "accept"
                 elif type(old_obj.action) == Rich_Reject:
                     action = "reject"
-                    if old_obj.action.type:
-                        self.richRuleDialogActionRejectTypeEntry.set_text( \
-                            old_obj.action.type)
+                    self.richRuleDialogActionRejectTypeCombobox.remove_all()
+                    if old_obj.family != None:
+                        for icmp in REJECT_TYPES[old_obj.family]:
+                            self.richRuleDialogActionRejectTypeCombobox. \
+                                                        append(icmp, icmp)
+                        if old_obj.action.type:
+                            self.richRuleDialogActionRejectTypeCheck. \
+                                set_active(True)
+                            self.richRuleDialogActionRejectTypeCombobox. \
+                                            set_active_id(old_obj.action.type)
+                        else:
+                            self.richRuleDialogActionRejectTypeCombobox. \
+                                set_active_id(REJECT_TYPES[old_obj.family][0])
                 elif type(old_obj.action) == Rich_Drop:
                     action = "drop"
                 combobox_select_text(self.richRuleDialogActionCombobox, action)
@@ -2518,7 +2536,7 @@ class FirewallConfig(object):
     def create_fwp_string(self, port, proto, to_port, to_addr):
         _to_port = ""
         if to_port != "":
-            _to_port = " ➙%s" % to_port
+            _to_port = " >%s" % to_port
         _to_addr = ""
         if to_addr != "":
             _to_addr = " @%s" % to_addr
@@ -2529,8 +2547,8 @@ class FirewallConfig(object):
         proto = ""
         to_port = ""
         to_addr = ""
-        if "➙" in text: # to_port
-            splits = text.split("➙")
+        if ">" in text: # to_port
+            splits = text.split(">")
             (port,proto) = splits[0].split("/")
             if "@" in splits[1]:
                 (to_port,to_addr) = splits[1].split("@")
@@ -2609,7 +2627,7 @@ class FirewallConfig(object):
             elif combolabel == _("reject"):
                 _type = None
                 if self.richRuleDialogActionRejectTypeCheck.get_active():
-                    _type = self.richRuleDialogActionRejectTypeEntry.get_text()
+                    _type = self.richRuleDialogActionRejectTypeCombobox.get_active_text()
                 rule.action = Rich_Reject(_type, limit)
             elif combolabel == _("drop"):
                 rule.action = Rich_Drop(limit)
@@ -2657,6 +2675,28 @@ class FirewallConfig(object):
 
         return rule
 
+    def on_richRuleDialogFamilyCombobox_changed(self, *args):
+        combolabel = self.richRuleDialogFamilyCombobox.get_active_text()
+        if combolabel == _("ipv4"):
+            family = "ipv4"
+        elif combolabel == _("ipv6"):
+            family = "ipv6"
+        else:
+            family = None
+
+        self.richRuleDialogActionRejectTypeCombobox.remove_all()
+        if family != None:
+            for icmp in REJECT_TYPES[family]:
+                self.richRuleDialogActionRejectTypeCombobox.append(icmp, icmp)
+            old_obj = self.richRuleDialog.old_obj
+            if old_obj and old_obj.family == family and \
+               hasattr(old_obj.action, 'type') and old_obj.action.type:
+                self.richRuleDialogActionRejectTypeCombobox. \
+                                     set_active_id(old_obj.action.type)
+            else:
+                self.richRuleDialogActionRejectTypeCombobox. \
+                                     set_active_id(REJECT_TYPES[family][0])
+
     def on_richRuleDialogElementCombobox_changed(self, *args):
         self.richRuleDialogElementChooser.set_text("")
 
@@ -2691,9 +2731,9 @@ class FirewallConfig(object):
 
         self.richRuleDialogActionLimitBox.set_sensitive(
             self.richRuleDialogActionLimitCheck.get_active())
-        self.richRuleDialogActionRejectTypeEntry.set_sensitive(
+        self.richRuleDialogActionRejectTypeCombobox.set_sensitive(
             self.richRuleDialogActionRejectTypeCheck.get_active())
-        self.richRuleDialogActionRejectBox.set_sensitive(
+        self.richRuleDialogActionRejectBox.set_sensitive(family != None and \
             self.richRuleDialogActionCombobox.get_active_text() == _("reject"))
         self.richRuleDialogLogGrid.set_sensitive(
             self.richRuleDialogLogCheck.get_active())
@@ -3422,16 +3462,10 @@ class FirewallConfig(object):
             default = False
             builtin = False            
         else:
-            old_handler = self.fw.getExceptionHandler()
-            # we want to handle exceptions ourselves
-            self.fw.setExceptionHandler(None)
-
             try:
                 service = self.fw.config().getServiceByName(active_service)
             except:
-                self.fw.setExceptionHandler(old_handler)
                 return
-            self.fw.setExceptionHandler(old_handler)
 
             # load permanent configuration
             settings = service.getSettings()
@@ -3510,7 +3544,8 @@ class FirewallConfig(object):
         self.add_edit_port_proto(False)
 
     def onServiceConfPortClicked(self, widget, event):
-        if event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS:
+        if event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS and \
+           not self.runtime_view:
             self.add_edit_port_proto(False)
 
     def onServiceConfRemovePort(self, *args):
@@ -3638,7 +3673,8 @@ class FirewallConfig(object):
         self.add_edit_module(False)
 
     def onServiceConfModuleClicked(self, widget, event):
-        if event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS:
+        if event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS and \
+           not self.runtime_view:
             self.add_edit_module(False)
 
     def onServiceConfRemoveModule(self, *args):
@@ -3850,16 +3886,10 @@ class FirewallConfig(object):
             default = False
             builtin = False
         else:
-            old_handler = self.fw.getExceptionHandler()
-            # we want to handle exceptions ourselves
-            self.fw.setExceptionHandler(None)
-
             try:
                 icmp = self.fw.config().getIcmpTypeByName(active_icmp)
             except:
-                self.fw.setExceptionHandler(old_handler)
                 return
-            self.fw.setExceptionHandler(old_handler)
 
             # load permanent configuration
             settings = icmp.getSettings()
