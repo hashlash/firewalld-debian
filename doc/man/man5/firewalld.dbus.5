@@ -1,0 +1,1796 @@
+'\" t
+.\"     Title: firewalld.dbus
+.\"    Author: Thomas Woerner <twoerner@redhat.com>
+.\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
+.\"      Date: 
+.\"    Manual: firewalld.dbus
+.\"    Source: firewalld 0.3.9.3
+.\"  Language: English
+.\"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.3.9.3" "firewalld.dbus"
+.\" -----------------------------------------------------------------
+.\" * Define some portability stuff
+.\" -----------------------------------------------------------------
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\" http://bugs.debian.org/507673
+.\" http://lists.gnu.org/archive/html/groff/2009-02/msg00013.html
+.\" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.ie \n(.g .ds Aq \(aq
+.el       .ds Aq '
+.\" -----------------------------------------------------------------
+.\" * set default formatting
+.\" -----------------------------------------------------------------
+.\" disable hyphenation
+.nh
+.\" disable justification (adjust text to left margin only)
+.ad l
+.\" -----------------------------------------------------------------
+.\" * MAIN CONTENT STARTS HERE *
+.\" -----------------------------------------------------------------
+.SH "NAME"
+firewalld.dbus \- firewalld D\-Bus interface description
+.SH "OBJECT PATHS"
+.PP
+This is the basic firewalld object path structure\&. The used interfaces are explained below in the INTERFACES section\&.
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+/org/fedoraproject/FirewallD1
+  Interfaces
+    org\&.fedoraproject\&.FirewallD1
+    org\&.fedoraproject\&.FirewallD1\&.direct
+    org\&.fedoraproject\&.FirewallD1\&.policies
+    org\&.fedoraproject\&.FirewallD1\&.zone
+    org\&.freedesktop\&.DBus\&.Introspectable
+    org\&.freedesktop\&.DBus\&.Properties
+
+/org/fedoraproject/FirewallD1/config
+  Interfaces
+    org\&.fedoraproject\&.FirewallD1\&.config
+    org\&.fedoraproject\&.FirewallD1\&.config\&.direct
+    org\&.fedoraproject\&.FirewallD1\&.config\&.policies
+    org\&.freedesktop\&.DBus\&.Introspectable
+    org\&.freedesktop\&.DBus\&.Properties
+
+/org/fedoraproject/FirewallD1/config/icmptype/i
+  Interfaces
+    org\&.fedoraproject\&.FirewallD1\&.config\&.icmptype
+    org\&.freedesktop\&.DBus\&.Introspectable
+    org\&.freedesktop\&.DBus\&.Properties
+
+/org/fedoraproject/FirewallD1/config/service/i
+  Interfaces:
+    org\&.fedoraproject\&.FirewallD1\&.config\&.service
+    org\&.freedesktop\&.DBus\&.Introspectable
+    org\&.freedesktop\&.DBus\&.Properties
+
+/org/fedoraproject/FirewallD1/config/zone/i
+  Interfaces
+    org\&.fedoraproject\&.FirewallD1\&.config\&.zone
+    org\&.freedesktop\&.DBus\&.Introspectable
+    org\&.freedesktop\&.DBus\&.Properties
+    
+.fi
+.if n \{\
+.RE
+.\}
+.SH "INTERFACES"
+.PP
+.SS "org\&.fedoraproject\&.FirewallD1"
+.PP
+This interface contains general runtime operations, like: reloading, panic mode, default zone, getting services and icmp types and their settings\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+completeReload() → Nothing
+.RS 4
+Reload firewall completely, even netfilter kernel modules\&.
+.RE
+.PP
+disablePanicMode() → Nothing
+.RS 4
+Disable panic mode\&.
+.RE
+.PP
+enablePanicMode() → Nothing
+.RS 4
+Enable panic mode\&.
+.RE
+.PP
+getDefaultZone() → s
+.RS 4
+Return default zone\&.
+.RE
+.PP
+getIcmpTypeSettings(s: icmptype) → (sssas)
+.RS 4
+Return
+\fIicmptype\fR
+settings in format: version, name, description, array of destinations
+.RE
+.PP
+getServiceSettings(s: service) → (sssa(ss)asa{ss})
+.RS 4
+Return
+\fIservice\fR
+settings in format: version, name, description, array of ports (port, protocol), array of module names, destinations {IP family : IP address}
+.RE
+.PP
+listIcmpTypes() → as
+.RS 4
+Return list of icmptype names\&.
+.RE
+.PP
+listServices() → as
+.RS 4
+Return list of service names\&.
+.RE
+.PP
+queryPanicMode() → b
+.RS 4
+Return true if panic mode is enabled, false otherwise\&.
+.RE
+.PP
+reload() → Nothing
+.RS 4
+Reload firewall rules and keep state information\&.
+.RE
+.PP
+setDefaultZone(s: zone) → Nothing
+.RS 4
+Set default zone to
+\fIzone\fR\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+DefaultZoneChanged(s: zone)
+.RS 4
+Emitted when default zone has been changed to
+\fIzone\fR\&.
+.RE
+.PP
+PanicModeDisabled()
+.RS 4
+Emitted when panic mode has been deactivated\&.
+.RE
+.PP
+PanicModeEnabled()
+.RS 4
+Emitted when panic mode has been activated\&.
+.RE
+.PP
+Reloaded()
+.RS 4
+Emitted when firewalld has been reloaded\&. Also emitted for a complete reload\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBProperties\fR
+.RS 4
+.PP
+BRIDGE \- b \- (ro)
+.RS 4
+Indicates whether the firewall has ethernet bridge support\&.
+.RE
+.PP
+IPv4 \- b \- (ro)
+.RS 4
+Indicates whether the firewall has IPv4 support\&.
+.RE
+.PP
+IPv6 \- b \- (ro)
+.RS 4
+Indicates whether the firewall has IPv6 support\&.
+.RE
+.PP
+interface_version \- s \- (ro)
+.RS 4
+firewalld D\-Bus interface version string\&.
+.RE
+.PP
+state \- s \- (ro)
+.RS 4
+firewalld state\&. This can be either
+\fIINIT\fR
+or
+\fIRUNNING\fR\&. In
+\fIINIT\fR
+state, firewalld is starting up and initializing\&.
+.RE
+.PP
+version \- s \- (ro)
+.RS 4
+firewalld version string\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.direct"
+.PP
+This interface enables more direct access to the firewall\&. It enables runtime manipulation with chains and rules\&. For permanent configuration see org\&.fedoraproject\&.FirewallD1\&.config\&.direct interface\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+addChain(s: ipv, s: table, s: chain) → Nothing
+.RS 4
+Add a new
+\fIchain\fR
+to
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&.
+.RE
+.PP
+addRule(s: ipv, s: table, s: chain, i: priority, as: args) → Nothing
+.RS 4
+Add a rule with the arguments
+\fIargs\fR
+to
+\fIchain\fR
+in
+\fItable\fR
+with
+\fIpriority\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&.
+.RE
+.PP
+getAllChains() → a(sss)
+.RS 4
+Get all chains added to all tables in format: ipv, table, chain\&.
+.RE
+.PP
+getAllRules() → a(sssias)
+.RS 4
+Get all rules added to all chains in all tables in format: ipv, table, chain, priority, rule
+.RE
+.PP
+getChains(s: ipv, s: table) → as
+.RS 4
+Get all chains added to
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&.
+.RE
+.PP
+getRules(s: ipv, s: table, s: chain) → a(ias)
+.RS 4
+Get all rules added to
+\fIchain\fR
+in
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&.
+.RE
+.PP
+passthrough(s: ipv, as: args) → s
+.RS 4
+Pass a command through to the firewall\&.
+\fIipv\fR
+can be either
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&.
+\fIargs\fR
+can be all
+\fBiptables\fR,
+\fBip6tables\fR
+and
+\fBebtables\fR
+command line arguments\&.
+.RE
+.PP
+queryChain(s: ipv, s: table, s: chain) → b
+.RS 4
+Return whether a
+\fIchain\fR
+exists in
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.PP
+queryRule(s: ipv, s: table, s: chain, i: priority, as: args) → b
+.RS 4
+Return whether a rule with
+\fIpriority\fR
+and the arguments
+\fIargs\fR
+exists in
+\fIchain\fR
+in
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&.
+.RE
+.PP
+removeChain(s: ipv, s: table, s: chain) → Nothing
+.RS 4
+Remove a
+\fIchain\fR
+from
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.PP
+removeRule(s: ipv, s: table, s: chain, i: priority, as: args) → Nothing
+.RS 4
+Remove a rule with
+\fIpriority\fR
+and arguments
+\fIargs\fR
+from
+\fIchain\fR
+in
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.PP
+removeRules(s: ipv, s: table, s: chain) → Nothing
+.RS 4
+Remove all rules from
+\fIchain\fR
+in
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+ChainAdded(s: ipv, s: table, s: chain)
+.RS 4
+Emitted when
+\fIchain\fR
+has been changed into
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.PP
+ChainRemoved(s: ipv, s: table, s: chain)
+.RS 4
+Emitted when
+\fIchain\fR
+has been changed from
+\fItable\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.PP
+RuleAdded(s: ipv, s: table, s: chain, i: priority, as: args)
+.RS 4
+Emitted when a rule with
+\fIargs\fR
+has been added to
+\fIchain\fR
+in
+\fItable\fR
+with
+\fIpriority\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&.
+.RE
+.PP
+RuleRemoved(s: ipv, s: table, s: chain, i: priority, as: args)
+.RS 4
+Emitted when a rule with
+\fIargs\fR
+has been removed from
+\fIchain\fR
+in
+\fItable\fR
+with
+\fIpriority\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+or
+\fIipv6\fR
+or
+\fIeb\fR\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.policies"
+.PP
+Enables firewalld to be able to lock down configuration changes from local applications\&. Local applications or services are able to change the firewall configuration if they are running as root (example: libvirt)\&. With these operations administrator can lock the firewall configuration so that either none or only applications that are in the whitelist are able to request firewall changes\&. For permanent configuration see org\&.fedoraproject\&.FirewallD1\&.config\&.policies interface\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+addLockdownWhitelistCommand(s: command) → Nothing
+.RS 4
+Add
+\fIcommand\fR
+to whitelist\&.
+.RE
+.PP
+addLockdownWhitelistContext(s: context) → Nothing
+.RS 4
+Add
+\fIcontext\fR
+to whitelist\&.
+.RE
+.PP
+addLockdownWhitelistUid(i: uid) → Nothing
+.RS 4
+Add user id
+\fIuid\fR
+to whitelist\&.
+.RE
+.PP
+addLockdownWhitelistUser(s: user) → Nothing
+.RS 4
+Add
+\fIuser\fR
+to whitelist\&.
+.RE
+.PP
+disableLockdown() → Nothing
+.RS 4
+Disable lockdown\&.
+.RE
+.PP
+enableLockdown() → Nothing
+.RS 4
+Enable lockdown\&.
+.RE
+.PP
+getLockdownWhitelistCommands() → as
+.RS 4
+List all command lines that are on whitelist\&.
+.RE
+.PP
+getLockdownWhitelistContexts() → as
+.RS 4
+List all contexts that are on whitelist\&.
+.RE
+.PP
+getLockdownWhitelistUids() → ai
+.RS 4
+List all user ids that are on whitelist\&.
+.RE
+.PP
+getLockdownWhitelistUsers() → as
+.RS 4
+List all users that are on whitelist\&.
+.RE
+.PP
+queryLockdown() → b
+.RS 4
+Query whether lockdown is enabled\&.
+.RE
+.PP
+queryLockdownWhitelistCommand(s: command) → b
+.RS 4
+Query whether
+\fIcommand\fR
+is on whitelist\&.
+.RE
+.PP
+queryLockdownWhitelistContext(s: context) → b
+.RS 4
+Query whether
+\fIcontext\fR
+is on whitelist\&.
+.RE
+.PP
+queryLockdownWhitelistUid(i: uid) → b
+.RS 4
+Query whether user id
+\fIuid\fR
+is on whitelist\&.
+.RE
+.PP
+queryLockdownWhitelistUser(s: user) → b
+.RS 4
+Query whether
+\fIuser\fR
+is on whitelist\&.
+.RE
+.PP
+removeLockdownWhitelistCommand(s: command) → Nothing
+.RS 4
+Remove
+\fIcommand\fR
+from whitelist\&.
+.RE
+.PP
+removeLockdownWhitelistContext(s: context) → Nothing
+.RS 4
+Remove
+\fIcontext\fR
+from whitelist\&.
+.RE
+.PP
+removeLockdownWhitelistUid(i: uid) → Nothing
+.RS 4
+Remove user id
+\fIuid\fR
+from whitelist\&.
+.RE
+.PP
+removeLockdownWhitelistUser(s: user) → Nothing
+.RS 4
+Remove
+\fIuser\fR
+from whitelist\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+LockdownDisabled()
+.RS 4
+Emitted when lockdown has been disabled\&.
+.RE
+.PP
+LockdownEnabled()
+.RS 4
+Emitted when lockdown has been enabled\&.
+.RE
+.PP
+LockdownWhitelistCommandAdded(s: command)
+.RS 4
+Emitted when
+\fIcommand\fR
+has been added to whitelist\&.
+.RE
+.PP
+LockdownWhitelistCommandRemoved(s: command)
+.RS 4
+Emitted when
+\fIcommand\fR
+has been removed from whitelist\&.
+.RE
+.PP
+LockdownWhitelistContextAdded(s: context)
+.RS 4
+Emitted when
+\fIcontext\fR
+has been added to whitelist\&.
+.RE
+.PP
+LockdownWhitelistContextRemoved(s: context)
+.RS 4
+Emitted when
+\fIcontext\fR
+has been removed from whitelist\&.
+.RE
+.PP
+LockdownWhitelistUidAdded(i: uid)
+.RS 4
+Emitted when user id
+\fIuid\fR
+has been added to whitelist\&.
+.RE
+.PP
+LockdownWhitelistUidRemoved(i: uid)
+.RS 4
+Emitted when user id
+\fIuid\fR
+has been removed from whitelist\&.
+.RE
+.PP
+LockdownWhitelistUserAdded(s: user)
+.RS 4
+Emitted when
+\fIuser\fR
+has been added to whitelist\&.
+.RE
+.PP
+LockdownWhitelistUserRemoved(s: user)
+.RS 4
+Emitted when
+\fIuser\fR
+has been removed from whitelist\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.zone"
+.PP
+Operations in this interface allows to get, add, remove and query runtime zone\*(Aqs settings\&. For permanent configuration see org\&.fedoraproject\&.FirewallD1\&.config\&.zone interface\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+addForwardPort(s: zone, s: port, s: protocol, s: toport, s: toaddr, i: timeout) → s
+.RS 4
+Add the IPv4 forward port for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. The port can either be a single port number
+\fIportid\fR
+or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&. The destination address is a simple IP address\&. If
+\fItimeout\fR
+is non\-zero, the operation will be active only for the amount of seconds\&.
+.sp
+Returns name of zone to which the forward port was added\&.
+.RE
+.PP
+addIcmpBlock(s: zone, s: icmp, i: timeout) → s
+.RS 4
+Add an ICMP block
+\fIicmp\fR
+for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. If
+\fItimeout\fR
+is non\-zero, the operation will be active only for the amount of seconds\&.
+.sp
+Returns name of zone to which the ICMP block was added\&.
+.RE
+.PP
+addInterface(s: zone, s: interface) → s
+.RS 4
+Bind
+\fIinterface\fR
+to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone to which the interface was bound\&.
+.RE
+.PP
+addMasquerade(s: zone, i: timeout) → s
+.RS 4
+Enable IPv4 masquerade for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. If
+\fItimeout\fR
+is non\-zero, masquerading will be active for the amount of seconds\&.
+.sp
+Returns name of zone in which the masquerade was enabled\&.
+.RE
+.PP
+addPort(s: zone, s: port, s: protocol, i: timeout) → s
+.RS 4
+Add port for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. The port can either be a single port number or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&. If
+\fItimeout\fR
+is non\-zero, the operation will be active only for the amount of seconds\&.
+.sp
+Returns name of zone to which the port was added\&.
+.RE
+.PP
+addRichRule(s: zone, s: rule, i: timeout) → s
+.RS 4
+Add rich language
+\fIrule\fR
+for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. If
+\fItimeout\fR
+is non\-zero, the operation will be active only for the amount of seconds\&.
+.sp
+Returns name of zone to which the rich language rule was added\&.
+.RE
+.PP
+addService(s: zone, s: service, i: timeout) → s
+.RS 4
+Add
+\fIservice\fR
+for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. If
+\fItimeout\fR
+is non\-zero, the operation will be active only for the amount of seconds\&.
+.sp
+Returns name of zone to which the service was added\&.
+.RE
+.PP
+addSource(s: zone, s: source) → s
+.RS 4
+Bind
+\fIsource\fR
+to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone to which the source was bound\&.
+.RE
+.PP
+changeZone(s: zone, s: interface) → s
+.RS 4
+This function is deprecated, use changeZoneOfInterface instead\&.
+.RE
+.PP
+changeZoneOfInterface(s: zone, s: interface) → s
+.RS 4
+Change a zone an
+\fIinterface\fR
+is part of to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone\&.
+.RE
+.PP
+changeZoneOfSource(s: zone, s: source) → s
+.RS 4
+Change a zone an
+\fIsource\fR
+is part of to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone\&.
+.RE
+.PP
+getActiveZones() → a{sa{sas}}
+.RS 4
+Return dictionary of currently active zones altogether with interfaces and sources used in these zones\&. Active zones are zones, that have a binding to an interface or source\&.
+.RE
+.PP
+getForwardPorts(s: zone) → aas
+.RS 4
+Return list of IPv4 forward ports added for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+getIcmpBlocks(s: zone) → as
+.RS 4
+Return list of Internet Control Message Protocol (ICMP) type blocks added for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+getInterfaces(s: zone) → as
+.RS 4
+Return list of interfaces of a
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+getPorts(s: zone) → aas
+.RS 4
+Return list of enabled ports in a
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+getRichRules(s: zone) → as
+.RS 4
+Return list of rich language rules added for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+getServices(s: zone) → as
+.RS 4
+Return list of enabled services in a
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+getSources(s: zone) → as
+.RS 4
+Return list of sources of a
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+getZoneOfInterface(s: interface) → s
+.RS 4
+Return name of zone the
+\fIinterface\fR
+is bound to or empty string\&.
+.RE
+.PP
+getZoneOfSource(s: source) → s
+.RS 4
+Return name of zone the
+\fIsource\fR
+is bound to or empty string\&.
+.RE
+.PP
+getZones() → as
+.RS 4
+Return names of predefined zones\&.
+.RE
+.PP
+isImmutable(s: zone) → b
+.RS 4
+Deprecated\&.
+.RE
+.PP
+queryForwardPort(s: zone, s: port, s: protocol, s: toport, s: toaddr) → b
+.RS 4
+Return whether the IPv4 forward port has been added for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+queryIcmpBlock(s: zone, s: icmp) → b
+.RS 4
+Return whether an ICMP block for
+\fIicmp\fR
+has been added for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+queryInterface(s: zone, s: interface) → b
+.RS 4
+Query whether
+\fIinterface\fR
+has been bound to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+queryMasquerade(s: zone) → b
+.RS 4
+Return whether IPv4 masquerading has been enabled for
+\fIzone\fR
+If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+queryPort(s: zone, s: port, s: protocol) → b
+.RS 4
+Return whether
+\fIport\fR/\fIprotocol\fR
+has been added for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+queryRichRule(s: zone, s: rule) → b
+.RS 4
+Return whether rich rule
+\fIrule\fR
+has been added for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+queryService(s: zone, s: service) → b
+.RS 4
+Return whether
+\fIservice\fR
+has been added for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+querySource(s: zone, s: source) → b
+.RS 4
+Query whether
+\fIsource\fRhas been bound to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.RE
+.PP
+removeForwardPort(s: zone, s: port, s: protocol, s: toport, s: toaddr) → s
+.RS 4
+Remove IPv4 forward port from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone from which the forward port was removed\&.
+.RE
+.PP
+removeIcmpBlock(s: zone, s: icmp) → s
+.RS 4
+Remove ICMP block
+\fIicmp\fR
+from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone from which the ICMP block was removed\&.
+.RE
+.PP
+removeInterface(s: zone, s: interface) → s
+.RS 4
+Remove binding of
+\fIinterface\fR
+from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone\&.
+.RE
+.PP
+removeMasquerade(s: zone) → s
+.RS 4
+Disable IPv4 masquerade for
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone for which the masquerade was disabled\&.
+.RE
+.PP
+removePort(s: zone, s: port, s: protocol) → s
+.RS 4
+Remove port from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone from which the port was removed\&.
+.RE
+.PP
+removeRichRule(s: zone, s: rule) → s
+.RS 4
+Remove rich language
+\fIrule\fR
+from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone from which the rich language rule was removed\&.
+.RE
+.PP
+removeService(s: zone, s: service) → s
+.RS 4
+Remove
+\fIservice\fR
+from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone from which the service was removed\&.
+.RE
+.PP
+removeSource(s: zone, s: source) → s
+.RS 4
+Remove binding of
+\fIsource\fR
+from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&.
+.sp
+Returns name of zone\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+ForwardPortAdded(s: zone, s: port, s: protocol, s: toport, s: toaddr, i: timeout)
+.RS 4
+Emitted when forward port has been added to
+\fIzone\fR
+with
+\fItimeout\fR\&.
+.RE
+.PP
+ForwardPortRemoved(s: zone, s: port, s: protocol, s: toport, s: toaddr)
+.RS 4
+Emitted when forward port has been removed from
+\fIzone\fR\&.
+.RE
+.PP
+IcmpBlockAdded(s: zone, s: icmp, i: timeout)
+.RS 4
+Emitted when ICMP block for
+\fIicmp\fR
+has been added to
+\fIzone\fR
+with
+\fItimeout\fR\&.
+.RE
+.PP
+IcmpBlockRemoved(s: zone, s: icmp)
+.RS 4
+Emitted when ICMP block for
+\fIicmp\fR
+has been removed from
+\fIzone\fR\&.
+.RE
+.PP
+InterfaceAdded(s: zone, s: interface)
+.RS 4
+Emitted when
+\fIinterface\fR
+has been added to
+\fIzone\fR\&.
+.RE
+.PP
+InterfaceRemoved(s: zone, s: interface)
+.RS 4
+Emitted when
+\fIinterface\fR
+has been removed from
+\fIzone\fR\&.
+.RE
+.PP
+MasqueradeAdded(s: zone, i: timeout)
+.RS 4
+Emitted when IPv4 masquerade has been enabled for
+\fIzone\fR\&.
+.RE
+.PP
+MasqueradeRemoved(s: zone)
+.RS 4
+Emitted when IPv4 masquerade has been disabled for
+\fIzone\fR\&.
+.RE
+.PP
+PortAdded(s: zone, s: port, s: protocol, i: timeout)
+.RS 4
+Emitted when
+\fIport\fR/\fIprotocol\fR
+has been added to
+\fIzone\fR
+with
+\fItimeout\fR\&.
+.RE
+.PP
+PortRemoved(s: zone, s: port, s: protocol)
+.RS 4
+Emitted when
+\fIport\fR/\fIprotocol\fR
+has been removed from
+\fIzone\fR\&.
+.RE
+.PP
+RichRuleAdded(s: zone, s: rule, i: timeout)
+.RS 4
+Emitted when rich language
+\fIrule\fR
+has been added to
+\fIzone\fR
+with
+\fItimeout\fR\&.
+.RE
+.PP
+RichRuleRemoved(s: zone, s: rule)
+.RS 4
+Emitted when rich language
+\fIrule\fR
+has been removed from
+\fIzone\fR\&.
+.RE
+.PP
+ServiceAdded(s: zone, s: service, i: timeout)
+.RS 4
+Emitted when
+\fIservice\fR
+has been added to
+\fIzone\fR
+with
+\fItimeout\fR\&.
+.RE
+.PP
+ServiceRemoved(s: zone, s: service)
+.RS 4
+Emitted when
+\fIservice\fR
+has been removed from
+\fIzone\fR\&.
+.RE
+.PP
+SourceAdded(s: zone, s: source)
+.RS 4
+Emitted when
+\fIsource\fR
+has been added to
+\fIzone\fR\&.
+.RE
+.PP
+SourceRemoved(s: zone, s: source)
+.RS 4
+Emitted when
+\fIsource\fR
+has been removed from
+\fIzone\fR\&.
+.RE
+.PP
+ZoneChanged(s: zone, s: interface)
+.RS 4
+Deprecated
+.RE
+.PP
+ZoneOfInterfaceChanged(s: zone, s: interface)
+.RS 4
+Emitted when a zone an
+\fIinterface\fR
+is part of has been changed to
+\fIzone\fR\&.
+.RE
+.PP
+ZoneOfSourceChanged(s: zone, s: source)
+.RS 4
+Emitted when a zone an
+\fIsource\fR
+is part of has been changed to
+\fIzone\fR\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.config"
+.PP
+Allows to permanently add, remove and query zones, services and icmp types\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+addIcmpType(s: icmptype, (sssas): settings) → o
+.RS 4
+Add
+\fIicmptype\fR
+with given
+\fIsettings\fR\&.
+.RE
+.PP
+addService(s: service, (sssa(ss)asa{ss}): settings) → o
+.RS 4
+Add
+\fIservice\fR
+with given
+\fIsettings\fR\&.
+.RE
+.PP
+addZone(s: zone, (sssbsasa(ss)asba(ssss)asasas): settings) → o
+.RS 4
+Add
+\fIzone\fR
+with given
+\fIsettings\fR\&.
+.RE
+.PP
+getIcmpTypeByName(s: icmptype) → o
+.RS 4
+Return object path of
+\fIicmptype\fR\&.
+.RE
+.PP
+getServiceByName(s: service) → o
+.RS 4
+Return object path of
+\fIservice\fR\&.
+.RE
+.PP
+getZoneByName(s: zone) → o
+.RS 4
+Return object path of
+\fIzone\fR\&.
+.RE
+.PP
+getZoneOfInterface(s: iface) → s
+.RS 4
+Return name of zone the
+\fIiface\fR
+is bound to or empty string\&.
+.RE
+.PP
+getZoneOfSource(s: source) → s
+.RS 4
+Return name of zone the
+\fIsource\fR
+is bound to or empty string\&.
+.RE
+.PP
+listIcmpTypes() → ao
+.RS 4
+List icmptypes objects paths\&.
+.RE
+.PP
+listServices() → ao
+.RS 4
+List services objects paths\&.
+.RE
+.PP
+listZones() → ao
+.RS 4
+List zones object paths\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+IcmpTypeAdded(s: icmptype)
+.RS 4
+Emitted when
+\fIicmptype\fR
+has been added\&.
+.RE
+.PP
+ServiceAdded(s: service)
+.RS 4
+Emitted when
+\fIservice\fR
+has been added\&.
+.RE
+.PP
+ZoneAdded(s: zone)
+.RS 4
+Emitted when
+\fIzone\fR
+has been added\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBProperties\fR
+.RS 4
+.PP
+CleanupOnExit \- s \- (rw)
+.RS 4
+If firewalld stops, it cleans up all firewall rules\&. Setting this option to no or false leaves the current firewall rules untouched\&.
+.RE
+.PP
+DefaultZone \- s \- (ro)
+.RS 4
+Default zone for connections or interfaces if the zone is not selected or specified by NetworkManager, initscripts or command line tool\&.
+.RE
+.PP
+Lockdown \- s \- (ro)
+.RS 4
+If this property is enabled, firewall changes with the D\-Bus interface will be limited to applications that are listed in the lockdown whitelist\&.
+.RE
+.PP
+MinimalMark \- i \- (rw)
+.RS 4
+For some firewall settings several rules are needed in different tables to be able to handle packets in the correct way\&. To achieve that these packets are marked using the MARK target\&. With the MinimalMark property a block of marks can be reserved for private use; only marks over this value are used\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.config\&.direct"
+.PP
+Interface for permanent direct configuration
+\fBfirewalld.direct\fR(5)\&. For runtime direct configuration see org\&.fedoraproject\&.FirewallD1\&.direct interface\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+getSettings() → (a(sss)a(sssias)a(sas))
+.RS 4
+Get settings of permanent direct configuration\&.
+.RE
+.PP
+update((a(sss)a(sssias)a(sas)): settings) → Nothing
+.RS 4
+Update permanent direct configuration with given
+\fIsettings\fR\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+Updated()
+.RS 4
+Emitted when configuration has been updated\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.config\&.policies"
+.PP
+Interface for permanent lockdown\-whitelist configuration
+\fBfirewalld.lockdown\fR(5)\&. For runtime configuration see org\&.fedoraproject\&.FirewallD1\&.policies interface\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+getLockdownWhitelist() → (asasasai)
+.RS 4
+Get settings of permanent lockdown\-whitelist configuration\&.
+.RE
+.PP
+setLockdownWhitelist((asasasai): settings) → Nothing
+.RS 4
+Set permanent lockdown\-whitelist configuration to
+\fIsettings\fR\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+LockdownWhitelistUpdated()
+.RS 4
+Emitted when permanent lockdown\-whitelist configuration has been updated\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.config\&.zone"
+.PP
+Interface for permanent zone configuration
+\fBfirewalld.zone\fR(5)\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+getSettings() → (sssbsasa(ss)asba(ssss)asasas)
+.RS 4
+Return permanent settings of a zone\&.
+.RE
+.PP
+loadDefaults() → Nothing
+.RS 4
+Load default settings for built\-in zone\&.
+.RE
+.PP
+remove() → Nothing
+.RS 4
+Remove not built\-in zone\&.
+.RE
+.PP
+rename(s: name) → Nothing
+.RS 4
+Rename not built\-in zone to
+\fIname\fR\&.
+.RE
+.PP
+update((sssbsasa(ss)asba(ssss)asasas): settings) → Nothing
+.RS 4
+Update settings of zone to
+\fIsettings\fR\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+Removed(s: name)
+.RS 4
+Emitted when zone with
+\fIname\fR
+has been removed\&.
+.RE
+.PP
+Renamed(s: name)
+.RS 4
+Emitted when zone has been renamed to
+\fIname\fR\&.
+.RE
+.PP
+Updated(s: name)
+.RS 4
+Emitted when zone with
+\fIname\fR
+has been updated\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBProperties\fR
+.RS 4
+.PP
+default \- b \- (ro)
+.RS 4
+True if build\-in zone has default settings\&. False if it has been modified\&. Always False for not build\-in zones\&.
+.RE
+.PP
+filename \- s \- (ro)
+.RS 4
+Name (including \&.xml extension) of file where the configuration is stored\&.
+.RE
+.PP
+name \- s \- (ro)
+.RS 4
+Name of zone\&.
+.RE
+.PP
+path \- s \- (ro)
+.RS 4
+Path to directory where the zone configuration is stored\&. Should be either /usr/lib/firewalld/zones or /etc/firewalld/zones\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.config\&.service"
+.PP
+Interface for permanent service configuration
+\fBfirewalld.service\fR(5)\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+getSettings() → (sssa(ss)asa{ss})
+.RS 4
+Return permanent settings of a service\&.
+.RE
+.PP
+loadDefaults() → Nothing
+.RS 4
+Load default settings for built\-in service\&.
+.RE
+.PP
+remove() → Nothing
+.RS 4
+Remove not built\-in zone\&.
+.RE
+.PP
+rename(s: name) → Nothing
+.RS 4
+Rename not built\-in service to
+\fIname\fR\&.
+.RE
+.PP
+update((sssa(ss)asa{ss}): settings) → Nothing
+.RS 4
+Update settings of service to
+\fIsettings\fR\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+Removed(s: name)
+.RS 4
+Emitted when service with
+\fIname\fR
+has been removed\&.
+.RE
+.PP
+Renamed(s: name)
+.RS 4
+Emitted when service has been renamed to
+\fIname\fR\&.
+.RE
+.PP
+Updated(s: name)
+.RS 4
+Emitted when service with
+\fIname\fR
+has been updated\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBProperties\fR
+.RS 4
+.PP
+default \- b \- (ro)
+.RS 4
+True if build\-in service has default settings\&. False if it has been modified\&. Always False for not build\-in services\&.
+.RE
+.PP
+filename \- s \- (ro)
+.RS 4
+Name (including \&.xml extension) of file where the configuration is stored\&.
+.RE
+.PP
+name \- s \- (ro)
+.RS 4
+Name of service\&.
+.RE
+.PP
+path \- s \- (ro)
+.RS 4
+Path to directory where the configuration is stored\&. Should be either /usr/lib/firewalld/services or /etc/firewalld/services\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.config\&.icmptype"
+.PP
+Interface for permanent icmp type configuration
+\fBfirewalld.icmptype\fR(5)\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+getSettings() → (sssas)
+.RS 4
+Return permanent settings of a icmp type\&.
+.RE
+.PP
+loadDefaults() → Nothing
+.RS 4
+Load default settings for built\-in icmp type\&.
+.RE
+.PP
+remove() → Nothing
+.RS 4
+Remove not built\-in icmp type\&.
+.RE
+.PP
+rename(s: name) → Nothing
+.RS 4
+Rename not built\-in icmp type to
+\fIname\fR\&.
+.RE
+.PP
+update((sssas): settings) → Nothing
+.RS 4
+Update settings of icmp type to
+\fIsettings\fR\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+Removed(s: name)
+.RS 4
+Emitted when icmp type with
+\fIname\fR
+has been removed\&.
+.RE
+.PP
+Renamed(s: name)
+.RS 4
+Emitted when icmp type has been renamed to
+\fIname\fR\&.
+.RE
+.PP
+Updated(s: name)
+.RS 4
+Emitted when icmp type with
+\fIname\fR
+has been updated\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBProperties\fR
+.RS 4
+.PP
+default \- b \- (ro)
+.RS 4
+True if build\-in icmp type has default settings\&. False if it has been modified\&. Always False for not build\-in zones\&.
+.RE
+.PP
+filename \- s \- (ro)
+.RS 4
+Name (including \&.xml extension) of file where the configuration is stored\&.
+.RE
+.PP
+name \- s \- (ro)
+.RS 4
+Name of icmp type\&.
+.RE
+.PP
+path \- s \- (ro)
+.RS 4
+Path to directory where the icmp type configuration is stored\&. Should be either /usr/lib/firewalld/icmptypes or /etc/firewalld/icmptypes\&.
+.RE
+.RE
+.SH "SEE ALSO"
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+.SH "NOTES"
+.PP
+firewalld home page at fedorahosted\&.org:
+.RS 4
+\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+.RE
+.PP
+More documentation with examples:
+.RS 4
+\m[blue]\fB\%http://fedoraproject.org/wiki/FirewallD\fR\m[]
+.RE
+.SH "AUTHORS"
+.PP
+\fBThomas Woerner\fR <\&twoerner@redhat\&.com\&>
+.RS 4
+Developer
+.RE
+.PP
+\fBJiri Popelka\fR <\&jpopelka@redhat\&.com\&>
+.RS 4
+Developer
+.RE

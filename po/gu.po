@@ -3,6 +3,7 @@
 # This file is distributed under the same license as the PACKAGE package.
 #
 # Translators:
+# Ankit Patel <ankit644@yahoo.com>, 2014
 # Ankit Patel <ankit@redhat.com>, 2004-2008
 # Sweta Kothari <sweta2782@yahoo.co.in>, 2008
 # sweta <swkothar@redhat.com>, 2008-2011
@@ -13,9 +14,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: firewalld\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2013-11-05 16:00+0100\n"
-"PO-Revision-Date: 2013-10-08 07:00+0000\n"
-"Last-Translator: sweta <swkothar@redhat.com>\n"
+"POT-Creation-Date: 2014-02-05 17:43+0100\n"
+"PO-Revision-Date: 2014-02-04 12:30+0000\n"
+"Last-Translator: Ankit Patel <ankit644@yahoo.com>\n"
 "Language-Team: Gujarati (http://www.transifex.com/projects/p/fedora/language/"
 "gu/)\n"
 "Language: gu\n"
@@ -65,7 +66,7 @@ msgstr "FirewallD શરૂ થઇ રહી નથી, પહેલેથી �
 msgid "Fork #1 failed: %d (%s)"
 msgstr "ફોર્ક #1 નિષ્ફળ: %d (%s)"
 
-#: ../src/firewall-applet:106 ../src/firewall-config:4969
+#: ../src/firewall-applet:106 ../src/firewall-config:4999
 #, c-format
 msgid "Select zone for connection '%s'"
 msgstr "જોડાણ '%s' માટે વિસ્તારને પસંદ કરો"
@@ -275,7 +276,7 @@ msgstr "ચિહ્નોને લાવવામાં નિષ્ફળત�
 msgid "NetworkManager connection editor is missing."
 msgstr "NetworkManager જોડાણ સંપાદક ગુમ થયેલ છે."
 
-#: ../src/firewall-config:356 ../src/firewall-config:1647
+#: ../src/firewall-config:356 ../src/firewall-config:1650
 msgid "Runtime"
 msgstr "રનટાઇમ"
 
@@ -337,198 +338,198 @@ msgstr "લૉગ"
 msgid "Audit"
 msgstr "ઓડિટ"
 
-#: ../src/firewall-config:1094 ../src/firewall-config:1842
-#: ../src/firewall-config:1880
+#: ../src/firewall-config:1095 ../src/firewall-config:1840
+#: ../src/firewall-config:1878
 msgid "Warning"
 msgstr "ચેતવણી"
 
-#: ../src/firewall-config:1103
+#: ../src/firewall-config:1104
 msgid "Error"
 msgstr "ભૂલ"
 
-#: ../src/firewall-config:1142
+#: ../src/firewall-config:1143
 msgid "Changes applied."
 msgstr "લાગુ થયેલ ફેરફારો."
 
-#: ../src/firewall-config:1425 ../src/firewall-config:2607
+#: ../src/firewall-config:1426 ../src/firewall-config:2625
 msgid "accept"
 msgstr "સ્વીકારો"
 
-#: ../src/firewall-config:1427 ../src/firewall-config:2609
-#: ../src/firewall-config:2697
+#: ../src/firewall-config:1428 ../src/firewall-config:2627
+#: ../src/firewall-config:2737
 msgid "reject"
 msgstr "રદ કરો"
 
-#: ../src/firewall-config:1429 ../src/firewall-config:2614
+#: ../src/firewall-config:1432 ../src/firewall-config:2632
 msgid "drop"
 msgstr "છોડી દો"
 
-#: ../src/firewall-config:1431 ../src/firewall-config:1465
-#: ../src/firewall-config:1470
+#: ../src/firewall-config:1434 ../src/firewall-config:1468
+#: ../src/firewall-config:1473
 msgid "limit"
 msgstr "મર્યાદા"
 
-#: ../src/firewall-config:1442 ../src/firewall-config:2156
-#: ../src/firewall-config:2300 ../src/firewall-config:2571
-#: ../src/firewall-config.glade.h:206
+#: ../src/firewall-config:1445 ../src/firewall-config:2164
+#: ../src/firewall-config:2318 ../src/firewall-config:2589
+#: ../src/firewall-config.glade.h:207
 msgid "service"
 msgstr "સેવા"
 
-#: ../src/firewall-config:1444 ../src/firewall-config:2162
-#: ../src/firewall-config:2302 ../src/firewall-config:2574
-#: ../src/firewall-config.glade.h:207
+#: ../src/firewall-config:1447 ../src/firewall-config:2170
+#: ../src/firewall-config:2320 ../src/firewall-config:2592
+#: ../src/firewall-config.glade.h:208
 msgid "port"
 msgstr "પોર્ટ"
 
-#: ../src/firewall-config:1447 ../src/firewall-config:2167
-#: ../src/firewall-config:2311 ../src/firewall-config:2580
-#: ../src/firewall-config.glade.h:208
+#: ../src/firewall-config:1450 ../src/firewall-config:2175
+#: ../src/firewall-config:2329 ../src/firewall-config:2598
+#: ../src/firewall-config.glade.h:209
 msgid "protocol"
 msgstr "પ્રોટોકોલ"
 
-#: ../src/firewall-config:1449 ../src/firewall-config:2172
-#: ../src/firewall-config:2594 ../src/firewall-config:2709
-#: ../src/firewall-config.glade.h:211
+#: ../src/firewall-config:1452 ../src/firewall-config:2180
+#: ../src/firewall-config:2612 ../src/firewall-config:2749
+#: ../src/firewall-config.glade.h:212
 msgid "masquerade"
 msgstr "માસ્કરેડ"
 
-#: ../src/firewall-config:1463
+#: ../src/firewall-config:1466
 msgid "level"
 msgstr "સ્તર"
 
-#: ../src/firewall-config:1467 ../src/firewall-config:1472
+#: ../src/firewall-config:1470 ../src/firewall-config:1475
 msgid "yes"
 msgstr "હાં"
 
-#: ../src/firewall-config:1599
+#: ../src/firewall-config:1602
 msgid "Authorization failed."
 msgstr "સત્તાધિકરણ નિષ્ફળ."
 
-#: ../src/firewall-config:1602
+#: ../src/firewall-config:1605
 msgid "Invalid name"
 msgstr "અયોગ્ય દલીલ %s"
 
-#: ../src/firewall-config:1606
+#: ../src/firewall-config:1609
 msgid "Name already exists"
 msgstr "નામ પહેલેથી જ અસ્તિત્વ ધરાવે છે"
 
-#: ../src/firewall-config:1839
+#: ../src/firewall-config:1837
 #, c-format
 msgid "Zone '%s': Service '%s' is not available."
 msgstr "વિસ્તાર '%s': સેવા '%s' ઉપલબ્ધ નથી."
 
-#: ../src/firewall-config:1843 ../src/firewall-config:1881
+#: ../src/firewall-config:1841 ../src/firewall-config:1879
 msgid "Remove"
 msgstr "દૂર કરો"
 
-#: ../src/firewall-config:1843 ../src/firewall-config:1881
+#: ../src/firewall-config:1841 ../src/firewall-config:1879
 msgid "Ignore"
 msgstr "અવગણો"
 
-#: ../src/firewall-config:1877
+#: ../src/firewall-config:1875
 #, c-format
 msgid "Zone '%s': ICMP type '%s' is not available."
 msgstr "વિસ્તાર '%s': ICMP પ્રકાર '%s' ઉપલબ્ધ નથી."
 
-#: ../src/firewall-config:2007
+#: ../src/firewall-config:2018
 msgid "Built-in zone, rename not supported."
 msgstr "બિલ્ટ-ઇન વિસ્તાર, નામ બદલવાનું આધારભૂત નથી."
 
-#: ../src/firewall-config:2119 ../src/firewall-config:2546
-#: ../src/firewall-config.glade.h:191
+#: ../src/firewall-config:2127 ../src/firewall-config:2564
+#: ../src/firewall-config.glade.h:192
 msgid "second"
 msgstr "સેકંડ"
 
-#: ../src/firewall-config:2120 ../src/firewall-config:2547
-#: ../src/firewall-config.glade.h:192
+#: ../src/firewall-config:2128 ../src/firewall-config:2565
+#: ../src/firewall-config.glade.h:193
 msgid "minute"
 msgstr "મિનિટ"
 
-#: ../src/firewall-config:2121 ../src/firewall-config:2548
-#: ../src/firewall-config.glade.h:193
+#: ../src/firewall-config:2129 ../src/firewall-config:2566
+#: ../src/firewall-config.glade.h:194
 msgid "hour"
 msgstr "કલાક"
 
-#: ../src/firewall-config:2122 ../src/firewall-config:2549
-#: ../src/firewall-config.glade.h:194
+#: ../src/firewall-config:2130 ../src/firewall-config:2567
+#: ../src/firewall-config.glade.h:195
 msgid "day"
 msgstr "દિવસ"
 
-#: ../src/firewall-config:2123 ../src/firewall-config:2550
-#: ../src/firewall-config.glade.h:197
+#: ../src/firewall-config:2131 ../src/firewall-config:2568
+#: ../src/firewall-config.glade.h:198
 msgid "emergency"
 msgstr "તત્કાલ"
 
-#: ../src/firewall-config:2124 ../src/firewall-config:2551
-#: ../src/firewall-config.glade.h:198
+#: ../src/firewall-config:2132 ../src/firewall-config:2569
+#: ../src/firewall-config.glade.h:199
 msgid "alert"
 msgstr "સાવધાન"
 
-#: ../src/firewall-config:2125 ../src/firewall-config:2552
-#: ../src/firewall-config.glade.h:199
+#: ../src/firewall-config:2133 ../src/firewall-config:2570
+#: ../src/firewall-config.glade.h:200
 msgid "critical"
 msgstr "જટિલ"
 
-#: ../src/firewall-config:2126 ../src/firewall-config:2553
-#: ../src/firewall-config.glade.h:200
+#: ../src/firewall-config:2134 ../src/firewall-config:2571
+#: ../src/firewall-config.glade.h:201
 msgid "error"
 msgstr "ભૂલ"
 
-#: ../src/firewall-config:2127 ../src/firewall-config:2554
-#: ../src/firewall-config.glade.h:201
+#: ../src/firewall-config:2135 ../src/firewall-config:2572
+#: ../src/firewall-config.glade.h:202
 msgid "warning"
 msgstr "ચેતવણી"
 
-#: ../src/firewall-config:2128 ../src/firewall-config:2555
-#: ../src/firewall-config.glade.h:202
+#: ../src/firewall-config:2136 ../src/firewall-config:2573
+#: ../src/firewall-config.glade.h:203
 msgid "notice"
 msgstr "સૂચના"
 
-#: ../src/firewall-config:2129 ../src/firewall-config:2556
-#: ../src/firewall-config.glade.h:203
+#: ../src/firewall-config:2137 ../src/firewall-config:2574
+#: ../src/firewall-config.glade.h:204
 msgid "info"
 msgstr "જાણકારી"
 
-#: ../src/firewall-config:2130 ../src/firewall-config:2557
-#: ../src/firewall-config.glade.h:204
+#: ../src/firewall-config:2138 ../src/firewall-config:2575
+#: ../src/firewall-config.glade.h:205
 msgid "debug"
 msgstr "ડિબગ"
 
-#: ../src/firewall-config:2175 ../src/firewall-config:2313
-#: ../src/firewall-config:2583 ../src/firewall-config.glade.h:209
+#: ../src/firewall-config:2183 ../src/firewall-config:2331
+#: ../src/firewall-config:2601 ../src/firewall-config.glade.h:210
 msgid "icmp-block"
 msgstr "icmp-block"
 
-#: ../src/firewall-config:2180 ../src/firewall-config:2315
-#: ../src/firewall-config:2586 ../src/firewall-config:2717
-#: ../src/firewall-config.glade.h:210
+#: ../src/firewall-config:2188 ../src/firewall-config:2333
+#: ../src/firewall-config:2604 ../src/firewall-config:2757
+#: ../src/firewall-config.glade.h:211
 msgid "forward-port"
 msgstr "forward-port"
 
-#: ../src/firewall-config:2293 ../src/firewall-config:2492
-#: ../src/firewall-config:2506 ../src/firewall-config:2561
-#: ../src/firewall-config:2665
+#: ../src/firewall-config:2311 ../src/firewall-config:2510
+#: ../src/firewall-config:2524 ../src/firewall-config:2579
+#: ../src/firewall-config:2680 ../src/firewall-config:2705
 msgid "ipv4"
 msgstr "ipv4"
 
-#: ../src/firewall-config:2295 ../src/firewall-config:2494
-#: ../src/firewall-config:2508 ../src/firewall-config:2563
-#: ../src/firewall-config:2667
+#: ../src/firewall-config:2313 ../src/firewall-config:2512
+#: ../src/firewall-config:2526 ../src/firewall-config:2581
+#: ../src/firewall-config:2682 ../src/firewall-config:2707
 msgid "ipv6"
 msgstr "ipv6"
 
-#: ../src/firewall-config:3325
+#: ../src/firewall-config:3365
 msgid ""
 "Forwarding to another system is only useful if the interface is "
 "masqueraded.\n"
 "Do you want to masquerade this zone ?"
 msgstr "ફોર્વડીંગ એ ફક્ત બીજી સિસ્ટમ માટે ઉપયોગી છે જો ઇન્ટરફેસ માસ્કરેડ છે. "
 
-#: ../src/firewall-config:3572
+#: ../src/firewall-config:3607
 msgid "Built-in service, rename not supported."
 msgstr "બિલ્ટ-ઇન સેવા, નામ બદલવાનું આધારભૂત નથી."
 
-#: ../src/firewall-config:3944
+#: ../src/firewall-config:3974
 msgid "Built-in icmp, rename not supported."
 msgstr "બિલ્ટ-ઇન icmp, નામ બદલવાનું આધારભૂત નથી."
 
@@ -1389,78 +1390,86 @@ msgid "inverted"
 msgstr "ઉલટુ કરાયેલું"
 
 #: ../src/firewall-config.glade.h:188
+msgid ""
+"To enable this Action has to be 'reject' and Family either 'ipv4' or "
+"'ipv6' (not both)."
+msgstr ""
+"આને સક્રિય કરવા માટે ક્રિયા 'રદ કરો' હોવી જોઇએ અને પરિવાર પ્રકાર 'ipv4' અથવા "
+"'ipv6' (બંને નહિ) હોવો જોઇએ."
+
+#: ../src/firewall-config.glade.h:189
 msgid "with Type:"
 msgstr "પ્રકાર સાથે:"
 
-#: ../src/firewall-config.glade.h:189
+#: ../src/firewall-config.glade.h:190
 msgid "With limit:"
 msgstr "મર્યાદા સાથે:"
 
-#: ../src/firewall-config.glade.h:190
+#: ../src/firewall-config.glade.h:191
 msgid "/"
 msgstr "/"
 
-#: ../src/firewall-config.glade.h:195
+#: ../src/firewall-config.glade.h:196
 msgid "Prefix:"
 msgstr "પૂર્વગ:"
 
-#: ../src/firewall-config.glade.h:196
+#: ../src/firewall-config.glade.h:197
 msgid "Level:"
 msgstr "સ્તર:"
 
-#: ../src/firewall-config.glade.h:205
+#: ../src/firewall-config.glade.h:206
 msgid "Element:"
 msgstr "ઘટક:"
 
-#: ../src/firewall-config.glade.h:212
+#: ../src/firewall-config.glade.h:213
 msgid "Family:"
 msgstr "કુટુંબ:"
 
-#: ../src/firewall-config.glade.h:213
+#: ../src/firewall-config.glade.h:214
 msgid "Action:"
 msgstr "ક્રિયા:"
 
-#: ../src/firewall-config.glade.h:214
+#: ../src/firewall-config.glade.h:215
 msgid "Base Service Settings"
 msgstr "મૂળભૂત સેવા સુયોજનો"
 
-#: ../src/firewall-config.glade.h:215
+#: ../src/firewall-config.glade.h:216
 msgid "Please configure base service settings:"
 msgstr "મહેરબાની કરીને મૂળભૂત સેવા સુયોજનોને રૂપરેખાંકિત કરો:"
 
-#: ../src/firewall-config.glade.h:216
+#: ../src/firewall-config.glade.h:217
 msgid "Please select a service."
 msgstr "મહેરબાની કરીને સેવાને પસંદ કરો."
 
-#: ../src/firewall-config.glade.h:217
+#: ../src/firewall-config.glade.h:218
 msgid "User ID"
 msgstr "વપરાશકર્તા ID"
 
-#: ../src/firewall-config.glade.h:218
+#: ../src/firewall-config.glade.h:219
 msgid "Please enter the user id."
 msgstr "મહેરબાની કરીને વપરાશકર્તા id ને દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:219
+#: ../src/firewall-config.glade.h:220
 msgid "User name"
 msgstr "વપરાશકર્તા નામ"
 
-#: ../src/firewall-config.glade.h:220
+#: ../src/firewall-config.glade.h:221
 msgid "Please enter the user name."
 msgstr "મહેરબાની કરીને વપરાશકર્તા નામને દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:221
+#: ../src/firewall-config.glade.h:222
 msgid "Base Zone Settings"
 msgstr "મૂળભૂત વિસ્તાર સુયોજનો"
 
-#: ../src/firewall-config.glade.h:222
+#: ../src/firewall-config.glade.h:223
 msgid "Please configure base zone settings:"
 msgstr "મહેરબાની કરીને મૂળભૂત વિસ્તાર સુયોજનોને રૂપરેખાંકિત કરો:"
 
-#: ../src/firewall-config.glade.h:223
+#: ../src/firewall-config.glade.h:224
 msgid "Target:"
 msgstr "લક્ષ્ય:"
 
-#: ../src/firewall-config.glade.h:224
+#: ../src/firewall-config.glade.h:225
 msgid "Default Target"
 msgstr "મૂળભૂત લક્ષ્ય"
 
@@ -1650,80 +1659,80 @@ msgstr "દલીલોને પદચ્છેદન કરી રહ્યા
 msgid "Opening of '%s' failed, exiting."
 msgstr "'%s' ને ખોલી રહ્યા હોય ત્યારે નિષ્ફળ, બહાર નીકળી રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:396
+#: ../src/firewall-offline-cmd:394
 #, c-format
 msgid "Opening default zone '%s'"
 msgstr "મૂળભૂત વિસ્તાર '%s' ને ખોલી રહ્યા છે"
 
-#: ../src/firewall-offline-cmd:401
+#: ../src/firewall-offline-cmd:399
 #, c-format
 msgid "Unable to open default zone '%s', exiting."
 msgstr "મૂળભૂત વિસ્તાર '%s' ખોલવાનું અસમર્થ, બહાર નીકળી રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:413
+#: ../src/firewall-offline-cmd:411
 #, c-format
 msgid "Unable to open zone '%s', exiting."
 msgstr "વિસ્તાર '%s' ને ખોલવાનું અસમર્થ, બહાર નીકળી રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:426
+#: ../src/firewall-offline-cmd:424
 #, c-format
 msgid "The device '%s' will be bound to the %s zone."
 msgstr "ઉપકરણ '%s' %s વિસ્તારમાં બાઉન્ડ થશે."
 
-#: ../src/firewall-offline-cmd:434
+#: ../src/firewall-offline-cmd:432
 #, c-format
 msgid "Ignoring custom-rule file '%s'"
 msgstr "કસ્ટમ-નિયમ ફાઇલ '%s' ને અવગણી રહ્યા છે"
 
-#: ../src/firewall-offline-cmd:439
+#: ../src/firewall-offline-cmd:437
 #, c-format
 msgid "Ignoring addmodule '%s'"
 msgstr "addmodule '%s' ને અવગણી રહ્યા છે"
 
-#: ../src/firewall-offline-cmd:442
+#: ../src/firewall-offline-cmd:440
 #, c-format
 msgid "Ignoring removemodule '%s'"
 msgstr "removemodule '%s' ને અવગણી રહ્યા છે"
 
-#: ../src/firewall-offline-cmd:447
+#: ../src/firewall-offline-cmd:445
 #, c-format
 msgid "Device '%s' was masqueraded, enabling masquerade for the default zone."
 msgstr "ઉપકરણ '%s' માસ્કરેડ થયેલ હતુ, મૂળભૂત વિસ્તાર માટે માસ્કરેડને સક્રિય કરા રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:454
+#: ../src/firewall-offline-cmd:452
 #, c-format
 msgid "Adding port '%s/%s' to default zone."
 msgstr "મૂળભૂત વિસ્તારમાં પોર્ટ '%s/%s' ને ઉમેરી રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:462
+#: ../src/firewall-offline-cmd:460
 #, c-format
 msgid "Removing service '%s' from default zone."
 msgstr "મૂળભૂત વિસ્તારમાંથી સેવા '%s' ને દૂર કરી રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:469
+#: ../src/firewall-offline-cmd:467
 #, c-format
 msgid "Adding service '%s' to default zone."
 msgstr "મૂળભૂત વિસ્તારમાં સેવા '%s' ને ઉમેરી રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:476
+#: ../src/firewall-offline-cmd:474
 #, c-format
 msgid "Adding icmpblock '%s' to default zone."
 msgstr "મૂળભૂત વિસ્તારમાં icmpblock '%s' ને ઉમેરી રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:486
+#: ../src/firewall-offline-cmd:484
 #, c-format
 msgid "Adding forward port %s:%s:%s:%s to default zone."
 msgstr "મૂળભૂત વિસ્તારમાં ફોર્વડ પોર્ટ %s:%s:%s:%s ને ઉમેરી રહ્યા છે."
 
-#: ../src/firewall-offline-cmd:494
+#: ../src/firewall-offline-cmd:492
 msgid "No changes to default zone needed."
 msgstr "જરૂરી મૂળભૂત વિસ્તારમાં ફેરફારો નથી."
 
-#: ../src/firewall-offline-cmd:498
+#: ../src/firewall-offline-cmd:496
 msgid "Changed trusted zone configuration."
 msgstr "બદલાયેલ વિશ્ર્વાસપાત્ર વિસ્તાર રૂપરેખાંકન."
 
-#: ../src/firewall-offline-cmd:500
+#: ../src/firewall-offline-cmd:498
 msgid ""
 "If one of the trusted interfaces is used for a connection with "
 "NetworkManager or if there is an ifcfg file for this interface, the zone "

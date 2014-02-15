@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.richlanguage
-.\"    Source: firewalld 0.3.8
+.\"    Source: firewalld 0.3.9.3
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 0.3.8" "firewalld.richlanguage"
+.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 0.3.9.3" "firewalld.richlanguage"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -248,7 +248,7 @@ log [prefix="prefix text"] [level="log level"] [limit value="rate/duration"]
 .RE
 .\}
 .PP
-Log new connection attempts to the rule with kernel logging for example in syslog\&. You can define a prefix text that will be added to the log message as a prefix\&. Log level can be one of "\fBemerg\fR", "\fBalert\fR", "\fBcrit\fR", "\fBerror\fR", "\fBwarning\fR", "\fBnotice\fR", "\fBinfo\fR" or "\fBdebug\fR"\&. See
+Log new connection attempts to the rule with kernel logging for example in syslog\&. You can define a prefix text that will be added to the log message as a prefix\&. Log level can be one of "\fBemerg\fR", "\fBalert\fR", "\fBcrit\fR", "\fBerror\fR", "\fBwarning\fR", "\fBnotice\fR", "\fBinfo\fR" or "\fBdebug\fR", where default (i\&.e\&. if there\*(Aqs no one specified) is "\fBwarning\fR"\&. See
 \fBsyslog\fR(3)
 for description of levels\&.
 .PP
@@ -266,7 +266,7 @@ An action can be one of
 or
 \fBdrop\fR\&.
 .PP
-The rule can either contain an element or also a source only\&. If the rule contains an element, then new connection matching the element will be handled with the action\&. If the rule does not contain an element, then everything from the source address will be handled with the action (requires firewalld version 0\&.3\&.1)\&.
+The rule can either contain an element or also a source only\&. If the rule contains an element, then new connection matching the element will be handled with the action\&. If the rule does not contain an element, then everything from the source address will be handled with the action\&.
 .PP
 .if n \{\
 .RS 4
@@ -279,7 +279,11 @@ accept | reject [type="reject type"] | drop
 .RE
 .\}
 .PP
-With accept all new connection attempts will be granted\&. With reject they will not be accepted and there source will get a reject message\&. The reject type can be set to use an other value\&. With drop all packets will be dropped immediately, there is no information sent to the source\&.
+With accept all new connection attempts will be granted\&. With reject they will not be accepted and there source will get a reject message\&. The reject type can be set to use an other value\&. For valid reject types see
+\fB\-\-reject\-with type\fR
+in
+\fBiptables-extensions\fR(8)
+man page\&. Because reject types are different for IPv4 and IPv6 you have to specify rule family when using reject type\&. With drop all packets will be dropped immediately, there is no information sent to the source\&.
 .PP
 Also an action can be limited using the limit tag\&.
 .SS "Information about logging and actions"
@@ -407,7 +411,7 @@ Black\-list source address to reject all connections from 192\&.168\&.2\&.3
 .RS 4
 .\}
 .nf
-rule family="ipv4" source address="192\&.168\&.2\&.3" reject
+rule family="ipv4" source address="192\&.168\&.2\&.3" reject type="icmp\-admin\-prohibited"
 	
 .fi
 .if n \{\

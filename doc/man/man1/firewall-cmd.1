@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.3.8
+.\"    Source: firewalld 0.3.9.3
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.8" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.9.3" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -997,7 +997,7 @@ firewall\-cmd \-\-permanent \-\-add\-port=443/tcp
 .sp
 .SH "EXIT CODES"
 .PP
-On success 0 is returned\&. In case of error one of the following error codes:
+On success 0 is returned\&. On failure the output is red colored and exit code is either 2 in case of wrong command\-line option usage or one of the following error codes in other cases:
 .TS
 allbox tab(:);
 lB rB.

@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 #
-# Copyright (C) 2009-2013 Red Hat, Inc.
+# Copyright (C) 2009-2014 Red Hat, Inc.
 #
 # Authors:
 # Thomas Woerner <twoerner@redhat.com>
@@ -485,9 +485,9 @@ options_lockdown_whitelist = \
     a.list_lockdown_whitelist_contexts or a.add_lockdown_whitelist_context or \
     a.remove_lockdown_whitelist_context or \
     a.query_lockdown_whitelist_context or \
-    a.list_lockdown_whitelist_uids or a.add_lockdown_whitelist_uid or \
-    a.remove_lockdown_whitelist_uid or \
-    a.query_lockdown_whitelist_uid or \
+    a.list_lockdown_whitelist_uids or a.add_lockdown_whitelist_uid != None or \
+    a.remove_lockdown_whitelist_uid != None or \
+    a.query_lockdown_whitelist_uid != None or \
     a.list_lockdown_whitelist_users or a.add_lockdown_whitelist_user or \
     a.remove_lockdown_whitelist_user or \
     a.query_lockdown_whitelist_user
@@ -658,11 +658,11 @@ if a.permanent:
         elif a.list_lockdown_whitelist_uids:
             l = whitelist.getUids()
             __print_and_exit(" ".join(map(str, l)))
-        elif a.add_lockdown_whitelist_uid:
+        elif a.add_lockdown_whitelist_uid != None:
             whitelist.addUid(a.add_lockdown_whitelist_uid)
-        elif a.remove_lockdown_whitelist_uid:
+        elif a.remove_lockdown_whitelist_uid != None:
             whitelist.removeUid(a.remove_lockdown_whitelist_uid)
-        elif a.query_lockdown_whitelist_uid:
+        elif a.query_lockdown_whitelist_uid != None:
             __print_query_result(whitelist.queryUid( \
                                  a.query_lockdown_whitelist_uid))
 
@@ -958,7 +958,9 @@ elif a.direct:
     if a.passthrough:
         if len (a.passthrough) < 2:
             __fail("usage: --direct --passthrough { ipv4 | ipv6 | eb } <args>")
-        __print(fw.passthrough(_check_ipv(a.passthrough[0]), a.passthrough[1:]))
+        msg = fw.passthrough(_check_ipv(a.passthrough[0]), a.passthrough[1:])
+        if msg:
+            print(msg)
     elif a.add_chain:
         fw.addChain(_check_ipv(a.add_chain[0]), a.add_chain[1], a.add_chain[2])
     elif a.remove_chain:
@@ -1091,11 +1093,11 @@ elif a.query_lockdown_whitelist_context:
 elif a.list_lockdown_whitelist_uids:
     l = fw.getLockdownWhitelistUids()
     __print_and_exit(" ".join(map(str, l)))
-elif a.add_lockdown_whitelist_uid:
+elif a.add_lockdown_whitelist_uid != None:
     fw.addLockdownWhitelistUid(a.add_lockdown_whitelist_uid)
-elif a.remove_lockdown_whitelist_uid:
+elif a.remove_lockdown_whitelist_uid != None:
     fw.removeLockdownWhitelistUid(a.remove_lockdown_whitelist_uid)
-elif a.query_lockdown_whitelist_uid:
+elif a.query_lockdown_whitelist_uid != None:
     __print_query_result(fw.queryLockdownWhitelistUid( \
                          a.query_lockdown_whitelist_uid))
 

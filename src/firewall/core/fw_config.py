@@ -35,6 +35,12 @@ class FirewallConfig:
         self._fw = fw
         self.__init_vars()
 
+    def __repr__(self):
+        return '%s(%r, %r, %r, %r, %r, %r, %r, %r, %r)' % (self.__class__,
+                   self._icmptypes, self._services, self._zones,
+                   self._default_icmptypes, self._default_services, self._default_zones,
+                   self._firewalld_conf, self._policies, self._direct)
+
     def __init_vars(self):
         self._icmptypes = { }
         self._services = { }
@@ -598,9 +604,9 @@ class FirewallConfig:
     def _remove_zone(self, obj):
         if obj.name not in self._zones:
             raise FirewallError(INVALID_ZONE, obj.name)
-        if obj.path != ETC_FIREWALLD_ZONES:
+        if not obj.path.startswith(ETC_FIREWALLD_ZONES):
             raise FirewallError(INVALID_DIRECTORY, obj.path)
-        os.remove("%s/%s.xml" % (obj.path, obj.name))
+        os.remove("%s/%s.xml" % (ETC_FIREWALLD_ZONES, obj.name))
         del self._zones[obj.name]
 
     def is_builtin_zone(self, obj):
