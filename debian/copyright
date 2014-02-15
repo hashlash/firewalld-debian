@@ -4,7 +4,7 @@ Upstream-Contact: Thomas Woerner <twoerner@redhat.com>
 Source: https://fedorahosted.org/released/firewalld/
 
 Files: *
-Copyright: 2009 - 2012 Red Hat, Inc.
+Copyright: 2009 - 2014 Red Hat, Inc.
 License: GPL-2+
  This package is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
