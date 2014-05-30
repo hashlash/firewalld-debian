@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: firewalld\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2014-02-05 17:43+0100\n"
+"POT-Creation-Date: 2014-05-28 19:03+0200\n"
 "PO-Revision-Date: 2014-01-31 10:10+0000\n"
 "Last-Translator: shanky <prasad.mvs@gmail.com>\n"
 "Language-Team: Kannada (http://www.transifex.com/projects/p/fedora/language/"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../config/firewall-applet.desktop.in.h:1 ../src/firewall-applet:298
+#: ../config/firewall-applet.desktop.in.h:1 ../src/firewall-applet:302
 msgid "Firewall Applet"
 msgstr "ಫೈರ್ವಾಲ್ ಆಪ್ಲೆಟ್"
 
@@ -50,7 +50,7 @@ msgstr "'%s' ಘಟಕ: '%s' ಗುಣವಿಶೇಷ ಕಾಣಿಸುತ್�
 msgid "Element '%s': unexpected attribute '%s'"
 msgstr "'%s' ಘಟಕ: ಅನಿರೀಕ್ಷಿತ ಗುಣವಿಶೇಷ '%s'"
 
-#: ../src/firewalld:64 ../src/firewall-offline-cmd:38
+#: ../src/firewalld:64 ../src/firewall-offline-cmd:40
 #, c-format
 msgid "You need to be root to run %s."
 msgstr "%s ಚಲಾಯಿಸಲು ನೀವು ನಿರ್ವಾಹಕರಾಗಿರಬೇಕು."
@@ -64,54 +64,60 @@ msgstr "FirewallD ಅನ್ನು ಆರಂಭಿಸಲಾಗುತ್ತಿಲ�
 msgid "Fork #1 failed: %d (%s)"
 msgstr "ಫೋರ್ಕ್ #1 ವಿಫಲಗೊಂಡಿದೆ: %d (%s)"
 
-#: ../src/firewall-applet:106 ../src/firewall-config:4999
+#: ../src/firewall-applet:106 ../src/firewall-config:5162
 #, c-format
 msgid "Select zone for connection '%s'"
 msgstr "'%s' ಸಂಪರ್ಕಕ್ಕಾಗಿ ವಲಯವನ್ನು ಆರಿಸಿ"
 
-#: ../src/firewall-applet:185
+#: ../src/firewall-applet:131 ../src/firewall-applet:157
+#: ../src/firewall-config:5187 ../src/firewall-config:5213
+#: ../src/firewall-config.glade.h:5
+msgid "Default Zone"
+msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯ"
+
+#: ../src/firewall-applet:189 ../src/firewall-config:5245
 #, c-format
 msgid "Select zone for interface '%s'"
 msgstr "'%s' ಸಂಪರ್ಕಸಾಧನಕ್ಕಾಗಿ ವಲಯವನ್ನು ಆರಿಸಿ."
 
-#: ../src/firewall-applet:241
+#: ../src/firewall-applet:245 ../src/firewall-config:5301
 #, c-format
 msgid "Select zone for source %s"
 msgstr "'%s' ಆಕರಕ್ಕಾಗಿ ವಲಯವನ್ನು ಆರಿಸಿ."
 
-#: ../src/firewall-applet:343
+#: ../src/firewall-applet:347
 msgid "Shields Up"
 msgstr "ಶೀಲ್ಡ್ಸ್ ಅಪ್"
 
-#: ../src/firewall-applet:356
+#: ../src/firewall-applet:360
 msgid "Enable Notifications"
 msgstr "ಸೂಚನೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸು"
 
-#: ../src/firewall-applet:369
+#: ../src/firewall-applet:373
 msgid "Edit Firewall Settings..."
 msgstr "ಫೈರ್ವಾಲ್ ಸಿದ್ಧತೆಗಳನ್ನು ಸಂಪಾದಿಸು..."
 
-#: ../src/firewall-applet:377 ../src/firewall-config.glade.h:46
+#: ../src/firewall-applet:381 ../src/firewall-config.glade.h:46
 msgid "Change Zones of Connections..."
 msgstr "ಸಂಪರ್ಕಗಳ ವಲಯಗಳನ್ನು ಬದಲಾಯಿಸು..."
 
-#: ../src/firewall-applet:384
+#: ../src/firewall-applet:388
 msgid "Configure Shields UP/Down Zones..."
 msgstr "ಶೀಲ್ಡ್ಸ್ ಅಪ್/ಡೌನ್ ವಲಯಗಳನ್ನು ಸಂರಚಿಸು..."
 
-#: ../src/firewall-applet:393
+#: ../src/firewall-applet:397
 msgid "Block all network traffic"
 msgstr "ಎಲ್ಲಾ ಜಾಲಬಂಧ ಸಂಚಾರವನ್ನು ನಿರ್ಬಂಧಿಸು"
 
-#: ../src/firewall-applet:422
+#: ../src/firewall-applet:426
 msgid "Configure Shields Up/Down Zones"
 msgstr "ಶೀಲ್ಡ್ಸ್ ಅಪ್/ಡೌನ್ ವಲಯಗಳನ್ನು ಸಂರಚಿಸು"
 
-#: ../src/firewall-applet:433
+#: ../src/firewall-applet:437
 msgid "Here you can select the zones used for Shields Up and Shields Down."
 msgstr "ಇಲ್ಲಿ ನೀವು ಶೀಲ್ಡ್ಸ್ ಅಪ್ ಮತ್ತು ಡೌನ್‌ಗಾಗಿ ಬಳಸಲಾದ ವಲಯಗಳನ್ನು ಆರಿಸಬಹುದು."
 
-#: ../src/firewall-applet:441
+#: ../src/firewall-applet:445
 msgid ""
 "This feature is useful for people using the default zones mostly. For users, "
 "that are changing zones of connections, it might be of limited use."
@@ -119,97 +125,101 @@ msgstr ""
 "ಈ ಸೌಲಭ್ಯವು ಹೆಚ್ಚು ಪೂರ್ವನಿಯೋಜಿತವಾದ ವಲಯಗಳನ್ನು ಬಳಸುವ ಜನರಿಗೆ ಪ್ರಯೋಜನವಾಗುತ್ತದೆ. ವಲಯಗಳ "
 "ಸಂಪರ್ಕಗಳನ್ನು ಬದಲಾಯಿಸುವ ಬಳಕೆದಾರರಿಗೆ, ಇದು ಬಹುಷಃ ನಿಯಮಿತವಾದ ಉಪಯೋಗವನ್ನು ಒದಗಿಸಬಹುದು."
 
-#: ../src/firewall-applet:456
+#: ../src/firewall-applet:460
 msgid "Shields Up Zone:"
 msgstr "ಶೀಲ್ಡ್ಸ್ ಅಪ್ ವಲಯ:"
 
-#: ../src/firewall-applet:467
+#: ../src/firewall-applet:471
 msgid "Shields Down Zone:"
 msgstr "ಶೀಲ್ಡ್ಸ್ ಡೌನ್ ವಲಯ:"
 
-#: ../src/firewall-applet:618
+#: ../src/firewall-applet:622 ../src/firewall-config:1760
 msgid "Connections"
 msgstr "ಸಂಪರ್ಕಗಳು"
 
-#: ../src/firewall-applet:660 ../src/firewall-applet:689
-#: ../src/firewall-applet:713 ../src/firewall-config.glade.h:62
+#: ../src/firewall-applet:664 ../src/firewall-applet:693
+#: ../src/firewall-applet:717 ../src/firewall-config:1801
+#: ../src/firewall-config:1827 ../src/firewall-config:1852
+#: ../src/firewall-config.glade.h:62
 msgid "Zone"
 msgstr "ವಲಯ"
 
-#: ../src/firewall-applet:675 ../src/firewall-config.glade.h:94
+#: ../src/firewall-applet:679 ../src/firewall-config:1813
+#: ../src/firewall-config.glade.h:94
 msgid "Interfaces"
 msgstr "<interface>"
 
-#: ../src/firewall-applet:700 ../src/firewall-config.glade.h:99
+#: ../src/firewall-applet:704 ../src/firewall-config:1839
+#: ../src/firewall-config.glade.h:99
 msgid "Sources"
 msgstr "ಆಕರಗಳು"
 
-#: ../src/firewall-applet:812
+#: ../src/firewall-applet:816
 msgid "Connection to FirewallD established."
 msgstr "FirewallID ಗೆ ಸಂಪರ್ಕವನ್ನು ಸಾಧಿಸಲಾಗಿದೆ."
 
-#: ../src/firewall-applet:821
+#: ../src/firewall-applet:825
 msgid "Connection to FirewallD lost."
 msgstr "FirewallID ಗೆ ಸಂಪರ್ಕವು ತಪ್ಪಿ ಹೋಗಿದೆ."
 
-#: ../src/firewall-applet:868
+#: ../src/firewall-applet:872
 msgid "FirewallD has been reloaded."
 msgstr "FirewallD ಅನ್ನು ಮರಳಿ ಲೋಡ್ ಮಾಡಲಾಗಿದೆ."
 
-#: ../src/firewall-applet:945
+#: ../src/firewall-applet:949
 msgid "No connection to firewall daemon"
 msgstr "ಫೈರ್ವಾಲ್ ಡೀಮನ್‌ನೊಂದಿಗೆ ಸಂಪರ್ಕವು ಕಡಿದು ಹೋಗಿದೆ"
 
-#: ../src/firewall-applet:951
+#: ../src/firewall-applet:955
 msgid "PANIC MODE"
 msgstr "PANIC MODE"
 
-#: ../src/firewall-applet:958
+#: ../src/firewall-applet:962
 #, c-format
 msgid "Default Zone: '%s'"
 msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯ: '%s'"
 
-#: ../src/firewall-applet:966
+#: ../src/firewall-applet:970
 msgid ""
 "Zone '{zone}' active for connection '{connection}' on interface '{interface}'"
 msgstr ""
 "'{interface}' ಸಂಪರ್ಕಸಾಧನದಲ್ಲಿನ '{connection}' ಸಂಪರ್ಕಕ್ಕಾಗಿನ '{zone}' ವಲಯವು "
 "ಸಕ್ರಿಯವಾಗಿದೆ"
 
-#: ../src/firewall-applet:969
+#: ../src/firewall-applet:973
 msgid "Zone '{zone}' active for interface '{interface}'"
 msgstr "'{interface}' ಸಂಪರ್ಕಸಾಧನಕ್ಕಾಗಿನ '{zone}' ವಲಯವು ಸಕ್ರಿಯವಾಗಿದೆ"
 
-#: ../src/firewall-applet:977
+#: ../src/firewall-applet:981
 msgid "Zone '{zone}' active for source {source}"
 msgstr "'{source}' ಆಕರಕ್ಕಾಗಿನ '{zone}' ವಲಯವು ಸಕ್ರಿಯವಾಗಿದೆ"
 
-#: ../src/firewall-applet:981
+#: ../src/firewall-applet:985
 msgid "No Active Zones."
 msgstr "ಯಾವುದೆ ಸಕ್ರಿಯ ವಲಯಗಳಿಲ್ಲ."
 
-#: ../src/firewall-applet:990
+#: ../src/firewall-applet:994
 #, c-format
 msgid "Default zone changed to '%s'."
 msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯವನ್ನು '%s' ಗೆ ಬದಲಾಯಿಸಲಾಗಿದೆ."
 
-#: ../src/firewall-applet:1014
+#: ../src/firewall-applet:1018
 msgid "All network traffic is blocked."
 msgstr "ಎಲ್ಲಾ ಜಾಲಬಂಧ ಸಂಚಾರವನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ."
 
-#: ../src/firewall-applet:1015
+#: ../src/firewall-applet:1019
 msgid "Network traffic is not blocked anymore."
 msgstr "ಜಾಲಬಂಧ ಸಂಚಾರವನ್ನು ಈಗ ನಿರ್ಬಂಧಿಸಲಾಗಿಲ್ಲ."
 
-#: ../src/firewall-applet:1030 ../src/firewall-applet:1070
+#: ../src/firewall-applet:1034 ../src/firewall-applet:1074
 msgid "activated"
 msgstr "ಸಕ್ರಿಯಗೊಂಡಿದೆ"
 
-#: ../src/firewall-applet:1031 ../src/firewall-applet:1071
+#: ../src/firewall-applet:1035 ../src/firewall-applet:1075
 msgid "deactivated"
 msgstr "ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ"
 
-#: ../src/firewall-applet:1034
+#: ../src/firewall-applet:1038
 msgid ""
 "Zone '{zone}' {activated_deactivated} for connection '{connection}' on "
 "interface '{interface}'"
@@ -217,308 +227,304 @@ msgstr ""
 "'{interface}' ಸಂಪರ್ಕಸಾಧನದಲ್ಲಿನ '{connection}' ಸಂಪರ್ಕಕ್ಕಾಗಿನ  "
 "'{zone}' {activated_deactivated} ವಲಯ"
 
-#: ../src/firewall-applet:1039
+#: ../src/firewall-applet:1043
 msgid "Zone '{zone}' {activated_deactivated} for interface '{interface}'"
 msgstr "'{interface}' ಸಂಪರ್ಕಸಾಧನಕ್ಕಾಗಿ  '{zone}' {activated_deactivated} ವಲಯ"
 
-#: ../src/firewall-applet:1061
+#: ../src/firewall-applet:1065
 #, c-format
 msgid "Zone '%s' activated for interface '%s'"
 msgstr "'%s' ಸಂಪರ್ಕಸಾಧನಕ್ಕಾಗಿ '%s' ವಲಯವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ."
 
-#: ../src/firewall-applet:1073
+#: ../src/firewall-applet:1077
 msgid "Zone '{zone}' {activated_deactivated} for source '{source}'"
 msgstr "'{source}' ಆಕರಕ್ಕಾಗಿ '{zone}' {activated_deactivated} ವಲಯ"
 
-#: ../src/firewall-applet:1096
+#: ../src/firewall-applet:1100
 #, c-format
 msgid "Zone '%s' activated for source '%s'"
 msgstr "'%s' ಆಕರಕ್ಕಾಗಿ '%s' ವಲಯವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ."
 
-#: ../src/firewall-applet:1161
+#: ../src/firewall-applet:1166
 msgid "Firewall-applet"
 msgstr "ಫೈರ್ವಾಲ್-ಆಪ್ಲೆಟ್"
 
-#: ../src/firewall-config:79
+#: ../src/firewall-config:76
 msgid "Connected."
 msgstr "ಸಂಪರ್ಕಗೊಂಡಿದೆ."
 
-#: ../src/firewall-config:80
+#: ../src/firewall-config:77
 msgid "No connection."
 msgstr "ಯಾವುದೆ ಸಂಪರ್ಕವಿಲ್ಲ."
 
-#: ../src/firewall-config:81
+#: ../src/firewall-config:78
 msgid "Waiting ..."
 msgstr "ಕಾಯಲಾಗುತ್ತಿದೆ ..."
 
-#: ../src/firewall-config:82
+#: ../src/firewall-config:79
 msgid "Retrying ..."
 msgstr "ಮರುಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ ..."
 
-#: ../src/firewall-config:83
+#: ../src/firewall-config:80
 #, c-format
 msgid "Used by network connection '%s'"
 msgstr "'%s' ಜಾಲಬಂಧದಿಂದ ಬಳಸಲಾಗಿದೆ"
 
-#: ../src/firewall-config:84
+#: ../src/firewall-config:81
 msgid "enabled"
 msgstr "ಸಕ್ರಿಯಗೊಂಡ"
 
-#: ../src/firewall-config:85
+#: ../src/firewall-config:82
 msgid "disabled"
 msgstr "ನಿಷ್ಕ್ರಿಯಗೊಂಡ"
 
-#: ../src/firewall-config:98
+#: ../src/firewall-config:99
 msgid "Failed to load icons."
 msgstr "ಚಿಹ್ನೆಗಳನ್ನು ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ವಿಫಲತೆ."
 
-#: ../src/firewall-config:134
-msgid "NetworkManager connection editor is missing."
-msgstr "NetworkManager ಸಂಪರ್ಕದ ಸಂಪಾದಕವು ಕಾಣಿಸುತ್ತಿಲ್ಲ."
-
-#: ../src/firewall-config:356 ../src/firewall-config:1650
+#: ../src/firewall-config:358 ../src/firewall-config:1720
 msgid "Runtime"
 msgstr "ಚಾಲನಾಸಮಯ"
 
-#: ../src/firewall-config:357
+#: ../src/firewall-config:359
 msgid "Permanent"
 msgstr "ಶಾಶ್ವತ"
 
-#: ../src/firewall-config:418 ../src/firewall-config.glade.h:102
+#: ../src/firewall-config:420 ../src/firewall-config.glade.h:102
 msgid "Service"
 msgstr "ಸೇವೆ"
 
-#: ../src/firewall-config:425 ../src/firewall-config:466
-#: ../src/firewall-config:704
+#: ../src/firewall-config:427 ../src/firewall-config:468
+#: ../src/firewall-config:706
 msgid "Port"
 msgstr "ಸಂಪರ್ಕ ಸ್ಥಾನ"
 
-#: ../src/firewall-config:427 ../src/firewall-config:468
-#: ../src/firewall-config:706 ../src/firewall-config.glade.h:177
+#: ../src/firewall-config:429 ../src/firewall-config:470
+#: ../src/firewall-config:708 ../src/firewall-config.glade.h:177
 msgid "Protocol"
 msgstr "ಪ್ರೊಟೊಕಾಲ್"
 
-#: ../src/firewall-config:470
+#: ../src/firewall-config:472
 msgid "To Port"
 msgstr "ಸಂಪರ್ಕ ಸ್ಥಾನಕ್ಕೆ"
 
-#: ../src/firewall-config:472
+#: ../src/firewall-config:474
 msgid "To Address"
 msgstr "ಗೆ ವಿಳಾಸ"
 
-#: ../src/firewall-config:509
+#: ../src/firewall-config:511
 msgid "Icmp Type"
 msgstr "Icmp ಬಗೆ"
 
-#: ../src/firewall-config:524
+#: ../src/firewall-config:526
 msgid "Family"
 msgstr "ಕುಟುಂಬ"
 
-#: ../src/firewall-config:526
+#: ../src/firewall-config:528
 msgid "Action"
 msgstr "ಕ್ರಿಯೆ"
 
-#: ../src/firewall-config:528
+#: ../src/firewall-config:530
 msgid "Element"
 msgstr "ಅಂಶ"
 
-#: ../src/firewall-config:530
+#: ../src/firewall-config:532
 msgid "Src"
 msgstr "Src"
 
-#: ../src/firewall-config:532
+#: ../src/firewall-config:534
 msgid "Dest"
 msgstr "Dest"
 
-#: ../src/firewall-config:534
+#: ../src/firewall-config:536
 msgid "log"
 msgstr "ಲಾಗ್"
 
-#: ../src/firewall-config:536
+#: ../src/firewall-config:538
 msgid "Audit"
 msgstr "ಆಡಿಟ್"
 
-#: ../src/firewall-config:1095 ../src/firewall-config:1840
-#: ../src/firewall-config:1878
+#: ../src/firewall-config:1155 ../src/firewall-config:2011
+#: ../src/firewall-config:2049
 msgid "Warning"
 msgstr "ಎಚ್ಚರಿಕೆ"
 
-#: ../src/firewall-config:1104
+#: ../src/firewall-config:1164
 msgid "Error"
 msgstr "ದೋಷ"
 
-#: ../src/firewall-config:1143
+#: ../src/firewall-config:1205
 msgid "Changes applied."
 msgstr "ಬದಲಾವನೆಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಿದೆ."
 
-#: ../src/firewall-config:1426 ../src/firewall-config:2625
+#: ../src/firewall-config:1488 ../src/firewall-config:2796
 msgid "accept"
 msgstr "ಸ್ವೀಕರಿಸು"
 
-#: ../src/firewall-config:1428 ../src/firewall-config:2627
-#: ../src/firewall-config:2737
+#: ../src/firewall-config:1490 ../src/firewall-config:2798
+#: ../src/firewall-config:2908
 msgid "reject"
 msgstr "ತಿರಸ್ಕರಿಸು"
 
-#: ../src/firewall-config:1432 ../src/firewall-config:2632
+#: ../src/firewall-config:1494 ../src/firewall-config:2803
 msgid "drop"
 msgstr "ಬಿಟ್ಟುಬಿಡು"
 
-#: ../src/firewall-config:1434 ../src/firewall-config:1468
-#: ../src/firewall-config:1473
+#: ../src/firewall-config:1496 ../src/firewall-config:1530
+#: ../src/firewall-config:1535
 msgid "limit"
 msgstr "ಮಿತಿ"
 
-#: ../src/firewall-config:1445 ../src/firewall-config:2164
-#: ../src/firewall-config:2318 ../src/firewall-config:2589
+#: ../src/firewall-config:1507 ../src/firewall-config:2335
+#: ../src/firewall-config:2489 ../src/firewall-config:2760
 #: ../src/firewall-config.glade.h:207
 msgid "service"
 msgstr "ಸೇವೆ"
 
-#: ../src/firewall-config:1447 ../src/firewall-config:2170
-#: ../src/firewall-config:2320 ../src/firewall-config:2592
+#: ../src/firewall-config:1509 ../src/firewall-config:2341
+#: ../src/firewall-config:2491 ../src/firewall-config:2763
 #: ../src/firewall-config.glade.h:208
 msgid "port"
 msgstr "ಸಂಪರ್ಕಸ್ಥಾನ"
 
-#: ../src/firewall-config:1450 ../src/firewall-config:2175
-#: ../src/firewall-config:2329 ../src/firewall-config:2598
+#: ../src/firewall-config:1512 ../src/firewall-config:2346
+#: ../src/firewall-config:2500 ../src/firewall-config:2769
 #: ../src/firewall-config.glade.h:209
 msgid "protocol"
 msgstr "ಪ್ರೊಟೊಕಾಲ್"
 
-#: ../src/firewall-config:1452 ../src/firewall-config:2180
-#: ../src/firewall-config:2612 ../src/firewall-config:2749
+#: ../src/firewall-config:1514 ../src/firewall-config:2351
+#: ../src/firewall-config:2783 ../src/firewall-config:2920
 #: ../src/firewall-config.glade.h:212
 msgid "masquerade"
 msgstr "ಛದ್ಮವೇಷಗೊಳಿಕೆ"
 
-#: ../src/firewall-config:1466
+#: ../src/firewall-config:1528
 msgid "level"
 msgstr "ಮಟ್ಟ"
 
-#: ../src/firewall-config:1470 ../src/firewall-config:1475
+#: ../src/firewall-config:1532 ../src/firewall-config:1537
 msgid "yes"
 msgstr "ಹೌದು"
 
-#: ../src/firewall-config:1602
+#: ../src/firewall-config:1670
 msgid "Authorization failed."
 msgstr "ದೃಢೀಕರಣವು ವಿಫಲಗೊಂಡಿದೆ."
 
-#: ../src/firewall-config:1605
+#: ../src/firewall-config:1673
 msgid "Invalid name"
 msgstr "ಅಮಾನ್ಯವಾದ ಆರ್ಗ್ಯುಮೆಂಟ್ %s"
 
-#: ../src/firewall-config:1609
+#: ../src/firewall-config:1677
 msgid "Name already exists"
 msgstr "ಹೆಸರು ಈಗಾಗಲೆ ಅಸ್ತಿತ್ವದಲ್ಲಿದೆ"
 
-#: ../src/firewall-config:1837
+#: ../src/firewall-config:2008
 #, c-format
 msgid "Zone '%s': Service '%s' is not available."
 msgstr "ವಲಯ '%s': '%s' ಸೇವೆಯು ಲಭ್ಯವಿಲ್ಲ."
 
-#: ../src/firewall-config:1841 ../src/firewall-config:1879
+#: ../src/firewall-config:2012 ../src/firewall-config:2050
 msgid "Remove"
 msgstr "ತೆಗೆದು ಹಾಕು"
 
-#: ../src/firewall-config:1841 ../src/firewall-config:1879
+#: ../src/firewall-config:2012 ../src/firewall-config:2050
 msgid "Ignore"
 msgstr "ಕಡೆಗಣಿಸು"
 
-#: ../src/firewall-config:1875
+#: ../src/firewall-config:2046
 #, c-format
 msgid "Zone '%s': ICMP type '%s' is not available."
 msgstr "ವಲಯ '%s': ICMP '%s' ಬಗೆಯು ಲಭ್ಯವಿಲ್ಲ."
 
-#: ../src/firewall-config:2018
+#: ../src/firewall-config:2189
 msgid "Built-in zone, rename not supported."
 msgstr "ಒಳನಿರ್ಮಿತ ವಲಯ, ಮರುಹೆಸರಿಸುವಿಕೆಗೆ ಬೆಂಬಲವಿಲ್ಲ."
 
-#: ../src/firewall-config:2127 ../src/firewall-config:2564
+#: ../src/firewall-config:2298 ../src/firewall-config:2735
 #: ../src/firewall-config.glade.h:192
 msgid "second"
 msgstr "ಎರಡನೆಯ"
 
-#: ../src/firewall-config:2128 ../src/firewall-config:2565
+#: ../src/firewall-config:2299 ../src/firewall-config:2736
 #: ../src/firewall-config.glade.h:193
 msgid "minute"
 msgstr "ನಿಮಿಷ"
 
-#: ../src/firewall-config:2129 ../src/firewall-config:2566
+#: ../src/firewall-config:2300 ../src/firewall-config:2737
 #: ../src/firewall-config.glade.h:194
 msgid "hour"
 msgstr "ಗಂಟೆ"
 
-#: ../src/firewall-config:2130 ../src/firewall-config:2567
+#: ../src/firewall-config:2301 ../src/firewall-config:2738
 #: ../src/firewall-config.glade.h:195
 msgid "day"
 msgstr "ದಿನ"
 
-#: ../src/firewall-config:2131 ../src/firewall-config:2568
+#: ../src/firewall-config:2302 ../src/firewall-config:2739
 #: ../src/firewall-config.glade.h:198
 msgid "emergency"
 msgstr "ತುರ್ತು"
 
-#: ../src/firewall-config:2132 ../src/firewall-config:2569
+#: ../src/firewall-config:2303 ../src/firewall-config:2740
 #: ../src/firewall-config.glade.h:199
 msgid "alert"
 msgstr "ಎಚ್ಚರಿಕೆ"
 
-#: ../src/firewall-config:2133 ../src/firewall-config:2570
+#: ../src/firewall-config:2304 ../src/firewall-config:2741
 #: ../src/firewall-config.glade.h:200
 msgid "critical"
 msgstr "ಸಂದಿಗ್ಧ"
 
-#: ../src/firewall-config:2134 ../src/firewall-config:2571
+#: ../src/firewall-config:2305 ../src/firewall-config:2742
 #: ../src/firewall-config.glade.h:201
 msgid "error"
 msgstr "ದೋಷ"
 
-#: ../src/firewall-config:2135 ../src/firewall-config:2572
+#: ../src/firewall-config:2306 ../src/firewall-config:2743
 #: ../src/firewall-config.glade.h:202
 msgid "warning"
 msgstr "ಎಚ್ಚರಿಕೆ"
 
-#: ../src/firewall-config:2136 ../src/firewall-config:2573
+#: ../src/firewall-config:2307 ../src/firewall-config:2744
 #: ../src/firewall-config.glade.h:203
 msgid "notice"
 msgstr "ಸೂಚನೆ"
 
-#: ../src/firewall-config:2137 ../src/firewall-config:2574
+#: ../src/firewall-config:2308 ../src/firewall-config:2745
 #: ../src/firewall-config.glade.h:204
 msgid "info"
 msgstr "ಮಾಹಿತಿ"
 
-#: ../src/firewall-config:2138 ../src/firewall-config:2575
+#: ../src/firewall-config:2309 ../src/firewall-config:2746
 #: ../src/firewall-config.glade.h:205
 msgid "debug"
 msgstr "ದೋಷನಿವಾರಣೆ"
 
-#: ../src/firewall-config:2183 ../src/firewall-config:2331
-#: ../src/firewall-config:2601 ../src/firewall-config.glade.h:210
+#: ../src/firewall-config:2354 ../src/firewall-config:2502
+#: ../src/firewall-config:2772 ../src/firewall-config.glade.h:210
 msgid "icmp-block"
 msgstr "icmp-block"
 
-#: ../src/firewall-config:2188 ../src/firewall-config:2333
-#: ../src/firewall-config:2604 ../src/firewall-config:2757
+#: ../src/firewall-config:2359 ../src/firewall-config:2504
+#: ../src/firewall-config:2775 ../src/firewall-config:2928
 #: ../src/firewall-config.glade.h:211
 msgid "forward-port"
 msgstr "ಫಾರ್ವಾರ್ಡ್-ಸಂಪರ್ಕಸ್ಥಾನ"
 
-#: ../src/firewall-config:2311 ../src/firewall-config:2510
-#: ../src/firewall-config:2524 ../src/firewall-config:2579
-#: ../src/firewall-config:2680 ../src/firewall-config:2705
+#: ../src/firewall-config:2482 ../src/firewall-config:2681
+#: ../src/firewall-config:2695 ../src/firewall-config:2750
+#: ../src/firewall-config:2851 ../src/firewall-config:2876
 msgid "ipv4"
 msgstr "ipv4"
 
-#: ../src/firewall-config:2313 ../src/firewall-config:2512
-#: ../src/firewall-config:2526 ../src/firewall-config:2581
-#: ../src/firewall-config:2682 ../src/firewall-config:2707
+#: ../src/firewall-config:2484 ../src/firewall-config:2683
+#: ../src/firewall-config:2697 ../src/firewall-config:2752
+#: ../src/firewall-config:2853 ../src/firewall-config:2878
 msgid "ipv6"
 msgstr "ipv6"
 
-#: ../src/firewall-config:3365
+#: ../src/firewall-config:3536
 msgid ""
 "Forwarding to another system is only useful if the interface is "
 "masqueraded.\n"
@@ -528,11 +534,11 @@ msgstr ""
 "ಉಪಯೋಗಕ್ಕೆ ಬರುತ್ತದೆ.\n"
 "ನೀವು ಈ ವಲಯವನ್ನು ಛದ್ಮವೇಶಗೊಳಿಸಲು ಬಯಸುವಿರಾ?"
 
-#: ../src/firewall-config:3607
+#: ../src/firewall-config:3778
 msgid "Built-in service, rename not supported."
 msgstr "ಒಳ-ನಿರ್ಮಿತ ಸೇವೆ, ಮರುಹೆಸರಿಸುವಿಕೆಗೆ ಬೆಂಬಲವಿಲ್ಲ."
 
-#: ../src/firewall-config:3974
+#: ../src/firewall-config:4141
 msgid "Built-in icmp, rename not supported."
 msgstr "ಒಳ-ನಿರ್ಮಿತ icmp, ಮರುಹೆಸರಿಸುವಿಕೆಗೆ ಬೆಂಬಲವಿಲ್ಲ."
 
@@ -551,10 +557,6 @@ msgstr "ದಯವಿಟ್ಟು ಒಂದು ಆದೇಶಸಾಲನ್ನು 
 #: ../src/firewall-config.glade.h:4
 msgid "Please enter the context."
 msgstr "ದಯಮಾಡಿ ಸನ್ನಿವೇಶವನ್ನು ನಮೂದಿಸಿ."
-
-#: ../src/firewall-config.glade.h:5
-msgid "Default Zone"
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯ"
 
 #: ../src/firewall-config.glade.h:6
 msgid "Please select default zone from the list below."
@@ -1495,288 +1497,217 @@ msgstr "ಗುರಿ:"
 msgid "Default Target"
 msgstr "ಪೂರ್ವನಿಯೋಜಿತ ಗುರಿ"
 
-#: ../src/firewall-offline-cmd:45
-msgid "Error:"
-msgstr "ದೋಷ:"
+#~ msgid "Error:"
+#~ msgstr "ದೋಷ:"
 
-#: ../src/firewall-offline-cmd:48
-msgid "Warning:"
-msgstr "ಎಚ್ಚರಿಕೆ:"
+#~ msgid "Warning:"
+#~ msgstr "ಎಚ್ಚರಿಕೆ:"
 
-#: ../src/firewall-offline-cmd:68
-#, c-format
-msgid "port range %s is not unique."
-msgstr "ಸಂಪರ್ಕ ಸ್ಥಾನ ವ್ಯಾಪ್ತಿ '%s' ಯು ವಿಶಿಷ್ಟವಾಗಿಲ್ಲ."
+#~ msgid "port range %s is not unique."
+#~ msgstr "ಸಂಪರ್ಕ ಸ್ಥಾನ ವ್ಯಾಪ್ತಿ '%s' ಯು ವಿಶಿಷ್ಟವಾಗಿಲ್ಲ."
 
-#: ../src/firewall-offline-cmd:70
-#, c-format
-msgid "%s is not a valid range (start port >= end port)."
-msgstr "%s ವು ಒಂದು ಮಾನ್ಯವಾದ ವ್ಯಾಪ್ತಿಯಾಗಿಲ್ಲ (start port >= end port)."
+#~ msgid "%s is not a valid range (start port >= end port)."
+#~ msgstr "%s ವು ಒಂದು ಮಾನ್ಯವಾದ ವ್ಯಾಪ್ತಿಯಾಗಿಲ್ಲ (start port >= end port)."
 
-#: ../src/firewall-offline-cmd:75
-#, c-format
-msgid "%s is not a valid protocol."
-msgstr "%s ವು ಒಂದು ಮಾನ್ಯವಾದ ಪ್ರೊಟೋಕಾಲಲ್ಲ."
+#~ msgid "%s is not a valid protocol."
+#~ msgstr "%s ವು ಒಂದು ಮಾನ್ಯವಾದ ಪ್ರೊಟೋಕಾಲಲ್ಲ."
 
-#: ../src/firewall-offline-cmd:77
-#, c-format
-msgid "invalid port definition %s."
-msgstr "ಅಮಾನ್ಯವಾದ ಸಂಪರ್ಕಸ್ಥಾನ ವಿವರಣೆ %s."
+#~ msgid "invalid port definition %s."
+#~ msgstr "ಅಮಾನ್ಯವಾದ ಸಂಪರ್ಕಸ್ಥಾನ ವಿವರಣೆ %s."
 
-#: ../src/firewall-offline-cmd:87 ../src/firewall-offline-cmd:97
-#, c-format
-msgid "Invalid argument %s"
-msgstr "ಅಮಾನ್ಯವಾದ ಆರ್ಗ್ಯುಮೆಂಟ್ %s"
+#~ msgid "Invalid argument %s"
+#~ msgstr "ಅಮಾನ್ಯವಾದ ಆರ್ಗ್ಯುಮೆಂಟ್ %s"
 
-#: ../src/firewall-offline-cmd:111
-msgid "option %(option)s: invalid forward_port '%(value)s': %(error)s."
-msgstr "ಆಯ್ಕೆ %(option)s: ಅಮಾನ್ಯ forward_port '%(value)s': %(error)s."
+#~ msgid "option %(option)s: invalid forward_port '%(value)s': %(error)s."
+#~ msgstr "ಆಯ್ಕೆ %(option)s: ಅಮಾನ್ಯ forward_port '%(value)s': %(error)s."
 
-#: ../src/firewall-offline-cmd:122
-msgid "option %(option)s: invalid forward_port '%(value)s'."
-msgstr "ಆಯ್ಕೆ %(option)s: ಅಮಾನ್ಯ forward_port '%(value)s'."
+#~ msgid "option %(option)s: invalid forward_port '%(value)s'."
+#~ msgstr "ಆಯ್ಕೆ %(option)s: ಅಮಾನ್ಯ forward_port '%(value)s'."
 
-#: ../src/firewall-offline-cmd:129
-#, c-format
-msgid "invalid interface '%s'."
-msgstr "ಅಮಾನ್ಯವಾದ ಸಂಪರ್ಕಸಾಧನ '%s'."
+#~ msgid "invalid interface '%s'."
+#~ msgstr "ಅಮಾನ್ಯವಾದ ಸಂಪರ್ಕಸಾಧನ '%s'."
 
-#: ../src/firewall-offline-cmd:149
-msgid "Enable firewall (default)"
-msgstr "ಫೈರ್ವಾಲನ್ನು ಶಕ್ತಗೊಳಿಸು (ಪೂರ್ವನಿಯೋಜಿತ)"
+#~ msgid "Enable firewall (default)"
+#~ msgstr "ಫೈರ್ವಾಲನ್ನು ಶಕ್ತಗೊಳಿಸು (ಪೂರ್ವನಿಯೋಜಿತ)"
 
-#: ../src/firewall-offline-cmd:152
-msgid "Disable firewall"
-msgstr "ಫೈರ್ವಾಲನ್ನು ಅಶಕ್ತಗೊಳಿಸು"
+#~ msgid "Disable firewall"
+#~ msgstr "ಫೈರ್ವಾಲನ್ನು ಅಶಕ್ತಗೊಳಿಸು"
 
-#: ../src/firewall-offline-cmd:158 ../src/firewall-offline-cmd:162
-msgid "<module>"
-msgstr "<module>"
+#~ msgid "<module>"
+#~ msgstr "<module>"
 
-#: ../src/firewall-offline-cmd:159
-msgid "Ignored option, was used to enable an iptables module"
-msgstr ""
-"ಕಡೆಗಣಿಸಲಾದ ಆಯ್ಕೆ, ಇದನ್ನು iptableಗಳ ಮಾಡ್ಯೂಲ್‌ ಅನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲು ಬಳಸಲಾಗುತ್ತಿತ್ತು"
+#~ msgid "Ignored option, was used to enable an iptables module"
+#~ msgstr ""
+#~ "ಕಡೆಗಣಿಸಲಾದ ಆಯ್ಕೆ, ಇದನ್ನು iptableಗಳ ಮಾಡ್ಯೂಲ್‌ ಅನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲು ಬಳಸಲಾಗುತ್ತಿತ್ತು"
 
-#: ../src/firewall-offline-cmd:163
-msgid "Ignored option, was used to disable an iptables module"
-msgstr ""
-"ಕಡೆಗಣಿಸಲಾದ ಆಯ್ಕೆ, ಇದನ್ನು iptableಗಳ ಮಾಡ್ಯೂಲ್‌ ಅನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲು ಬಳಸಲಾಗುತ್ತಿತ್ತು"
+#~ msgid "Ignored option, was used to disable an iptables module"
+#~ msgstr ""
+#~ "ಕಡೆಗಣಿಸಲಾದ ಆಯ್ಕೆ, ಇದನ್ನು iptableಗಳ ಮಾಡ್ಯೂಲ್‌ ಅನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲು ಬಳಸಲಾಗುತ್ತಿತ್ತು"
 
-#: ../src/firewall-offline-cmd:167 ../src/firewall-offline-cmd:172
-msgid "<service>"
-msgstr "<ಸೇವೆ>"
+#~ msgid "<service>"
+#~ msgstr "<ಸೇವೆ>"
 
-#: ../src/firewall-offline-cmd:168
-msgid "Enable a service in the default zone (example: ssh)"
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಒಂದು ಸೇವೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸು (ಉದಾಹರಣೆ: ssh)"
+#~ msgid "Enable a service in the default zone (example: ssh)"
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಒಂದು ಸೇವೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸು (ಉದಾಹರಣೆ: ssh)"
 
-#: ../src/firewall-offline-cmd:173
-msgid "Disable a service in the default zone (example: ssh)"
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಒಂದು ಸೇವೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸು (ಉದಾಹರಣೆ: ssh)"
+#~ msgid "Disable a service in the default zone (example: ssh)"
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಒಂದು ಸೇವೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸು (ಉದಾಹರಣೆ: ssh)"
 
-#: ../src/firewall-offline-cmd:176
-msgid "<port>[-<port>]:<protocol>"
-msgstr "<port>[-<port>]:<protocol>"
+#~ msgid "<port>[-<port>]:<protocol>"
+#~ msgstr "<port>[-<port>]:<protocol>"
 
-#: ../src/firewall-offline-cmd:178
-msgid "Enable a port in the default zone (example: ssh:tcp)"
-msgstr ""
-"ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಒಂದು ಸಂಪರ್ಕಸಾಧನವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸು (ಉದಾಹರಣೆಗೆ: ssh:tcp)"
+#~ msgid "Enable a port in the default zone (example: ssh:tcp)"
+#~ msgstr ""
+#~ "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಒಂದು ಸಂಪರ್ಕಸಾಧನವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸು (ಉದಾಹರಣೆಗೆ: ssh:tcp)"
 
-#: ../src/firewall-offline-cmd:182 ../src/firewall-offline-cmd:186
-msgid "<interface>"
-msgstr "<interface>"
+#~ msgid "<interface>"
+#~ msgstr "<interface>"
 
-#: ../src/firewall-offline-cmd:183
-msgid "Bind an interface to the trusted zone"
-msgstr "ನಂಬಿಕಸ್ತ ವಲಯಕ್ಕೆ ಒಂದು ಸಂಪರ್ಕಸಾಧನವನ್ನು ಬೈಂಡ್ ಮಾಡು"
+#~ msgid "Bind an interface to the trusted zone"
+#~ msgstr "ನಂಬಿಕಸ್ತ ವಲಯಕ್ಕೆ ಒಂದು ಸಂಪರ್ಕಸಾಧನವನ್ನು ಬೈಂಡ್ ಮಾಡು"
 
-#: ../src/firewall-offline-cmd:187
-msgid ""
-"Enables masquerading in the default zone, interface argument is ignored. "
-"This is IPv4 only."
-msgstr ""
-"ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಛದ್ಮವೇಶಗೊಳಿಕೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುತ್ತದೆ, ಸಂಪರ್ಕಸಾಧನ "
-"ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳನ್ನು ಕಡೆಗಣಿಸಲಾಗುತ್ತದೆ. ಇದು IPv4 ಗಾಗಿ ಮಾತ್ರವಾಗಿರುತ್ತದೆ."
+#~ msgid ""
+#~ "Enables masquerading in the default zone, interface argument is ignored. "
+#~ "This is IPv4 only."
+#~ msgstr ""
+#~ "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಛದ್ಮವೇಶಗೊಳಿಕೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುತ್ತದೆ, ಸಂಪರ್ಕಸಾಧನ "
+#~ "ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳನ್ನು ಕಡೆಗಣಿಸಲಾಗುತ್ತದೆ. ಇದು IPv4 ಗಾಗಿ ಮಾತ್ರವಾಗಿರುತ್ತದೆ."
 
-#: ../src/firewall-offline-cmd:190
-msgid "[<type>:][<table>:]<filename>"
-msgstr "[<type>:][<table>:]<filename>"
+#~ msgid "[<type>:][<table>:]<filename>"
+#~ msgstr "[<type>:][<table>:]<filename>"
 
-#: ../src/firewall-offline-cmd:192
-msgid ""
-"Ignored option. Was used to add custom rules to the firewall (Example: ipv4:"
-"filter:/etc/sysconfig/ipv4_filter_addon)"
-msgstr ""
-"ಕಡೆಗಣಿಸಲಾದ ಆಯ್ಕೆ.. ಫೈರ್ವಾಲ್‌ಗೆ ಅಗತ್ಯಾನುಗಣವಾದ ನಿಯಮಗಳನ್ನು ಸೇರಿಸಲು ಇದನ್ನು ಬಳಸಲಾಗಿತ್ತು "
-"(ಉದಾಹರಣೆಗೆ: ipv4:filter:/etc/sysconfig/ipv4_filter_addon)"
+#~ msgid ""
+#~ "Ignored option. Was used to add custom rules to the firewall (Example: "
+#~ "ipv4:filter:/etc/sysconfig/ipv4_filter_addon)"
+#~ msgstr ""
+#~ "ಕಡೆಗಣಿಸಲಾದ ಆಯ್ಕೆ.. ಫೈರ್ವಾಲ್‌ಗೆ ಅಗತ್ಯಾನುಗಣವಾದ ನಿಯಮಗಳನ್ನು ಸೇರಿಸಲು ಇದನ್ನು "
+#~ "ಬಳಸಲಾಗಿತ್ತು (ಉದಾಹರಣೆಗೆ: ipv4:filter:/etc/sysconfig/ipv4_filter_addon)"
 
-#: ../src/firewall-offline-cmd:196
-msgid ""
-"if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
-"toaddr=<destination address>]"
-msgstr ""
-"if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
-"toaddr=<destination address>]"
+#~ msgid ""
+#~ "if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
+#~ "toaddr=<destination address>]"
+#~ msgstr ""
+#~ "if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
+#~ "toaddr=<destination address>]"
 
-#: ../src/firewall-offline-cmd:200
-msgid ""
-"Forward the port with protocol for the interface to either another local "
-"destination port (no destination address given) or to an other destination "
-"address with an optional destination port. This will be added to the default "
-"zone. This is IPv4 only."
-msgstr ""
-"ಸಂಪರ್ಕಸಾಧನಕ್ಕಾಗಿನ ಪ್ರೋಟೋಕಾಲ್‍ನೊಂದಿಗೆ ಸಂಪರ್ಕಸ್ಥಾನವನ್ನು ಇನ್ನೊಂದು ಸ್ಥಳೀಯ ಉದ್ದೇಶಿತ "
-"ಸಂಪರ್ಕಸ್ಥಾನಕ್ಕೋ(ಯಾವುದೆ ಉದ್ದಿಷ್ಟ ವಿಳಾಸವನ್ನು ಒದಗಿಸಿರದ) ಅಥವ ಒಂದು ಆಯ್ಕಾ ಉದ್ದೇಶಿತ "
-"ಸಂಪರ್ಕಸ್ಥಾನವನ್ನು ಹೊಂದಿರುವ ಬೇರೊಂದು ಉದ್ದೇಶಿತ ವಿಳಾಸಕ್ಕೊ ಫಾರ್ವಾರ್ಡ್ ಮಾಡಿ. ಇದನ್ನು "
-"ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ ಸೇರಿಸಲಾಗುತ್ತದೆ. ಇದು ಕೇವಲ IPv4 ಮಾತ್ರ."
+#~ msgid ""
+#~ "Forward the port with protocol for the interface to either another local "
+#~ "destination port (no destination address given) or to an other "
+#~ "destination address with an optional destination port. This will be added "
+#~ "to the default zone. This is IPv4 only."
+#~ msgstr ""
+#~ "ಸಂಪರ್ಕಸಾಧನಕ್ಕಾಗಿನ ಪ್ರೋಟೋಕಾಲ್‍ನೊಂದಿಗೆ ಸಂಪರ್ಕಸ್ಥಾನವನ್ನು ಇನ್ನೊಂದು ಸ್ಥಳೀಯ ಉದ್ದೇಶಿತ "
+#~ "ಸಂಪರ್ಕಸ್ಥಾನಕ್ಕೋ(ಯಾವುದೆ ಉದ್ದಿಷ್ಟ ವಿಳಾಸವನ್ನು ಒದಗಿಸಿರದ) ಅಥವ ಒಂದು ಆಯ್ಕಾ ಉದ್ದೇಶಿತ "
+#~ "ಸಂಪರ್ಕಸ್ಥಾನವನ್ನು ಹೊಂದಿರುವ ಬೇರೊಂದು ಉದ್ದೇಶಿತ ವಿಳಾಸಕ್ಕೊ ಫಾರ್ವಾರ್ಡ್ ಮಾಡಿ. ಇದನ್ನು "
+#~ "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ ಸೇರಿಸಲಾಗುತ್ತದೆ. ಇದು ಕೇವಲ IPv4 ಮಾತ್ರ."
 
-#: ../src/firewall-offline-cmd:205
-msgid "<icmp type>"
-msgstr "<icmp type>"
+#~ msgid "<icmp type>"
+#~ msgstr "<icmp type>"
 
-#: ../src/firewall-offline-cmd:206
-msgid ""
-"Block this ICMP type in the default zone. The default is to accept all ICMP "
-"types."
-msgstr ""
-"ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಈ ICMP ಬಗೆಯನ್ನು ನಿರ್ಬಂಧಿಸು. ಪೂರ್ವನಿಯೋಜಿತವು ಎಲ್ಲಾ ICMP "
-"ಬಗೆಗಳನ್ನು ಒಪ್ಪುವುದಾಗಿರುತ್ತದೆ."
+#~ msgid ""
+#~ "Block this ICMP type in the default zone. The default is to accept all "
+#~ "ICMP types."
+#~ msgstr ""
+#~ "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಲ್ಲಿ ಈ ICMP ಬಗೆಯನ್ನು ನಿರ್ಬಂಧಿಸು. ಪೂರ್ವನಿಯೋಜಿತವು ಎಲ್ಲಾ ICMP "
+#~ "ಬಗೆಗಳನ್ನು ಒಪ್ಪುವುದಾಗಿರುತ್ತದೆ."
 
-#: ../src/firewall-offline-cmd:217
-#, c-format
-msgid "no such option: %s"
-msgstr "ಅಂತಹ ಯಾವುದೆ ಆಯ್ಕೆಗಳಿಲ್ಲ: %s"
+#~ msgid "no such option: %s"
+#~ msgstr "ಅಂತಹ ಯಾವುದೆ ಆಯ್ಕೆಗಳಿಲ್ಲ: %s"
 
-#: ../src/firewall-offline-cmd:232
-msgid ""
-"This tool tries to convert system-config-firewall/lokkit options as much as "
-"possible to firewalld, but there are limitations for example with custom "
-"rules, modules and masquerading."
-msgstr ""
-"ಈ ಉಪಕರಣವು system-config-firewall/lokkit ಆಯ್ಕೆಗಳನ್ನು ಸಾಧ್ಯವಿರುವಷ್ಟರ ಮಟ್ಟಿಗೆ "
-"firewalld ಯಾಗಿ ಪರಿವರ್ತಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತದೆ, ಆದರೆ ಅಗತ್ಯಾನುಗುಣವಾದ ನಿಯಮಗಳು, "
-"ಮಾಡ್ಯೂಲ್‌ಗಳು ಮತ್ತು ಛದ್ಮವೇಶಗೊಳಿಕೆ ಮುಂತಾದವುಗಳಿಗಾಗಿ ಮಿತಿಗಳಿರುತ್ತವೆ."
+#~ msgid ""
+#~ "This tool tries to convert system-config-firewall/lokkit options as much "
+#~ "as possible to firewalld, but there are limitations for example with "
+#~ "custom rules, modules and masquerading."
+#~ msgstr ""
+#~ "ಈ ಉಪಕರಣವು system-config-firewall/lokkit ಆಯ್ಕೆಗಳನ್ನು ಸಾಧ್ಯವಿರುವಷ್ಟರ ಮಟ್ಟಿಗೆ "
+#~ "firewalld ಯಾಗಿ ಪರಿವರ್ತಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತದೆ, ಆದರೆ ಅಗತ್ಯಾನುಗುಣವಾದ ನಿಯಮಗಳು, "
+#~ "ಮಾಡ್ಯೂಲ್‌ಗಳು ಮತ್ತು ಛದ್ಮವೇಶಗೊಳಿಕೆ ಮುಂತಾದವುಗಳಿಗಾಗಿ ಮಿತಿಗಳಿರುತ್ತವೆ."
 
-#: ../src/firewall-offline-cmd:238
-#, c-format
-msgid "If no options are given, the configuration from '%s' be migrated."
-msgstr ""
-"ಯಾವುದೆ ಆಯ್ಕೆಗಳನ್ನು ಒದಗಿಸಲಾಗಿರದೆ ಇದ್ದಲ್ಲಿ, '%s' ಇಂದ ಸಂರಚನೆಯನ್ನು ವರ್ಗಾಯಿಸಲಾಗುತ್ತಿದೆ."
+#~ msgid "If no options are given, the configuration from '%s' be migrated."
+#~ msgstr ""
+#~ "ಯಾವುದೆ ಆಯ್ಕೆಗಳನ್ನು ಒದಗಿಸಲಾಗಿರದೆ ಇದ್ದಲ್ಲಿ, '%s' ಇಂದ ಸಂರಚನೆಯನ್ನು "
+#~ "ವರ್ಗಾಯಿಸಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:286
-#, c-format
-msgid "%s option requires an argument"
-msgstr "%s ಆಯ್ಕೆಗೆ ಒಂದು ಆರ್ಗುಮೆಂಟ್‍ನ ಅಗತ್ಯವಿದೆ"
+#~ msgid "%s option requires an argument"
+#~ msgstr "%s ಆಯ್ಕೆಗೆ ಒಂದು ಆರ್ಗುಮೆಂಟ್‍ನ ಅಗತ್ಯವಿದೆ"
 
-#: ../src/firewall-offline-cmd:289
-msgid "%(option)s option requires %(count)s arguments"
-msgstr "%(option)s ಆಯ್ಕೆಗೆ %(count)s ಆರ್ಗುಮೆಂಟ್‍ಗಳ ಅಗತ್ಯವಿದೆ"
+#~ msgid "%(option)s option requires %(count)s arguments"
+#~ msgstr "%(option)s ಆಯ್ಕೆಗೆ %(count)s ಆರ್ಗುಮೆಂಟ್‍ಗಳ ಅಗತ್ಯವಿದೆ"
 
-#: ../src/firewall-offline-cmd:303
-#, c-format
-msgid "%s option does not take a value"
-msgstr "%s ಆಯ್ಕೆಯು ಒಂದು ಮೌನ್ಯವನ್ನು ತೆಗೆದುಕೊಳ್ಳುವುದಿಲ್ಲ"
+#~ msgid "%s option does not take a value"
+#~ msgstr "%s ಆಯ್ಕೆಯು ಒಂದು ಮೌನ್ಯವನ್ನು ತೆಗೆದುಕೊಳ್ಳುವುದಿಲ್ಲ"
 
-#: ../src/firewall-offline-cmd:360
-msgid "Problem parsing arguments."
-msgstr "ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳನ್ನು ಪಾರ್ಸ್ ಮಾಡುವಲ್ಲಿ ತೊಂದರೆ ಉಂಟಾಗಿದೆ."
+#~ msgid "Problem parsing arguments."
+#~ msgstr "ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳನ್ನು ಪಾರ್ಸ್ ಮಾಡುವಲ್ಲಿ ತೊಂದರೆ ಉಂಟಾಗಿದೆ."
 
-#: ../src/firewall-offline-cmd:366
-#, c-format
-msgid "Opening of '%s' failed, exiting."
-msgstr "'%s' ಅನ್ನು ತೆರೆಯುವಲ್ಲಿ ವಿಫಲಗೊಂಡಿದೆ, ನಿರ್ಗಮಿಸಲಾಗುತ್ತಿದೆ."
+#~ msgid "Opening of '%s' failed, exiting."
+#~ msgstr "'%s' ಅನ್ನು ತೆರೆಯುವಲ್ಲಿ ವಿಫಲಗೊಂಡಿದೆ, ನಿರ್ಗಮಿಸಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:394
-#, c-format
-msgid "Opening default zone '%s'"
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯ '%s' ಅನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ"
+#~ msgid "Opening default zone '%s'"
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯ '%s' ಅನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ"
 
-#: ../src/firewall-offline-cmd:399
-#, c-format
-msgid "Unable to open default zone '%s', exiting."
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯ '%s' ಅನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ, ನಿರ್ಗಮಿಸಲಾಗುತ್ತಿದೆ."
+#~ msgid "Unable to open default zone '%s', exiting."
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯ '%s' ಅನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ, ನಿರ್ಗಮಿಸಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:411
-#, c-format
-msgid "Unable to open zone '%s', exiting."
-msgstr "'%s' ವಲಯವನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ, ನಿರ್ಗಮಿಸಲಾಗುತ್ತಿದೆ."
+#~ msgid "Unable to open zone '%s', exiting."
+#~ msgstr "'%s' ವಲಯವನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ, ನಿರ್ಗಮಿಸಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:424
-#, c-format
-msgid "The device '%s' will be bound to the %s zone."
-msgstr "'%s' ಸಾಧನವು %s ವಲಯಕ್ಕೆ ಬದ್ಧವಾಗಿರುತ್ತದೆ."
+#~ msgid "The device '%s' will be bound to the %s zone."
+#~ msgstr "'%s' ಸಾಧನವು %s ವಲಯಕ್ಕೆ ಬದ್ಧವಾಗಿರುತ್ತದೆ."
 
-#: ../src/firewall-offline-cmd:432
-#, c-format
-msgid "Ignoring custom-rule file '%s'"
-msgstr "ಅಗತ್ಯಾನುಗುಣ-ನಿಯಮ ಕಡತ '%s' ಅನ್ನು ಅನ್ನು ಕಡೆಗಣಿಸಲಾಗುತ್ತದೆ"
+#~ msgid "Ignoring custom-rule file '%s'"
+#~ msgstr "ಅಗತ್ಯಾನುಗುಣ-ನಿಯಮ ಕಡತ '%s' ಅನ್ನು ಅನ್ನು ಕಡೆಗಣಿಸಲಾಗುತ್ತದೆ"
 
-#: ../src/firewall-offline-cmd:437
-#, c-format
-msgid "Ignoring addmodule '%s'"
-msgstr "addmodule '%s' ಅನ್ನು ಕಡೆಗಣಿಸಲಾಗುತ್ತದೆ"
+#~ msgid "Ignoring addmodule '%s'"
+#~ msgstr "addmodule '%s' ಅನ್ನು ಕಡೆಗಣಿಸಲಾಗುತ್ತದೆ"
 
-#: ../src/firewall-offline-cmd:440
-#, c-format
-msgid "Ignoring removemodule '%s'"
-msgstr "removemodule '%s' ಅನ್ನು ಕಡೆಗಣಿಸಲಾಗುತ್ತದೆ"
+#~ msgid "Ignoring removemodule '%s'"
+#~ msgstr "removemodule '%s' ಅನ್ನು ಕಡೆಗಣಿಸಲಾಗುತ್ತದೆ"
 
-#: ../src/firewall-offline-cmd:445
-#, c-format
-msgid "Device '%s' was masqueraded, enabling masquerade for the default zone."
-msgstr ""
-"'%s' ಸಾಧನವನ್ನು ಛದ್ಮವೇಶಗೊಳಿಸಲಾಗಿದೆ, ಆ ಮೂಲಕ ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕಾಗಿ "
-"ಛದ್ಮವೇಶಗೊಳಿಕೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ."
+#~ msgid ""
+#~ "Device '%s' was masqueraded, enabling masquerade for the default zone."
+#~ msgstr ""
+#~ "'%s' ಸಾಧನವನ್ನು ಛದ್ಮವೇಶಗೊಳಿಸಲಾಗಿದೆ, ಆ ಮೂಲಕ ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕಾಗಿ "
+#~ "ಛದ್ಮವೇಶಗೊಳಿಕೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ."
 
-#: ../src/firewall-offline-cmd:452
-#, c-format
-msgid "Adding port '%s/%s' to default zone."
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ ಸಂಪರ್ಕಸ್ಥಾನ '%s/%s ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ."
+#~ msgid "Adding port '%s/%s' to default zone."
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ ಸಂಪರ್ಕಸ್ಥಾನ '%s/%s ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:460
-#, c-format
-msgid "Removing service '%s' from default zone."
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಿಂದ  ಸೇವೆ '%s' ಅನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತಿದೆ."
+#~ msgid "Removing service '%s' from default zone."
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯದಿಂದ  ಸೇವೆ '%s' ಅನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:467
-#, c-format
-msgid "Adding service '%s' to default zone."
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ  ಸೇವೆ '%s' ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ."
+#~ msgid "Adding service '%s' to default zone."
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ  ಸೇವೆ '%s' ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:474
-#, c-format
-msgid "Adding icmpblock '%s' to default zone."
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ  icmpblock '%s' ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ."
+#~ msgid "Adding icmpblock '%s' to default zone."
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ  icmpblock '%s' ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:484
-#, c-format
-msgid "Adding forward port %s:%s:%s:%s to default zone."
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ ಫಾರ್ವಾರ್ಡ್ ಸಂಪರ್ಕಸ್ಥಾನ %s:%s:%s:%s ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ."
+#~ msgid "Adding forward port %s:%s:%s:%s to default zone."
+#~ msgstr ""
+#~ "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ ಫಾರ್ವಾರ್ಡ್ ಸಂಪರ್ಕಸ್ಥಾನ %s:%s:%s:%s ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ."
 
-#: ../src/firewall-offline-cmd:492
-msgid "No changes to default zone needed."
-msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ ಯಾವುದೆ ಬದಲಾವಣೆಗಳ ಅಗತ್ಯವಿರುವುದಿಲ್ಲ."
+#~ msgid "No changes to default zone needed."
+#~ msgstr "ಪೂರ್ವನಿಯೋಜಿತ ವಲಯಕ್ಕೆ ಯಾವುದೆ ಬದಲಾವಣೆಗಳ ಅಗತ್ಯವಿರುವುದಿಲ್ಲ."
 
-#: ../src/firewall-offline-cmd:496
-msgid "Changed trusted zone configuration."
-msgstr "ಬದಲಾಯಿಸಲಾದ ನಂಬಿಕಸ್ತ ವಲಯದ ಸಂರಚನೆ."
+#~ msgid "Changed trusted zone configuration."
+#~ msgstr "ಬದಲಾಯಿಸಲಾದ ನಂಬಿಕಸ್ತ ವಲಯದ ಸಂರಚನೆ."
 
-#: ../src/firewall-offline-cmd:498
-msgid ""
-"If one of the trusted interfaces is used for a connection with "
-"NetworkManager or if there is an ifcfg file for this interface, the zone "
-"will be changed to the zone defined in the configuration as soon as it gets "
-"activated. To change the zone of a connection use <command>nm-connection-"
-"editor</command> and set the zone to trusted, for an ifcfg file, use an "
-"editor and add \"ZONE=trusted\". If the zone is not defined in the ifcfg "
-"file, the firewalld default zone will be used."
-msgstr ""
-"ಒಂದು ಸಂಪರ್ಕಕ್ಕಾಗಿ NetworkManager ನಂಬಿಕಸ್ತ ಸಂಪರ್ಕಸಾಧನಗಳನ್ನು ಬಳಸಿದಲ್ಲಿ ಅಥವ ಈ "
-"ಸಂಪರ್ಕಸಾಧನಕ್ಕಾಗಿ ifcfg ಕಡತವು ಇದ್ದಲ್ಲಿ, ವಲಯವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿದ ತಕ್ಷಣ ಅದನ್ನು "
-"ಸಂರಚನೆಯಲ್ಲಿ ವಿವರಿಸಲಾದ ವಲಯದಂತೆ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ. ಸಂಪರ್ಕದ ವಲಯವನ್ನು ಬದಲಾಯಿಸಲು "
-"<command>nm-connection-editor</command> ಅನ್ನು ಬಳಸಿ ಮತ್ತು ವಲಯವನ್ನು ನಂಬಿಕಸ್ತ "
-"ಎಂಬುದಕ್ಕೆ ಬದಲಿಸಿ, ಒಂದು ifcfg ಕಡತಕ್ಕೆ, ಒಂದು ಸಂಪಾದಕವನ್ನು ಬಳಸಿ ನಂತರ \"ZONE=trusted"
-"\" ಅನ್ನು ಸೇರಿಸಿ. ವಲಯವನ್ನು ifcfg ಕಡತದಲ್ಲಿ ವಿವರಿಸಲಾಗಿರದೆ ಇದ್ದಲ್ಲಿ, firewalld ಯ "
-"ಪೂರ್ವನಿಯೋಜಿತ  ವಲಯವನ್ನು ಬಳಸಲಾಗುತ್ತದೆ."
+#~ msgid ""
+#~ "If one of the trusted interfaces is used for a connection with "
+#~ "NetworkManager or if there is an ifcfg file for this interface, the zone "
+#~ "will be changed to the zone defined in the configuration as soon as it "
+#~ "gets activated. To change the zone of a connection use <command>nm-"
+#~ "connection-editor</command> and set the zone to trusted, for an ifcfg "
+#~ "file, use an editor and add \"ZONE=trusted\". If the zone is not defined "
+#~ "in the ifcfg file, the firewalld default zone will be used."
+#~ msgstr ""
+#~ "ಒಂದು ಸಂಪರ್ಕಕ್ಕಾಗಿ NetworkManager ನಂಬಿಕಸ್ತ ಸಂಪರ್ಕಸಾಧನಗಳನ್ನು ಬಳಸಿದಲ್ಲಿ ಅಥವ ಈ "
+#~ "ಸಂಪರ್ಕಸಾಧನಕ್ಕಾಗಿ ifcfg ಕಡತವು ಇದ್ದಲ್ಲಿ, ವಲಯವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿದ ತಕ್ಷಣ ಅದನ್ನು "
+#~ "ಸಂರಚನೆಯಲ್ಲಿ ವಿವರಿಸಲಾದ ವಲಯದಂತೆ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ. ಸಂಪರ್ಕದ ವಲಯವನ್ನು ಬದಲಾಯಿಸಲು "
+#~ "<command>nm-connection-editor</command> ಅನ್ನು ಬಳಸಿ ಮತ್ತು ವಲಯವನ್ನು ನಂಬಿಕಸ್ತ "
+#~ "ಎಂಬುದಕ್ಕೆ ಬದಲಿಸಿ, ಒಂದು ifcfg ಕಡತಕ್ಕೆ, ಒಂದು ಸಂಪಾದಕವನ್ನು ಬಳಸಿ ನಂತರ "
+#~ "\"ZONE=trusted\" ಅನ್ನು ಸೇರಿಸಿ. ವಲಯವನ್ನು ifcfg ಕಡತದಲ್ಲಿ ವಿವರಿಸಲಾಗಿರದೆ ಇದ್ದಲ್ಲಿ, "
+#~ "firewalld ಯ ಪೂರ್ವನಿಯೋಜಿತ  ವಲಯವನ್ನು ಬಳಸಲಾಗುತ್ತದೆ."
+
+#~ msgid "NetworkManager connection editor is missing."
+#~ msgstr "NetworkManager ಸಂಪರ್ಕದ ಸಂಪಾದಕವು ಕಾಣಿಸುತ್ತಿಲ್ಲ."

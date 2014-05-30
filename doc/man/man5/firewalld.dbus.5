@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.3.9.3
+.\"    Source: firewalld 0.3.10
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.3.9.3" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.3.10" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -122,6 +122,13 @@ getServiceSettings(s: service) → (sssa(ss)asa{ss})
 Return
 \fIservice\fR
 settings in format: version, name, description, array of ports (port, protocol), array of module names, destinations {IP family : IP address}
+.RE
+.PP
+getZoneSettings(s: zone) → (sssbsasa(ss)asba(ssss)asasas)
+.RS 4
+Return
+\fIzone\fR
+settings in format: version, name, description, UNUSED boolean, target, array of services, array of ports (port, protocol), array of icmp\-blocks, masquerade boolean, array of forward\-ports (port, protocol, to\-port, to\-addr), array of interfaces, array of sources, array of rich rules
 .RE
 .PP
 listIcmpTypes() → as
@@ -1776,7 +1783,7 @@ Path to directory where the icmp type configuration is stored\&. Should be eithe
 .PP
 firewalld home page at fedorahosted\&.org:
 .RS 4
-\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+\m[blue]\fB\%https://fedorahosted.org/firewalld/\fR\m[]
 .RE
 .PP
 More documentation with examples:

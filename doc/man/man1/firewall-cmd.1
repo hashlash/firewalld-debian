@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.3.9.3
+.\"    Source: firewalld 0.3.10
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.9.3" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.10" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -44,7 +44,7 @@ The following options are supported:
 .PP
 \fB\-h\fR, \fB\-\-help\fR
 .RS 4
-Prints a short help text and exists\&.
+Prints a short help text and exits\&.
 .RE
 .PP
 \fB\-V\fR, \fB\-\-version\fR
@@ -191,6 +191,32 @@ List everything added for or enabled in all zones\&. The output format is:
 .RE
 .\}
 .sp
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-new\-zone\fR=\fIzone\fR
+.RS 4
+Add a new permanent zone\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-delete\-zone\fR=\fIzone\fR
+.RS 4
+Delete an existing permanent zone\&.
+.RE
+.PP
+\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-get\-target\fR
+.RS 4
+Get the target of a permanent zone\&.
+.RE
+.PP
+\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-set\-target\fR=\fItarget\fR
+.RS 4
+Set the target of a permanent zone\&.
+\fItarget\fR
+is one of:
+\fIdefault\fR,
+\fIACCEPT\fR,
+\fIDROP\fR,
+\fI%%REJECT%%\fR
 .RE
 .SS "Options to Adapt and Query Zones"
 .PP
@@ -580,6 +606,28 @@ Remove binding of source
 \fIsource\fR[/\fImask\fR]
 from zone
 \fIzone\fR\&. If zone is omitted, default zone will be used\&.
+.RE
+.SS "Service Options"
+.PP
+\fB\-\-permanent\fR \fB\-\-new\-service\fR=\fIservice\fR
+.RS 4
+Add a new permanent service\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-delete\-service\fR=\fIservice\fR
+.RS 4
+Delete an existing permanent service\&.
+.RE
+.SS "Internet Control Message Protocol (ICMP) type Options"
+.PP
+\fB\-\-permanent\fR \fB\-\-new\-icmptype\fR=\fIicmptype\fR
+.RS 4
+Add a new permanent icmptype\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-delete\-icmptype\fR=\fIicmptype\fR
+.RS 4
+Delete an existing permanent icmptype\&.
 .RE
 .SS "Direct Options"
 .PP
@@ -1393,7 +1441,7 @@ T}
 .PP
 firewalld home page at fedorahosted\&.org:
 .RS 4
-\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+\m[blue]\fB\%https://fedorahosted.org/firewalld/\fR\m[]
 .RE
 .PP
 More documentation with examples:

@@ -138,11 +138,13 @@ am__uninstall_files_from_dir = { \
     || { echo " ( cd '$$dir' && rm -f" $$files ")"; \
          $(am__cd) "$$dir" && rm -f $$files; }; \
   }
-am__installdirs = "$(DESTDIR)$(applet_desktopdir)" \
-	"$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(dbus_policydir)" \
-	"$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(polkit1_actiondir)"
-DATA = $(applet_desktop_DATA) $(desktop_DATA) $(dist_dbus_policy_DATA) \
-	$(dist_sconf_DATA) $(polkit1_action_DATA)
+am__installdirs = "$(DESTDIR)$(appdatadir)" \
+	"$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" \
+	"$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" \
+	"$(DESTDIR)$(polkit1_actiondir)"
+DATA = $(appdata_DATA) $(applet_desktop_DATA) $(desktop_DATA) \
+	$(dist_dbus_policy_DATA) $(dist_sconf_DATA) \
+	$(polkit1_action_DATA)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 ACLOCAL = @ACLOCAL@
@@ -284,10 +286,15 @@ dist_sconf_DATA = firewalld.conf lockdown-whitelist.xml
 desktop_FILES = firewall-config.desktop.in
 desktopdir = $(datadir)/applications
 desktop_DATA = $(desktop_FILES:.in=)
+appdata_FILES = firewall-config.appdata.xml.in
+appdatadir = $(datadir)/appdata/
+appdata_DATA = $(appdata_FILES:.in=)
 applet_desktop_FILES = firewall-applet.desktop.in
 applet_desktopdir = $(sysconfdir)/xdg/autostart
 applet_desktop_DATA = $(applet_desktop_FILES:.in=)
-polkit1_action_FILES = org.fedoraproject.FirewallD1.policy.in
+polkit1_action_FILES = org.fedoraproject.FirewallD1.server.policy.in \
+                       org.fedoraproject.FirewallD1.desktop.policy.in
+
 polkit1_actiondir = $(datadir)/polkit-1/actions
 polkit1_action_DATA = $(polkit1_action_FILES:.in=)
 dbus_policydir = $(sysconfdir)/dbus-1/system.d
@@ -298,6 +305,7 @@ gsettings_in_file = org.fedoraproject.FirewallApplet.gschema.xml.in \
 gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
 BUILT_SOURCES = \
 	$(desktop_DATA) \
+	$(appdata_DATA) \
 	$(applet_desktop_DATA) \
 	$(polkit1_action_DATA) \
 	$(gsettings_SCHEMAS) \
@@ -306,12 +314,14 @@ BUILT_SOURCES = \
 CLEANFILES = *~ *\# .\#* firewalld.service
 DISTCLEANFILES = \
 	$(desktop_DATA) \
+	$(appdata_DATA) \
 	$(applet_desktop_DATA) \
 	$(polkit1_action_DATA) \
 	$(gsettings_SCHEMAS)
 
 EXTRA_DIST = \
 	$(desktop_FILES) \
+	$(appdata_FILES) \
 	$(applet_desktop_FILES) \
 	$(polkit1_action_FILES) \
 	$(gsettings_in_file) \
@@ -325,6 +335,7 @@ EXTRA_DIST = \
 	icmptypes/source-quench.xml \
 	icmptypes/time-exceeded.xml \
 	services/amanda-client.xml \
+	services/amanda-k5-client.xml \
 	services/bacula-client.xml \
 	services/bacula.xml \
 	services/dhcpv6-client.xml \
@@ -332,6 +343,9 @@ EXTRA_DIST = \
 	services/dhcp.xml \
 	services/dns.xml \
 	services/ftp.xml \
+	services/freeipa-ldap.xml \
+	services/freeipa-ldaps.xml \
+	services/freeipa-replication.xml \
 	services/high-availability.xml \
 	services/https.xml \
 	services/http.xml \
@@ -358,19 +372,28 @@ EXTRA_DIST = \
 	services/pmwebapis.xml \
 	services/pop3s.xml \
 	services/postgresql.xml \
+	services/privoxy.xml \
 	services/proxy-dhcp.xml \
+	services/puppetmaster.xml \
 	services/radius.xml \
 	services/rpc-bind.xml \
 	services/samba-client.xml \
 	services/samba.xml \
+	services/sane.xml \
 	services/smtp.xml \
 	services/ssh.xml \
+	services/synergy.xml \
 	services/telnet.xml \
 	services/tftp-client.xml \
 	services/tftp.xml \
+	services/tor-socks.xml \
 	services/transmission-client.xml \
 	services/vnc-server.xml \
 	services/wbem-https.xml \
+	services/xmpp-bosh.xml \
+	services/xmpp-client.xml \
+	services/xmpp-local.xml \
+	services/xmpp-server.xml \
 	zones/block.xml \
 	zones/dmz.xml \
 	zones/drop.xml \
@@ -428,6 +451,27 @@ $(top_srcdir)/configure:  $(am__configure_deps)
 $(ACLOCAL_M4):  $(am__aclocal_m4_deps)
 	cd $(top_builddir) && $(MAKE) $(AM_MAKEFLAGS) am--refresh
 $(am__aclocal_m4_deps):
+install-appdataDATA: $(appdata_DATA)
+	@$(NORMAL_INSTALL)
+	@list='$(appdata_DATA)'; test -n "$(appdatadir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(appdatadir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(appdatadir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; \
+	done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(appdatadir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(appdatadir)" || exit $$?; \
+	done
+
+uninstall-appdataDATA:
+	@$(NORMAL_UNINSTALL)
+	@list='$(appdata_DATA)'; test -n "$(appdatadir)" || list=; \
+	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	dir='$(DESTDIR)$(appdatadir)'; $(am__uninstall_files_from_dir)
 install-applet_desktopDATA: $(applet_desktop_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(applet_desktop_DATA)'; test -n "$(applet_desktopdir)" || list=; \
@@ -575,7 +619,7 @@ check: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) check-am
 all-am: Makefile $(DATA)
 installdirs:
-	for dir in "$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(polkit1_actiondir)"; do \
+	for dir in "$(DESTDIR)$(appdatadir)" "$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(polkit1_actiondir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -632,10 +676,12 @@ info: info-am
 
 info-am:
 
-install-data-am: install-applet_desktopDATA install-data-local \
-	install-desktopDATA install-dist_dbus_policyDATA \
-	install-dist_sconfDATA install-polkit1_actionDATA
-
+install-data-am: install-appdataDATA install-applet_desktopDATA \
+	install-data-local install-desktopDATA \
+	install-dist_dbus_policyDATA install-dist_sconfDATA \
+	install-polkit1_actionDATA
+	@$(NORMAL_INSTALL)
+	$(MAKE) $(AM_MAKEFLAGS) install-data-hook
 install-dvi: install-dvi-am
 
 install-dvi-am:
@@ -678,17 +724,18 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am: uninstall-applet_desktopDATA uninstall-desktopDATA \
-	uninstall-dist_dbus_policyDATA uninstall-dist_sconfDATA \
-	uninstall-local uninstall-polkit1_actionDATA
+uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
+	uninstall-desktopDATA uninstall-dist_dbus_policyDATA \
+	uninstall-dist_sconfDATA uninstall-local \
+	uninstall-polkit1_actionDATA
 
-.MAKE: all check install install-am install-strip
+.MAKE: all check install install-am install-data-am install-strip
 
 .PHONY: all all-am check check-am clean clean-generic cscopelist-am \
 	ctags-am distclean distclean-generic distdir dvi dvi-am html \
-	html-am info info-am install install-am \
+	html-am info info-am install install-am install-appdataDATA \
 	install-applet_desktopDATA install-data install-data-am \
-	install-data-local install-desktopDATA \
+	install-data-hook install-data-local install-desktopDATA \
 	install-dist_dbus_policyDATA install-dist_sconfDATA \
 	install-dvi install-dvi-am install-exec install-exec-am \
 	install-html install-html-am install-info install-info-am \
@@ -697,10 +744,10 @@ uninstall-am: uninstall-applet_desktopDATA uninstall-desktopDATA \
 	install-strip installcheck installcheck-am installdirs \
 	maintainer-clean maintainer-clean-generic mostlyclean \
 	mostlyclean-generic pdf pdf-am ps ps-am tags-am uninstall \
-	uninstall-am uninstall-applet_desktopDATA \
-	uninstall-desktopDATA uninstall-dist_dbus_policyDATA \
-	uninstall-dist_sconfDATA uninstall-local \
-	uninstall-polkit1_actionDATA
+	uninstall-am uninstall-appdataDATA \
+	uninstall-applet_desktopDATA uninstall-desktopDATA \
+	uninstall-dist_dbus_policyDATA uninstall-dist_sconfDATA \
+	uninstall-local uninstall-polkit1_actionDATA
 
 
 @INTLTOOL_DESKTOP_RULE@
@@ -708,7 +755,7 @@ uninstall-am: uninstall-applet_desktopDATA uninstall-desktopDATA \
 @INTLTOOL_XML_NOMERGE_RULE@
 @GSETTINGS_RULES@
 
-all: $(desktop_DATA) $(applet_desktop_DATA) $(polkit1_action_DATA) $(gsettings_SCHEMAS)
+all: $(desktop_DATA) $(appdata_DATA) $(applet_desktop_DATA) $(polkit1_action_DATA) $(gsettings_SCHEMAS)
 
 firewalld.service: firewalld.service.in
 	$(edit) $< >$@
@@ -761,6 +808,10 @@ uninstall-config:
 install-data-local: $(INSTALL_TARGETS)
 
 uninstall-local: $(UNINSTALL_TARGETS)
+
+install-data-hook:
+	cd $(DESTDIR)$(polkit1_actiondir) && \
+	  $(LN_S) org.fedoraproject.FirewallD1.server.policy org.fedoraproject.FirewallD1.policy
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

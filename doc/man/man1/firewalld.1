@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld
-.\"    Source: firewalld 0.3.9.3
+.\"    Source: firewalld 0.3.10
 .\"  Language: English
 .\"
-.TH "FIREWALLD" "1" "" "firewalld 0.3.9.3" "firewalld"
+.TH "FIREWALLD" "1" "" "firewalld 0.3.10" "firewalld"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -67,7 +67,7 @@ Disable writing pid file\&. By default the program will write a pid file\&. If t
 .RE
 .SH "CONCEPTS"
 .PP
-firewalld has a D\-BUS interface for firewall configuration of services and applications\&. It also has a command line client for the user\&. Services or applications already using D\-BUS can request changes to the firewall with the D\-BUS interface directly\&. For more information on the firewalld D\-BUS interface, please have a look at
+firewalld has a D\-Bus interface for firewall configuration of services and applications\&. It also has a command line client for the user\&. Services or applications already using D\-Bus can request changes to the firewall with the D\-Bus interface directly\&. For more information on the firewalld D\-Bus interface, please have a look at
 \fBfirewalld.dbus\fR(5)\&.
 .PP
 firewalld provides support for zones, predefined services and ICMP types and has a separation of runtime and permanent configuration options\&. Permanent configuration is loaded from XML files in
@@ -104,7 +104,7 @@ The direct interface is mainly used by services or applications to add specific 
 \fBrestart\fR
 or
 \fBreload\fR
-message from firewalld using D\-BUS\&.
+message from firewalld using D\-Bus\&.
 .SH "DIRECTORIES"
 .PP
 firewalld supports two configuration directories:
@@ -141,7 +141,7 @@ Reloads the complete firewall configuration\&. You can also use
 .PP
 firewalld home page at fedorahosted\&.org:
 .RS 4
-\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+\m[blue]\fB\%https://fedorahosted.org/firewalld/\fR\m[]
 .RE
 .PP
 More documentation with examples:

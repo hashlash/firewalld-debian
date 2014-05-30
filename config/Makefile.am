@@ -6,11 +6,16 @@ desktop_FILES = firewall-config.desktop.in
 desktopdir = $(datadir)/applications
 desktop_DATA = $(desktop_FILES:.in=)
 
+appdata_FILES = firewall-config.appdata.xml.in
+appdatadir = $(datadir)/appdata/
+appdata_DATA = $(appdata_FILES:.in=)
+
 applet_desktop_FILES = firewall-applet.desktop.in
 applet_desktopdir = $(sysconfdir)/xdg/autostart
 applet_desktop_DATA = $(applet_desktop_FILES:.in=)
 
-polkit1_action_FILES = org.fedoraproject.FirewallD1.policy.in
+polkit1_action_FILES = org.fedoraproject.FirewallD1.server.policy.in \
+                       org.fedoraproject.FirewallD1.desktop.policy.in
 polkit1_actiondir = $(datadir)/polkit-1/actions
 polkit1_action_DATA = $(polkit1_action_FILES:.in=)
 
@@ -23,6 +28,7 @@ gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
 
 BUILT_SOURCES = \
 	$(desktop_DATA) \
+	$(appdata_DATA) \
 	$(applet_desktop_DATA) \
 	$(polkit1_action_DATA) \
 	$(gsettings_SCHEMAS) \
@@ -33,18 +39,20 @@ BUILT_SOURCES = \
 @INTLTOOL_XML_NOMERGE_RULE@
 @GSETTINGS_RULES@
 
-all: $(desktop_DATA) $(applet_desktop_DATA) $(polkit1_action_DATA) $(gsettings_SCHEMAS)
+all: $(desktop_DATA) $(appdata_DATA) $(applet_desktop_DATA) $(polkit1_action_DATA) $(gsettings_SCHEMAS)
 
 CLEANFILES = *~ *\# .\#* firewalld.service
 
 DISTCLEANFILES = \
 	$(desktop_DATA) \
+	$(appdata_DATA) \
 	$(applet_desktop_DATA) \
 	$(polkit1_action_DATA) \
 	$(gsettings_SCHEMAS)
 
 EXTRA_DIST = \
 	$(desktop_FILES) \
+	$(appdata_FILES) \
 	$(applet_desktop_FILES) \
 	$(polkit1_action_FILES) \
 	$(gsettings_in_file) \
@@ -58,6 +66,7 @@ EXTRA_DIST = \
 	icmptypes/source-quench.xml \
 	icmptypes/time-exceeded.xml \
 	services/amanda-client.xml \
+	services/amanda-k5-client.xml \
 	services/bacula-client.xml \
 	services/bacula.xml \
 	services/dhcpv6-client.xml \
@@ -65,6 +74,9 @@ EXTRA_DIST = \
 	services/dhcp.xml \
 	services/dns.xml \
 	services/ftp.xml \
+	services/freeipa-ldap.xml \
+	services/freeipa-ldaps.xml \
+	services/freeipa-replication.xml \
 	services/high-availability.xml \
 	services/https.xml \
 	services/http.xml \
@@ -91,19 +103,28 @@ EXTRA_DIST = \
 	services/pmwebapis.xml \
 	services/pop3s.xml \
 	services/postgresql.xml \
+	services/privoxy.xml \
 	services/proxy-dhcp.xml \
+	services/puppetmaster.xml \
 	services/radius.xml \
 	services/rpc-bind.xml \
 	services/samba-client.xml \
 	services/samba.xml \
+	services/sane.xml \
 	services/smtp.xml \
 	services/ssh.xml \
+	services/synergy.xml \
 	services/telnet.xml \
 	services/tftp-client.xml \
 	services/tftp.xml \
+	services/tor-socks.xml \
 	services/transmission-client.xml \
 	services/vnc-server.xml \
 	services/wbem-https.xml \
+	services/xmpp-bosh.xml \
+	services/xmpp-client.xml \
+	services/xmpp-local.xml \
+	services/xmpp-server.xml \
 	zones/block.xml \
 	zones/dmz.xml \
 	zones/drop.xml \
@@ -190,3 +211,7 @@ uninstall-config:
 install-data-local: $(INSTALL_TARGETS)
 
 uninstall-local: $(UNINSTALL_TARGETS)
+
+install-data-hook:
+	cd $(DESTDIR)$(polkit1_actiondir) && \
+	  $(LN_S) org.fedoraproject.FirewallD1.server.policy org.fedoraproject.FirewallD1.policy

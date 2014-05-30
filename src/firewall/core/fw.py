@@ -203,22 +203,23 @@ class Firewall:
         self.zone.apply_zones()
 
         # load direct rules
-        log.debug1("Loading direct rules file '%s'" % FIREWALLD_DIRECT)
         obj = Direct(FIREWALLD_DIRECT)
-        try:
-            obj.read()
-        except Exception as msg:
-            log.debug1("Failed to load direct rules file '%s': %s",
-                      FIREWALLD_DIRECT, msg)
-        else:
-            self.direct.set_config((obj.get_all_chains(), obj.get_all_rules()))
-            for ipv, args in obj.get_all_passthroughs().items():
-                for arg in args:
-                    try:
-                        self.direct.passthrough(ipv, arg)
-                    except FirewallError as error:
-                        log.warning(str(error))
-            # TODO: copy obj into config interface
+        if os.path.exists(FIREWALLD_DIRECT):
+            log.debug1("Loading direct rules file '%s'" % FIREWALLD_DIRECT)
+            try:
+                obj.read()
+            except Exception as msg:
+                log.debug1("Failed to load direct rules file '%s': %s",
+                           FIREWALLD_DIRECT, msg)
+            else:
+                self.direct.set_config((obj.get_all_chains(),
+                                        obj.get_all_rules()))
+                for ipv, args in obj.get_all_passthroughs().items():
+                    for arg in args:
+                        try:
+                            self.direct.passthrough(ipv, arg)
+                        except FirewallError as error:
+                            log.warning(str(error))
         self.config.set_direct(copy.deepcopy(obj))
 
         # check if default_zone is a valid zone
@@ -519,14 +520,18 @@ class Firewall:
         for ipv in [ "ipv4", "ipv6", "eb" ]:
             self.__apply_default_rules(ipv)
 
-        if self.ipv6_rpfilter_enabled:
-            if self.is_table_available("ipv6", "raw"):
-                rule = [ "-t", "raw", "-I", "PREROUTING", "1",
-                         "-p", "icmpv6", "--icmpv6-type=router-advertisement",
-                         "-j", "ACCEPT" ]       # RHBZ#1058505
+        if self.ipv6_rpfilter_enabled and \
+           self.is_table_available("ipv6", "raw"):
+            rule = [ "-t", "raw", "-I", "PREROUTING", "1",
+                     "-p", "icmpv6", "--icmpv6-type=router-advertisement",
+                     "-j", "ACCEPT" ]       # RHBZ#1058505
+            self.rule("ipv6", rule)
+            rule = [ "-t", "raw", "-I", "PREROUTING", "2",
+                     "-m", "rpfilter", "--invert", "-j", "DROP" ]
+            try:
                 self.rule("ipv6", rule)
-                rule = [ "-t", "raw", "-I", "PREROUTING", "2",
-                         "-m", "rpfilter", "--invert", "-j", "DROP" ]
+            except ValueError:    # some problem with ip6t_rpfilter module ?
+                rule = [ "-t", "raw", "-D", "PREROUTING", "1"]
                 self.rule("ipv6", rule)
 
     # flush and policy

@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zone
-.\"    Source: firewalld 0.3.9.3
+.\"    Source: firewalld 0.3.10
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.3.9.3" "firewalld.zone"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.3.10" "firewalld.zone"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -104,7 +104,7 @@ target is used in the trusted zone, every packet will be accepted\&. The
 target is used in the block zone, every packet will be rejected with the default firewalld reject type\&. The
 \fIDROP\fR
 target is used in the drop zone, every packet will be dropped\&. The default target is
-\fI{chain}_ZONE_{zone}\fR
+\fI{chain}_{zone}\fR
 and will be used if the target is not specified\&. If other than the default target is used, all settings except interface and source are ignored, because the first rule created in firewall for this zone is \*(Aqjump to
 \fItarget\fR\*(Aq\&.
 .RE
@@ -239,7 +239,7 @@ The general rule structure:
 .RS 4
 .\}
 .nf
-<rule [family="\fIipv4\fR|\fIipv6\fR"]/>
+<rule [family="\fIipv4\fR|\fIipv6\fR"]>
   [ <source address="\fIaddress\fR[/\fImask\fR]" [invert="\fIbool\fR"]/> ]
   [ <destination address="\fIaddress\fR[/\fImask\fR]" [invert="\fIbool\fR"]/> ]
   [
@@ -266,7 +266,7 @@ Rule structure for source black or white listing:
 .RS 4
 .\}
 .nf
-<rule [family="\fIipv4\fR|\fIipv6\fR"]/>
+<rule [family="\fIipv4\fR|\fIipv6\fR"]>
   <source address="\fIaddress\fR[/\fImask\fR]" [family="\fIbool\fR"]/>
   [ <log [prefix="\fIprefixtext\fR"] [level="\fIemerg\fR|\fIalert\fR|\fIcrit\fR|\fIerr\fR|\fIwarn\fR|\fInotice\fR|\fIinfo\fR|\fIdebug\fR"]/> [<limit value="\fIrate\fR/\fIduration\fR"/>] </log> ]
   [ <audit> [<limit value="\fIrate\fR/\fIduration\fR"/>] </audit> ]
@@ -286,7 +286,7 @@ For a full description on rich language rules, please have a look at
 .PP
 firewalld home page at fedorahosted\&.org:
 .RS 4
-\m[blue]\fB\%http://fedorahosted.org/firewalld/\fR\m[]
+\m[blue]\fB\%https://fedorahosted.org/firewalld/\fR\m[]
 .RE
 .PP
 More documentation with examples:
