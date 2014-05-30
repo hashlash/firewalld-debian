@@ -1,11 +1,11 @@
-firewalld (0.3.10-1) UNRELEASED; urgency=medium
+firewalld (0.3.10-1) unstable; urgency=medium
 
   * New upstream release.
   * Add Depends on policykit-1, access to the firewalld D-Bus interface is
     protected by PolicyKit.
   * Install AppData file.
 
- -- Michael Biebl <biebl@debian.org>  Sat, 31 May 2014 00:16:07 +0200
+ -- Michael Biebl <biebl@debian.org>  Sat, 31 May 2014 00:27:02 +0200
 
 firewalld (0.3.9.3-1) unstable; urgency=medium
 
