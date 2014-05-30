@@ -126,7 +126,7 @@
 	      The <literal>ACCEPT</literal> target is used in the trusted zone, every packet will be accepted.
 	      The <literal>%%REJECT%%</literal> target is used in the block zone, every packet will be rejected with the default firewalld reject type.
 	      The <literal>DROP</literal> target is used in the drop zone, every packet will be dropped.
-	      The default target is <literal>{chain}_ZONE_{zone}</literal> and will be used if the target is not specified.
+	      The default target is <literal>{chain}_{zone}</literal> and will be used if the target is not specified.
 	      If other than the default target is used, all settings except interface and source are ignored, because the first rule created in firewall for this zone is 'jump to <replaceable>target</replaceable>'.
 	    </para>
 	  </listitem>
@@ -322,7 +322,7 @@
 	The general rule structure:
       </para>
       <programlisting>
-&lt;rule [family="<literal>ipv4</literal>|<literal>ipv6</literal>"]/&gt;
+&lt;rule [family="<literal>ipv4</literal>|<literal>ipv6</literal>"]&gt;
   [ &lt;source address="<replaceable>address</replaceable>[/<replaceable>mask</replaceable>]" [invert="<replaceable>bool</replaceable>"]/&gt; ]
   [ &lt;destination address="<replaceable>address</replaceable>[/<replaceable>mask</replaceable>]" [invert="<replaceable>bool</replaceable>"]/&gt; ]
   [
@@ -342,7 +342,7 @@
 	Rule structure for source black or white listing:
       </para>
       <programlisting>
-&lt;rule [family="<literal>ipv4</literal>|<literal>ipv6</literal>"]/&gt;
+&lt;rule [family="<literal>ipv4</literal>|<literal>ipv6</literal>"]&gt;
   &lt;source address="<replaceable>address</replaceable>[/<replaceable>mask</replaceable>]" [family="<replaceable>bool</replaceable>"]/&gt;
   [ &lt;log [prefix="<replaceable>prefixtext</replaceable>"] [level="<literal>emerg</literal>|<literal>alert</literal>|<literal>crit</literal>|<literal>err</literal>|<literal>warn</literal>|<literal>notice</literal>|<literal>info</literal>|<literal>debug</literal>"]/&gt; [&lt;limit value="<replaceable>rate</replaceable>/<replaceable>duration</replaceable>"/&gt;] &lt;/log&gt; ]
   [ &lt;audit&gt; [&lt;limit value="<replaceable>rate</replaceable>/<replaceable>duration</replaceable>"/&gt;] &lt;/audit&gt; ]

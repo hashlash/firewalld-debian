@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: firewalld\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2014-02-05 17:43+0100\n"
+"POT-Creation-Date: 2014-05-28 19:03+0200\n"
 "PO-Revision-Date: 2014-01-30 08:50+0000\n"
 "Last-Translator: Krishnababu Krothapalli <krisnababu@gmail.com>\n"
 "Language-Team: Telugu (http://www.transifex.com/projects/p/fedora/language/"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../config/firewall-applet.desktop.in.h:1 ../src/firewall-applet:298
+#: ../config/firewall-applet.desktop.in.h:1 ../src/firewall-applet:302
 msgid "Firewall Applet"
 msgstr "ఫైర్వాల్ ఆప్లెట్"
 
@@ -52,7 +52,7 @@ msgstr "మూలకం '%s': తప్పిపోయిన '%s' లక్ష�
 msgid "Element '%s': unexpected attribute '%s'"
 msgstr "మూలకం '%s': ఊహించని లక్షణం '%s'"
 
-#: ../src/firewalld:64 ../src/firewall-offline-cmd:38
+#: ../src/firewalld:64 ../src/firewall-offline-cmd:40
 #, c-format
 msgid "You need to be root to run %s."
 msgstr "మీరు %s అమలు చెయ్యడానికి రూట్ కలిగి ఉండాలి."
@@ -66,54 +66,60 @@ msgstr "ప్రారంభ కాదు, ఇప్పటికే నడు�
 msgid "Fork #1 failed: %d (%s)"
 msgstr "Fork #1 విఫలమైంది: %d (%s)"
 
-#: ../src/firewall-applet:106 ../src/firewall-config:4999
+#: ../src/firewall-applet:106 ../src/firewall-config:5162
 #, c-format
 msgid "Select zone for connection '%s'"
 msgstr "అనుసంధానం '%s' కొరకు క్షేత్రం ఎంపికచేయి"
 
-#: ../src/firewall-applet:185
+#: ../src/firewall-applet:131 ../src/firewall-applet:157
+#: ../src/firewall-config:5187 ../src/firewall-config:5213
+#: ../src/firewall-config.glade.h:5
+msgid "Default Zone"
+msgstr "అప్రమేయ క్షేత్రం"
+
+#: ../src/firewall-applet:189 ../src/firewall-config:5245
 #, c-format
 msgid "Select zone for interface '%s'"
 msgstr "ఇంటర్ఫేస్ '%s' కొరకు జోన్ ఎంపికచేయి"
 
-#: ../src/firewall-applet:241
+#: ../src/firewall-applet:245 ../src/firewall-config:5301
 #, c-format
 msgid "Select zone for source %s"
 msgstr "మూలం %s కొరకు జోన్ ఎంపికచేయి"
 
-#: ../src/firewall-applet:343
+#: ../src/firewall-applet:347
 msgid "Shields Up"
 msgstr "షీల్డ్ చేయి"
 
-#: ../src/firewall-applet:356
+#: ../src/firewall-applet:360
 msgid "Enable Notifications"
 msgstr "నోటిఫికేషన్లను ప్రారంభించు"
 
-#: ../src/firewall-applet:369
+#: ../src/firewall-applet:373
 msgid "Edit Firewall Settings..."
 msgstr "ఫైర్వాల్ సెట్టింగ్లను సవరించండి..."
 
-#: ../src/firewall-applet:377 ../src/firewall-config.glade.h:46
+#: ../src/firewall-applet:381 ../src/firewall-config.glade.h:46
 msgid "Change Zones of Connections..."
 msgstr "అనుసంధానాల జోన్ మార్చు..."
 
-#: ../src/firewall-applet:384
+#: ../src/firewall-applet:388
 msgid "Configure Shields UP/Down Zones..."
 msgstr "అప్ / జోన్స్ డౌన్ షీల్డ్స్ కన్ఫిగర్ చెయ్యి..."
 
-#: ../src/firewall-applet:393
+#: ../src/firewall-applet:397
 msgid "Block all network traffic"
 msgstr "అన్నీ నెట్వర్క్ ట్రాఫిక్ నిరోధించు"
 
-#: ../src/firewall-applet:422
+#: ../src/firewall-applet:426
 msgid "Configure Shields Up/Down Zones"
 msgstr "అప్ / జోన్స్ డౌన్ షీల్డ్స్ కన్ఫిగర్ చెయ్యి"
 
-#: ../src/firewall-applet:433
+#: ../src/firewall-applet:437
 msgid "Here you can select the zones used for Shields Up and Shields Down."
 msgstr "ఇక్కడ మీరు టాప్ షీల్డ్స్ మరియు డౌన్ షీల్డ్స్ ఉపయోగించే మండలాలు ఎంచుకోవచ్చు."
 
-#: ../src/firewall-applet:441
+#: ../src/firewall-applet:445
 msgid ""
 "This feature is useful for people using the default zones mostly. For users, "
 "that are changing zones of connections, it might be of limited use."
@@ -121,97 +127,101 @@ msgstr ""
 "ఈ ఫీచర్ ఎక్కువగా డిఫాల్ట్ మండలాల్లో ఉపయోగించడం ప్రజలు కోసం ఉపయోగపడుతుంది. వినియోగదారులు కోసం, "
 "కనెక్షన్ల మండలాలు మారుతున్న, అది పరిమిత వినియోగం కావచ్చు."
 
-#: ../src/firewall-applet:456
+#: ../src/firewall-applet:460
 msgid "Shields Up Zone:"
 msgstr "అప్ షీల్డ్స్ జోన్:"
 
-#: ../src/firewall-applet:467
+#: ../src/firewall-applet:471
 msgid "Shields Down Zone:"
 msgstr "డౌన్ షీల్డ్స్ జోన్:"
 
-#: ../src/firewall-applet:618
+#: ../src/firewall-applet:622 ../src/firewall-config:1760
 msgid "Connections"
 msgstr "అనుసంధానాలు"
 
-#: ../src/firewall-applet:660 ../src/firewall-applet:689
-#: ../src/firewall-applet:713 ../src/firewall-config.glade.h:62
+#: ../src/firewall-applet:664 ../src/firewall-applet:693
+#: ../src/firewall-applet:717 ../src/firewall-config:1801
+#: ../src/firewall-config:1827 ../src/firewall-config:1852
+#: ../src/firewall-config.glade.h:62
 msgid "Zone"
 msgstr "జోన్"
 
-#: ../src/firewall-applet:675 ../src/firewall-config.glade.h:94
+#: ../src/firewall-applet:679 ../src/firewall-config:1813
+#: ../src/firewall-config.glade.h:94
 msgid "Interfaces"
 msgstr "<interface>"
 
-#: ../src/firewall-applet:700 ../src/firewall-config.glade.h:99
+#: ../src/firewall-applet:704 ../src/firewall-config:1839
+#: ../src/firewall-config.glade.h:99
 msgid "Sources"
 msgstr "మూలాలు"
 
-#: ../src/firewall-applet:812
+#: ../src/firewall-applet:816
 msgid "Connection to FirewallD established."
 msgstr "FirewallD కనెక్షన్ స్థాపించబడింది."
 
-#: ../src/firewall-applet:821
+#: ../src/firewall-applet:825
 msgid "Connection to FirewallD lost."
 msgstr "FirewallD కనెక్షన్ కోల్పోయింది."
 
-#: ../src/firewall-applet:868
+#: ../src/firewall-applet:872
 msgid "FirewallD has been reloaded."
 msgstr "FirewallD తిరిగిలోడైంది."
 
-#: ../src/firewall-applet:945
+#: ../src/firewall-applet:949
 msgid "No connection to firewall daemon"
 msgstr "ఫైర్వాల్ డెమోన్ కోసం కనెక్షన్ లేదు"
 
-#: ../src/firewall-applet:951
+#: ../src/firewall-applet:955
 msgid "PANIC MODE"
 msgstr "పానిక్ మోడ్"
 
-#: ../src/firewall-applet:958
+#: ../src/firewall-applet:962
 #, c-format
 msgid "Default Zone: '%s'"
 msgstr "అప్రమేయ జోన్: '%s'"
 
-#: ../src/firewall-applet:966
+#: ../src/firewall-applet:970
 msgid ""
 "Zone '{zone}' active for connection '{connection}' on interface '{interface}'"
 msgstr ""
 "ఇంటర్ఫేస్ '{interface}' పైన అనుసంధానం '{connection}'  కొరకు జోన్  '{zone}' "
 "క్రియాశీలపరచబడెను"
 
-#: ../src/firewall-applet:969
+#: ../src/firewall-applet:973
 msgid "Zone '{zone}' active for interface '{interface}'"
 msgstr "ఇంటర్ఫేస్  '{interface}' కొరకు జోన్ '{zone}' క్రియాశీలపరచబడెను"
 
-#: ../src/firewall-applet:977
+#: ../src/firewall-applet:981
 msgid "Zone '{zone}' active for source {source}"
 msgstr "జోన్ '{zone}' మూలం {source} కొరకు క్రియాశీలపరచబడెను"
 
-#: ../src/firewall-applet:981
+#: ../src/firewall-applet:985
 msgid "No Active Zones."
 msgstr "క్రియాశీల జోన్స్ లేవు."
 
-#: ../src/firewall-applet:990
+#: ../src/firewall-applet:994
 #, c-format
 msgid "Default zone changed to '%s'."
 msgstr "అప్రమేయ జోన్ '%s' కు మార్చబడెను."
 
-#: ../src/firewall-applet:1014
+#: ../src/firewall-applet:1018
 msgid "All network traffic is blocked."
 msgstr "నెట్వర్కు ట్రాఫిక్ అంచా నిరోధించబడెను."
 
-#: ../src/firewall-applet:1015
+#: ../src/firewall-applet:1019
 msgid "Network traffic is not blocked anymore."
 msgstr "నెట్వర్కు ట్రాఫిక్ నిరోధించబడుటలేదు."
 
-#: ../src/firewall-applet:1030 ../src/firewall-applet:1070
+#: ../src/firewall-applet:1034 ../src/firewall-applet:1074
 msgid "activated"
 msgstr "క్రియాశీలం"
 
-#: ../src/firewall-applet:1031 ../src/firewall-applet:1071
+#: ../src/firewall-applet:1035 ../src/firewall-applet:1075
 msgid "deactivated"
 msgstr "క్రియాహీనం"
 
-#: ../src/firewall-applet:1034
+#: ../src/firewall-applet:1038
 msgid ""
 "Zone '{zone}' {activated_deactivated} for connection '{connection}' on "
 "interface '{interface}'"
@@ -219,308 +229,304 @@ msgstr ""
 "జోన్ '{zone}' {activated_deactivated} అనుసంధానం '{connection}' కొరకు ఇంటర్ఫేస్ "
 "'{interface}' పైన"
 
-#: ../src/firewall-applet:1039
+#: ../src/firewall-applet:1043
 msgid "Zone '{zone}' {activated_deactivated} for interface '{interface}'"
 msgstr "జోన్ '{zone}' {activated_deactivated} ఇంటర్ఫేస్ '{interface}' కొరకు"
 
-#: ../src/firewall-applet:1061
+#: ../src/firewall-applet:1065
 #, c-format
 msgid "Zone '%s' activated for interface '%s'"
 msgstr "జోన్ '%s' ఇంటర్ఫేస్ '%s' కొరకు క్రియాశీలమైంది"
 
-#: ../src/firewall-applet:1073
+#: ../src/firewall-applet:1077
 msgid "Zone '{zone}' {activated_deactivated} for source '{source}'"
 msgstr "జోన్ '{zone}' {activated_deactivated} వనరు '{source}' కొరకు"
 
-#: ../src/firewall-applet:1096
+#: ../src/firewall-applet:1100
 #, c-format
 msgid "Zone '%s' activated for source '%s'"
 msgstr "జోన్ '%s' మూలం '%s' కొరకు క్రియాశీలమైంది"
 
-#: ../src/firewall-applet:1161
+#: ../src/firewall-applet:1166
 msgid "Firewall-applet"
 msgstr "ఫైర్‌వాల్-ఆప్లెట్"
 
-#: ../src/firewall-config:79
+#: ../src/firewall-config:76
 msgid "Connected."
 msgstr "అనుసంధానమైంది."
 
-#: ../src/firewall-config:80
+#: ../src/firewall-config:77
 msgid "No connection."
 msgstr "అనుసంధానంలేదు."
 
-#: ../src/firewall-config:81
+#: ../src/firewall-config:78
 msgid "Waiting ..."
 msgstr "వేచివుంది ..."
 
-#: ../src/firewall-config:82
+#: ../src/firewall-config:79
 msgid "Retrying ..."
 msgstr "తిరిగిప్రయత్నిస్తోంది ..."
 
-#: ../src/firewall-config:83
+#: ../src/firewall-config:80
 #, c-format
 msgid "Used by network connection '%s'"
 msgstr "నెట్వర్కు అనుసంధానం '%s' చేత వుపయోగించబడింది"
 
-#: ../src/firewall-config:84
+#: ../src/firewall-config:81
 msgid "enabled"
 msgstr "చేతనమైన"
 
-#: ../src/firewall-config:85
+#: ../src/firewall-config:82
 msgid "disabled"
 msgstr "అచేతనమైన"
 
-#: ../src/firewall-config:98
+#: ../src/firewall-config:99
 msgid "Failed to load icons."
 msgstr "ప్రతిమలు లోడుచేయుటకు విఫలమైంది."
 
-#: ../src/firewall-config:134
-msgid "NetworkManager connection editor is missing."
-msgstr "నెట్వర్కునిర్వాహిక అనుసంధానం సరికూర్పరి దొరకలేదు."
-
-#: ../src/firewall-config:356 ../src/firewall-config:1650
+#: ../src/firewall-config:358 ../src/firewall-config:1720
 msgid "Runtime"
 msgstr "రన్‌టైమ్"
 
-#: ../src/firewall-config:357
+#: ../src/firewall-config:359
 msgid "Permanent"
 msgstr "శాశ్వత"
 
-#: ../src/firewall-config:418 ../src/firewall-config.glade.h:102
+#: ../src/firewall-config:420 ../src/firewall-config.glade.h:102
 msgid "Service"
 msgstr "సేవ"
 
-#: ../src/firewall-config:425 ../src/firewall-config:466
-#: ../src/firewall-config:704
+#: ../src/firewall-config:427 ../src/firewall-config:468
+#: ../src/firewall-config:706
 msgid "Port"
 msgstr "పోర్టును"
 
-#: ../src/firewall-config:427 ../src/firewall-config:468
-#: ../src/firewall-config:706 ../src/firewall-config.glade.h:177
+#: ../src/firewall-config:429 ../src/firewall-config:470
+#: ../src/firewall-config:708 ../src/firewall-config.glade.h:177
 msgid "Protocol"
 msgstr "చట్టం"
 
-#: ../src/firewall-config:470
+#: ../src/firewall-config:472
 msgid "To Port"
 msgstr "ఈ పోర్ట్‍‌కు"
 
-#: ../src/firewall-config:472
+#: ../src/firewall-config:474
 msgid "To Address"
 msgstr "పంపవలిసిన చిరునామా"
 
-#: ../src/firewall-config:509
+#: ../src/firewall-config:511
 msgid "Icmp Type"
 msgstr "Icmp రకం"
 
-#: ../src/firewall-config:524
+#: ../src/firewall-config:526
 msgid "Family"
 msgstr "ఫ్యామిలీ"
 
-#: ../src/firewall-config:526
+#: ../src/firewall-config:528
 msgid "Action"
 msgstr "చర్య"
 
-#: ../src/firewall-config:528
+#: ../src/firewall-config:530
 msgid "Element"
 msgstr "మూలకం"
 
-#: ../src/firewall-config:530
+#: ../src/firewall-config:532
 msgid "Src"
 msgstr "మూలం"
 
-#: ../src/firewall-config:532
+#: ../src/firewall-config:534
 msgid "Dest"
 msgstr "గమ్యం"
 
-#: ../src/firewall-config:534
+#: ../src/firewall-config:536
 msgid "log"
 msgstr "లాగ్"
 
-#: ../src/firewall-config:536
+#: ../src/firewall-config:538
 msgid "Audit"
 msgstr "ఆడిట్"
 
-#: ../src/firewall-config:1095 ../src/firewall-config:1840
-#: ../src/firewall-config:1878
+#: ../src/firewall-config:1155 ../src/firewall-config:2011
+#: ../src/firewall-config:2049
 msgid "Warning"
 msgstr "హెచ్చిరక"
 
-#: ../src/firewall-config:1104
+#: ../src/firewall-config:1164
 msgid "Error"
 msgstr "దోషము"
 
-#: ../src/firewall-config:1143
+#: ../src/firewall-config:1205
 msgid "Changes applied."
 msgstr "మార్పులు అనువర్తించబడెను."
 
-#: ../src/firewall-config:1426 ../src/firewall-config:2625
+#: ../src/firewall-config:1488 ../src/firewall-config:2796
 msgid "accept"
 msgstr "ఆమోదించు"
 
-#: ../src/firewall-config:1428 ../src/firewall-config:2627
-#: ../src/firewall-config:2737
+#: ../src/firewall-config:1490 ../src/firewall-config:2798
+#: ../src/firewall-config:2908
 msgid "reject"
 msgstr "తిరస్కరించు"
 
-#: ../src/firewall-config:1432 ../src/firewall-config:2632
+#: ../src/firewall-config:1494 ../src/firewall-config:2803
 msgid "drop"
 msgstr "విడువు"
 
-#: ../src/firewall-config:1434 ../src/firewall-config:1468
-#: ../src/firewall-config:1473
+#: ../src/firewall-config:1496 ../src/firewall-config:1530
+#: ../src/firewall-config:1535
 msgid "limit"
 msgstr "పరిమితి"
 
-#: ../src/firewall-config:1445 ../src/firewall-config:2164
-#: ../src/firewall-config:2318 ../src/firewall-config:2589
+#: ../src/firewall-config:1507 ../src/firewall-config:2335
+#: ../src/firewall-config:2489 ../src/firewall-config:2760
 #: ../src/firewall-config.glade.h:207
 msgid "service"
 msgstr "సేవ"
 
-#: ../src/firewall-config:1447 ../src/firewall-config:2170
-#: ../src/firewall-config:2320 ../src/firewall-config:2592
+#: ../src/firewall-config:1509 ../src/firewall-config:2341
+#: ../src/firewall-config:2491 ../src/firewall-config:2763
 #: ../src/firewall-config.glade.h:208
 msgid "port"
 msgstr "పోర్ట్"
 
-#: ../src/firewall-config:1450 ../src/firewall-config:2175
-#: ../src/firewall-config:2329 ../src/firewall-config:2598
+#: ../src/firewall-config:1512 ../src/firewall-config:2346
+#: ../src/firewall-config:2500 ../src/firewall-config:2769
 #: ../src/firewall-config.glade.h:209
 msgid "protocol"
 msgstr "ప్రొటోకాల్"
 
-#: ../src/firewall-config:1452 ../src/firewall-config:2180
-#: ../src/firewall-config:2612 ../src/firewall-config:2749
+#: ../src/firewall-config:1514 ../src/firewall-config:2351
+#: ../src/firewall-config:2783 ../src/firewall-config:2920
 #: ../src/firewall-config.glade.h:212
 msgid "masquerade"
 msgstr "మాస్క్వరేడ్"
 
-#: ../src/firewall-config:1466
+#: ../src/firewall-config:1528
 msgid "level"
 msgstr "స్థాయి"
 
-#: ../src/firewall-config:1470 ../src/firewall-config:1475
+#: ../src/firewall-config:1532 ../src/firewall-config:1537
 msgid "yes"
 msgstr "అవును"
 
-#: ../src/firewall-config:1602
+#: ../src/firewall-config:1670
 msgid "Authorization failed."
 msgstr "ధృవీకరణ విఫలమైంది."
 
-#: ../src/firewall-config:1605
+#: ../src/firewall-config:1673
 msgid "Invalid name"
 msgstr "చెల్లని ఆర్గుమెంట్ %s"
 
-#: ../src/firewall-config:1609
+#: ../src/firewall-config:1677
 msgid "Name already exists"
 msgstr "పేరు యిప్పటికే వుంది"
 
-#: ../src/firewall-config:1837
+#: ../src/firewall-config:2008
 #, c-format
 msgid "Zone '%s': Service '%s' is not available."
 msgstr "జోన్ '%s': సేవ '%s' అందుబాటులో లేదు."
 
-#: ../src/firewall-config:1841 ../src/firewall-config:1879
+#: ../src/firewall-config:2012 ../src/firewall-config:2050
 msgid "Remove"
 msgstr "తీసివేయి"
 
-#: ../src/firewall-config:1841 ../src/firewall-config:1879
+#: ../src/firewall-config:2012 ../src/firewall-config:2050
 msgid "Ignore"
 msgstr "విస్మరించు"
 
-#: ../src/firewall-config:1875
+#: ../src/firewall-config:2046
 #, c-format
 msgid "Zone '%s': ICMP type '%s' is not available."
 msgstr "జోన్ '%s': ICMP రకం '%s' అందుబాటులో లేదు."
 
-#: ../src/firewall-config:2018
+#: ../src/firewall-config:2189
 msgid "Built-in zone, rename not supported."
 msgstr "బిల్ట్-ఇన్ జోన్, తిరిగిపేరు పెట్టుటకు తోడ్పాటులేదు."
 
-#: ../src/firewall-config:2127 ../src/firewall-config:2564
+#: ../src/firewall-config:2298 ../src/firewall-config:2735
 #: ../src/firewall-config.glade.h:192
 msgid "second"
 msgstr "క్షణం"
 
-#: ../src/firewall-config:2128 ../src/firewall-config:2565
+#: ../src/firewall-config:2299 ../src/firewall-config:2736
 #: ../src/firewall-config.glade.h:193
 msgid "minute"
 msgstr "నిమిషం"
 
-#: ../src/firewall-config:2129 ../src/firewall-config:2566
+#: ../src/firewall-config:2300 ../src/firewall-config:2737
 #: ../src/firewall-config.glade.h:194
 msgid "hour"
 msgstr "గంట"
 
-#: ../src/firewall-config:2130 ../src/firewall-config:2567
+#: ../src/firewall-config:2301 ../src/firewall-config:2738
 #: ../src/firewall-config.glade.h:195
 msgid "day"
 msgstr "రోజు"
 
-#: ../src/firewall-config:2131 ../src/firewall-config:2568
+#: ../src/firewall-config:2302 ../src/firewall-config:2739
 #: ../src/firewall-config.glade.h:198
 msgid "emergency"
 msgstr "అత్యవసర"
 
-#: ../src/firewall-config:2132 ../src/firewall-config:2569
+#: ../src/firewall-config:2303 ../src/firewall-config:2740
 #: ../src/firewall-config.glade.h:199
 msgid "alert"
 msgstr "జాగరూకత"
 
-#: ../src/firewall-config:2133 ../src/firewall-config:2570
+#: ../src/firewall-config:2304 ../src/firewall-config:2741
 #: ../src/firewall-config.glade.h:200
 msgid "critical"
 msgstr "సంక్లిష్ట"
 
-#: ../src/firewall-config:2134 ../src/firewall-config:2571
+#: ../src/firewall-config:2305 ../src/firewall-config:2742
 #: ../src/firewall-config.glade.h:201
 msgid "error"
 msgstr "దోషం"
 
-#: ../src/firewall-config:2135 ../src/firewall-config:2572
+#: ../src/firewall-config:2306 ../src/firewall-config:2743
 #: ../src/firewall-config.glade.h:202
 msgid "warning"
 msgstr "హెచ్చరిక"
 
-#: ../src/firewall-config:2136 ../src/firewall-config:2573
+#: ../src/firewall-config:2307 ../src/firewall-config:2744
 #: ../src/firewall-config.glade.h:203
 msgid "notice"
 msgstr "సూచన"
 
-#: ../src/firewall-config:2137 ../src/firewall-config:2574
+#: ../src/firewall-config:2308 ../src/firewall-config:2745
 #: ../src/firewall-config.glade.h:204
 msgid "info"
 msgstr "సమాచారం"
 
-#: ../src/firewall-config:2138 ../src/firewall-config:2575
+#: ../src/firewall-config:2309 ../src/firewall-config:2746
 #: ../src/firewall-config.glade.h:205
 msgid "debug"
 msgstr "డీబగ్"
 
-#: ../src/firewall-config:2183 ../src/firewall-config:2331
-#: ../src/firewall-config:2601 ../src/firewall-config.glade.h:210
+#: ../src/firewall-config:2354 ../src/firewall-config:2502
+#: ../src/firewall-config:2772 ../src/firewall-config.glade.h:210
 msgid "icmp-block"
 msgstr "icmp-బ్లాక్"
 
-#: ../src/firewall-config:2188 ../src/firewall-config:2333
-#: ../src/firewall-config:2604 ../src/firewall-config:2757
+#: ../src/firewall-config:2359 ../src/firewall-config:2504
+#: ../src/firewall-config:2775 ../src/firewall-config:2928
 #: ../src/firewall-config.glade.h:211
 msgid "forward-port"
 msgstr "ఫార్వార్డ్-పోర్ట్"
 
-#: ../src/firewall-config:2311 ../src/firewall-config:2510
-#: ../src/firewall-config:2524 ../src/firewall-config:2579
-#: ../src/firewall-config:2680 ../src/firewall-config:2705
+#: ../src/firewall-config:2482 ../src/firewall-config:2681
+#: ../src/firewall-config:2695 ../src/firewall-config:2750
+#: ../src/firewall-config:2851 ../src/firewall-config:2876
 msgid "ipv4"
 msgstr "ipv4"
 
-#: ../src/firewall-config:2313 ../src/firewall-config:2512
-#: ../src/firewall-config:2526 ../src/firewall-config:2581
-#: ../src/firewall-config:2682 ../src/firewall-config:2707
+#: ../src/firewall-config:2484 ../src/firewall-config:2683
+#: ../src/firewall-config:2697 ../src/firewall-config:2752
+#: ../src/firewall-config:2853 ../src/firewall-config:2878
 msgid "ipv6"
 msgstr "ipv6"
 
-#: ../src/firewall-config:3365
+#: ../src/firewall-config:3536
 msgid ""
 "Forwarding to another system is only useful if the interface is "
 "masqueraded.\n"
@@ -529,11 +535,11 @@ msgstr ""
 "ఇంటర్ఫేస్ మారువేషంలో వుంటేనే వేరొక వ్యవస్థకు పంపుట వుపయోగకరంగా వుంటుంది.\n"
 "ఈ క్షేత్రాన్ని మారువేషంలో వుంచాలనుకొంటున్నారా?"
 
-#: ../src/firewall-config:3607
+#: ../src/firewall-config:3778
 msgid "Built-in service, rename not supported."
 msgstr "బిల్ట్-ఇన్ సేవ, తిరిగిపేరు పెట్టుటకు తోడ్పాటులేదు."
 
-#: ../src/firewall-config:3974
+#: ../src/firewall-config:4141
 msgid "Built-in icmp, rename not supported."
 msgstr "బిల్ట్-ఇన్ icmp, తిరిగిపేరు పెట్టుటకు తోడ్పాటులేదు."
 
@@ -552,10 +558,6 @@ msgstr "ఆదేశ వరుస ప్రవేశపెట్టండి."
 #: ../src/firewall-config.glade.h:4
 msgid "Please enter the context."
 msgstr "సందర్భం ప్రవేశ పెట్టండి."
-
-#: ../src/firewall-config.glade.h:5
-msgid "Default Zone"
-msgstr "అప్రమేయ క్షేత్రం"
 
 #: ../src/firewall-config.glade.h:6
 msgid "Please select default zone from the list below."
@@ -1474,276 +1476,205 @@ msgstr "లక్ష్యం:"
 msgid "Default Target"
 msgstr "అప్రమేయ లక్ష్యం"
 
-#: ../src/firewall-offline-cmd:45
-msgid "Error:"
-msgstr "దోషం:"
+#~ msgid "Error:"
+#~ msgstr "దోషం:"
 
-#: ../src/firewall-offline-cmd:48
-msgid "Warning:"
-msgstr "హెచ్చరిక:"
+#~ msgid "Warning:"
+#~ msgstr "హెచ్చరిక:"
 
-#: ../src/firewall-offline-cmd:68
-#, c-format
-msgid "port range %s is not unique."
-msgstr "పోర్ట్‍ వ్యాప్తి %s ఏకైకం కాదు."
+#~ msgid "port range %s is not unique."
+#~ msgstr "పోర్ట్‍ వ్యాప్తి %s ఏకైకం కాదు."
 
-#: ../src/firewall-offline-cmd:70
-#, c-format
-msgid "%s is not a valid range (start port >= end port)."
-msgstr "%s విలువైన వ్యాప్తికాదు (ప్రారంభ పోర్ట్‍ >= ముగింపు పోర్ట్‍)."
+#~ msgid "%s is not a valid range (start port >= end port)."
+#~ msgstr "%s విలువైన వ్యాప్తికాదు (ప్రారంభ పోర్ట్‍ >= ముగింపు పోర్ట్‍)."
 
-#: ../src/firewall-offline-cmd:75
-#, c-format
-msgid "%s is not a valid protocol."
-msgstr "%s చెల్లునటువంటి నియమంకాదు."
+#~ msgid "%s is not a valid protocol."
+#~ msgstr "%s చెల్లునటువంటి నియమంకాదు."
 
-#: ../src/firewall-offline-cmd:77
-#, c-format
-msgid "invalid port definition %s."
-msgstr "చెల్లని పోర్ట్‍ నిర్వచనం %s."
+#~ msgid "invalid port definition %s."
+#~ msgstr "చెల్లని పోర్ట్‍ నిర్వచనం %s."
 
-#: ../src/firewall-offline-cmd:87 ../src/firewall-offline-cmd:97
-#, c-format
-msgid "Invalid argument %s"
-msgstr "చెల్లని ఆర్గుమెంట్ %s"
+#~ msgid "Invalid argument %s"
+#~ msgstr "చెల్లని ఆర్గుమెంట్ %s"
 
-#: ../src/firewall-offline-cmd:111
-msgid "option %(option)s: invalid forward_port '%(value)s': %(error)s."
-msgstr "ఐచ్చికం %(option)s: చెల్లని forward_port '%(value)s': %(error)s."
+#~ msgid "option %(option)s: invalid forward_port '%(value)s': %(error)s."
+#~ msgstr "ఐచ్చికం %(option)s: చెల్లని forward_port '%(value)s': %(error)s."
 
-#: ../src/firewall-offline-cmd:122
-msgid "option %(option)s: invalid forward_port '%(value)s'."
-msgstr "ఐచ్చికం %(option)s: సరికాని forward_port '%(value)s'."
+#~ msgid "option %(option)s: invalid forward_port '%(value)s'."
+#~ msgstr "ఐచ్చికం %(option)s: సరికాని forward_port '%(value)s'."
 
-#: ../src/firewall-offline-cmd:129
-#, c-format
-msgid "invalid interface '%s'."
-msgstr "చెల్లని యింటర్ఫేస్ '%s'."
+#~ msgid "invalid interface '%s'."
+#~ msgstr "చెల్లని యింటర్ఫేస్ '%s'."
 
-#: ../src/firewall-offline-cmd:149
-msgid "Enable firewall (default)"
-msgstr "firewall సాధ్యం (సిద్ధం)"
+#~ msgid "Enable firewall (default)"
+#~ msgstr "firewall సాధ్యం (సిద్ధం)"
 
-#: ../src/firewall-offline-cmd:152
-msgid "Disable firewall"
-msgstr "firewall అసాధ్యం"
+#~ msgid "Disable firewall"
+#~ msgstr "firewall అసాధ్యం"
 
-#: ../src/firewall-offline-cmd:158 ../src/firewall-offline-cmd:162
-msgid "<module>"
-msgstr "<module>"
+#~ msgid "<module>"
+#~ msgstr "<module>"
 
-#: ../src/firewall-offline-cmd:159
-msgid "Ignored option, was used to enable an iptables module"
-msgstr "ఐచ్చికం విస్మరించబడెను, iptables మాడ్యూల్ చేతనం చేయుటకు వుపయోగించబడెను"
+#~ msgid "Ignored option, was used to enable an iptables module"
+#~ msgstr "ఐచ్చికం విస్మరించబడెను, iptables మాడ్యూల్ చేతనం చేయుటకు వుపయోగించబడెను"
 
-#: ../src/firewall-offline-cmd:163
-msgid "Ignored option, was used to disable an iptables module"
-msgstr "ఐచ్చికం విస్మరించబడెను, iptables మాడ్యూల్ అచేతనం చేయుటకు వుపయోగించబడెను"
+#~ msgid "Ignored option, was used to disable an iptables module"
+#~ msgstr "ఐచ్చికం విస్మరించబడెను, iptables మాడ్యూల్ అచేతనం చేయుటకు వుపయోగించబడెను"
 
-#: ../src/firewall-offline-cmd:167 ../src/firewall-offline-cmd:172
-msgid "<service>"
-msgstr "<serviço>"
+#~ msgid "<service>"
+#~ msgstr "<serviço>"
 
-#: ../src/firewall-offline-cmd:168
-msgid "Enable a service in the default zone (example: ssh)"
-msgstr "అప్రమేయ జోన్ నందు సేవను చేతనం చేయి (ఉదాహరణ: ssh)"
+#~ msgid "Enable a service in the default zone (example: ssh)"
+#~ msgstr "అప్రమేయ జోన్ నందు సేవను చేతనం చేయి (ఉదాహరణ: ssh)"
 
-#: ../src/firewall-offline-cmd:173
-msgid "Disable a service in the default zone (example: ssh)"
-msgstr "అప్రమేయ క్షేత్రం నందలి ఒక సేవను అచేతనంచేయి (ఉదా: ssh)"
+#~ msgid "Disable a service in the default zone (example: ssh)"
+#~ msgstr "అప్రమేయ క్షేత్రం నందలి ఒక సేవను అచేతనంచేయి (ఉదా: ssh)"
 
-#: ../src/firewall-offline-cmd:176
-msgid "<port>[-<port>]:<protocol>"
-msgstr "<port>[-<port>]:<protocol>"
+#~ msgid "<port>[-<port>]:<protocol>"
+#~ msgstr "<port>[-<port>]:<protocol>"
 
-#: ../src/firewall-offline-cmd:178
-msgid "Enable a port in the default zone (example: ssh:tcp)"
-msgstr "అప్రమేయ జోన్ నందు పోర్ట్ చేతనం చేయి (ఉదాహరణ: ssh:tcp)"
+#~ msgid "Enable a port in the default zone (example: ssh:tcp)"
+#~ msgstr "అప్రమేయ జోన్ నందు పోర్ట్ చేతనం చేయి (ఉదాహరణ: ssh:tcp)"
 
-#: ../src/firewall-offline-cmd:182 ../src/firewall-offline-cmd:186
-msgid "<interface>"
-msgstr "<interface>"
+#~ msgid "<interface>"
+#~ msgstr "<interface>"
 
-#: ../src/firewall-offline-cmd:183
-msgid "Bind an interface to the trusted zone"
-msgstr "నమ్మకమైన జోన్‌కు ఇంటర్ఫేస్ బందనం చేయి"
+#~ msgid "Bind an interface to the trusted zone"
+#~ msgstr "నమ్మకమైన జోన్‌కు ఇంటర్ఫేస్ బందనం చేయి"
 
-#: ../src/firewall-offline-cmd:187
-msgid ""
-"Enables masquerading in the default zone, interface argument is ignored. "
-"This is IPv4 only."
-msgstr ""
-"అప్రమేయ జోన్ నందు మాస్క్వారేడింగ్ చేతనం చేయును, ఇంటర్ఫేస్ ఆర్గుమెంట్ విస్మరించబడెను. ఇది IPv4 మాత్రమే."
+#~ msgid ""
+#~ "Enables masquerading in the default zone, interface argument is ignored. "
+#~ "This is IPv4 only."
+#~ msgstr ""
+#~ "అప్రమేయ జోన్ నందు మాస్క్వారేడింగ్ చేతనం చేయును, ఇంటర్ఫేస్ ఆర్గుమెంట్ విస్మరించబడెను. ఇది IPv4 "
+#~ "మాత్రమే."
 
-#: ../src/firewall-offline-cmd:190
-msgid "[<type>:][<table>:]<filename>"
-msgstr "[<type>:][<table>:]<filename>"
+#~ msgid "[<type>:][<table>:]<filename>"
+#~ msgstr "[<type>:][<table>:]<filename>"
 
-#: ../src/firewall-offline-cmd:192
-msgid ""
-"Ignored option. Was used to add custom rules to the firewall (Example: ipv4:"
-"filter:/etc/sysconfig/ipv4_filter_addon)"
-msgstr ""
-"విస్మరించిన ఐచ్చికం. ఫైర్‌వాల్‌కు వినియోగదారి మలచిన నియమాలు జతచేయుటకు వుపయోగించబడెను (ఉదాహరణ: ipv4:"
-"filter:/etc/sysconfig/ipv4_filter_addon)"
+#~ msgid ""
+#~ "Ignored option. Was used to add custom rules to the firewall (Example: "
+#~ "ipv4:filter:/etc/sysconfig/ipv4_filter_addon)"
+#~ msgstr ""
+#~ "విస్మరించిన ఐచ్చికం. ఫైర్‌వాల్‌కు వినియోగదారి మలచిన నియమాలు జతచేయుటకు వుపయోగించబడెను (ఉదాహరణ: ipv4:"
+#~ "filter:/etc/sysconfig/ipv4_filter_addon)"
 
-#: ../src/firewall-offline-cmd:196
-msgid ""
-"if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
-"toaddr=<destination address>]"
-msgstr ""
-"if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
-"toaddr=<destination address>]"
+#~ msgid ""
+#~ "if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
+#~ "toaddr=<destination address>]"
+#~ msgstr ""
+#~ "if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
+#~ "toaddr=<destination address>]"
 
-#: ../src/firewall-offline-cmd:200
-msgid ""
-"Forward the port with protocol for the interface to either another local "
-"destination port (no destination address given) or to an other destination "
-"address with an optional destination port. This will be added to the default "
-"zone. This is IPv4 only."
-msgstr ""
-"ఇంటర్ఫేస్ కొరకు పోర్టును ప్రొటోకాల్‌తో స్థానిక గమ్యపు పోర్ట్ (ఏ గమ్యపు చిరునామా ఈయలేదు)కు లేదా వేరొక "
-"గమ్యపు చిరునామాకు ఐచ్చిక గమ్యపు పోర్టుతో ఫార్వార్డ్ చేయి. ఇది అప్రమేయ జోన్‌కు జతచేయబడును. ఇది IPv4 "
-"మాత్రమే."
+#~ msgid ""
+#~ "Forward the port with protocol for the interface to either another local "
+#~ "destination port (no destination address given) or to an other "
+#~ "destination address with an optional destination port. This will be added "
+#~ "to the default zone. This is IPv4 only."
+#~ msgstr ""
+#~ "ఇంటర్ఫేస్ కొరకు పోర్టును ప్రొటోకాల్‌తో స్థానిక గమ్యపు పోర్ట్ (ఏ గమ్యపు చిరునామా ఈయలేదు)కు లేదా వేరొక "
+#~ "గమ్యపు చిరునామాకు ఐచ్చిక గమ్యపు పోర్టుతో ఫార్వార్డ్ చేయి. ఇది అప్రమేయ జోన్‌కు జతచేయబడును. ఇది IPv4 "
+#~ "మాత్రమే."
 
-#: ../src/firewall-offline-cmd:205
-msgid "<icmp type>"
-msgstr "<icmp type>"
+#~ msgid "<icmp type>"
+#~ msgstr "<icmp type>"
 
-#: ../src/firewall-offline-cmd:206
-msgid ""
-"Block this ICMP type in the default zone. The default is to accept all ICMP "
-"types."
-msgstr "అప్రమేయ జోన్ నందు ఈ ICMP రకం నిరోధించు. అప్రమేయంగా అన్ని ICMP రకాలను ఆమోదించును."
+#~ msgid ""
+#~ "Block this ICMP type in the default zone. The default is to accept all "
+#~ "ICMP types."
+#~ msgstr "అప్రమేయ జోన్ నందు ఈ ICMP రకం నిరోధించు. అప్రమేయంగా అన్ని ICMP రకాలను ఆమోదించును."
 
-#: ../src/firewall-offline-cmd:217
-#, c-format
-msgid "no such option: %s"
-msgstr "అటువంటి ఐచ్చికం లేదు: %s"
+#~ msgid "no such option: %s"
+#~ msgstr "అటువంటి ఐచ్చికం లేదు: %s"
 
-#: ../src/firewall-offline-cmd:232
-msgid ""
-"This tool tries to convert system-config-firewall/lokkit options as much as "
-"possible to firewalld, but there are limitations for example with custom "
-"rules, modules and masquerading."
-msgstr ""
-"ఈ సాధనం system-config-firewall/lokkit ఐచ్చికాలను సాధ్యమైనంతవరకు firewalld కు "
-"మార్చుటకు ప్రయత్నించును, అయితే కొన్ని పరిమితులు వున్నాయి ఉదాహరణకు వినియోగదారి నియమాలు, మాడ్యూళ్ళు మరియు "
-"మాస్క్వారేడింగ్ తో."
+#~ msgid ""
+#~ "This tool tries to convert system-config-firewall/lokkit options as much "
+#~ "as possible to firewalld, but there are limitations for example with "
+#~ "custom rules, modules and masquerading."
+#~ msgstr ""
+#~ "ఈ సాధనం system-config-firewall/lokkit ఐచ్చికాలను సాధ్యమైనంతవరకు firewalld కు "
+#~ "మార్చుటకు ప్రయత్నించును, అయితే కొన్ని పరిమితులు వున్నాయి ఉదాహరణకు వినియోగదారి నియమాలు, మాడ్యూళ్ళు "
+#~ "మరియు మాస్క్వారేడింగ్ తో."
 
-#: ../src/firewall-offline-cmd:238
-#, c-format
-msgid "If no options are given, the configuration from '%s' be migrated."
-msgstr "ఒకవేళ ఏ ఐచ్చికాలు ఈయకపోతే, '%s' నుండి ఆకృతీకరణ మైగ్రేట్ అగును."
+#~ msgid "If no options are given, the configuration from '%s' be migrated."
+#~ msgstr "ఒకవేళ ఏ ఐచ్చికాలు ఈయకపోతే, '%s' నుండి ఆకృతీకరణ మైగ్రేట్ అగును."
 
-#: ../src/firewall-offline-cmd:286
-#, c-format
-msgid "%s option requires an argument"
-msgstr "%s ఐచ్చికంకు ఒక ఆర్గుమెంటు అవసరము"
+#~ msgid "%s option requires an argument"
+#~ msgstr "%s ఐచ్చికంకు ఒక ఆర్గుమెంటు అవసరము"
 
-#: ../src/firewall-offline-cmd:289
-msgid "%(option)s option requires %(count)s arguments"
-msgstr "%(option)s ఐచ్చికం %(count)s ఆర్గుమెంట్లు అవసరము"
+#~ msgid "%(option)s option requires %(count)s arguments"
+#~ msgstr "%(option)s ఐచ్చికం %(count)s ఆర్గుమెంట్లు అవసరము"
 
-#: ../src/firewall-offline-cmd:303
-#, c-format
-msgid "%s option does not take a value"
-msgstr "%s ఐచ్చికం విలువను తీసుకోలేదు"
+#~ msgid "%s option does not take a value"
+#~ msgstr "%s ఐచ్చికం విలువను తీసుకోలేదు"
 
-#: ../src/firewall-offline-cmd:360
-msgid "Problem parsing arguments."
-msgstr "ఆర్గుమెంట్లను పార్స్ చేయుటలో సమస్య."
+#~ msgid "Problem parsing arguments."
+#~ msgstr "ఆర్గుమెంట్లను పార్స్ చేయుటలో సమస్య."
 
-#: ../src/firewall-offline-cmd:366
-#, c-format
-msgid "Opening of '%s' failed, exiting."
-msgstr "'%s' తెరుచుటలో విఫలమైంది, నిష్క్రమిస్తోంది."
+#~ msgid "Opening of '%s' failed, exiting."
+#~ msgstr "'%s' తెరుచుటలో విఫలమైంది, నిష్క్రమిస్తోంది."
 
-#: ../src/firewall-offline-cmd:394
-#, c-format
-msgid "Opening default zone '%s'"
-msgstr "అప్రమేయ జోన్ '%s' తెరుస్తోంది"
+#~ msgid "Opening default zone '%s'"
+#~ msgstr "అప్రమేయ జోన్ '%s' తెరుస్తోంది"
 
-#: ../src/firewall-offline-cmd:399
-#, c-format
-msgid "Unable to open default zone '%s', exiting."
-msgstr "అప్రమేయ జోన్ '%s' తెరువలేక పోయింది, నిష్క్రమిస్తోంది."
+#~ msgid "Unable to open default zone '%s', exiting."
+#~ msgstr "అప్రమేయ జోన్ '%s' తెరువలేక పోయింది, నిష్క్రమిస్తోంది."
 
-#: ../src/firewall-offline-cmd:411
-#, c-format
-msgid "Unable to open zone '%s', exiting."
-msgstr "జోన్ '%s' తెరువలేక పోయింది, నిష్క్రమిస్తోంది."
+#~ msgid "Unable to open zone '%s', exiting."
+#~ msgstr "జోన్ '%s' తెరువలేక పోయింది, నిష్క్రమిస్తోంది."
 
-#: ../src/firewall-offline-cmd:424
-#, c-format
-msgid "The device '%s' will be bound to the %s zone."
-msgstr "పరికరం '%s' అనునది %s జోన్‌కు బందనం అగును."
+#~ msgid "The device '%s' will be bound to the %s zone."
+#~ msgstr "పరికరం '%s' అనునది %s జోన్‌కు బందనం అగును."
 
-#: ../src/firewall-offline-cmd:432
-#, c-format
-msgid "Ignoring custom-rule file '%s'"
-msgstr "వినియోగదారి-నియమం ఫైలు '%s' విస్మరిస్తోంది"
+#~ msgid "Ignoring custom-rule file '%s'"
+#~ msgstr "వినియోగదారి-నియమం ఫైలు '%s' విస్మరిస్తోంది"
 
-#: ../src/firewall-offline-cmd:437
-#, c-format
-msgid "Ignoring addmodule '%s'"
-msgstr "addmodule '%s' విస్మరిస్తోంది"
+#~ msgid "Ignoring addmodule '%s'"
+#~ msgstr "addmodule '%s' విస్మరిస్తోంది"
 
-#: ../src/firewall-offline-cmd:440
-#, c-format
-msgid "Ignoring removemodule '%s'"
-msgstr "removemodule '%s' విస్మరిస్తోంది"
+#~ msgid "Ignoring removemodule '%s'"
+#~ msgstr "removemodule '%s' విస్మరిస్తోంది"
 
-#: ../src/firewall-offline-cmd:445
-#, c-format
-msgid "Device '%s' was masqueraded, enabling masquerade for the default zone."
-msgstr "పరికరం '%s' మాస్క్వారేడెడ్ అయ్యెను, మాస్క్వారేడ్‌ను అప్రమేయ జోన్ కొరకు చేతనంచేస్తోంది."
+#~ msgid ""
+#~ "Device '%s' was masqueraded, enabling masquerade for the default zone."
+#~ msgstr "పరికరం '%s' మాస్క్వారేడెడ్ అయ్యెను, మాస్క్వారేడ్‌ను అప్రమేయ జోన్ కొరకు చేతనంచేస్తోంది."
 
-#: ../src/firewall-offline-cmd:452
-#, c-format
-msgid "Adding port '%s/%s' to default zone."
-msgstr "పోర్ట్ '%s/%s' ను అప్రమేయ జోన్‌కు జతచేస్తోంది."
+#~ msgid "Adding port '%s/%s' to default zone."
+#~ msgstr "పోర్ట్ '%s/%s' ను అప్రమేయ జోన్‌కు జతచేస్తోంది."
 
-#: ../src/firewall-offline-cmd:460
-#, c-format
-msgid "Removing service '%s' from default zone."
-msgstr "అప్రమేయ క్షేత్రం నుండి సేవ '%s' తీసివేయుట."
+#~ msgid "Removing service '%s' from default zone."
+#~ msgstr "అప్రమేయ క్షేత్రం నుండి సేవ '%s' తీసివేయుట."
 
-#: ../src/firewall-offline-cmd:467
-#, c-format
-msgid "Adding service '%s' to default zone."
-msgstr "సేవ '%s' ను అప్రమేయ జోన్‌కు జతచేస్తోంది."
+#~ msgid "Adding service '%s' to default zone."
+#~ msgstr "సేవ '%s' ను అప్రమేయ జోన్‌కు జతచేస్తోంది."
 
-#: ../src/firewall-offline-cmd:474
-#, c-format
-msgid "Adding icmpblock '%s' to default zone."
-msgstr "icmpblock '%s' ను అప్రమేయ జోన్‌కు జతచేస్తోంది."
+#~ msgid "Adding icmpblock '%s' to default zone."
+#~ msgstr "icmpblock '%s' ను అప్రమేయ జోన్‌కు జతచేస్తోంది."
 
-#: ../src/firewall-offline-cmd:484
-#, c-format
-msgid "Adding forward port %s:%s:%s:%s to default zone."
-msgstr "పార్వార్డ్ పోర్ట్ %s:%s:%s:%s ను అప్రమేయ జోన్‌కు జతచేస్తోంది."
+#~ msgid "Adding forward port %s:%s:%s:%s to default zone."
+#~ msgstr "పార్వార్డ్ పోర్ట్ %s:%s:%s:%s ను అప్రమేయ జోన్‌కు జతచేస్తోంది."
 
-#: ../src/firewall-offline-cmd:492
-msgid "No changes to default zone needed."
-msgstr "అప్రమేయ జోన్‌కు ఏ మార్పులు అవసరంలేదు."
+#~ msgid "No changes to default zone needed."
+#~ msgstr "అప్రమేయ జోన్‌కు ఏ మార్పులు అవసరంలేదు."
 
-#: ../src/firewall-offline-cmd:496
-msgid "Changed trusted zone configuration."
-msgstr "నమ్మకమైన జోన్ ఆకృతీకరణను మార్చెను."
+#~ msgid "Changed trusted zone configuration."
+#~ msgstr "నమ్మకమైన జోన్ ఆకృతీకరణను మార్చెను."
 
-#: ../src/firewall-offline-cmd:498
-msgid ""
-"If one of the trusted interfaces is used for a connection with "
-"NetworkManager or if there is an ifcfg file for this interface, the zone "
-"will be changed to the zone defined in the configuration as soon as it gets "
-"activated. To change the zone of a connection use <command>nm-connection-"
-"editor</command> and set the zone to trusted, for an ifcfg file, use an "
-"editor and add \"ZONE=trusted\". If the zone is not defined in the ifcfg "
-"file, the firewalld default zone will be used."
-msgstr ""
-"నమ్మదగిన ఇంటర్ఫేసెస్‌లో వొకటి నెట్వర్కునిర్వాహిక తో ఆనుసంధానం కొరకు వుపయోగించిన లేదా ఈ ఇంటర్ఫేస్ కొరకు వొక "
-"ifcfg ఫైలు వుంటే, ఆ జోన్ క్రియాశీలమైన తక్షణమే ఆకృతీకరణనందు నిర్వచించిన జోన్‌కు మార్చబడును. జోన్ యొక్క "
-"అనుసంధానం మార్చుటకు <command>nm-connection-editor</command> వుపయోగించు మరియు జోన్‌ను "
-"నమ్మదగినదిగా అమర్చుము, ifcfg ఫైలు కొరకు, ఒక సరికూర్పరి వుపయోగించు మరియు \"ZONE=trusted\" "
-"జతచేయి. ఒకవేళ జోన్ అనునది ifcfg ఫైలునందు నిర్వచించకపోతే, firewalld అప్రమేయ జోన్ వుపయోగించబడును."
+#~ msgid ""
+#~ "If one of the trusted interfaces is used for a connection with "
+#~ "NetworkManager or if there is an ifcfg file for this interface, the zone "
+#~ "will be changed to the zone defined in the configuration as soon as it "
+#~ "gets activated. To change the zone of a connection use <command>nm-"
+#~ "connection-editor</command> and set the zone to trusted, for an ifcfg "
+#~ "file, use an editor and add \"ZONE=trusted\". If the zone is not defined "
+#~ "in the ifcfg file, the firewalld default zone will be used."
+#~ msgstr ""
+#~ "నమ్మదగిన ఇంటర్ఫేసెస్‌లో వొకటి నెట్వర్కునిర్వాహిక తో ఆనుసంధానం కొరకు వుపయోగించిన లేదా ఈ ఇంటర్ఫేస్ కొరకు "
+#~ "వొక ifcfg ఫైలు వుంటే, ఆ జోన్ క్రియాశీలమైన తక్షణమే ఆకృతీకరణనందు నిర్వచించిన జోన్‌కు మార్చబడును. "
+#~ "జోన్ యొక్క అనుసంధానం మార్చుటకు <command>nm-connection-editor</command> వుపయోగించు "
+#~ "మరియు జోన్‌ను నమ్మదగినదిగా అమర్చుము, ifcfg ఫైలు కొరకు, ఒక సరికూర్పరి వుపయోగించు మరియు "
+#~ "\"ZONE=trusted\" జతచేయి. ఒకవేళ జోన్ అనునది ifcfg ఫైలునందు నిర్వచించకపోతే, firewalld "
+#~ "అప్రమేయ జోన్ వుపయోగించబడును."
+
+#~ msgid "NetworkManager connection editor is missing."
+#~ msgstr "నెట్వర్కునిర్వాహిక అనుసంధానం సరికూర్పరి దొరకలేదు."

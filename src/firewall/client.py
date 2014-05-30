@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 #
-# Copyright (C) 2009,2010,2012 Red Hat, Inc.
+# Copyright (C) 2009-2014 Red Hat, Inc.
 #
 # Authors:
 # Thomas Woerner <twoerner@redhat.com>
@@ -30,6 +30,7 @@ import slip.dbus
 
 from firewall.config import *
 from firewall.config.dbus import *
+from firewall.core.base import DEFAULT_ZONE_TARGET
 from firewall.dbus_utils import dbus_to_python
 import dbus
 from decorator import decorator
@@ -79,8 +80,8 @@ class FirewallClientZoneSettings(object):
         if settings:
             self.settings = settings
         else:
-            self.settings = ["", "", "", False, "", [], [], [], False, [],
-                             [], [], []]
+            self.settings = ["", "", "", False, DEFAULT_ZONE_TARGET, [], [],
+                             [], False, [], [], [], []]
 
     @handle_exceptions
     def __repr__(self):
@@ -111,10 +112,10 @@ class FirewallClientZoneSettings(object):
 
     @handle_exceptions
     def getTarget(self):
-        return self.settings[4]
+        return self.settings[4] if self.settings[4] != DEFAULT_ZONE_TARGET else "default"
     @handle_exceptions
     def setTarget(self, target):
-        self.settings[4] = target
+        self.settings[4] = target if target != "default" else DEFAULT_ZONE_TARGET
 
     @handle_exceptions
     def getServices(self):
@@ -1228,6 +1229,12 @@ class FirewallClient(object):
 
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
+    def getZoneSettings(self, zone):
+        return FirewallClientZoneSettings(list(dbus_to_python(\
+                    self.fw.getZoneSettings(zone))))
+
+    @slip.dbus.polkit.enable_proxy
+    @handle_exceptions
     def listServices(self):
         return dbus_to_python(self.fw.listServices())
 
@@ -1666,3 +1673,8 @@ class FirewallClient(object):
     def removeLockdownWhitelistUser(self, user):
         self.fw_policies.removeLockdownWhitelistUser(user)
 
+    @slip.dbus.polkit.enable_proxy
+    @handle_exceptions
+    def authorizeAll(self):
+        """ Authorize once for all polkit actions. """
+        self.fw.authorizeAll()

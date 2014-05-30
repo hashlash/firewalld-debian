@@ -29,9 +29,9 @@ import argparse
 import dbus
 import os
 
-from firewall.client import FirewallClient
+from firewall.client import *
 from firewall.errors import *
-from firewall.functions import joinArgs
+from firewall.functions import joinArgs, splitArgs
 
 def __print(msg=None):
     if msg and not a.quiet:
@@ -41,7 +41,7 @@ def __print_and_exit(msg=None, exit_code=0):
     FAIL = '\033[91m'
     OK =   '\033[92m'
     END =  '\033[00m'
-    if exit_code != 0:
+    if exit_code > 1:
         __print(FAIL + msg + END)
     else:
         __print(msg)
@@ -86,8 +86,25 @@ Zone Options
   --get-zone-of-source=<source>[/<mask>]
                        Print name of the zone the source[/mask] is bound to [P]
   --list-all-zones     List everything added for or enabled in all zones [P]
+  --new-zone=<zone>    Add a new zone [P only]
+  --delete-zone=<zone> Delete an existing zone [P only]
   --zone=<zone>        Use this zone to set or query options, else default zone
                        Usable for options maked with [Z]
+  --get-target         Get the zone target [P] [Z]
+  --set-target=<target>
+                       Set the zone target [P] [Z]
+
+IcmpType Options
+  --new-icmptype=<icmptype>
+                       Add a new icmptype [P only]
+  --delete-icmptype=<icmptype>
+                       Delete and existing icmptype [P only]
+
+Service Options
+  --new-service=<service>
+                       Add a new service [P only]
+  --delete-service=<service>
+                       Delete and existing service [P only]
 
 Options to Adapt and Query Zones
   --list-all           List everything added for or enabled in a zone [P] [Z]
@@ -332,9 +349,9 @@ def __print_query_result(value):
 
 def __exception_handler(exception_message):
     if "NotAuthorizedException" in exception_message:
-        __print ("Authorization failed.")
-        __print ("Make sure polkit agent is running or run the application as superuser.")
-        sys.exit(NOT_AUTHORIZED)
+        msg = """Authorization failed.
+Make sure polkit agent is running or run the application as superuser."""
+        __print_and_exit(msg, NOT_AUTHORIZED)
     else:
         code = FirewallError.get_code(exception_message)
         if code in [ ALREADY_ENABLED, NOT_ENABLED, ZONE_ALREADY_SET ]:
@@ -372,6 +389,14 @@ parser_group_standalone.add_argument("--get-active-zones", action="store_true")
 parser_group_standalone.add_argument("--get-zone-of-interface", metavar="<iface>")
 parser_group_standalone.add_argument("--get-zone-of-source", metavar="<source>")
 parser_group_standalone.add_argument("--list-all-zones", action="store_true")
+
+parser_group_config = parser.add_mutually_exclusive_group()
+parser_group_config.add_argument("--new-icmptype", metavar="<icmptype>")
+parser_group_config.add_argument("--delete-icmptype", metavar="<icmptype>")
+parser_group_config.add_argument("--new-service", metavar="<service>")
+parser_group_config.add_argument("--delete-service", metavar="<service>")
+parser_group_config.add_argument("--new-zone", metavar="<zone>")
+parser_group_config.add_argument("--delete-zone", metavar="<zone>")
 
 parser_group_lockdown_whitelist = parser.add_mutually_exclusive_group()
 parser_group_lockdown_whitelist.add_argument("--list-lockdown-whitelist-commands", action="store_true")
@@ -433,6 +458,8 @@ parser_group_zone.add_argument("--list-ports", action="store_true")
 parser_group_zone.add_argument("--list-icmp-blocks", action="store_true")
 parser_group_zone.add_argument("--list-forward-ports", action="store_true")
 parser_group_zone.add_argument("--list-all", action="store_true")
+parser_group_zone.add_argument("--get-target", action="store_true")
+parser_group_zone.add_argument("--set-target", metavar="<target>")
 
 parser.add_argument("--direct", action="store_true")
 
@@ -446,7 +473,7 @@ parser_direct.add_argument("--remove-passthrough", nargs=argparse.REMAINDER,
 parser_direct.add_argument("--query-passthrough", nargs=argparse.REMAINDER,
                     metavar=("{ ipv4 | ipv6 | eb }", "<args>"))
 parser_direct.add_argument("--get-passthroughs", nargs=1,
-                    metavar=("{ ipv4 | ipv6 | eb }", "<args>"))
+                    metavar=("{ ipv4 | ipv6 | eb }"))
 parser_direct.add_argument("--get-all-passthroughs", action="store_true")
 parser_direct.add_argument("--add-chain", nargs=3,
                     metavar=("{ ipv4 | ipv6 | eb }", "<table>", "<chain>"))
@@ -462,14 +489,39 @@ parser_direct.add_argument("--add-rule", nargs=argparse.REMAINDER,
 parser_direct.add_argument("--remove-rule", nargs=argparse.REMAINDER,
                         metavar=("{ ipv4 | ipv6 | eb }", "<table> <chain> <priority> <args>"))
 parser_direct.add_argument("--remove-rules", nargs=3,
-                        metavar=("{ ipv4 | ipv6 | eb }", "<table> <chain> <args>"))
+                        metavar=("{ ipv4 | ipv6 | eb }", "<table> <chain>"))
 parser_direct.add_argument("--query-rule", nargs=argparse.REMAINDER,
                         metavar=("{ ipv4 | ipv6 | eb }", "<table> <chain> <priority> <args>"))
 parser_direct.add_argument("--get-rules", nargs=3,
                         metavar=("{ ipv4 | ipv6 | eb }", "<table>", "<chain>"))
 parser_direct.add_argument("--get-all-rules", action="store_true")
 
-a = parser.parse_args()
+i = -1
+args = sys.argv[1:]
+if '--passthrough' in args:
+  i = args.index('--passthrough') + 1
+elif '--add-passthrough' in args:
+  i = args.index('--add-passthrough') + 1
+elif '--remove-passthrough' in args:
+  i = args.index('--remove-passthrough') + 1
+elif '--query-passthrough' in args:
+  i = args.index('--query-passthrough') + 1
+elif '--add-rule' in args:
+  i = args.index('--add-rule') + 4
+elif '--remove-rule' in args:
+  i = args.index('--remove-rule') + 4
+elif '--query-rule' in args:
+  i = args.index('--query-rule') + 4
+# join <args> into one argument to prevent parser from parsing each iptables
+# option, because they can conflict with firewall-cmd options
+# # e.g. --delete (iptables) and --delete-* (firewall-cmd)
+if (i > -1) and (i < len(args) - 1):
+    aux_args = args[:]
+    args = aux_args[:i+1] # all but not <args>
+    args.append(joinArgs(aux_args[i+1:])) # add <args> as one arg
+
+a = parser.parse_args(args)
+
 
 options_standalone = a.help or a.version or \
     a.state or a.reload or a.complete_reload or \
@@ -512,7 +564,8 @@ options_zone_adapt_query = \
     a.add_rich_rule or a.remove_rich_rule or a.query_rich_rule or \
     a.add_masquerade or a.remove_masquerade or a.query_masquerade or \
     a.list_services or a.list_ports or a.list_icmp_blocks or \
-    a.list_forward_ports or a.list_rich_rules or a.list_all
+    a.list_forward_ports or a.list_rich_rules or a.list_all or \
+    a.get_target or a.set_target
 
 options_zone_ops = options_zone_interfaces_sources or \
                options_zone_action_action or options_zone_adapt_query
@@ -520,6 +573,10 @@ options_zone_ops = options_zone_interfaces_sources or \
 options_zone = a.zone or a.timeout or options_zone_ops
 
 options_permanent = a.permanent or options_config or a.zone or options_zone_ops
+
+options_permanent_only = a.new_icmptype or a.delete_icmptype or \
+                         a.new_service or a.delete_service or \
+                         a.new_zone or a.delete_zone
 
 options_direct = a.passthrough or \
            a.add_chain or a.remove_chain or a.query_chain or \
@@ -531,6 +588,9 @@ options_direct_permanent = \
            a.add_passthrough or a.remove_passthrough or a.query_passthrough or \
            a.get_passthroughs or a.get_all_passthroughs
 
+options_require_permanent = options_direct_permanent or options_permanent_only \
+                            or a.get_target or a.set_target
+
 # these are supposed to only write out some output
 options_list_get = a.help or a.version or a.list_all or a.list_all_zones or \
  a.list_lockdown_whitelist_commands or a.list_lockdown_whitelist_contexts or \
@@ -538,29 +598,33 @@ options_list_get = a.help or a.version or a.list_all or a.list_all_zones or \
  a.list_services or a.list_ports or a.list_icmp_blocks or a.list_forward_ports \
  or a.list_rich_rules or a.list_interfaces or a.list_sources or \
  a.get_default_zone or a.get_active_zones or a.get_zone_of_interface or \
- a.get_zone_of_source or a.get_zones or a.get_services or a.get_icmptypes
+ a.get_zone_of_source or a.get_zones or a.get_services or a.get_icmptypes or \
+ a.get_target
 
 # Check various impossible combinations of options
 
 if not (options_standalone or options_zone or \
-        options_permanent or options_direct or options_direct_permanent):
+        options_permanent or options_direct or options_direct_permanent or \
+        options_permanent_only):
     __fail(parser.format_usage() + "No option specified.")
 
 if options_standalone and (options_zone or options_permanent or \
-                               options_direct or options_direct_permanent):
+                           options_direct or options_direct_permanent or \
+                           options_permanent_only):
     __fail(parser.format_usage() +
            "Can't use stand-alone options with other options.")
 
-if (options_direct or options_direct_permanent) and (options_zone):
+if (options_direct or options_direct_permanent or options_permanent_only) and \
+   (options_zone):
     __fail(parser.format_usage() +
-           "Can't use 'direct' options with other options.")
+           "Can't be used with --zone.")
 
 if (a.direct and not (options_direct or options_direct_permanent)) or \
         ((options_direct or options_direct_permanent) and not a.direct):
     __fail(parser.format_usage() +
            "Wrong usage of 'direct' options.")
 
-if options_direct_permanent and not a.permanent:
+if options_require_permanent and not a.permanent:
     __fail(parser.format_usage() +
            "Option can be used only with --permanent.")
 
@@ -625,6 +689,30 @@ if a.permanent:
         l = [fw.config().getIcmpType(i).get_property("name") for i in icmptypes]
         __print_and_exit(" ".join(sorted(l)))
 
+    elif a.new_zone:
+        config = fw.config()
+        config.addZone(a.new_zone, FirewallClientZoneSettings())
+
+    elif a.delete_zone:
+        zone = fw.config().getZoneByName(a.delete_zone)
+        zone.remove()
+
+    elif a.new_service:
+        config = fw.config()
+        config.addService(a.new_service, FirewallClientServiceSettings())
+
+    elif a.delete_service:
+        service = fw.config().getServiceByName(a.delete_service)
+        service.remove()
+
+    elif a.new_icmptype:
+        config = fw.config()
+        config.addIcmpType(a.new_icmptype, FirewallClientIcmpTypeSettings())
+
+    elif a.delete_icmptype:
+        icmptype = fw.config().getIcmpTypeByName(a.delete_icmptype)
+        icmptype.remove()
+
     # lockdown whitelist
 
     elif options_lockdown_whitelist:
@@ -688,25 +776,25 @@ if a.permanent:
             if len (a.passthrough) < 2:
                 __fail("usage: --permanent --direct --passthrough { ipv4 | ipv6 | eb } <args>")
             __print(settings.addPassthrough(_check_ipv(a.passthrough[0]),
-                                                       a.passthrough[1:]))
+                                                       splitArgs(a.passthrough[1])))
 
         if a.add_passthrough:
             if len (a.add_passthrough) < 2:
                 __fail("usage: --permanent --direct --add-passthrough { ipv4 | ipv6 | eb } <args>")
             __print(settings.addPassthrough(_check_ipv(a.add_passthrough[0]),
-                                            a.add_passthrough[1:]))
+                                            splitArgs(a.add_passthrough[1])))
 
         elif a.remove_passthrough:
             if len (a.remove_passthrough) < 2:
                 __fail("usage: --permanent --direct --remove-passthrough { ipv4 | ipv6 | eb } <args>")
             settings.removePassthrough(_check_ipv(a.remove_passthrough[0]),
-                                       a.remove_passthrough[1:])
+                                       splitArgs(a.remove_passthrough[1]))
         elif a.query_passthrough:
             if len (a.query_passthrough) < 2:
                 __fail("usage: --permanent --direct --query-passthrough { ipv4 | ipv6 | eb } <args>")
             __print_query_result(
                 settings.queryPassthrough(_check_ipv(a.query_passthrough[0]),
-                                          a.query_passthrough[1:]))
+                                          splitArgs(a.query_passthrough[1])))
             sys.exit(0)
         elif a.get_passthroughs:
             rules = settings.getPassthroughs(_check_ipv(a.get_passthroughs[0]))
@@ -747,7 +835,7 @@ if a.permanent:
             except ValueError:
                 __fail("wrong priority\nusage: --permanent --direct --add-rule { ipv4 | ipv6 | eb } <table> <chain> <priority> <args>")
             settings.addRule(_check_ipv(a.add_rule[0]), a.add_rule[1],
-                             a.add_rule[2], priority, a.add_rule[4:])
+                             a.add_rule[2], priority, splitArgs(a.add_rule[4]))
         elif a.remove_rule:
             if len (a.remove_rule) < 5:
                 __fail("usage: --permanent --direct --remove-rule { ipv4 | ipv6 | eb } <table> <chain> <priority> <args>")
@@ -756,7 +844,7 @@ if a.permanent:
             except ValueError:
                 __fail("usage: --permanent --direct --remove-rule { ipv4 | ipv6 | eb } <table> <chain> <priority> <args>")
             settings.removeRule(_check_ipv(a.remove_rule[0]), a.remove_rule[1],
-                                a.remove_rule[2], priority, a.remove_rule[4:])
+                                a.remove_rule[2], priority, splitArgs(a.remove_rule[4]))
         elif a.remove_rules:
             if len (a.remove_rules) < 3:
                 __fail("usage: --permanent --direct --remove-rules { ipv4 | ipv6 | eb } <table> <chain>")
@@ -772,7 +860,7 @@ if a.permanent:
             __print_query_result(
                     settings.queryRule(_check_ipv(a.query_rule[0]),
                                        a.query_rule[1], a.query_rule[2],
-                                       priority, a.query_rule[4:]))
+                                       priority, splitArgs(a.query_rule[4])))
             sys.exit(0)
         elif a.get_rules:
             rules = settings.getRules(_check_ipv(a.get_rules[0]),
@@ -804,7 +892,7 @@ if a.permanent:
             if zone:
                 __print_and_exit(zone)
             else:
-                __print_and_exit("no zone", 2)
+                __fail("no zone")
         elif a.change_interface:
             old_zone_name = fw.config().getZoneOfInterface(a.change_interface)
             if old_zone_name != zone:
@@ -830,7 +918,7 @@ if a.permanent:
             if zone:
                 __print_and_exit(zone)
             else:
-                __print_and_exit("no zone", 2)
+                __fail("no zone")
         elif a.change_source:
             old_zone_name = fw.config().getZoneOfSource(a.change_source)
             old_zone_obj = fw.config().getZoneByName(old_zone_name)
@@ -924,6 +1012,12 @@ if a.permanent:
         elif a.query_icmp_block:
             __print_query_result(fw_settings.queryIcmpBlock(a.query_icmp_block))
 
+        # zone target
+        elif a.get_target:
+            __print_and_exit(fw_settings.getTarget())
+        elif a.set_target:
+            fw_settings.setTarget(a.set_target)
+
         # list all zone settings
         elif a.list_all:
             __list_all_permanent(fw_settings, zone if zone else fw.getDefaultZone())
@@ -958,7 +1052,7 @@ elif a.direct:
     if a.passthrough:
         if len (a.passthrough) < 2:
             __fail("usage: --direct --passthrough { ipv4 | ipv6 | eb } <args>")
-        msg = fw.passthrough(_check_ipv(a.passthrough[0]), a.passthrough[1:])
+        msg = fw.passthrough(_check_ipv(a.passthrough[0]), splitArgs(a.passthrough[1]))
         if msg:
             print(msg)
     elif a.add_chain:
@@ -985,7 +1079,7 @@ elif a.direct:
         except ValueError:
             __fail("wrong priority\nusage: --direct --add-rule { ipv4 | ipv6 | eb } <table> <chain> <priority> <args>")
         fw.addRule(_check_ipv(a.add_rule[0]), a.add_rule[1], a.add_rule[2],
-                   priority, a.add_rule[4:])
+                   priority, splitArgs(a.add_rule[4]))
     elif a.remove_rule:
         if len (a.remove_rule) < 5:
             __fail("usage: --direct --remove-rule { ipv4 | ipv6 | eb } <table> <chain> <priority> <args>")
@@ -994,7 +1088,7 @@ elif a.direct:
         except ValueError:
             __fail("usage: --direct --remove-rule { ipv4 | ipv6 | eb } <table> <chain> <priority> <args>")
         fw.removeRule(_check_ipv(a.remove_rule[0]),
-                      a.remove_rule[1], a.remove_rule[2], priority, a.remove_rule[4:])
+                      a.remove_rule[1], a.remove_rule[2], priority, splitArgs(a.remove_rule[4]))
     elif a.remove_rules:
         if len (a.remove_rules) < 3:
             __fail("usage: --direct --remove-rules { ipv4 | ipv6 | eb } <table> <chain>")
@@ -1008,7 +1102,7 @@ elif a.direct:
         except ValueError:
             __fail("usage: --direct --query-rule { ipv4 | ipv6 | eb } <table> <chain> <priority> <args>")
         __print_query_result(fw.queryRule(_check_ipv(a.query_rule[0]),
-                                          a.query_rule[1], a.query_rule[2], priority, a.query_rule[4:]))
+                                          a.query_rule[1], a.query_rule[2], priority, splitArgs(a.query_rule[4])))
     elif a.get_rules:
         rules = fw.getRules(_check_ipv(a.get_rules[0]),
                             a.get_rules[1], a.get_rules[2])
@@ -1122,7 +1216,7 @@ elif a.get_zone_of_interface:
     if zone:
         __print_and_exit(zone)
     else:
-        __print_and_exit("no zone", 2)
+        __fail("no zone")
 elif a.add_interface:
     fw.addInterface(zone, a.add_interface)
 elif a.change_interface:
@@ -1141,7 +1235,7 @@ elif a.get_zone_of_source:
     if zone:
         __print_and_exit(zone)
     else:
-        __print_and_exit("no zone", 2)
+        __fail("no zone")
 elif a.add_source:
     fw.addSource(zone, a.add_source)
 elif a.change_source:
@@ -1229,6 +1323,10 @@ elif a.remove_icmp_block:
         fw.removeIcmpBlock(zone, ib)
 elif a.query_icmp_block:
     __print_query_result(fw.queryIcmpBlock(zone, a.query_icmp_block))
+
+# zone target
+elif a.get_target:
+    __print_and_exit(fw.getZoneSettings(zone).getTarget())
 
 # list all
 elif a.list_all:
