@@ -96,9 +96,12 @@ class Service(IO_Object):
         elif item == "destination":
             for destination in config:
                 if destination not in [ "ipv4", "ipv6" ]:
-                    raise FirewallError(INVALID_DESTINATION, destination)
+                    raise FirewallError(INVALID_DESTINATION,
+                                    "'%s' not in {'ipv4'|'ipv6'}" % destination)
                 if not check_address(destination, config[destination]):
-                    raise FirewallError(INVALID_ADDR, config[destination])
+                    raise FirewallError(INVALID_ADDR,
+                                        "'%s' is not valid %s address" % \
+                                        (config[destination], destination))
 
 # PARSER
 
@@ -121,11 +124,9 @@ class service_ContentHandler(IO_Object_ContentHandler):
         elif name == "destination":
             for x in [ "ipv4", "ipv6" ]:
                 if x in attrs:
-                    s = attrs[x]
-                    if x == "ipv4" and not checkIPnMask(s):
-                        raise FirewallError(INVALID_DESTINATION, s)
-                    if x == "ipv6" and not checkIP6nMask(s):
-                        raise FirewallError(INVALID_DESTINATION, s)
+                    if not check_address(x, attrs[x]):
+                        raise FirewallError(INVALID_ADDR,
+                                "'%s' is not valid %s address" % (attrs[x], x))
                     self.item.destination[x] = attrs[x]
         elif name == "module":
             self.item.modules.append(attrs["name"])
@@ -133,7 +134,8 @@ class service_ContentHandler(IO_Object_ContentHandler):
 def service_reader(filename, path):
     service = Service()
     if not filename.endswith(".xml"):
-        raise FirewallError(INVALID_NAME, filename)
+        raise FirewallError(INVALID_NAME,
+                            "'%s' is missing .xml suffix" % filename)
     service.name = filename[:-4]
     service.check_name(service.name)
     service.filename = filename
@@ -164,6 +166,12 @@ def service_writer(service, path=None):
             shutil.copy2(name, "%s.old" % name)
         except Exception as msg:
             raise IOError("Backup of '%s' failed: %s" % (name, msg))
+
+    dirpath = os.path.dirname(name)
+    if dirpath.startswith(ETC_FIREWALLD) and not os.path.exists(dirpath):
+        if not os.path.exists(ETC_FIREWALLD):
+            os.mkdir(ETC_FIREWALLD, 0o750)
+        os.mkdir(dirpath, 0o750)
 
     f = io.open(name, mode='wt', encoding='UTF-8')
     handler = IO_Object_XMLGenerator(f)

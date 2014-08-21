@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zone
-.\"    Source: firewalld 0.3.10
+.\"    Source: firewalld 0.3.11
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.3.10" "firewalld.zone"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.3.11" "firewalld.zone"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -73,7 +73,7 @@ This is the structure of a zone configuration file:
       <masquerade/> |
       <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIaddress\fR"]/>
     ]
-    [ <log [prefix="\fIprefixtext\fR"] [level="\fIemerg\fR|\fIalert\fR|\fIcrit\fR|\fIerr\fR|\fIwarn\fR|\fInotice\fR|\fIinfo\fR|\fIdebug\fR"]/> [<limit value="\fIrate\fR/\fIduration\fR"/>] </log> ]
+    [ <log [prefix="\fIprefixtext\fR"] [level="\fIemerg\fR|\fIalert\fR|\fIcrit\fR|\fIerr\fR|\fIwarn\fR|\fInotice\fR|\fIinfo\fR|\fIdebug\fR"]> [<limit value="\fIrate\fR/\fIduration\fR"/>] </log> ]
     [ <audit> [<limit value="\fIrate\fR/\fIduration\fR"/>] </audit> ]
     [ <accept/> | <reject [type="\fIrejecttype\fR"]/> | <drop/> ]
     </rule>
@@ -97,16 +97,19 @@ To give the zone a version\&.
 .PP
 target="\fIACCEPT\fR|\fI%%REJECT%%\fR|\fIDROP\fR"
 .RS 4
-Can be used to accept, reject or drop every packet\&. The
+Can be used to accept, reject or drop every packet that doesn\*(Aqt match any rule (port, service, etc\&.)\&. The
 \fIACCEPT\fR
-target is used in the trusted zone, every packet will be accepted\&. The
+target is used in
+\fItrusted\fR
+zone to accept every packet not matching any rule\&. The
 \fI%%REJECT%%\fR
-target is used in the block zone, every packet will be rejected with the default firewalld reject type\&. The
+target is used in
+\fIblock\fR
+zone to reject (with default firewalld reject type) every packet not matching any rule\&. The
 \fIDROP\fR
-target is used in the drop zone, every packet will be dropped\&. The default target is
-\fI{chain}_{zone}\fR
-and will be used if the target is not specified\&. If other than the default target is used, all settings except interface and source are ignored, because the first rule created in firewall for this zone is \*(Aqjump to
-\fItarget\fR\*(Aq\&.
+target is used in
+\fIdrop\fR
+zone to drop every packet not matching any rule\&. If the target is not specified, every packet not matching any rule will be rejected\&.
 .RE
 .SS "short"
 .PP
@@ -116,7 +119,8 @@ Is an optional start and end tag and is used to give a zone a more readable name
 Is an optional start and end tag to have a description for a zone\&.
 .SS "interface"
 .PP
-Is an optional empty\-element tag and can be used several times\&. It can be used to bind an interface to a zone\&. An interface entry has exactly one attribute:
+Is an optional empty\-element tag and can be used several times\&. It can be used to bind an interface to a zone\&. You don\*(Aqt need this for NetworkManager\-managed interfaces, because NetworkManager binds interfaces to zones automatically\&. See also \*(AqHow to set or change a zone for a connection?\*(Aq in
+\fBfirewalld.zones\fR(5)\&. You can use it as a fallback mechanism for interfaces that can\*(Aqt be managed via NetworkManager\&. An interface entry has exactly one attribute:
 .PP
 name="\fIstring\fR"
 .RS 4

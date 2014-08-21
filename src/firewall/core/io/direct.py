@@ -59,7 +59,8 @@ class direct_ContentHandler(IO_Object_ContentHandler):
                 return
             ipv = attrs["ipv"]
             if ipv not in [ "ipv4", "ipv6", "eb" ]:
-                raise FirewallError(INVALID_IPV, ipv)
+                raise FirewallError(INVALID_IPV,
+                                    "'%s' not from {'ipv4'|'ipv6'|'eb'}" % ipv)
             table = attrs["table"]
             chain = attrs["chain"]
             try:
@@ -315,7 +316,8 @@ class Direct(IO_Object):
     def read(self):
         self.cleanup()
         if not self.filename.endswith(".xml"):
-            raise FirewallError(INVALID_NAME, self.filename)
+            raise FirewallError(INVALID_NAME,
+                                "'%s' is missing .xml suffix" % self.filename)
         handler = direct_ContentHandler(self)
         parser = sax.make_parser()
         parser.setContentHandler(handler)
@@ -329,6 +331,9 @@ class Direct(IO_Object):
                 shutil.copy2(self.filename, "%s.old" % self.filename)
             except Exception as msg:
                 raise IOError("Backup of '%s' failed: %s" % (self.filename, msg))
+
+        if not os.path.exists(ETC_FIREWALLD):
+            os.mkdir(ETC_FIREWALLD, 0o750)
 
         f = io.open(self.filename, mode='wt', encoding='UTF-8')
         handler = IO_Object_XMLGenerator(f)

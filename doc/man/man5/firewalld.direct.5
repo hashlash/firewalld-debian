@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.direct
-.\"    Source: firewalld 0.3.10
+.\"    Source: firewalld 0.3.11
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DIRECT" "5" "" "firewalld 0.3.10" "firewalld.direct"
+.TH "FIREWALLD\&.DIRECT" "5" "" "firewalld 0.3.11" "firewalld.direct"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -38,7 +38,23 @@ firewalld.direct \- firewalld direct configuration file
 .sp
 .SH "DESCRIPTION"
 .PP
-A firewalld direct configuration file contains the information about permanent direct chains and rules\&. These are the chains, rules and passthrough \&.\&.\&.
+Direct configuration gives a more direct access to the firewall\&. It requires user to know basic ip(6)tables concepts, i\&.e\&.
+\fItable\fR
+(filter/mangle/nat/\&.\&.\&.),
+\fIchain\fR
+(INPUT/OUTPUT/FORWARD/\&.\&.\&.),
+\fIcommands\fR
+(\-A/\-D/\-I/\&.\&.\&.),
+\fIparameters\fR
+(\-p/\-s/\-d/\-j/\&.\&.\&.) and
+\fItargets\fR
+(ACCEPT/DROP/REJECT/\&.\&.\&.)\&. Direct configuration should be used only as a last resort when it\*(Aqs not possible to use
+\fBfirewalld.zone\fR(5)\&. See also
+\fIDirect Options\fR
+in
+\fBfirewall-cmd\fR(1)\&.
+.PP
+A firewalld direct configuration file contains informations about permanent direct chains, rules and passthrough \&.\&.\&.
 .PP
 This is the structure of a direct configuration file:
 .sp
@@ -104,14 +120,16 @@ or
 .PP
 table="\fItable\fR"
 .RS 4
-The table name where the chain will be created\&. This can be one of the tables that casn be used for iptables or ip6tables\&. For the possible values, please have a look at the TABLES section in the iptables man pages: For ipv="\fIipv4\fR" in
+The table name where the rule will be added\&. This can be one of the tables that casn be used for iptables or ip6tables\&. For the possible values, please have a look at the TABLES section in the iptables man pages: For ipv="\fIipv4\fR" in
 \fBiptables\fR(8), for ipv="\fIipv6\fR" in
 \fBip6tables\fR(8)\&.
 .RE
 .PP
 chain="\fIchain\fR"
 .RS 4
-The name of the chain where the rule will be added\&. This can be either a built\-in chain or a chain that has been created with the chain tag\&.
+The name of the chain where the rule will be added\&. This can be either a built\-in chain or a chain that has been created with the chain tag\&. If the chain name is a built\-in chain, then the rule will be added to
+\fIchain\fR_direct, else the supplied chain name is used\&.
+\fIchain\fR_direct is created internally for all built\-in chains to make sure that the added rules do not conflict with the rules created by firewalld\&.
 .RE
 .PP
 priority="\fIpriority\fR"
@@ -122,10 +140,6 @@ The priority is used to order rules\&. Priority 0 means add rule on top of the c
 The
 \fIargs\fR
 can be any arguments of iptables or ip6tables, that do not conflict with the table or chain attributes\&.
-.PP
-If the chain name is a built\-in chain, then the rule will be added to
-\fIchain\fR_direct, else the supplied chain name is used\&.
-\fIchain\fR_direct is created internally for all built\-in chains to make sure that the added rules do not conflict with the rules created by firewalld\&.
 .SS "passthrough"
 .PP
 Is an optional element tag and can be used several times\&. It can be used to add rules to a built\-in or added chain\&. A rule entry has exactly one attribute:
