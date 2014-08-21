@@ -89,7 +89,7 @@
       &lt;masquerade/&gt; |
       &lt;forward-port port="<replaceable>portid</replaceable>[-<replaceable>portid</replaceable>]" protocol="<literal>tcp</literal>|<literal>udp</literal>" [to-port="<replaceable>portid</replaceable>[-<replaceable>portid</replaceable>]"] [to-addr="<replaceable>address</replaceable>"]/&gt;
     ]
-    [ &lt;log [prefix="<replaceable>prefixtext</replaceable>"] [level="<literal>emerg</literal>|<literal>alert</literal>|<literal>crit</literal>|<literal>err</literal>|<literal>warn</literal>|<literal>notice</literal>|<literal>info</literal>|<literal>debug</literal>"]/&gt; [&lt;limit value="<replaceable>rate</replaceable>/<replaceable>duration</replaceable>"/&gt;] &lt;/log&gt; ]
+    [ &lt;log [prefix="<replaceable>prefixtext</replaceable>"] [level="<literal>emerg</literal>|<literal>alert</literal>|<literal>crit</literal>|<literal>err</literal>|<literal>warn</literal>|<literal>notice</literal>|<literal>info</literal>|<literal>debug</literal>"]&gt; [&lt;limit value="<replaceable>rate</replaceable>/<replaceable>duration</replaceable>"/&gt;] &lt;/log&gt; ]
     [ &lt;audit&gt; [&lt;limit value="<replaceable>rate</replaceable>/<replaceable>duration</replaceable>"/&gt;] &lt;/audit&gt; ]
     [ &lt;accept/&gt; | &lt;reject [type="<replaceable>rejecttype</replaceable>"]/&gt; | &lt;drop/&gt; ]
     &lt;/rule&gt;
@@ -122,12 +122,11 @@
 	  <term>target="<literal>ACCEPT</literal>|<literal>%%REJECT%%</literal>|<literal>DROP</literal>"</term>
           <listitem>
 	    <para>
-	      Can be used to accept, reject or drop every packet.
-	      The <literal>ACCEPT</literal> target is used in the trusted zone, every packet will be accepted.
-	      The <literal>%%REJECT%%</literal> target is used in the block zone, every packet will be rejected with the default firewalld reject type.
-	      The <literal>DROP</literal> target is used in the drop zone, every packet will be dropped.
-	      The default target is <literal>{chain}_{zone}</literal> and will be used if the target is not specified.
-	      If other than the default target is used, all settings except interface and source are ignored, because the first rule created in firewall for this zone is 'jump to <replaceable>target</replaceable>'.
+	      Can be used to accept, reject or drop every packet that doesn't match any rule (port, service, etc.).
+	      The <literal>ACCEPT</literal> target is used in <literal>trusted</literal> zone to accept every packet not matching any rule.
+	      The <literal>%%REJECT%%</literal> target is used in <literal>block</literal> zone to reject (with default firewalld reject type) every packet not matching any rule.
+	      The <literal>DROP</literal> target is used in <literal>drop</literal> zone to drop every packet not matching any rule.
+	      If the target is not specified, every packet not matching any rule will be rejected.
 	    </para>
 	  </listitem>
 	</varlistentry>
@@ -152,7 +151,11 @@
     <refsect2 id="interface">
       <title>interface</title>
       <para>
-	Is an optional empty-element tag and can be used several times. It can be used to bind an interface to a zone. An interface entry has exactly one attribute:
+	Is an optional empty-element tag and can be used several times. It can be used to bind an interface to a zone.
+	You don't need this for NetworkManager-managed interfaces, because NetworkManager binds interfaces to zones automatically.
+	See also 'How to set or change a zone for a connection?' in <citerefentry><refentrytitle>firewalld.zones</refentrytitle><manvolnum>5</manvolnum></citerefentry>.
+	You can use it as a fallback mechanism for interfaces that can't be managed via NetworkManager.
+	An interface entry has exactly one attribute:
       </para>
       <variablelist>
 	<varlistentry>

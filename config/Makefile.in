@@ -82,6 +82,8 @@ POST_UNINSTALL = :
 @USE_SYSTEMD_FALSE@am__append_4 = uninstall-init
 @INSTALL_SYSCONFIG_TRUE@am__append_5 = install-sysconfig
 @INSTALL_SYSCONFIG_TRUE@am__append_6 = uninstall-sysconfig
+@INSTALL_RPMMACROS_TRUE@am__append_7 = install-rpmmacros
+@INSTALL_RPMMACROS_TRUE@am__append_8 = uninstall-rpmmacros
 subdir = config
 DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/Makefile.am \
 	$(dist_dbus_policy_DATA) $(dist_sconf_DATA)
@@ -178,6 +180,7 @@ GSETTINGS_DISABLE_SCHEMAS_COMPILE = @GSETTINGS_DISABLE_SCHEMAS_COMPILE@
 INSTALL = @INSTALL@
 INSTALL_DATA = @INSTALL_DATA@
 INSTALL_PROGRAM = @INSTALL_PROGRAM@
+INSTALL_RPMMACROS = @INSTALL_RPMMACROS@
 INSTALL_SCRIPT = @INSTALL_SCRIPT@
 INSTALL_STRIP_PROGRAM = @INSTALL_STRIP_PROGRAM@
 INSTALL_SYSCONFIG = @INSTALL_SYSCONFIG@
@@ -405,12 +408,13 @@ EXTRA_DIST = \
 	zones/work.xml \
 	firewalld.init \
 	firewalld.service.in \
-	firewalld.sysconfig
+	firewalld.sysconfig \
+	macros.firewalld
 
 INSTALL_TARGETS = install-config $(am__append_1) $(am__append_3) \
-	$(am__append_5)
+	$(am__append_5) $(am__append_7)
 UNINSTALL_TARGETS = uninstall-config $(am__append_2) $(am__append_4) \
-	$(am__append_6)
+	$(am__append_6) $(am__append_8)
 edit = sed \
 	-e 's|@bindir[@]|$(bindir)|g' \
 	-e 's|@sbindir[@]|$(sbindir)|g' \
@@ -767,6 +771,14 @@ install-sysconfig:
 uninstall-sysconfig:
 	rm -f $(DESTDIR)$(sysconfdir)/sysconfig/firewalld
 	rmdir $(DESTDIR)$(sysconfdir)/sysconfig || :
+
+install-rpmmacros:
+	$(MKDIR_P) $(DESTDIR)$(prefix)/lib/rpm/macros.d
+	$(INSTALL_DATA) $(srcdir)/macros.firewalld $(DESTDIR)$(prefix)/lib/rpm/macros.d
+
+uninstall-rpmmacros:
+	rm -f $(DESTDIR)$(prefix)/lib/rpm/macros.d/macros.firewalld
+	rmdir $(DESTDIR)$(prefix)/lib/rpm/macros.d || :
 
 install-init: install-sysconfig
 	$(MKDIR_P) $(DESTDIR)$(sysconfdir)/rc.d/init.d

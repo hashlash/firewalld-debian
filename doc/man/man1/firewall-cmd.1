@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.3.10
+.\"    Source: firewalld 0.3.11
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.10" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.11" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -239,10 +239,21 @@ List services added for
 as a space separated list\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-service\fR=\fIservice\fR [\fB\-\-timeout\fR=\fIseconds\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-service\fR=\fIservice\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Add a service for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the amount of seconds and will be removed automatically afterwards\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+\fItimeval\fR
+is either a number (of seconds) or number followed by one of characters
+\fIs\fR
+(seconds),
+\fIm\fR
+(minutes),
+\fIh\fR
+(hours), for example
+\fI20m\fR
+or
+\fI1h\fR\&.
 .sp
 The service is one of the firewalld provided services\&. To get a list of the supported services, use
 \fBfirewall\-cmd \-\-get\-services\fR\&.
@@ -276,10 +287,21 @@ as a space separated list\&. A port is of the form
 \fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR, it can be either a port and protocol pair or a port range with a protocol\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR [\fB\-\-timeout\fR=\fIseconds\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Add the port for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the amount of seconds and will be removed automatically afterwards\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+\fItimeval\fR
+is either a number (of seconds) or number followed by one of characters
+\fIs\fR
+(seconds),
+\fIm\fR
+(minutes),
+\fIh\fR
+(hours), for example
+\fI20m\fR
+or
+\fI1h\fR\&.
 .sp
 The port can either be a single port number or a port range
 \fIportid\fR\-\fIportid\fR\&. The protocol can either be
@@ -313,12 +335,23 @@ List Internet Control Message Protocol (ICMP) type blocks added for
 as a space separated list\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-icmp\-block\fR=\fIicmptype\fR [\fB\-\-timeout\fR=\fIseconds\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-icmp\-block\fR=\fIicmptype\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Add an ICMP block for
 \fIicmptype\fR
 for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the amount of seconds and will be removed automatically afterwards\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+\fItimeval\fR
+is either a number (of seconds) or number followed by one of characters
+\fIs\fR
+(seconds),
+\fIm\fR
+(minutes),
+\fIh\fR
+(hours), for example
+\fI20m\fR
+or
+\fI1h\fR\&.
 .sp
 The
 \fIicmptype\fR
@@ -361,12 +394,23 @@ For
 forward ports, please use the rich language\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]] [\fB\-\-timeout\fR=\fIseconds\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]] [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Add the
 \fIIPv4\fR
 forward port for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the amount of seconds and will be removed automatically afterwards\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+\fItimeval\fR
+is either a number (of seconds) or number followed by one of characters
+\fIs\fR
+(seconds),
+\fIm\fR
+(minutes),
+\fIh\fR
+(hours), for example
+\fI20m\fR
+or
+\fI1h\fR\&.
 .sp
 The port can either be a single port number
 \fIportid\fR
@@ -411,12 +455,23 @@ For
 forward ports, please use the rich language\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-masquerade\fR [\fB\-\-timeout\fR=\fIseconds\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-masquerade\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Enable
 \fIIPv4\fR
 masquerade for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. If a timeout is supplied, masquerading will be active for the amount of seconds\&. Masquerading is useful if the machine is a router and machines connected over an interface in another zone should be able to use the first connection\&.
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. If a timeout is supplied, masquerading will be active for the specified amount of time\&.
+\fItimeval\fR
+is either a number (of seconds) or number followed by one of characters
+\fIs\fR
+(seconds),
+\fIm\fR
+(minutes),
+\fIh\fR
+(hours), for example
+\fI20m\fR
+or
+\fI1h\fR\&. Masquerading is useful if the machine is a router and machines connected over an interface in another zone should be able to use the first connection\&.
 .sp
 The
 \fB\-\-timeout\fR
@@ -460,12 +515,23 @@ List rich language rules added for
 as a newline separated list\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq [\fB\-\-timeout\fR=\fIseconds\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Add rich language rule \*(Aq\fIrule\fR\*(Aq for
 \fIzone\fR\&. This option can be specified multiple times\&. If zone is omitted, default zone will be used\&. If a timeout is supplied, the
 \fIrule\fR
-will be active for the amount of seconds and will be removed automatically afterwards\&.
+will be active for the specified amount of time and will be removed automatically afterwards\&.
+\fItimeval\fR
+is either a number (of seconds) or number followed by one of characters
+\fIs\fR
+(seconds),
+\fIm\fR
+(minutes),
+\fIh\fR
+(hours), for example
+\fI20m\fR
+or
+\fI1h\fR\&.
 .sp
 For the rich language rule syntax, please have a look at
 \fBfirewalld.richlanguage\fR(5)\&.
@@ -527,6 +593,15 @@ Bind interface
 \fIinterface\fR
 to zone
 \fIzone\fR\&. If zone is omitted, default zone will be used\&.
+.sp
+As a end user you don\*(Aqt need this in most cases, because NetworkManager (or legacy network service) adds interfaces into zones automatically (according to
+\fBZONE=\fR
+option from ifcfg\-\fIinterface\fR
+file)\&. You should do it only if there\*(Aqs no /etc/sysconfig/network\-scripts/ifcfg\-\fIinterface\fR
+file\&. If there is such file and you add interface to zone with this
+\fB\-\-add\-interface\fR
+option, make sure the zone is the same in both cases, otherwise the behaviour would be undefined\&. For permanent association of interface with a zone, see also \*(AqHow to set or change a zone for a connection?\*(Aq in
+\fBfirewalld.zones\fR(5)\&.
 .RE
 .PP
 [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-change\-interface\fR=\fIinterface\fR
@@ -534,8 +609,11 @@ to zone
 Change zone the interface
 \fIinterface\fR
 is bound to to zone
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. If old and new zone are the same, the call will be ignored without an error\&. If the interface has not been bound to a zone before, it will behave like
-\fB\-\-add\-interface\fR\&.
+\fIzone\fR\&. It\*(Aqs basically
+\fB\-\-remove\-interface\fR
+followed by
+\fB\-\-add\-interface\fR\&. If the interface has not been bound to a zone before, it behaves like
+\fB\-\-add\-interface\fR\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-interface\fR=\fIinterface\fR
@@ -546,12 +624,11 @@ is bound to zone
 \fIzone\fR\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-interface\fR=\fIinterface\fR
+[\fB\-\-permanent\fR] \fB\-\-remove\-interface\fR=\fIinterface\fR
 .RS 4
 Remove binding of interface
 \fIinterface\fR
-from zone
-\fIzone\fR\&. If zone is omitted, default zone will be used\&.
+from zone it was previously added to\&.
 .RE
 .SS "Options to Handle Bindings of Sources"
 .PP
@@ -588,8 +665,11 @@ to zone
 Change zone the source
 \fIsource\fR[/\fImask\fR]
 is bound to to zone
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. If old and new zone are the same, the call will be ignored without an error\&. If the source has not been bound to a zone before, it will behave like
-\fB\-\-add\-source\fR\&.
+\fIzone\fR\&. It\*(Aqs basically
+\fB\-\-remove\-source\fR
+followed by
+\fB\-\-add\-source\fR\&. If the source has not been bound to a zone before, it behaves like
+\fB\-\-add\-source\fR\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\fR=\fIsource\fR[/\fImask\fR]
@@ -600,12 +680,11 @@ is bound to the zone
 \fIzone\fR\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-permanent\fR] \fB\-\-remove\-source\fR=\fIsource\fR[/\fImask\fR]
 .RS 4
 Remove binding of source
 \fIsource\fR[/\fImask\fR]
-from zone
-\fIzone\fR\&. If zone is omitted, default zone will be used\&.
+from zone it was previously added to\&.
 .RE
 .SS "Service Options"
 .PP
@@ -663,9 +742,7 @@ for ethernet bridges (\fBebtables\fR(8))\&.
 .PP
 [\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-all\-chains\fR
 .RS 4
-Get all chains added to all tables\&.
-.sp
-This option concerns only chains previously added with
+Get all chains added to all tables\&. This option concerns only chains previously added with
 \fB\-\-direct \-\-add\-chain\fR\&.
 .RE
 .PP
@@ -673,9 +750,7 @@ This option concerns only chains previously added with
 .RS 4
 Get all chains added to table
 \fItable\fR
-as a space separated list\&.
-.sp
-This option concerns only chains previously added with
+as a space separated list\&. This option concerns only chains previously added with
 \fB\-\-direct \-\-add\-chain\fR\&.
 .RE
 .PP
@@ -684,7 +759,7 @@ This option concerns only chains previously added with
 Add a new chain with name
 \fIchain\fR
 to table
-\fItable\fR\&.
+\fItable\fR\&. Make sure there\*(Aqs no other chain with this name already\&.
 .sp
 There already exist basic chains to use with direct options, for example
 \fIINPUT_direct\fR
@@ -697,10 +772,12 @@ will be checked before rules in zones\&.
 .PP
 [\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-remove\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
 .RS 4
-Remove the chain with name
+Remove chain with name
 \fIchain\fR
 from table
-\fItable\fR\&.
+\fItable\fR\&. Only chains previously added with
+\fB\-\-direct \-\-add\-chain\fR
+can be removed this way\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-query\-chain\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
@@ -708,15 +785,14 @@ from table
 Return whether a chain with name
 \fIchain\fR
 exists in table
-\fItable\fR\&. Returns 0 if true, 1 otherwise\&.
-.sp
-This option concerns only chains previously added with
+\fItable\fR\&. Returns 0 if true, 1 otherwise\&. This option concerns only chains previously added with
 \fB\-\-direct \-\-add\-chain\fR\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-all\-rules\fR
 .RS 4
-Get all rules added to all chains in all tables as a newline separated list of the priority and arguments\&.
+Get all rules added to all chains in all tables as a newline separated list of the priority and arguments\&. This option concerns only rules previously added with
+\fB\-\-direct \-\-add\-rule\fR\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-rules\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
@@ -725,7 +801,8 @@ Get all rules added to chain
 \fIchain\fR
 in table
 \fItable\fR
-as a newline separated list of the priority and arguments\&.
+as a newline separated list of the priority and arguments\&. This option concerns only rules previously added with
+\fB\-\-direct \-\-add\-rule\fR\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-add\-rule\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR \fIpriority\fR \fIargs\fR
@@ -753,7 +830,9 @@ and the arguments
 from chain
 \fIchain\fR
 in table
-\fItable\fR\&.
+\fItable\fR\&. Only rules previously added with
+\fB\-\-direct \-\-add\-rule\fR
+can be removed this way\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-remove\-rules\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fItable\fR \fIchain\fR
@@ -761,9 +840,7 @@ in table
 Remove all rules in the chain with name
 \fIchain\fR
 exists in table
-\fItable\fR\&.
-.sp
-This option concerns only rules previously added with
+\fItable\fR\&. This option concerns only rules previously added with
 \fB\-\-direct \-\-add\-rule\fR
 in this chain\&.
 .RE
@@ -777,7 +854,8 @@ and the arguments
 exists in chain
 \fIchain\fR
 in table
-\fItable\fR\&. Returns 0 if true, 1 otherwise\&.
+\fItable\fR\&. Returns 0 if true, 1 otherwise\&. This option concerns only rules previously added with
+\fB\-\-direct \-\-add\-rule\fR\&.
 .RE
 .PP
 \fB\-\-direct\fR \fB\-\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
