@@ -18,6 +18,7 @@
 <row><entry>PARSE_ERROR</entry><entry>28</entry></row>
 <row><entry>ACCESS_DENIED</entry><entry>29</entry></row>
 <row><entry>UNKNOWN_SOURCE</entry><entry>30</entry></row>
+<row><entry>RT_TO_PERM_FAILED</entry><entry>31</entry></row>
 <row><entry>INVALID_ACTION</entry><entry>100</entry></row>
 <row><entry>INVALID_SERVICE</entry><entry>101</entry></row>
 <row><entry>INVALID_PORT</entry><entry>102</entry></row>
@@ -50,6 +51,8 @@
 <row><entry>INVALID_COMMAND</entry><entry>129</entry></row>
 <row><entry>INVALID_USER</entry><entry>130</entry></row>
 <row><entry>INVALID_UID</entry><entry>131</entry></row>
+<row><entry>INVALID_MODULE</entry><entry>132</entry></row>
+<row><entry>INVALID_PASSTHROUGH</entry><entry>133</entry></row>
 <row><entry>MISSING_TABLE</entry><entry>200</entry></row>
 <row><entry>MISSING_CHAIN</entry><entry>201</entry></row>
 <row><entry>MISSING_PORT</entry><entry>202</entry></row>

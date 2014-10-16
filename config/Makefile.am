@@ -84,6 +84,7 @@ EXTRA_DIST = \
 	services/ipp-client.xml \
 	services/ipp.xml \
 	services/ipsec.xml \
+	services/kadmin.xml \
 	services/kerberos.xml \
 	services/kpasswd.xml \
 	services/ldaps.xml \
@@ -112,6 +113,7 @@ EXTRA_DIST = \
 	services/samba.xml \
 	services/sane.xml \
 	services/smtp.xml \
+	services/squid.xml \
 	services/ssh.xml \
 	services/synergy.xml \
 	services/telnet.xml \

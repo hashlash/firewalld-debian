@@ -93,7 +93,7 @@ class Firewall_test:
                 default_zone = self._firewalld_conf.get("DefaultZone")
             if self._firewalld_conf.get("MinimalMark"):
                 mark = self._firewalld_conf.get("MinimalMark")
-                if mark != None:
+                if mark is not None:
                     try:
                         self._min_mark = int(mark)
                     except Exception as msg:
@@ -101,12 +101,12 @@ class Firewall_test:
                                   "value %d", mark, self._min_mark)
             if self._firewalld_conf.get("CleanupOnExit"):
                 value = self._firewalld_conf.get("CleanupOnExit")
-                if value != None and value.lower() in [ "no", "false" ]:
+                if value is not None and value.lower() in [ "no", "false" ]:
                     self.cleanup_on_exit = False
 
             if self._firewalld_conf.get("Lockdown"):
                 value = self._firewalld_conf.get("Lockdown")
-                if value != None and value.lower() in [ "yes", "true" ]:
+                if value is not None and value.lower() in [ "yes", "true" ]:
                     log.debug1("Lockdown is enabled")
                     try:
                         self.policies.enable_lockdown()
@@ -116,7 +116,7 @@ class Firewall_test:
 
             if self._firewalld_conf.get("IPv6_rpfilter"):
                 value = self._firewalld_conf.get("IPv6_rpfilter")
-                if value != None:
+                if value is not None:
                     if value.lower() in [ "no", "false" ]:
                         self.ipv6_rpfilter_enabled = False
                     if value.lower() in [ "yes", "true" ]:
@@ -205,7 +205,7 @@ class Firewall_test:
         if not os.path.isdir(path):
             return
 
-        if combine == True:
+        if combine:
             if path.startswith(ETC_FIREWALLD) and reader_type == "zone":
                 combined_zone = Zone()
                 combined_zone.name = os.path.basename(path)
@@ -289,7 +289,7 @@ class Firewall_test:
                 log.error("Failed to load %s file '%s':", reader_type, name)
                 log.exception()
 
-        if combine == True and combined_zone.combined == True:
+        if combine and combined_zone.combined:
             if combined_zone.name in self.zone.get_zones():
                 orig_obj = self.zone.get_zone(combined_zone.name)
                 log.debug1("  Overloading and deactivating %s '%s' ('%s/%s')",
@@ -338,13 +338,13 @@ class Firewall_test:
     def check_port(self, port):
         range = functions.getPortRange(port)
 
-        if range == -2 or range == -1 or range == None or \
+        if range == -2 or range == -1 or range is None or \
                 (len(range) == 2 and range[0] >= range[1]):
             if range == -2:
                 log.debug2("'%s': port > 65535" % port)
             elif range == -1:
                 log.debug2("'%s': port is invalid" % port)
-            elif range == None:
+            elif range is None:
                 log.debug2("'%s': port is ambiguous" % port)
             elif len(range) == 2 and range[0] >= range[1]:
                 log.debug2("'%s': range start >= end" % port)
@@ -392,7 +392,7 @@ class Firewall_test:
         return
 
     def query_panic_mode(self):
-        return (self._panic == True)
+        return self._panic
 
     # DEFAULT ZONE
 
