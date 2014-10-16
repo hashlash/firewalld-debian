@@ -9,16 +9,16 @@
 # sweta <swkothar@redhat.com>, 2008-2011
 # sweta <swkothar@redhat.com>, 2013
 # sweta <swkothar@redhat.com>, 2013
-# sweta <swkothar@redhat.com>, 2013
+# sweta <swkothar@redhat.com>, 2013-2014
 msgid ""
 msgstr ""
 "Project-Id-Version: firewalld\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2014-05-28 19:03+0200\n"
-"PO-Revision-Date: 2014-02-04 12:30+0000\n"
-"Last-Translator: Ankit Patel <ankit644@yahoo.com>\n"
-"Language-Team: Gujarati (http://www.transifex.com/projects/p/fedora/language/"
-"gu/)\n"
+"POT-Creation-Date: 2014-10-14 18:05+0200\n"
+"PO-Revision-Date: 2014-09-29 09:20+0000\n"
+"Last-Translator: sweta <swkothar@redhat.com>\n"
+"Language-Team: Gujarati (http://www.transifex.com/projects/p/firewalld/"
+"language/gu/)\n"
 "Language: gu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -33,21 +33,26 @@ msgstr "ફાયરવોલ ઍપલેટ"
 msgid "Firewall"
 msgstr "ફાયરવોલ"
 
-#: ../config/firewall-config.desktop.in.h:2 ../src/firewall-config.glade.h:41
+#: ../config/firewall-config.desktop.in.h:2 ../src/firewall-config.glade.h:38
 msgid "Firewall Configuration"
 msgstr "ફાયરવોલ રૂપરેખાંકન"
 
-#: ../src/firewall/core/io/io_object.py:150
+#. Translators: These are searchable keywords for the firewall configuration tool
+#: ../config/firewall-config.desktop.in.h:4
+msgid "firewall;network;security;iptables;netfilter;"
+msgstr "ફાયરવોસ;નેટવર્ક;સુરક્ષા;iptables;netfilter;"
+
+#: ../src/firewall/core/io/io_object.py:151
 #, python-format
 msgid "Unexpected element '%s'"
 msgstr "અનિચ્છીનીય ઘટક '%s'"
 
-#: ../src/firewall/core/io/io_object.py:157
+#: ../src/firewall/core/io/io_object.py:158
 #, python-format
 msgid "Element '%s': missing '%s' attribute"
 msgstr "ઘટક '%s': ગેરહાજર '%s' ગુણધર્મ"
 
-#: ../src/firewall/core/io/io_object.py:165
+#: ../src/firewall/core/io/io_object.py:166
 #, python-format
 msgid "Element '%s': unexpected attribute '%s'"
 msgstr "ઘટક '%s': અનિચ્છનીય ગુણધર્મ '%s'"
@@ -66,23 +71,23 @@ msgstr "FirewallD શરૂ થઇ રહી નથી, પહેલેથી �
 msgid "Fork #1 failed: %d (%s)"
 msgstr "ફોર્ક #1 નિષ્ફળ: %d (%s)"
 
-#: ../src/firewall-applet:106 ../src/firewall-config:5162
+#: ../src/firewall-applet:106 ../src/firewall-config:5230
 #, c-format
 msgid "Select zone for connection '%s'"
 msgstr "જોડાણ '%s' માટે વિસ્તારને પસંદ કરો"
 
 #: ../src/firewall-applet:131 ../src/firewall-applet:157
-#: ../src/firewall-config:5187 ../src/firewall-config:5213
+#: ../src/firewall-config:5255 ../src/firewall-config:5281
 #: ../src/firewall-config.glade.h:5
 msgid "Default Zone"
 msgstr "મૂળભૂત વિસ્તાર"
 
-#: ../src/firewall-applet:189 ../src/firewall-config:5245
+#: ../src/firewall-applet:189 ../src/firewall-config:5313
 #, c-format
 msgid "Select zone for interface '%s'"
 msgstr "ઇન્ટરફેસ '%s' માટે વિસ્તારને પસંદ કરો"
 
-#: ../src/firewall-applet:245 ../src/firewall-config:5301
+#: ../src/firewall-applet:245 ../src/firewall-config:5369
 #, c-format
 msgid "Select zone for source %s"
 msgstr "સ્ત્રોત %s માટે વિસ્તારને પસંદ કરો"
@@ -99,7 +104,7 @@ msgstr "નોંધણીઓને સક્રિય કરો"
 msgid "Edit Firewall Settings..."
 msgstr "ફાયરવોલ સુયોજનોમાં ફેરફાર કરો..."
 
-#: ../src/firewall-applet:381 ../src/firewall-config.glade.h:46
+#: ../src/firewall-applet:381 ../src/firewall-config.glade.h:44
 msgid "Change Zones of Connections..."
 msgstr "જોડાણોનાં વિસ્તારોને બદલો..."
 
@@ -135,24 +140,24 @@ msgstr "શીલ્ડ અપ વિસ્તાર:"
 msgid "Shields Down Zone:"
 msgstr "શીલ્ડ ડાઉન વિસ્તાર:"
 
-#: ../src/firewall-applet:622 ../src/firewall-config:1760
+#: ../src/firewall-applet:622 ../src/firewall-config:1786
 msgid "Connections"
 msgstr "જોડાણો"
 
 #: ../src/firewall-applet:664 ../src/firewall-applet:693
-#: ../src/firewall-applet:717 ../src/firewall-config:1801
-#: ../src/firewall-config:1827 ../src/firewall-config:1852
-#: ../src/firewall-config.glade.h:62
+#: ../src/firewall-applet:717 ../src/firewall-config:1830
+#: ../src/firewall-config:1856 ../src/firewall-config:1881
+#: ../src/firewall-config.glade.h:61
 msgid "Zone"
 msgstr "વિસ્તાર"
 
-#: ../src/firewall-applet:679 ../src/firewall-config:1813
-#: ../src/firewall-config.glade.h:94
+#: ../src/firewall-applet:679 ../src/firewall-config:1842
+#: ../src/firewall-config.glade.h:93
 msgid "Interfaces"
 msgstr "<interface>"
 
-#: ../src/firewall-applet:704 ../src/firewall-config:1839
-#: ../src/firewall-config.glade.h:99
+#: ../src/firewall-applet:704 ../src/firewall-config:1868
+#: ../src/firewall-config.glade.h:98
 msgid "Sources"
 msgstr "સ્ત્રોતો"
 
@@ -282,7 +287,7 @@ msgstr "નિષ્ક્રિય"
 msgid "Failed to load icons."
 msgstr "ચિહ્નોને લાવવામાં નિષ્ફળતા."
 
-#: ../src/firewall-config:358 ../src/firewall-config:1720
+#: ../src/firewall-config:358 ../src/firewall-config:1749
 msgid "Runtime"
 msgstr "રનટાઇમ"
 
@@ -290,7 +295,7 @@ msgstr "રનટાઇમ"
 msgid "Permanent"
 msgstr "કાયમી"
 
-#: ../src/firewall-config:420 ../src/firewall-config.glade.h:102
+#: ../src/firewall-config:420 ../src/firewall-config.glade.h:101
 msgid "Service"
 msgstr "સેવા"
 
@@ -300,7 +305,7 @@ msgid "Port"
 msgstr "પોર્ટ"
 
 #: ../src/firewall-config:429 ../src/firewall-config:470
-#: ../src/firewall-config:708 ../src/firewall-config.glade.h:177
+#: ../src/firewall-config:708 ../src/firewall-config.glade.h:178
 msgid "Protocol"
 msgstr "પ્રોટોકોલ"
 
@@ -344,198 +349,199 @@ msgstr "લૉગ"
 msgid "Audit"
 msgstr "ઓડિટ"
 
-#: ../src/firewall-config:1155 ../src/firewall-config:2011
-#: ../src/firewall-config:2049
+#: ../src/firewall-config:1160 ../src/firewall-config:2038
+#: ../src/firewall-config:2076
 msgid "Warning"
 msgstr "ચેતવણી"
 
-#: ../src/firewall-config:1164
+#: ../src/firewall-config:1169
 msgid "Error"
 msgstr "ભૂલ"
 
-#: ../src/firewall-config:1205
+#: ../src/firewall-config:1210
 msgid "Changes applied."
 msgstr "લાગુ થયેલ ફેરફારો."
 
-#: ../src/firewall-config:1488 ../src/firewall-config:2796
+#: ../src/firewall-config:1493 ../src/firewall-config:2826
 msgid "accept"
 msgstr "સ્વીકારો"
 
-#: ../src/firewall-config:1490 ../src/firewall-config:2798
-#: ../src/firewall-config:2908
+#: ../src/firewall-config:1495 ../src/firewall-config:2828
+#: ../src/firewall-config:2938
 msgid "reject"
 msgstr "રદ કરો"
 
-#: ../src/firewall-config:1494 ../src/firewall-config:2803
+#: ../src/firewall-config:1499 ../src/firewall-config:2833
 msgid "drop"
 msgstr "છોડી દો"
 
-#: ../src/firewall-config:1496 ../src/firewall-config:1530
-#: ../src/firewall-config:1535
+#: ../src/firewall-config:1501 ../src/firewall-config:1535
+#: ../src/firewall-config:1540
 msgid "limit"
 msgstr "મર્યાદા"
 
-#: ../src/firewall-config:1507 ../src/firewall-config:2335
-#: ../src/firewall-config:2489 ../src/firewall-config:2760
-#: ../src/firewall-config.glade.h:207
+#: ../src/firewall-config:1512 ../src/firewall-config:2363
+#: ../src/firewall-config:2515 ../src/firewall-config:2786
+#: ../src/firewall-config.glade.h:208
 msgid "service"
 msgstr "સેવા"
 
-#: ../src/firewall-config:1509 ../src/firewall-config:2341
-#: ../src/firewall-config:2491 ../src/firewall-config:2763
-#: ../src/firewall-config.glade.h:208
+#: ../src/firewall-config:1514 ../src/firewall-config:2369
+#: ../src/firewall-config:2517 ../src/firewall-config:2789
+#: ../src/firewall-config.glade.h:209
 msgid "port"
 msgstr "પોર્ટ"
 
-#: ../src/firewall-config:1512 ../src/firewall-config:2346
-#: ../src/firewall-config:2500 ../src/firewall-config:2769
-#: ../src/firewall-config.glade.h:209
+#: ../src/firewall-config:1517 ../src/firewall-config:2374
+#: ../src/firewall-config:2526 ../src/firewall-config:2799
+#: ../src/firewall-config.glade.h:210
 msgid "protocol"
 msgstr "પ્રોટોકોલ"
 
-#: ../src/firewall-config:1514 ../src/firewall-config:2351
-#: ../src/firewall-config:2783 ../src/firewall-config:2920
-#: ../src/firewall-config.glade.h:212
+#: ../src/firewall-config:1519 ../src/firewall-config:2379
+#: ../src/firewall-config:2813 ../src/firewall-config:2950
+#: ../src/firewall-config.glade.h:213
 msgid "masquerade"
 msgstr "માસ્કરેડ"
 
-#: ../src/firewall-config:1528
+#: ../src/firewall-config:1533
 msgid "level"
 msgstr "સ્તર"
 
-#: ../src/firewall-config:1532 ../src/firewall-config:1537
+#: ../src/firewall-config:1537 ../src/firewall-config:1542
 msgid "yes"
 msgstr "હાં"
 
-#: ../src/firewall-config:1670
+#: ../src/firewall-config:1699
 msgid "Authorization failed."
 msgstr "સત્તાધિકરણ નિષ્ફળ."
 
-#: ../src/firewall-config:1673
+#: ../src/firewall-config:1702
 msgid "Invalid name"
 msgstr "અયોગ્ય દલીલ %s"
 
-#: ../src/firewall-config:1677
+#: ../src/firewall-config:1706
 msgid "Name already exists"
 msgstr "નામ પહેલેથી જ અસ્તિત્વ ધરાવે છે"
 
-#: ../src/firewall-config:2008
+#: ../src/firewall-config:2035
 #, c-format
 msgid "Zone '%s': Service '%s' is not available."
 msgstr "વિસ્તાર '%s': સેવા '%s' ઉપલબ્ધ નથી."
 
-#: ../src/firewall-config:2012 ../src/firewall-config:2050
+#: ../src/firewall-config:2039 ../src/firewall-config:2077
 msgid "Remove"
 msgstr "દૂર કરો"
 
-#: ../src/firewall-config:2012 ../src/firewall-config:2050
+#: ../src/firewall-config:2039 ../src/firewall-config:2077
 msgid "Ignore"
 msgstr "અવગણો"
 
-#: ../src/firewall-config:2046
+#: ../src/firewall-config:2073
 #, c-format
 msgid "Zone '%s': ICMP type '%s' is not available."
 msgstr "વિસ્તાર '%s': ICMP પ્રકાર '%s' ઉપલબ્ધ નથી."
 
-#: ../src/firewall-config:2189
+#: ../src/firewall-config:2217
 msgid "Built-in zone, rename not supported."
 msgstr "બિલ્ટ-ઇન વિસ્તાર, નામ બદલવાનું આધારભૂત નથી."
 
-#: ../src/firewall-config:2298 ../src/firewall-config:2735
-#: ../src/firewall-config.glade.h:192
+#: ../src/firewall-config:2326 ../src/firewall-config:2761
+#: ../src/firewall-config.glade.h:193
 msgid "second"
 msgstr "સેકંડ"
 
-#: ../src/firewall-config:2299 ../src/firewall-config:2736
-#: ../src/firewall-config.glade.h:193
+#: ../src/firewall-config:2327 ../src/firewall-config:2762
+#: ../src/firewall-config.glade.h:194
 msgid "minute"
 msgstr "મિનિટ"
 
-#: ../src/firewall-config:2300 ../src/firewall-config:2737
-#: ../src/firewall-config.glade.h:194
+#: ../src/firewall-config:2328 ../src/firewall-config:2763
+#: ../src/firewall-config.glade.h:195
 msgid "hour"
 msgstr "કલાક"
 
-#: ../src/firewall-config:2301 ../src/firewall-config:2738
-#: ../src/firewall-config.glade.h:195
+#: ../src/firewall-config:2329 ../src/firewall-config:2764
+#: ../src/firewall-config.glade.h:196
 msgid "day"
 msgstr "દિવસ"
 
-#: ../src/firewall-config:2302 ../src/firewall-config:2739
-#: ../src/firewall-config.glade.h:198
+#: ../src/firewall-config:2330 ../src/firewall-config:2765
+#: ../src/firewall-config.glade.h:199
 msgid "emergency"
 msgstr "તત્કાલ"
 
-#: ../src/firewall-config:2303 ../src/firewall-config:2740
-#: ../src/firewall-config.glade.h:199
+#: ../src/firewall-config:2331 ../src/firewall-config:2766
+#: ../src/firewall-config.glade.h:200
 msgid "alert"
 msgstr "સાવધાન"
 
-#: ../src/firewall-config:2304 ../src/firewall-config:2741
-#: ../src/firewall-config.glade.h:200
+#: ../src/firewall-config:2332 ../src/firewall-config:2767
+#: ../src/firewall-config.glade.h:201
 msgid "critical"
 msgstr "જટિલ"
 
-#: ../src/firewall-config:2305 ../src/firewall-config:2742
-#: ../src/firewall-config.glade.h:201
+#: ../src/firewall-config:2333 ../src/firewall-config:2768
+#: ../src/firewall-config.glade.h:202
 msgid "error"
 msgstr "ભૂલ"
 
-#: ../src/firewall-config:2306 ../src/firewall-config:2743
-#: ../src/firewall-config.glade.h:202
+#: ../src/firewall-config:2334 ../src/firewall-config:2769
+#: ../src/firewall-config.glade.h:203
 msgid "warning"
 msgstr "ચેતવણી"
 
-#: ../src/firewall-config:2307 ../src/firewall-config:2744
-#: ../src/firewall-config.glade.h:203
+#: ../src/firewall-config:2335 ../src/firewall-config:2770
+#: ../src/firewall-config.glade.h:204
 msgid "notice"
 msgstr "સૂચના"
 
-#: ../src/firewall-config:2308 ../src/firewall-config:2745
-#: ../src/firewall-config.glade.h:204
+#: ../src/firewall-config:2336 ../src/firewall-config:2771
+#: ../src/firewall-config.glade.h:205
 msgid "info"
 msgstr "જાણકારી"
 
-#: ../src/firewall-config:2309 ../src/firewall-config:2746
-#: ../src/firewall-config.glade.h:205
+#: ../src/firewall-config:2337 ../src/firewall-config:2772
+#: ../src/firewall-config.glade.h:206
 msgid "debug"
 msgstr "ડિબગ"
 
-#: ../src/firewall-config:2354 ../src/firewall-config:2502
-#: ../src/firewall-config:2772 ../src/firewall-config.glade.h:210
+#: ../src/firewall-config:2382 ../src/firewall-config:2528
+#: ../src/firewall-config:2802 ../src/firewall-config:2967
+#: ../src/firewall-config.glade.h:211
 msgid "icmp-block"
 msgstr "icmp-block"
 
-#: ../src/firewall-config:2359 ../src/firewall-config:2504
-#: ../src/firewall-config:2775 ../src/firewall-config:2928
-#: ../src/firewall-config.glade.h:211
+#: ../src/firewall-config:2387 ../src/firewall-config:2530
+#: ../src/firewall-config:2805 ../src/firewall-config:2960
+#: ../src/firewall-config.glade.h:212
 msgid "forward-port"
 msgstr "forward-port"
 
-#: ../src/firewall-config:2482 ../src/firewall-config:2681
-#: ../src/firewall-config:2695 ../src/firewall-config:2750
-#: ../src/firewall-config:2851 ../src/firewall-config:2876
+#: ../src/firewall-config:2508 ../src/firewall-config:2707
+#: ../src/firewall-config:2721 ../src/firewall-config:2776
+#: ../src/firewall-config:2881 ../src/firewall-config:2906
 msgid "ipv4"
 msgstr "ipv4"
 
-#: ../src/firewall-config:2484 ../src/firewall-config:2683
-#: ../src/firewall-config:2697 ../src/firewall-config:2752
-#: ../src/firewall-config:2853 ../src/firewall-config:2878
+#: ../src/firewall-config:2510 ../src/firewall-config:2709
+#: ../src/firewall-config:2723 ../src/firewall-config:2778
+#: ../src/firewall-config:2883 ../src/firewall-config:2908
 msgid "ipv6"
 msgstr "ipv6"
 
-#: ../src/firewall-config:3536
+#: ../src/firewall-config:3555
 msgid ""
 "Forwarding to another system is only useful if the interface is "
 "masqueraded.\n"
 "Do you want to masquerade this zone ?"
 msgstr "ફોર્વડીંગ એ ફક્ત બીજી સિસ્ટમ માટે ઉપયોગી છે જો ઇન્ટરફેસ માસ્કરેડ છે. "
 
-#: ../src/firewall-config:3778
+#: ../src/firewall-config:3817
 msgid "Built-in service, rename not supported."
 msgstr "બિલ્ટ-ઇન સેવા, નામ બદલવાનું આધારભૂત નથી."
 
-#: ../src/firewall-config:4141
+#: ../src/firewall-config:4172
 msgid "Built-in icmp, rename not supported."
 msgstr "બિલ્ટ-ઇન icmp, નામ બદલવાનું આધારભૂત નથી."
 
@@ -608,55 +614,43 @@ msgid "Args:"
 msgstr "દલીલો:"
 
 #: ../src/firewall-config.glade.h:19
-msgid "Direct Rule"
-msgstr "સીધો નિયમ"
-
-#: ../src/firewall-config.glade.h:20
-msgid "Please select ipv and table, chain priority and enter the args."
-msgstr "મહેરબાની કરીને ipv અને કોષ્ટકને પસંદ કરો, કતાર પ્રાધાન્ય અને દલીલોને દાખલ કરો."
-
-#: ../src/firewall-config.glade.h:21
-msgid "Priority:"
-msgstr "પ્રાધાન્ય:"
-
-#: ../src/firewall-config.glade.h:22
 msgid "Port Forwarding"
 msgstr "પોર્ટ ફોરવર્ડીંગ"
 
-#: ../src/firewall-config.glade.h:23
+#: ../src/firewall-config.glade.h:20
 msgid ""
 "Please select the source and destination options according to your needs."
 msgstr "મહેરબાની કરીને તમારી જરૂરીયાત અનુસાર સ્રોત અને અંતિમ મુકામ વિકલ્પો પસંદ કરો."
 
-#: ../src/firewall-config.glade.h:24
+#: ../src/firewall-config.glade.h:21
 msgid "Port / Port Range:"
 msgstr "પોર્ટ / પોર્ટ વિસ્તાર:"
 
-#: ../src/firewall-config.glade.h:25
+#: ../src/firewall-config.glade.h:22
 msgid "IP address:"
 msgstr "IP સરનામું:"
 
-#: ../src/firewall-config.glade.h:26
+#: ../src/firewall-config.glade.h:23
 msgid "Protocol:"
 msgstr "પ્રોટોકોલ:"
 
-#: ../src/firewall-config.glade.h:27
+#: ../src/firewall-config.glade.h:24
 msgid "Destination"
 msgstr "લક્ષ્ય"
 
-#: ../src/firewall-config.glade.h:28
+#: ../src/firewall-config.glade.h:25
 msgid "Source"
 msgstr "સ્ત્રોત"
 
-#: ../src/firewall-config.glade.h:29
+#: ../src/firewall-config.glade.h:26
 msgid "Local forwarding"
 msgstr "સ્થાનિય આગળ ધપાવવાનું"
 
-#: ../src/firewall-config.glade.h:30
+#: ../src/firewall-config.glade.h:27
 msgid "Forward to another port"
 msgstr "અન્ય પોર્ટ આગળ ધપાવો"
 
-#: ../src/firewall-config.glade.h:31
+#: ../src/firewall-config.glade.h:28
 msgid ""
 "If you enable local forwarding, you have to specify a port. This port has to "
 "be different to the source port."
@@ -664,55 +658,55 @@ msgstr ""
 "જો તમે સ્થાનિય આગળ ધપાવવાનું સક્રિય કરો, તો તમારે પોર્ટ સ્પષ્ટ કરવો પડે. આ પોર્ટ સ્રોત "
 "પોર્ટથી અલગ હોવો જોઈએ."
 
-#: ../src/firewall-config.glade.h:32
+#: ../src/firewall-config.glade.h:29
 msgid "Base ICMP Type Settings"
 msgstr "મૂળભૂત ICMP પ્રકાર સુયોજનો"
 
-#: ../src/firewall-config.glade.h:33
+#: ../src/firewall-config.glade.h:30
 msgid "Please configure base ICMP type settings:"
 msgstr "મહેરબાની કરીને મૂળભૂત ICMP પ્રકાર સુયોજનોને રૂપરેખાંકિત કરો:"
 
-#: ../src/firewall-config.glade.h:34
+#: ../src/firewall-config.glade.h:31
 msgid "Bold entries are mandatory, all others are optional."
 msgstr "બોલ્ડ પ્રવેશો ફરજિયાત છે, બધુ બીજુ વૈકલ્પિક છે."
 
-#: ../src/firewall-config.glade.h:35
+#: ../src/firewall-config.glade.h:32
 msgid "Name:"
 msgstr "નામ:"
 
-#: ../src/firewall-config.glade.h:36
+#: ../src/firewall-config.glade.h:33
 msgid "Version:"
 msgstr "આવૃત્તિ:"
 
-#: ../src/firewall-config.glade.h:37
+#: ../src/firewall-config.glade.h:34
 msgid "Short:"
 msgstr "ટૂંકુ:"
 
-#: ../src/firewall-config.glade.h:38
+#: ../src/firewall-config.glade.h:35
 msgid "Description:"
 msgstr "વર્ણન:"
 
-#: ../src/firewall-config.glade.h:39
+#: ../src/firewall-config.glade.h:36
 msgid "ICMP Type"
 msgstr "ICMP પ્રકાર"
 
-#: ../src/firewall-config.glade.h:40
+#: ../src/firewall-config.glade.h:37
 msgid "Please select an ICMP type"
 msgstr "મહેરબાની કરીને ICMP પ્રકારને પસંદ કરો"
 
-#: ../src/firewall-config.glade.h:42
+#: ../src/firewall-config.glade.h:39
 msgid "_File"
 msgstr "ફાઈલ (_F)"
 
-#: ../src/firewall-config.glade.h:43
+#: ../src/firewall-config.glade.h:40
 msgid "_Options"
 msgstr "વિકલ્પો (_O)"
 
-#: ../src/firewall-config.glade.h:44
+#: ../src/firewall-config.glade.h:41
 msgid "Reload Firewalld"
 msgstr "Firewalld ને પુન:લાવો"
 
-#: ../src/firewall-config.glade.h:45
+#: ../src/firewall-config.glade.h:42
 msgid ""
 "Reloads firewall rules. Current permanent configuration will become new "
 "runtime configuration. i.e. all runtime only changes done until reload are "
@@ -722,27 +716,27 @@ msgstr ""
 "કે બધી રનટાઇમ એ ફક્ત ફેરફારો પૂર્ણ કર્યા જ્યાં સુધી ફરી લાવવાનું એ ફરી લાવવા સાથે ગુમ થઇ "
 "જાય જો તેઓ કાયમી રૂપરેખાંકનમાં પણ ન આવ્યા હોય."
 
-#: ../src/firewall-config.glade.h:47
+#: ../src/firewall-config.glade.h:43
 msgid "Change which zone a network connection belongs to."
 msgstr "બદલો કે જે વિસ્તાર જે નેટવર્ક જોડાણ સાથે સંકળાય છે."
 
-#: ../src/firewall-config.glade.h:48
+#: ../src/firewall-config.glade.h:45
 msgid "Change Default Zone"
 msgstr "મૂળભૂત વિસ્તારને બદલો"
 
-#: ../src/firewall-config.glade.h:49
+#: ../src/firewall-config.glade.h:46
 msgid "Change default zone for connections or interfaces."
 msgstr "જોડાણો અથવા ઇન્ટરફેસ માટે મૂળભૂત વિસ્તારને બદલો."
 
-#: ../src/firewall-config.glade.h:50
+#: ../src/firewall-config.glade.h:47
 msgid "Panic mode means that all incoming and outgoing packets are dropped."
 msgstr "પેનિક સ્થિતિ એનો મતલબ એ થાય કે આવતા અને જતા પેકેટો એ તૂટી જાય છે."
 
-#: ../src/firewall-config.glade.h:51
+#: ../src/firewall-config.glade.h:48
 msgid "Panic Mode"
 msgstr "પેનિક સ્થિતિ"
 
-#: ../src/firewall-config.glade.h:52
+#: ../src/firewall-config.glade.h:49
 msgid ""
 "Lockdown locks firewall configuration so that only applications on lockdown "
 "whitelist are able to change it."
@@ -750,35 +744,43 @@ msgstr ""
 "લૉકડાઉન ફાયરવોલ રૂપરેખાંકનને તાળુ મારે છે તેથી ફક્ત લૉકડાઉન સફેદયાદી પર ફક્ત કાર્યક્રમો એ "
 "તેને બદલવા સક્ષમ છે."
 
-#: ../src/firewall-config.glade.h:53
+#: ../src/firewall-config.glade.h:50
 msgid "Lockdown"
 msgstr "લોકડાઉન"
 
-#: ../src/firewall-config.glade.h:54
+#: ../src/firewall-config.glade.h:51
+msgid "Make runtime configuration permanent"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:52
+msgid "Runtime To permant"
+msgstr ""
+
+#: ../src/firewall-config.glade.h:53
 msgid "_View"
 msgstr "દૃશ્ય (_V)"
 
-#: ../src/firewall-config.glade.h:55
+#: ../src/firewall-config.glade.h:54
 msgid "ICMP Types"
 msgstr "ICMP પ્રકારો"
 
-#: ../src/firewall-config.glade.h:56
+#: ../src/firewall-config.glade.h:55
 msgid "Direct Configuration"
 msgstr "સીધુ રૂપરેખાંકન"
 
-#: ../src/firewall-config.glade.h:57
+#: ../src/firewall-config.glade.h:56
 msgid "Lockdown Whitelist"
 msgstr "લોકડાઉન વાઇટલીસ્ટ"
 
-#: ../src/firewall-config.glade.h:58
+#: ../src/firewall-config.glade.h:57
 msgid "_Help"
 msgstr "મદદ (_H)"
 
-#: ../src/firewall-config.glade.h:59
+#: ../src/firewall-config.glade.h:58
 msgid "Configuration:"
 msgstr "રૂપરેખાંકન:"
 
-#: ../src/firewall-config.glade.h:60
+#: ../src/firewall-config.glade.h:59
 msgid ""
 "Currently visible configuration. Runtime configuration is the actual active "
 "configuration. Permanent configuration will be active after service or "
@@ -787,7 +789,7 @@ msgstr ""
 "હાલમાં દૃશ્યમાન રૂપરેખાંકન. રનટાઇમ રૂપરેખાંકન એ ચોક્કસ સક્રિય રૂપરેખાંકન છે. કાયમી રૂપરેખાંકન "
 "સેવા પછી સક્રિય થશે અથવા સિસ્ટમ રિલોડ અથવા પુન:શરૂ થાય છે."
 
-#: ../src/firewall-config.glade.h:61
+#: ../src/firewall-config.glade.h:60
 msgid ""
 "A firewalld zone defines the level of trust for network connections, "
 "interfaces and source addresses bound to the zone. The zone combines "
@@ -800,23 +802,23 @@ msgstr ""
 "પેકેટ ફોર્વડીંગ, icmp ફિલ્ટરો અને કિંમતી નિયમોને બેગુ કરે છે. વિસ્તાર ઇન્ટરફેસ અને સ્ત્રોત "
 "સરનામાંને બાઉન્ડ કરી શકે છે."
 
-#: ../src/firewall-config.glade.h:63
+#: ../src/firewall-config.glade.h:62
 msgid "Add Zone"
 msgstr "વિસ્તારને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:64
+#: ../src/firewall-config.glade.h:63
 msgid "Edit Zone"
 msgstr "વિસ્તારમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:65
+#: ../src/firewall-config.glade.h:64
 msgid "Remove Zone"
 msgstr "વિસ્તારને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:66
+#: ../src/firewall-config.glade.h:65
 msgid "Load Zone Defaults"
 msgstr "મૂળભૂત વિસ્તારોને લાવો"
 
-#: ../src/firewall-config.glade.h:67
+#: ../src/firewall-config.glade.h:66
 msgid ""
 "Here you can define which services are trusted in the zone. Trusted services "
 "are accessible from all hosts and networks that can reach the machine from "
@@ -826,11 +828,11 @@ msgstr ""
 "સેવાઓ બધા યજમાનો અને નેટવર્કોમાંથી વાપરી શકાય છે કે જે જોડાણો, ઇન્ટરફેસ અને આ વિસ્તારમાં "
 "સ્ત્રોત બાઉન્ડ સુધી પહોંચી શકાય છે."
 
-#: ../src/firewall-config.glade.h:68
+#: ../src/firewall-config.glade.h:67
 msgid "Services"
 msgstr "સેવાઓ"
 
-#: ../src/firewall-config.glade.h:69
+#: ../src/firewall-config.glade.h:68
 msgid ""
 "Add additional ports or port ranges, which need to be accessible for all "
 "hosts or networks that can connect to the machine."
@@ -838,23 +840,23 @@ msgstr ""
 "વધારાનાં પોર્ટ અને પોર્ટ સીમાઓને ઉમેરો, કે જે બધા યજમાનો અથવા નેટવર્કો માટે વાપરવાની "
 "જરૂર છે કે જે મશીન માટે જોડાઇ શકે છે."
 
-#: ../src/firewall-config.glade.h:70
+#: ../src/firewall-config.glade.h:69
 msgid "Add Port"
 msgstr "પોર્ટ પ્રતિ"
 
-#: ../src/firewall-config.glade.h:71
+#: ../src/firewall-config.glade.h:70
 msgid "Edit Port"
 msgstr "પોર્ટમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:72
+#: ../src/firewall-config.glade.h:71
 msgid "Remove Port"
 msgstr "પોર્ટને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:73
+#: ../src/firewall-config.glade.h:72
 msgid "Ports"
 msgstr "પોર્ટ"
 
-#: ../src/firewall-config.glade.h:74
+#: ../src/firewall-config.glade.h:73
 msgid ""
 "Masquerading allows you to set up a host or router that connects your local "
 "network to the internet. Your local network will not be visible and the "
@@ -864,22 +866,22 @@ msgstr ""
 "નેટવર્કને ઈન્ટરનેટ સાથે જોડે. તમારું સ્થાનિક નેટવર્ક દૃશ્યમાન હશે નહિં અને ઈન્ટરનેટ માટે એક "
 "યજમાન તરીકે દેખાશે. માસ્કરેડીંગ એ માત્ર IPv4 હોય છે."
 
-#: ../src/firewall-config.glade.h:75
+#: ../src/firewall-config.glade.h:74
 msgid "Masquerade zone"
 msgstr "માસ્કરેડ વિસ્તાર"
 
-#: ../src/firewall-config.glade.h:76
+#: ../src/firewall-config.glade.h:75
 msgid ""
 "If you enable masquerading, IP forwarding will be enabled for your IPv4 "
 "networks."
 msgstr ""
 "જો તમે માસ્કરેડીંગને સક્રિય કરો તો, IP ફોર્વડીંગ એ તમારાં  IPv4 નેટવર્કો માટે સક્રિય થશે."
 
-#: ../src/firewall-config.glade.h:77
+#: ../src/firewall-config.glade.h:76
 msgid "Masquerading"
 msgstr "માસ્કરેડીંગ"
 
-#: ../src/firewall-config.glade.h:78
+#: ../src/firewall-config.glade.h:77
 msgid ""
 "Add entries to forward ports either from one port to another on the local "
 "system or from the local system to another system. Forwarding to another "
@@ -890,19 +892,19 @@ msgstr ""
 "અન્ય સિસ્ટમ પર આગળ ધપાવવા માટે પ્રવેશો ઉમેરો. અન્ય સિસ્ટમમાં આગળ ધપાવવાનું એ માત્ર ત્યારે "
 "જ ઉપયોગી છે જો ઈન્ટરફેસ માસ્કરેડ થયેલ હોય. પોર્ટ આગળ ધપાવવાનું એ માત્ર IPv4 છે."
 
-#: ../src/firewall-config.glade.h:79
+#: ../src/firewall-config.glade.h:78
 msgid "Add Forward Port"
 msgstr "ફોર્વડ પોર્ટને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:80
+#: ../src/firewall-config.glade.h:79
 msgid "Edit Forward Port"
 msgstr "ફોર્વડ પોર્ટમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:81
+#: ../src/firewall-config.glade.h:80
 msgid "Remove Forward Port"
 msgstr "ફોર્વડ પોર્ટને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:82
+#: ../src/firewall-config.glade.h:81
 msgid ""
 "The Internet Control Message Protocol (ICMP) is mainly used to send error "
 "messages between networked computers, but additionally for informational "
@@ -912,7 +914,7 @@ msgstr ""
 "મોકલવા માટે વપરાય છે, પરંતુ વધુમાં જાણકારી સંદેશાઓ માટે જેમ કે પીંગ અરજીઓ અને પ્રત્યુત્તરો "
 "માટે."
 
-#: ../src/firewall-config.glade.h:83
+#: ../src/firewall-config.glade.h:82
 msgid ""
 "Mark the ICMP types in the list, which should be rejected. All other ICMP "
 "types are allowed to pass the firewall. The default is no limitation."
@@ -920,31 +922,31 @@ msgstr ""
 "ICMP પ્રકારોને યાદીમાં ચિહ્નિત કરો, કે જેઓ નકારાવા જોઈએ. બાકીના બધા ICMP પ્રકારો "
 "ફાયરવોલ પસાર કરવા માટે માન્ય છે. મૂળભૂત એ કોઈ મર્યાદા નથી."
 
-#: ../src/firewall-config.glade.h:84
+#: ../src/firewall-config.glade.h:83
 msgid "ICMP Filter"
 msgstr "ICMP ગાળક"
 
-#: ../src/firewall-config.glade.h:85
+#: ../src/firewall-config.glade.h:84
 msgid "Here you can set rich language rules for the zone."
 msgstr "અહિંયા તમે વિસ્તાર માટે કિંમતી ભાષા નિયમોને સુયોજિત કરી શકાય છે."
 
-#: ../src/firewall-config.glade.h:86
+#: ../src/firewall-config.glade.h:85
 msgid "Add Rich Rule"
 msgstr "મજબૂત નિયમ ઉમેરો"
 
-#: ../src/firewall-config.glade.h:87
+#: ../src/firewall-config.glade.h:86
 msgid "Edit Rich Rule"
 msgstr "મજબૂત નિયમમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:88
+#: ../src/firewall-config.glade.h:87
 msgid "Remove Rich Rule"
 msgstr "મજબૂત નિયમને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:89
+#: ../src/firewall-config.glade.h:88
 msgid "Rich Rules"
 msgstr "કિંમતી નિયમો"
 
-#: ../src/firewall-config.glade.h:90
+#: ../src/firewall-config.glade.h:89
 msgid ""
 "Add entries to bind interfaces to the zone. If the interface will be used by "
 "a connection, the zone will be set to the zone specified in the connection."
@@ -952,61 +954,61 @@ msgstr ""
 "વિસ્તારમાં ઇન્ટરફેસને બાઇન્ડ કરવા માટે નોંધણીને ઉમેરો. જો ઇન્ટરફેસ એ જોડાણ દ્દારા વાપરેલ "
 "હશે, વિસ્તાર એ જોડાણનાં ખાસ વિસ્તારમાં સુયોજિત હશે."
 
-#: ../src/firewall-config.glade.h:91
+#: ../src/firewall-config.glade.h:90
 msgid "Add Interface"
 msgstr "ઇન્ટરફેસને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:92
+#: ../src/firewall-config.glade.h:91
 msgid "Edit Interface"
 msgstr "ઇન્ટરફેસમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:93
+#: ../src/firewall-config.glade.h:92
 msgid "Remove Interface"
 msgstr "ઇન્ટરફેસને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:95
+#: ../src/firewall-config.glade.h:94
 msgid "Add entries to bind source addresses or areas to the zone."
 msgstr "સ્ત્રોત સરનામાં અથવા વિસ્તારમાં બાઇન્ડ કરવા માટે નોંધણીને ઉમેરો."
 
-#: ../src/firewall-config.glade.h:96
+#: ../src/firewall-config.glade.h:95
 msgid "Add Source"
 msgstr "સ્ત્રોતને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:97
+#: ../src/firewall-config.glade.h:96
 msgid "Edit Source"
 msgstr "સ્ત્રોતમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:98
+#: ../src/firewall-config.glade.h:97
 msgid "Remove Source"
 msgstr "સ્ત્રોતને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:100
+#: ../src/firewall-config.glade.h:99
 msgid "Zones"
 msgstr "વિસ્તારો"
 
-#: ../src/firewall-config.glade.h:101
+#: ../src/firewall-config.glade.h:100
 msgid ""
 "A firewalld service is a combination of ports, protocols, modules and "
 "destination addresses."
 msgstr "firewalld સેવા એર પોર્ટ, પ્રોટોકોલ, મોડ્યુલો અને લક્ષ્ય સરનામાંનું સંયોજન છે."
 
-#: ../src/firewall-config.glade.h:103
+#: ../src/firewall-config.glade.h:102
 msgid "Add Service"
 msgstr "સેવાને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:104
+#: ../src/firewall-config.glade.h:103
 msgid "Edit Service"
 msgstr "સેવામાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:105
+#: ../src/firewall-config.glade.h:104
 msgid "Remove Service"
 msgstr "સેવાને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:106
+#: ../src/firewall-config.glade.h:105
 msgid "Load Service Defaults"
 msgstr "સિસ્ટમ મૂળભૂતને લાવો"
 
-#: ../src/firewall-config.glade.h:107
+#: ../src/firewall-config.glade.h:106
 msgid ""
 "Add additional ports or port ranges, which need to be accessible for all "
 "hosts or networks. You can also add protocols without specific ports."
@@ -1014,31 +1016,31 @@ msgstr ""
 "વધારાનાં પોર્ટ અથવા પોર્ટ સીમાઓને ઉમેરો, કે જે બધા યજમાનો અથવા નેટવર્કો માટે વાપરવાની "
 "જરૂર છે. તમે ખાસ પોર્ટ વગર પ્રોટોકોલને પણ ઉમેરી શકો છો."
 
-#: ../src/firewall-config.glade.h:108
+#: ../src/firewall-config.glade.h:107
 msgid "Add Entry"
 msgstr "નોંધણીને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:109
+#: ../src/firewall-config.glade.h:108
 msgid "Edit Entry"
 msgstr "નોંધણી માં પ્રવેશ કરો"
 
-#: ../src/firewall-config.glade.h:110
+#: ../src/firewall-config.glade.h:109
 msgid "Remove Entry"
 msgstr "નોંધણી દૂર કરો"
 
-#: ../src/firewall-config.glade.h:111
+#: ../src/firewall-config.glade.h:110
 msgid "Ports and Protocols"
 msgstr "પોર્ટ અને પ્રોટોકોલ"
 
-#: ../src/firewall-config.glade.h:112
+#: ../src/firewall-config.glade.h:111
 msgid "Netfilter helper modules"
 msgstr "Netfilter મદદકર્તા મોડ્યુલો"
 
-#: ../src/firewall-config.glade.h:113
+#: ../src/firewall-config.glade.h:112
 msgid "Modules"
 msgstr "મોડ્યુલો"
 
-#: ../src/firewall-config.glade.h:114
+#: ../src/firewall-config.glade.h:113
 msgid ""
 "If you specify destination addresses, the service entry will be limited to "
 "the destination address and type. If both entries are empty, there is no "
@@ -1047,22 +1049,22 @@ msgstr ""
 "જો તમે લક્ષ્ય સરનામાંને સ્પષ્ટ કરો તો, સેવા પ્રવેશ એ લક્ષ્ય સરનામાં અને પ્રકારને મર્યાદિત "
 "કરશે. જો બંને નોંધણી ખાલી હોય તો, ત્યાં મર્યાદા નથી."
 
-#: ../src/firewall-config.glade.h:115
+#: ../src/firewall-config.glade.h:114
 msgid "IPv4:"
 msgstr "IPv4:"
 
-#: ../src/firewall-config.glade.h:116
+#: ../src/firewall-config.glade.h:115
 msgid "IPv6:"
 msgstr "IPv6:"
 
-#: ../src/firewall-config.glade.h:117
+#: ../src/firewall-config.glade.h:116
 msgid ""
 "Services can only be changed in the permanent configuration view. The "
 "runtime configuration of services is fixed."
 msgstr ""
 "સેવાઓ ફક્ત કાયમી રૂપરેખાંકન દૃશ્યમાં બદલી શકાય છે. સેવાઓની રનટાઇમ રૂપરેખાંકન સુધારેલ છે."
 
-#: ../src/firewall-config.glade.h:118
+#: ../src/firewall-config.glade.h:117
 msgid ""
 "A firewalld icmptype provides the information for an Internet Control "
 "Message Protocol (ICMP) type for firewalld."
@@ -1070,35 +1072,35 @@ msgstr ""
 "firewalld icmptype એ firewalld માટે Internet Control Message Protocol (ICMP) "
 "પ્રકાર માટે જાણકારીને પૂરુ પાડે છે."
 
-#: ../src/firewall-config.glade.h:119
+#: ../src/firewall-config.glade.h:118
 msgid "Add ICMP Type"
 msgstr "ICMP પ્રકારને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:120
+#: ../src/firewall-config.glade.h:119
 msgid "Edit ICMP Type"
 msgstr "ICMP પ્રકારમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:121
+#: ../src/firewall-config.glade.h:120
 msgid "Remove ICMP Type"
 msgstr "ICMP પ્રકારને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:122
+#: ../src/firewall-config.glade.h:121
 msgid "Load ICMP Type Defaults"
 msgstr "ICMP પ્રકાર મૂળભૂતોને લાવો"
 
-#: ../src/firewall-config.glade.h:123
+#: ../src/firewall-config.glade.h:122
 msgid "Specify whether this ICMP Type is available for IPv4 and/or IPv6."
 msgstr "સ્પષ્ટ કરો શું આ ICMP પ્રકાર એ IPv4 અને/અથવા IPv6 માટે ઉપલબ્ધ છે."
 
-#: ../src/firewall-config.glade.h:124
+#: ../src/firewall-config.glade.h:123
 msgid "IPv4"
 msgstr "IPv4"
 
-#: ../src/firewall-config.glade.h:125
+#: ../src/firewall-config.glade.h:124
 msgid "IPv6"
 msgstr "IPv6"
 
-#: ../src/firewall-config.glade.h:126
+#: ../src/firewall-config.glade.h:125
 msgid ""
 "ICMP Types can only be changed in the permanent configuration view. The "
 "runtime configuration of ICMP Types is fixed."
@@ -1106,7 +1108,7 @@ msgstr ""
 "ICMP પ્રકારો ફક્ત કાયમી રૂપરેખાંકન દૃશ્યમાં બદલી શકાય છે. ICMP પ્રકારોની રનટાઇમ "
 "રૂપરેખાંકન સુધારેલ છે."
 
-#: ../src/firewall-config.glade.h:127
+#: ../src/firewall-config.glade.h:126
 msgid ""
 "The direct configuration gives a more direct access to the firewall. These "
 "options require user to know basic iptables concepts, i.e. tables, chains, "
@@ -1118,7 +1120,7 @@ msgstr ""
 "રૂપરેખાંકન એ છેલ્લા પુન:ક્રમાંકિત તરીકે ફક્ત વાપરવુ જોઇએ જ્યારે તે બીજા firewalld લક્ષણોને "
 "વાપરવા શક્ય નથી."
 
-#: ../src/firewall-config.glade.h:128
+#: ../src/firewall-config.glade.h:127
 msgid ""
 "The ipv argument of each option has to be ipv4 or ipv6 or eb. With ipv4 it "
 "will be for iptables, with ipv6 for ip6tables and with eb for ethernet "
@@ -1128,32 +1130,32 @@ msgstr ""
 "iptables માટે હશે, ipv6 સાથે ip6tables માટે હશે અને eb સાથે ઇથરનેટ બ્રિજ માટે હશે "
 "(ebtables)."
 
-#: ../src/firewall-config.glade.h:129
+#: ../src/firewall-config.glade.h:128
 msgid "Additional chains for use with rules."
 msgstr "નિયમો સાથે વાપરવા માટે વધારાની કતારો."
 
-#: ../src/firewall-config.glade.h:130
+#: ../src/firewall-config.glade.h:129
 msgid "Add Chain"
 msgstr "કતાર ઉમેરો"
 
-#: ../src/firewall-config.glade.h:131
+#: ../src/firewall-config.glade.h:130
 msgid "Edit Chain"
 msgstr "કતારમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:132
+#: ../src/firewall-config.glade.h:131
 msgid "Remove Chain"
 msgstr "કતારને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:133
+#: ../src/firewall-config.glade.h:132
 msgid "Chains"
 msgstr "કતારો"
 
-#: ../src/firewall-config.glade.h:134
+#: ../src/firewall-config.glade.h:133
 msgid ""
 "Add a rule with the arguments args to a chain in a table with a priority."
 msgstr "પ્રાધાન્ય સાથે કોષ્ટકમાં કતાર માટે દલીલો સાથે નિયમને ઉમેરો."
 
-#: ../src/firewall-config.glade.h:135
+#: ../src/firewall-config.glade.h:134
 msgid ""
 "The priority is used to order rules. Priority 0 means add rule on top of the "
 "chain, with a higher priority the rule will be added further down. Rules "
@@ -1167,23 +1169,23 @@ msgstr ""
 "અને આ નિયમોનો ક્રમ સુધારેલ નથી અને બદલી શકાય છે. જો તમે ખાતરી કરવા માંગો તો નિયમ "
 "બીજા એક પછી ઉમેરાશે, પહેલી માટે નીચા પ્રાધાન્યને વાપરો અને નીચેનાં માટે ઉચ્ચ."
 
-#: ../src/firewall-config.glade.h:136
+#: ../src/firewall-config.glade.h:135
 msgid "Add Rule"
 msgstr "નિયમને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:137
+#: ../src/firewall-config.glade.h:136
 msgid "Edit Rule"
 msgstr "નિયમમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:138
+#: ../src/firewall-config.glade.h:137
 msgid "Remove Rule"
 msgstr "નિયમને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:139
+#: ../src/firewall-config.glade.h:138
 msgid "Rules"
 msgstr "નિયમો"
 
-#: ../src/firewall-config.glade.h:140
+#: ../src/firewall-config.glade.h:139
 msgid ""
 "The passthrough rules are directly passed through to the firewall and are "
 "not placed in special chains. All iptables, ip6tables and ebtables options "
@@ -1192,31 +1194,27 @@ msgstr ""
 "પાસથ્રુ નિયમો એ સીધુ firewall મારફતે પસાર થયેલ છે અને ખાસ કતારોમાં સ્થિત થયેલ છે. બધા "
 "iptables, ip6tables અને ebtables વિકલ્પોને વાપરી શકાય છે."
 
-#: ../src/firewall-config.glade.h:141
-msgid "Passthrough rules can only be modified for the permanent configuration."
-msgstr "પાસથ્રુ નિયમો કાયમી રૂપરેખાંકન માટે ફક્ત બદલી શકાય છે."
-
-#: ../src/firewall-config.glade.h:142
+#: ../src/firewall-config.glade.h:140
 msgid "Please be careful with passthrough rules to not damage the firewall."
 msgstr "મહેરબાની કરીને પાસથ્રુ નિયમો એ ફાયરવોલને ઇજા પહોંચાડે નહિં તે રીતે સાચવો."
 
-#: ../src/firewall-config.glade.h:143
+#: ../src/firewall-config.glade.h:141
 msgid "Add Passthrough"
 msgstr "પાસથ્રુને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:144
+#: ../src/firewall-config.glade.h:142
 msgid "Edit Passthrough"
 msgstr "પાસથ્રુમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:145
+#: ../src/firewall-config.glade.h:143
 msgid "Remove Passthrough"
 msgstr "પાસથ્રુને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:146
+#: ../src/firewall-config.glade.h:144
 msgid "Passthrough"
 msgstr "પાસથ્રુ"
 
-#: ../src/firewall-config.glade.h:147
+#: ../src/firewall-config.glade.h:145
 msgid ""
 "The lockdown feature is a light version of user and application policies for "
 "firewalld. It limits changes to the firewall. The lockdown whitelist can "
@@ -1226,7 +1224,7 @@ msgstr ""
 "ફાયરવોલ માટે ફેરફારોને મર્યાદિત કરે છે. લોકડાઉન વાઇટલીસ્ટ એ આદેશો, સંદર્ભો, વપરાશકર્તા "
 "અને વપરાશકર્તા ids ને સમાવે છે."
 
-#: ../src/firewall-config.glade.h:148
+#: ../src/firewall-config.glade.h:146
 msgid ""
 "The context is the security (SELinux) context of a running application or "
 "service. To get the context of a running application use ps -e --context."
@@ -1234,23 +1232,23 @@ msgstr ""
 "સંદર્ભ એ ચાલતા કાર્યક્રમ અથવા સેવાનુ સુરક્ષા (SELinux) સંદર્ભ છે. ચાલતા કાર્યક્રમનાં સંદર્ભને "
 "મેળવવા માટે ps -e --context ને વાપરો."
 
-#: ../src/firewall-config.glade.h:149
+#: ../src/firewall-config.glade.h:147
 msgid "Add Context"
 msgstr "સંદર્ભ ઉમેરો"
 
-#: ../src/firewall-config.glade.h:150
+#: ../src/firewall-config.glade.h:148
 msgid "Edit Context"
 msgstr "સંદર્ભમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:151
+#: ../src/firewall-config.glade.h:149
 msgid "Remove Context"
 msgstr "સંદર્ભ દૂર કરો"
 
-#: ../src/firewall-config.glade.h:152
+#: ../src/firewall-config.glade.h:150
 msgid "Contexts"
 msgstr "સંદર્ભ"
 
-#: ../src/firewall-config.glade.h:153
+#: ../src/firewall-config.glade.h:151
 msgid ""
 "If a command entry on the whitelist ends with an asterisk '*', then all "
 "command lines starting with the command will match. If the '*' is not there "
@@ -1259,139 +1257,151 @@ msgstr ""
 "જો વાઇટલીસેટ પર આદેશ પ્રવેશ એ એસ્ટ્રીંક '*' સાથે  અંત થાય તો, પછી બધા આદેશ સાથે શરૂ થતા "
 "આદેશ વાક્યો એ બંધબેસશે. જો '*' ત્યાં ન હોય તો ખાસ આદેશ સમાવતી દલીલો બંધબેસવી જ જોઇએ."
 
-#: ../src/firewall-config.glade.h:154
+#: ../src/firewall-config.glade.h:152
 msgid "Add Command Line"
 msgstr "આદેશ વાક્યને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:155
+#: ../src/firewall-config.glade.h:153
 msgid "Edit Command Line"
 msgstr "આદેશ વાક્યમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:156
+#: ../src/firewall-config.glade.h:154
 msgid "Remove Command Line"
 msgstr "આદેશ વાક્યને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:157
+#: ../src/firewall-config.glade.h:155
 msgid "Command lines"
 msgstr "આદેશ વાક્યો"
 
-#: ../src/firewall-config.glade.h:158
+#: ../src/firewall-config.glade.h:156
 msgid "User names."
 msgstr "વપરાશકર્તા નામો."
 
-#: ../src/firewall-config.glade.h:159
+#: ../src/firewall-config.glade.h:157
 msgid "Add User Name"
 msgstr "વપરાશકર્તા નામને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:160
+#: ../src/firewall-config.glade.h:158
 msgid "Edit User Name"
 msgstr "વપરાશકર્તાનામમાં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:161
+#: ../src/firewall-config.glade.h:159
 msgid "Remove User Name"
 msgstr "વપરાશકર્તાનામને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:162
+#: ../src/firewall-config.glade.h:160
 msgid "User names"
 msgstr "વપરાશકર્તા નામો"
 
-#: ../src/firewall-config.glade.h:163
+#: ../src/firewall-config.glade.h:161
 msgid "User ids."
 msgstr "વપરાશકર્તા ids."
 
-#: ../src/firewall-config.glade.h:164
+#: ../src/firewall-config.glade.h:162
 msgid "Add User Id"
 msgstr "વપરાશકર્તા Id ને ઉમેરો"
 
-#: ../src/firewall-config.glade.h:165
+#: ../src/firewall-config.glade.h:163
 msgid "Edit User Id"
 msgstr "વપરાશકર્તા Id માં ફેરફાર કરો"
 
-#: ../src/firewall-config.glade.h:166
+#: ../src/firewall-config.glade.h:164
 msgid "Remove User Id"
 msgstr "વપરાશકર્તા Id ને દૂર કરો"
 
-#: ../src/firewall-config.glade.h:167
+#: ../src/firewall-config.glade.h:165
 msgid "User Ids"
 msgstr "વપરાશકર્તા ids"
 
-#: ../src/firewall-config.glade.h:168
+#: ../src/firewall-config.glade.h:166
 msgid "Default Zone:"
 msgstr "મૂળભૂત વિસ્તાર:"
 
-#: ../src/firewall-config.glade.h:169
+#: ../src/firewall-config.glade.h:167
 msgid "Current default zone of the system."
 msgstr "સિસ્ટમનો વર્તમાન મૂળભૂત વિસ્તાર."
 
-#: ../src/firewall-config.glade.h:170
+#: ../src/firewall-config.glade.h:168
 msgid "Lockdown:"
 msgstr "લોકડાઉન:"
 
-#: ../src/firewall-config.glade.h:171
+#: ../src/firewall-config.glade.h:169
 msgid "Panic Mode:"
 msgstr "પેનિક સ્થિતિ:"
 
-#: ../src/firewall-config.glade.h:172
+#: ../src/firewall-config.glade.h:170
 msgid "Please enter the module name."
 msgstr "મહેરબાની કરીને મોડ્યુલ નામને દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:173
+#: ../src/firewall-config.glade.h:171
 msgid "Please enter a port and protocol."
 msgstr "મહેરબાની કરીને પોર્ટ અને પ્રોટોકોલને દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:174
+#: ../src/firewall-config.glade.h:172
 msgid "Port and/or Protocol"
 msgstr "પોર્ટ અને/અથવા પ્રોટોકોલ"
 
-#: ../src/firewall-config.glade.h:175
+#: ../src/firewall-config.glade.h:173
 msgid "Please enter a port and/or a protocol."
 msgstr "મહેરબાની કરીને પોર્ટ અને/અથવા પ્રોટોકોલને દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:176
+#: ../src/firewall-config.glade.h:174
 msgid "Other Protocol:"
 msgstr "બીજા પ્રોટોકોલ:"
 
-#: ../src/firewall-config.glade.h:178
+#: ../src/firewall-config.glade.h:175
+msgid "Direct Rule"
+msgstr "સીધો નિયમ"
+
+#: ../src/firewall-config.glade.h:176
+msgid "Please select ipv and table, chain priority and enter the args."
+msgstr "મહેરબાની કરીને ipv અને કોષ્ટકને પસંદ કરો, કતાર પ્રાધાન્ય અને દલીલોને દાખલ કરો."
+
+#: ../src/firewall-config.glade.h:177
+msgid "Priority:"
+msgstr "પ્રાધાન્ય:"
+
+#: ../src/firewall-config.glade.h:179
 msgid "Please enter a protocol."
 msgstr "મહેરબાની કરીને પ્રોટોકોલને દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:179
+#: ../src/firewall-config.glade.h:180
 msgid "Rich Rule"
 msgstr "કિંમતી નિયમ"
 
-#: ../src/firewall-config.glade.h:180
+#: ../src/firewall-config.glade.h:181
 msgid "Please enter a rich rule."
 msgstr "કિંમતી નિયમ દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:181
+#: ../src/firewall-config.glade.h:182
 msgid "For host or network white or blacklisting deactivate the element."
 msgstr "યજમાન માટે અથવા નેટવર્ક સફેદ અથવા કાળી યાદી ઘટકને નિષ્ક્રિય કરે છે."
 
-#: ../src/firewall-config.glade.h:182
+#: ../src/firewall-config.glade.h:183
 msgid "Source:"
 msgstr "સ્ત્રોત:"
 
-#: ../src/firewall-config.glade.h:183
+#: ../src/firewall-config.glade.h:184
 msgid "Destination:"
 msgstr "લક્ષ્ય:"
 
-#: ../src/firewall-config.glade.h:184
+#: ../src/firewall-config.glade.h:185
 msgid "Log:"
 msgstr "લૉગ:"
 
-#: ../src/firewall-config.glade.h:185
+#: ../src/firewall-config.glade.h:186
 msgid "Audit:"
 msgstr "ઓડિટ:"
 
-#: ../src/firewall-config.glade.h:186
+#: ../src/firewall-config.glade.h:187
 msgid "ipv4 and ipv6"
 msgstr "ipv4 અને ipv6"
 
-#: ../src/firewall-config.glade.h:187
+#: ../src/firewall-config.glade.h:188
 msgid "inverted"
 msgstr "ઉલટુ કરાયેલું"
 
-#: ../src/firewall-config.glade.h:188
+#: ../src/firewall-config.glade.h:189
 msgid ""
 "To enable this Action has to be 'reject' and Family either 'ipv4' or "
 "'ipv6' (not both)."
@@ -1399,281 +1409,82 @@ msgstr ""
 "આને સક્રિય કરવા માટે ક્રિયા 'રદ કરો' હોવી જોઇએ અને પરિવાર પ્રકાર 'ipv4' અથવા "
 "'ipv6' (બંને નહિ) હોવો જોઇએ."
 
-#: ../src/firewall-config.glade.h:189
+#: ../src/firewall-config.glade.h:190
 msgid "with Type:"
 msgstr "પ્રકાર સાથે:"
 
-#: ../src/firewall-config.glade.h:190
+#: ../src/firewall-config.glade.h:191
 msgid "With limit:"
 msgstr "મર્યાદા સાથે:"
 
-#: ../src/firewall-config.glade.h:191
+#: ../src/firewall-config.glade.h:192
 msgid "/"
 msgstr "/"
 
-#: ../src/firewall-config.glade.h:196
+#: ../src/firewall-config.glade.h:197
 msgid "Prefix:"
 msgstr "પૂર્વગ:"
 
-#: ../src/firewall-config.glade.h:197
+#: ../src/firewall-config.glade.h:198
 msgid "Level:"
 msgstr "સ્તર:"
 
-#: ../src/firewall-config.glade.h:206
+#: ../src/firewall-config.glade.h:207
 msgid "Element:"
 msgstr "ઘટક:"
 
-#: ../src/firewall-config.glade.h:213
+#: ../src/firewall-config.glade.h:214
 msgid "Family:"
 msgstr "કુટુંબ:"
 
-#: ../src/firewall-config.glade.h:214
+#: ../src/firewall-config.glade.h:215
 msgid "Action:"
 msgstr "ક્રિયા:"
 
-#: ../src/firewall-config.glade.h:215
+#: ../src/firewall-config.glade.h:216
 msgid "Base Service Settings"
 msgstr "મૂળભૂત સેવા સુયોજનો"
 
-#: ../src/firewall-config.glade.h:216
+#: ../src/firewall-config.glade.h:217
 msgid "Please configure base service settings:"
 msgstr "મહેરબાની કરીને મૂળભૂત સેવા સુયોજનોને રૂપરેખાંકિત કરો:"
 
-#: ../src/firewall-config.glade.h:217
+#: ../src/firewall-config.glade.h:218
 msgid "Please select a service."
 msgstr "મહેરબાની કરીને સેવાને પસંદ કરો."
 
-#: ../src/firewall-config.glade.h:218
+#: ../src/firewall-config.glade.h:219
 msgid "User ID"
 msgstr "વપરાશકર્તા ID"
 
-#: ../src/firewall-config.glade.h:219
+#: ../src/firewall-config.glade.h:220
 msgid "Please enter the user id."
 msgstr "મહેરબાની કરીને વપરાશકર્તા id ને દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:220
+#: ../src/firewall-config.glade.h:221
 msgid "User name"
 msgstr "વપરાશકર્તા નામ"
 
-#: ../src/firewall-config.glade.h:221
+#: ../src/firewall-config.glade.h:222
 msgid "Please enter the user name."
 msgstr "મહેરબાની કરીને વપરાશકર્તા નામને દાખલ કરો."
 
-#: ../src/firewall-config.glade.h:222
+#: ../src/firewall-config.glade.h:223
 msgid "Base Zone Settings"
 msgstr "મૂળભૂત વિસ્તાર સુયોજનો"
 
-#: ../src/firewall-config.glade.h:223
+#: ../src/firewall-config.glade.h:224
 msgid "Please configure base zone settings:"
 msgstr "મહેરબાની કરીને મૂળભૂત વિસ્તાર સુયોજનોને રૂપરેખાંકિત કરો:"
 
-#: ../src/firewall-config.glade.h:224
+#: ../src/firewall-config.glade.h:225
 msgid "Target:"
 msgstr "લક્ષ્ય:"
 
-#: ../src/firewall-config.glade.h:225
+#: ../src/firewall-config.glade.h:226
 msgid "Default Target"
 msgstr "મૂળભૂત લક્ષ્ય"
 
-#~ msgid "Error:"
-#~ msgstr "ભૂલ:"
-
-#~ msgid "Warning:"
-#~ msgstr "ચેતવણી:"
-
-#~ msgid "port range %s is not unique."
-#~ msgstr "પોર્ટ વિસ્તાર %s અનન્ય નથી."
-
-#~ msgid "%s is not a valid range (start port >= end port)."
-#~ msgstr "%s એ માન્ય વિસ્તાર નથી (શરૂઆત પોર્ટ >= અંતિમ પોર્ટ)."
-
-#~ msgid "%s is not a valid protocol."
-#~ msgstr "%s એ માન્ય પ્રોટોકોલ નથી."
-
-#~ msgid "invalid port definition %s."
-#~ msgstr "અયોગ્ય પોર્ટ વ્યાખ્યા %s."
-
-#~ msgid "Invalid argument %s"
-#~ msgstr "અયોગ્ય દલીલ %s"
-
-#~ msgid "option %(option)s: invalid forward_port '%(value)s': %(error)s."
-#~ msgstr "વિકલ્પ %(option)s: અયોગ્ય forward_port '%(value)s': %(error)s."
-
-#~ msgid "option %(option)s: invalid forward_port '%(value)s'."
-#~ msgstr "વિકલ્પ %(option)s: અયોગ્ય forward_port '%(value)s'."
-
-#~ msgid "invalid interface '%s'."
-#~ msgstr "અયોગ્ય ઇન્ટરફેસ '%s'."
-
-#~ msgid "Enable firewall (default)"
-#~ msgstr "ફાયરવોલ સક્રિય કરો (મૂળભૂત)"
-
-#~ msgid "Disable firewall"
-#~ msgstr "ફાયરવોલ નિષ્ક્રિય કરો"
-
-#~ msgid "<module>"
-#~ msgstr "<module>"
-
-#~ msgid "Ignored option, was used to enable an iptables module"
-#~ msgstr "અવગણેલ વિકલ્પ, iptables મોડ્યુલને સક્રિય કરવા માટે વાપરેલ હતુ"
-
-#~ msgid "Ignored option, was used to disable an iptables module"
-#~ msgstr "અવગણેલ વિકલ્પ, iptables મોડ્યુલને નિષ્ક્રિય કરવા માટે વાપરેલ હતુ"
-
-#~ msgid "<service>"
-#~ msgstr "<service>"
-
-#~ msgid "Enable a service in the default zone (example: ssh)"
-#~ msgstr "મૂળભૂત વિસ્તારમાં સેવાને સક્રિય કરો (ઉદાહરણ: ssh)"
-
-#~ msgid "Disable a service in the default zone (example: ssh)"
-#~ msgstr "મૂળભૂત વિસ્તારમાં સેવાને નિષ્ક્રિય કરો (ઉદાહરણ: ssh)"
-
-#~ msgid "<port>[-<port>]:<protocol>"
-#~ msgstr "<port>[-<port>]:<protocol>"
-
-#~ msgid "Enable a port in the default zone (example: ssh:tcp)"
-#~ msgstr "મૂળભૂત વિસ્તારમાં પોર્ટને સક્રિય કરો (ઉદાહરણ: ssh:tcp)"
-
-#~ msgid "<interface>"
-#~ msgstr "<interface>"
-
-#~ msgid "Bind an interface to the trusted zone"
-#~ msgstr "વિશ્ર્વાસપાત્ર વિસ્તારમાં ઇન્ટરફેસને બાંધો"
-
 #~ msgid ""
-#~ "Enables masquerading in the default zone, interface argument is ignored. "
-#~ "This is IPv4 only."
-#~ msgstr ""
-#~ "મૂળભૂત વિસ્તારમાં માસ્કરેડીંગને સક્રિય કરે છે, ઇન્ટરફેસ દલીલને અવગણેલ છે. આ ફક્ત IPv4 છે."
-
-#~ msgid "[<type>:][<table>:]<filename>"
-#~ msgstr "[<type>:][<table>:]<filename>"
-
-#~ msgid ""
-#~ "Ignored option. Was used to add custom rules to the firewall (Example: "
-#~ "ipv4:filter:/etc/sysconfig/ipv4_filter_addon)"
-#~ msgstr ""
-#~ "અવગણેલ વિકલ્પ. ફાયરવોલમાં વૈવિધ્ય નિયમોનું વાપરેલ હતુ (ઉદાહરણ: ipv4:filter:/etc/"
-#~ "sysconfig/ipv4_filter_addon)"
-
-#~ msgid ""
-#~ "if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
-#~ "toaddr=<destination address>]"
-#~ msgstr ""
-#~ "if=<interface>:port=<port>:proto=<protocol>[:toport=<destination port>][:"
-#~ "toaddr=<destination address>]"
-
-#~ msgid ""
-#~ "Forward the port with protocol for the interface to either another local "
-#~ "destination port (no destination address given) or to an other "
-#~ "destination address with an optional destination port. This will be added "
-#~ "to the default zone. This is IPv4 only."
-#~ msgstr ""
-#~ "વૈકલ્પિક લક્ષ્ય પોર્ટ સાથે ક્યાંકો બીજા લક્ષ્ય સરનામામાં અથના બીજા સ્થાનિક લક્ષ્ય "
-#~ "પોર્ટમાં (લક્ષ્ય સરનામું આપેલ નથી) ઇન્ટરફેસ માટે પ્રોટોકોલ સાથે પોર્ટને ફોર્વડ કરો. આ "
-#~ "મૂળભૂત વિસ્તારમાં ઉમેરાશે. આ ફક્ત IPv4 છે."
-
-#~ msgid "<icmp type>"
-#~ msgstr "<icmp type>"
-
-#~ msgid ""
-#~ "Block this ICMP type in the default zone. The default is to accept all "
-#~ "ICMP types."
-#~ msgstr ""
-#~ "મૂળભૂત વિસ્તારમાં આ ICMP પ્રકારને બ્લોક કરો. મૂળભૂત બધી ICMP પ્રકારને સ્વીકારવાની છે."
-
-#~ msgid "no such option: %s"
-#~ msgstr "આવો કોઈ વિકલ્પ નથી: %s"
-
-#~ msgid ""
-#~ "This tool tries to convert system-config-firewall/lokkit options as much "
-#~ "as possible to firewalld, but there are limitations for example with "
-#~ "custom rules, modules and masquerading."
-#~ msgstr ""
-#~ "જેટલુ શક્ય હોય તેટલુ firewalld માટે system-config-firewall/lokkit વિકલ્પોમાં "
-#~ "રૂપાંતરિત કરવા આ સાધનનો પ્રયત્ન થાય છે, પરંતુ ત્યાં વૈવિધ્ય નિયમો, મોડ્યુલો અને "
-#~ "માસ્કરેડીંગ સાથેનાં નમૂના માટે મર્યાદા છે."
-
-#~ msgid "If no options are given, the configuration from '%s' be migrated."
-#~ msgstr "જો વિકલ્પો આપેલ ન હોય તો, '%s' માંથી રૂપરેખાંકનનુ સ્થળાંતર થયેલ છે."
-
-#~ msgid "%s option requires an argument"
-#~ msgstr "%s વિકલ્પ માટે દલીલ જરૂરી છે"
-
-#~ msgid "%(option)s option requires %(count)s arguments"
-#~ msgstr "%(option)s વિકલ્પ માટે %(count)s દલીલો જરૂરી છે"
-
-#~ msgid "%s option does not take a value"
-#~ msgstr "%s વિકલ્પ કિંમત લેતું નથી"
-
-#~ msgid "Problem parsing arguments."
-#~ msgstr "દલીલોને પદચ્છેદન કરી રહ્યા હોય ત્યારે સમસ્યા."
-
-#~ msgid "Opening of '%s' failed, exiting."
-#~ msgstr "'%s' ને ખોલી રહ્યા હોય ત્યારે નિષ્ફળ, બહાર નીકળી રહ્યા છે."
-
-#~ msgid "Opening default zone '%s'"
-#~ msgstr "મૂળભૂત વિસ્તાર '%s' ને ખોલી રહ્યા છે"
-
-#~ msgid "Unable to open default zone '%s', exiting."
-#~ msgstr "મૂળભૂત વિસ્તાર '%s' ખોલવાનું અસમર્થ, બહાર નીકળી રહ્યા છે."
-
-#~ msgid "Unable to open zone '%s', exiting."
-#~ msgstr "વિસ્તાર '%s' ને ખોલવાનું અસમર્થ, બહાર નીકળી રહ્યા છે."
-
-#~ msgid "The device '%s' will be bound to the %s zone."
-#~ msgstr "ઉપકરણ '%s' %s વિસ્તારમાં બાઉન્ડ થશે."
-
-#~ msgid "Ignoring custom-rule file '%s'"
-#~ msgstr "કસ્ટમ-નિયમ ફાઇલ '%s' ને અવગણી રહ્યા છે"
-
-#~ msgid "Ignoring addmodule '%s'"
-#~ msgstr "addmodule '%s' ને અવગણી રહ્યા છે"
-
-#~ msgid "Ignoring removemodule '%s'"
-#~ msgstr "removemodule '%s' ને અવગણી રહ્યા છે"
-
-#~ msgid ""
-#~ "Device '%s' was masqueraded, enabling masquerade for the default zone."
-#~ msgstr "ઉપકરણ '%s' માસ્કરેડ થયેલ હતુ, મૂળભૂત વિસ્તાર માટે માસ્કરેડને સક્રિય કરા રહ્યા છે."
-
-#~ msgid "Adding port '%s/%s' to default zone."
-#~ msgstr "મૂળભૂત વિસ્તારમાં પોર્ટ '%s/%s' ને ઉમેરી રહ્યા છે."
-
-#~ msgid "Removing service '%s' from default zone."
-#~ msgstr "મૂળભૂત વિસ્તારમાંથી સેવા '%s' ને દૂર કરી રહ્યા છે."
-
-#~ msgid "Adding service '%s' to default zone."
-#~ msgstr "મૂળભૂત વિસ્તારમાં સેવા '%s' ને ઉમેરી રહ્યા છે."
-
-#~ msgid "Adding icmpblock '%s' to default zone."
-#~ msgstr "મૂળભૂત વિસ્તારમાં icmpblock '%s' ને ઉમેરી રહ્યા છે."
-
-#~ msgid "Adding forward port %s:%s:%s:%s to default zone."
-#~ msgstr "મૂળભૂત વિસ્તારમાં ફોર્વડ પોર્ટ %s:%s:%s:%s ને ઉમેરી રહ્યા છે."
-
-#~ msgid "No changes to default zone needed."
-#~ msgstr "જરૂરી મૂળભૂત વિસ્તારમાં ફેરફારો નથી."
-
-#~ msgid "Changed trusted zone configuration."
-#~ msgstr "બદલાયેલ વિશ્ર્વાસપાત્ર વિસ્તાર રૂપરેખાંકન."
-
-#~ msgid ""
-#~ "If one of the trusted interfaces is used for a connection with "
-#~ "NetworkManager or if there is an ifcfg file for this interface, the zone "
-#~ "will be changed to the zone defined in the configuration as soon as it "
-#~ "gets activated. To change the zone of a connection use <command>nm-"
-#~ "connection-editor</command> and set the zone to trusted, for an ifcfg "
-#~ "file, use an editor and add \"ZONE=trusted\". If the zone is not defined "
-#~ "in the ifcfg file, the firewalld default zone will be used."
-#~ msgstr ""
-#~ "જો આમાંનુ એક વિશ્ર્વાસપાત્ર ઇન્ટરફેસો NetworkManager સાથે જોડાણ માટે વાપરેલ હોય "
-#~ "અથવા જો આ ઇન્ટરફએસ માટે ifcfg ફાઇલ હોય તો, વિસ્તાર એ રૂપરેખાંકનમાં વ્યાખ્યાયિત "
-#~ "વિસ્તાર માટે બદલેલ હશે જેટલુ તે સક્રિય થાય. જોડાણનાં વિસ્તારને બદલવા માટે <command>nm-"
-#~ "connection-editor</command> ને વાપરો અને વિશ્ર્વાસ માટે વિસ્તારને સુયોજિત કરો, "
-#~ "ifcfg ફાઇલ માટે, સંપાદકને વાપરો અને \"ZONE=trusted\" ને ઉમેરો. જો વિસ્તાર એ "
-#~ "ifcfg ફાઇલમાં વ્યાખ્યાયિત થયેલ ન હોય, firewalld મૂળભૂત વિસ્તારને વપરાશે."
-
-#~ msgid "NetworkManager connection editor is missing."
-#~ msgstr "NetworkManager જોડાણ સંપાદક ગુમ થયેલ છે."
+#~ "Passthrough rules can only be modified for the permanent configuration."
+#~ msgstr "પાસથ્રુ નિયમો કાયમી રૂપરેખાંકન માટે ફક્ત બદલી શકાય છે."

@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.3.11
+.\"    Source: firewalld 0.3.12
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.11" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.12" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -216,7 +216,7 @@ is one of:
 \fIdefault\fR,
 \fIACCEPT\fR,
 \fIDROP\fR,
-\fI%%REJECT%%\fR
+\fIREJECT\fR
 .RE
 .SS "Options to Adapt and Query Zones"
 .PP
@@ -867,36 +867,36 @@ can be all
 \fBip6tables\fR
 and
 \fBebtables\fR
-command line arguments\&.
+command line arguments\&. This command is untracked, which means that firewalld is not able to provide information about this command later on, also not a listing of the untracked passthoughs\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-get\-all\-passthroughs\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-all\-passthroughs\fR
 .RS 4
-Get all permanent passthrough as a newline separated list of the ipv value and arguments\&.
+Get all passthrough rules as a newline separated list of the ipv value and arguments\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-get\-passthroughs\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR }
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-get\-passthroughs\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR }
 .RS 4
-Get all permanent passthrough rules for the ipv value as a newline separated list of the priority and arguments\&.
+Get all passthrough rules for the ipv value as a newline separated list of the priority and arguments\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-add\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-add\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
 .RS 4
-Add a permanent passthrough rule with the arguments
+Add a passthrough rule with the arguments
 \fIargs\fR
 for the ipv value\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-remove\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-remove\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
 .RS 4
-Remove a permanent passthrough rule with the arguments
+Remove a passthrough rule with the arguments
 \fIargs\fR
 for the ipv value\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-direct\fR \fB\-\-query\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
+[\fB\-\-permanent\fR] \fB\-\-direct\fR \fB\-\-query\-passthrough\fR { \fIipv4\fR | \fIipv6\fR | \fIeb\fR } \fIargs\fR
 .RS 4
-Return whether a permanent passthrough rule with the arguments
+Return whether a passthrough rule with the arguments
 \fIargs\fR
 exists for the ipv value\&. Returns 0 if true, 1 otherwise\&.
 .RE
@@ -1195,6 +1195,9 @@ l r
 l r
 l r
 l r
+l r
+l r
+l r
 l r.
 T{
 ALREADY_ENABLED
@@ -1295,6 +1298,11 @@ T{
 UNKNOWN_SOURCE
 T}:T{
 30
+T}
+T{
+RT_TO_PERM_FAILED
+T}:T{
+31
 T}
 T{
 INVALID_ACTION
@@ -1457,6 +1465,16 @@ T}:T{
 131
 T}
 T{
+INVALID_MODULE
+T}:T{
+132
+T}
+T{
+INVALID_PASSTHROUGH
+T}:T{
+133
+T}
+T{
 MISSING_TABLE
 T}:T{
 200
@@ -1517,9 +1535,9 @@ T}
 \fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
 .SH "NOTES"
 .PP
-firewalld home page at fedorahosted\&.org:
+firewalld home page:
 .RS 4
-\m[blue]\fB\%https://fedorahosted.org/firewalld/\fR\m[]
+\m[blue]\fB\%http://www.firewalld.org\fR\m[]
 .RE
 .PP
 More documentation with examples:
