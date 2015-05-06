@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld
-.\"    Source: firewalld 0.3.12
+.\"    Source: firewalld 0.3.13
 .\"  Language: English
 .\"
-.TH "FIREWALLD" "1" "" "firewalld 0.3.12" "firewalld"
+.TH "FIREWALLD" "1" "" "firewalld 0.3.13" "firewalld"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -100,12 +100,7 @@ Runtime configuration is the actual active configuration and is not permanent\&.
 The permanent configuration is stored in config files and will be loaded and become new runtime configuration with every machine boot or service reload/restart\&.
 .SS "Direct interface"
 .PP
-The direct interface is mainly used by services or applications to add specific firewall rules\&. The rules are not permanent and need to get applied after receiving the
-\fBstart\fR,
-\fBrestart\fR
-or
-\fBreload\fR
-message from firewalld using D\-Bus\&.
+The direct interface is mainly used by services or applications to add specific firewall rules\&. It requires basic knowledge of ip(6)tables concepts (tables, chains, commands, parameters, targets)\&.
 .SH "DIRECTORIES"
 .PP
 firewalld supports two configuration directories:

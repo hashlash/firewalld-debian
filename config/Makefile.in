@@ -86,7 +86,8 @@ POST_UNINSTALL = :
 @INSTALL_RPMMACROS_TRUE@am__append_8 = uninstall-rpmmacros
 subdir = config
 DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/Makefile.am \
-	$(dist_dbus_policy_DATA) $(dist_sconf_DATA)
+	$(dist_dbus_policy_DATA) $(dist_sconf_DATA) \
+	$(dist_xmlschema_DATA)
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
 am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
@@ -143,10 +144,10 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(appdatadir)" \
 	"$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" \
 	"$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" \
-	"$(DESTDIR)$(polkit1_actiondir)"
+	"$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(polkit1_actiondir)"
 DATA = $(appdata_DATA) $(applet_desktop_DATA) $(desktop_DATA) \
 	$(dist_dbus_policy_DATA) $(dist_sconf_DATA) \
-	$(polkit1_action_DATA)
+	$(dist_xmlschema_DATA) $(polkit1_action_DATA)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 ACLOCAL = @ACLOCAL@
@@ -306,6 +307,8 @@ gsettings_in_file = org.fedoraproject.FirewallApplet.gschema.xml.in \
 	org.fedoraproject.FirewallConfig.gschema.xml.in
 
 gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
+xmlschemadir = $(prefixlibdir)/xmlschema
+dist_xmlschema_DATA = xmlschema/icmptype.xsd xmlschema/service.xsd xmlschema/zone.xsd
 BUILT_SOURCES = \
 	$(desktop_DATA) \
 	$(appdata_DATA) \
@@ -356,6 +359,7 @@ EXTRA_DIST = \
 	services/ipp-client.xml \
 	services/ipp.xml \
 	services/ipsec.xml \
+	services/iscsi-target.xml \
 	services/kadmin.xml \
 	services/kerberos.xml \
 	services/kpasswd.xml \
@@ -364,6 +368,7 @@ EXTRA_DIST = \
 	services/libvirt-tls.xml \
 	services/libvirt.xml \
 	services/mdns.xml \
+	services/mosh.xml \
 	services/mountd.xml \
 	services/ms-wbt.xml \
 	services/mysql.xml \
@@ -381,6 +386,7 @@ EXTRA_DIST = \
 	services/puppetmaster.xml \
 	services/radius.xml \
 	services/rpc-bind.xml \
+	services/rsyncd.xml \
 	services/samba-client.xml \
 	services/samba.xml \
 	services/sane.xml \
@@ -391,8 +397,10 @@ EXTRA_DIST = \
 	services/telnet.xml \
 	services/tftp-client.xml \
 	services/tftp.xml \
+	services/tinc.xml \
 	services/tor-socks.xml \
 	services/transmission-client.xml \
+	services/vdsm.xml \
 	services/vnc-server.xml \
 	services/wbem-https.xml \
 	services/xmpp-bosh.xml \
@@ -408,6 +416,9 @@ EXTRA_DIST = \
 	zones/public.xml \
 	zones/trusted.xml \
 	zones/work.xml \
+	xmlschema/icmptype.xsd \
+	xmlschema/service.xsd \
+	xmlschema/zone.xsd \
 	firewalld.init \
 	firewalld.service.in \
 	firewalld.sysconfig \
@@ -562,6 +573,27 @@ uninstall-dist_sconfDATA:
 	@list='$(dist_sconf_DATA)'; test -n "$(sconfdir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(sconfdir)'; $(am__uninstall_files_from_dir)
+install-dist_xmlschemaDATA: $(dist_xmlschema_DATA)
+	@$(NORMAL_INSTALL)
+	@list='$(dist_xmlschema_DATA)'; test -n "$(xmlschemadir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(xmlschemadir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(xmlschemadir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; \
+	done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(xmlschemadir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(xmlschemadir)" || exit $$?; \
+	done
+
+uninstall-dist_xmlschemaDATA:
+	@$(NORMAL_UNINSTALL)
+	@list='$(dist_xmlschema_DATA)'; test -n "$(xmlschemadir)" || list=; \
+	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	dir='$(DESTDIR)$(xmlschemadir)'; $(am__uninstall_files_from_dir)
 install-polkit1_actionDATA: $(polkit1_action_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(polkit1_action_DATA)'; test -n "$(polkit1_actiondir)" || list=; \
@@ -625,7 +657,7 @@ check: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) check-am
 all-am: Makefile $(DATA)
 installdirs:
-	for dir in "$(DESTDIR)$(appdatadir)" "$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(polkit1_actiondir)"; do \
+	for dir in "$(DESTDIR)$(appdatadir)" "$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(polkit1_actiondir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -685,7 +717,7 @@ info-am:
 install-data-am: install-appdataDATA install-applet_desktopDATA \
 	install-data-local install-desktopDATA \
 	install-dist_dbus_policyDATA install-dist_sconfDATA \
-	install-polkit1_actionDATA
+	install-dist_xmlschemaDATA install-polkit1_actionDATA
 	@$(NORMAL_INSTALL)
 	$(MAKE) $(AM_MAKEFLAGS) install-data-hook
 install-dvi: install-dvi-am
@@ -732,8 +764,8 @@ ps-am:
 
 uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
 	uninstall-desktopDATA uninstall-dist_dbus_policyDATA \
-	uninstall-dist_sconfDATA uninstall-local \
-	uninstall-polkit1_actionDATA
+	uninstall-dist_sconfDATA uninstall-dist_xmlschemaDATA \
+	uninstall-local uninstall-polkit1_actionDATA
 
 .MAKE: all check install install-am install-data-am install-strip
 
@@ -743,17 +775,18 @@ uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
 	install-applet_desktopDATA install-data install-data-am \
 	install-data-hook install-data-local install-desktopDATA \
 	install-dist_dbus_policyDATA install-dist_sconfDATA \
-	install-dvi install-dvi-am install-exec install-exec-am \
-	install-html install-html-am install-info install-info-am \
-	install-man install-pdf install-pdf-am \
-	install-polkit1_actionDATA install-ps install-ps-am \
-	install-strip installcheck installcheck-am installdirs \
-	maintainer-clean maintainer-clean-generic mostlyclean \
-	mostlyclean-generic pdf pdf-am ps ps-am tags-am uninstall \
-	uninstall-am uninstall-appdataDATA \
+	install-dist_xmlschemaDATA install-dvi install-dvi-am \
+	install-exec install-exec-am install-html install-html-am \
+	install-info install-info-am install-man install-pdf \
+	install-pdf-am install-polkit1_actionDATA install-ps \
+	install-ps-am install-strip installcheck installcheck-am \
+	installdirs maintainer-clean maintainer-clean-generic \
+	mostlyclean mostlyclean-generic pdf pdf-am ps ps-am tags-am \
+	uninstall uninstall-am uninstall-appdataDATA \
 	uninstall-applet_desktopDATA uninstall-desktopDATA \
 	uninstall-dist_dbus_policyDATA uninstall-dist_sconfDATA \
-	uninstall-local uninstall-polkit1_actionDATA
+	uninstall-dist_xmlschemaDATA uninstall-local \
+	uninstall-polkit1_actionDATA
 
 
 @INTLTOOL_DESKTOP_RULE@

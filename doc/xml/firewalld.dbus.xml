@@ -383,6 +383,8 @@
             <listitem>
               <para>
 		Add a tracked passthrough rule with the arguments <replaceable>args</replaceable> for <replaceable>ipv</replaceable> being either <literal>ipv4</literal> (iptables) or <literal>ipv6</literal> (ip6tables) or <literal>eb</literal> (ebtables).
+		Valid commands in args are only <literal>-A/--append</literal>, <literal>-I/--insert</literal> and <literal>-N/--new-chain</literal>.
+		This method is (unlike passthrough method) tracked, i.e. firewalld remembers it. It's useful with <link linkend="FirewallD1.Methods.runtimeToPermanent">org.fedoraproject.FirewallD1.Methods.runtimeToPermanent</link>
 		For permanent operation see <link linkend="FirewallD1.config.direct.Methods.addPassthrough">org.fedoraproject.FirewallD1.config.direct.Methods.addPassthrough</link>.
               </para>
 	      <para>
@@ -435,6 +437,22 @@
               <para>
                 <variablelist>
                   <varlistentry><term><parameter>ipv (s)</parameter>: either <literal>ipv4</literal> (iptables) or <literal>ipv6</literal> (ip6tables) or <literal>eb</literal> (ebtables).</term></varlistentry>
+		  <varlistentry><term><parameter>arguments (as)</parameter>: array of commands, parameters and other iptables/ip6tables/ebtables command line options.</term></varlistentry>
+                </variablelist>
+              </para>
+            </listitem>
+          </varlistentry>
+          <varlistentry id="FirewallD1.direct.Methods.getPassthroughs">
+            <term><methodname>getPassthroughs</methodname>(s: ipv) &rarr; aas</term>
+            <listitem>
+              <para>
+		Get tracked passthrough rules added in either <literal>ipv4</literal> (iptables) or <literal>ipv6</literal> (ip6tables) or <literal>eb</literal> (ebtables).
+		This concerns only rules previously added with <methodname>addPassthrough</methodname>.
+		Return value is a array of (array of <parameter>arguments</parameter>).
+		For permanent operation see <link linkend="FirewallD1.config.direct.Methods.getPassthroughs">org.fedoraproject.FirewallD1.config.direct.Methods.getPassthroughs</link>.
+              </para>
+              <para>
+                <variablelist>
 		  <varlistentry><term><parameter>arguments (as)</parameter>: array of commands, parameters and other iptables/ip6tables/ebtables command line options.</term></varlistentry>
                 </variablelist>
               </para>
@@ -569,6 +587,14 @@
 	      <para>
 		Possible errors: INVALID_IPV, NOT_ENABLED, COMMAND_FAILED
 	      </para>
+            </listitem>
+          </varlistentry>
+          <varlistentry id="FirewallD1.direct.Methods.removeAllPassthroughs">
+            <term><methodname>removePassthrough</methodname>() &rarr; Nothing</term>
+            <listitem>
+              <para>
+		Remove all passthrough rules previously added with <methodname>addPassthrough</methodname>.
+              </para>
             </listitem>
           </varlistentry>
           <varlistentry id="FirewallD1.direct.Methods.removeRules">
@@ -2051,6 +2077,22 @@
               </para>
             </listitem>
           </varlistentry>
+          <varlistentry id="FirewallD1.config.direct.Methods.getPassthroughs">
+            <term><methodname>getPassthroughs</methodname>(s: ipv) &rarr; aas</term>
+            <listitem>
+              <para>
+		Get tracked passthrough rules added in either <literal>ipv4</literal> (iptables) or <literal>ipv6</literal> (ip6tables) or <literal>eb</literal> (ebtables).
+		This concerns only rules previously added with <methodname>addPassthrough</methodname>.
+		Return value is a array of (array of <parameter>arguments</parameter>).
+		For runtime operation see <link linkend="FirewallD1.direct.Methods.getPassthroughs">org.fedoraproject.FirewallD1.direct.Methods.getPassthroughs</link>.
+              </para>
+              <para>
+                <variablelist>
+		  <varlistentry><term><parameter>arguments (as)</parameter>: array of commands, parameters and other iptables/ip6tables/ebtables command line options.</term></varlistentry>
+                </variablelist>
+              </para>
+            </listitem>
+          </varlistentry>
           <varlistentry id="FirewallD1.config.direct.Methods.getAllRules">
             <term><methodname>getAllRules</methodname>() &rarr; a(sssias)</term>
             <listitem>
@@ -3370,7 +3412,6 @@
               </para>
             </listitem>
           </varlistentry>
-
           <varlistentry id="FirewallD1.config.service.Methods.getDestinations">
             <term><methodname>getDestinations</methodname>() &rarr; a{ss}</term>
             <listitem>
@@ -3394,8 +3435,7 @@
             <term><methodname>getDestination</methodname>(s: family) &rarr; s</term>
             <listitem>
               <para>
-		Permanently set a destination address.
-		destination is in format: (<replaceable>IP_family</replaceable>, <replaceable>IP_address</replaceable>) where <replaceable>IP_family</replaceable> can be either 'ipv4' or 'ipv6'.
+		Get destination for IP family being either 'ipv4' or 'ipv6'.
 		See <literal>destination</literal> tag in <citerefentry><refentrytitle>firewalld.service</refentrytitle><manvolnum>5</manvolnum></citerefentry>.
               </para>
 	      <para>
@@ -3404,11 +3444,11 @@
             </listitem>
           </varlistentry>
           <varlistentry id="FirewallD1.config.service.Methods.setDestination">
-            <term><methodname>setDestination</methodname>(ss: destination) &rarr; Nothing</term>
+            <term><methodname>setDestination</methodname>(s: family, s: address) &rarr; Nothing</term>
             <listitem>
               <para>
 		Permanently set a destination address.
-		destination is in format: (<replaceable>IP_family</replaceable>, <replaceable>IP_address</replaceable>) where <replaceable>IP_family</replaceable> can be either 'ipv4' or 'ipv6'.
+		destination is in format: (<replaceable>IP family</replaceable>, <replaceable>IP address</replaceable>) where <replaceable>IP family</replaceable> can be either 'ipv4' or 'ipv6'.
 		See <literal>destination</literal> tag in <citerefentry><refentrytitle>firewalld.service</refentrytitle><manvolnum>5</manvolnum></citerefentry>.
               </para>
 	      <para>
@@ -3429,11 +3469,11 @@
             </listitem>
           </varlistentry>
           <varlistentry id="FirewallD1.config.service.Methods.queryDestination">
-            <term><methodname>queryDestination</methodname>(ss: destination) &rarr; b</term>
+            <term><methodname>queryDestination</methodname>(s: family, s: address) &rarr; b</term>
             <listitem>
               <para>
 		Return whether a <replaceable>destination</replaceable> is in dictionary of destinations of this service.
-		destination is in format: (<replaceable>IP_family</replaceable>, <replaceable>IP_address</replaceable>) where <replaceable>IP_family</replaceable> can be either 'ipv4' or 'ipv6'.
+		destination is in format: (<replaceable>IP family</replaceable>, <replaceable>IP address</replaceable>) where <replaceable>IP family</replaceable> can be either 'ipv4' or 'ipv6'.
 		See <literal>destination</literal> tag in <citerefentry><refentrytitle>firewalld.service</refentrytitle><manvolnum>5</manvolnum></citerefentry>.
               </para>
             </listitem>

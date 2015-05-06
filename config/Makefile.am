@@ -26,6 +26,9 @@ gsettings_in_file = org.fedoraproject.FirewallApplet.gschema.xml.in \
 	org.fedoraproject.FirewallConfig.gschema.xml.in
 gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
 
+xmlschemadir = $(prefixlibdir)/xmlschema
+dist_xmlschema_DATA = xmlschema/icmptype.xsd xmlschema/service.xsd xmlschema/zone.xsd
+
 BUILT_SOURCES = \
 	$(desktop_DATA) \
 	$(appdata_DATA) \
@@ -84,6 +87,7 @@ EXTRA_DIST = \
 	services/ipp-client.xml \
 	services/ipp.xml \
 	services/ipsec.xml \
+	services/iscsi-target.xml \
 	services/kadmin.xml \
 	services/kerberos.xml \
 	services/kpasswd.xml \
@@ -92,6 +96,7 @@ EXTRA_DIST = \
 	services/libvirt-tls.xml \
 	services/libvirt.xml \
 	services/mdns.xml \
+	services/mosh.xml \
 	services/mountd.xml \
 	services/ms-wbt.xml \
 	services/mysql.xml \
@@ -109,6 +114,7 @@ EXTRA_DIST = \
 	services/puppetmaster.xml \
 	services/radius.xml \
 	services/rpc-bind.xml \
+	services/rsyncd.xml \
 	services/samba-client.xml \
 	services/samba.xml \
 	services/sane.xml \
@@ -119,8 +125,10 @@ EXTRA_DIST = \
 	services/telnet.xml \
 	services/tftp-client.xml \
 	services/tftp.xml \
+	services/tinc.xml \
 	services/tor-socks.xml \
 	services/transmission-client.xml \
+	services/vdsm.xml \
 	services/vnc-server.xml \
 	services/wbem-https.xml \
 	services/xmpp-bosh.xml \
@@ -136,6 +144,9 @@ EXTRA_DIST = \
 	zones/public.xml \
 	zones/trusted.xml \
 	zones/work.xml \
+	xmlschema/icmptype.xsd \
+	xmlschema/service.xsd \
+	xmlschema/zone.xsd \
 	firewalld.init \
 	firewalld.service.in \
 	firewalld.sysconfig \
