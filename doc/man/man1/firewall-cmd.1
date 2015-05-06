@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.3.12
+.\"    Source: firewalld 0.3.13
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.12" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.3.13" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -76,6 +76,11 @@ Reload firewall rules and keep state information\&. Current permanent configurat
 .RS 4
 Reload firewall completely, even netfilter kernel modules\&. This will most likely terminate active connections, because state information is lost\&. This option should only be used in case of severe firewall problems\&. For example if there are state information problems that no connection can be established with correct firewall rules\&.
 .RE
+.PP
+\fB\-\-runtime\-to\-permanent\fR
+.RS 4
+Save active runtime configuration and overwrite permanent configuration with it\&. The way this is supposed to work is that when configuring firewalld you do runtime changes only and once you\*(Aqre happy with the configuration and you tested that it works the way you want, you save the configuration to disk\&.
+.RE
 .SS "Permanent Options"
 .PP
 \fB\-\-permanent\fR
@@ -84,11 +89,10 @@ The permanent option
 \fB\-\-permanent\fR
 can be used to set options permanently\&. These changes are not effective immediately, only after service restart/reload or system reboot\&. Without the
 \fB\-\-permanent\fR
-option, a change will only be part of the runtime configuration\&. The
-\fB\-\-permanent\fR
-option can not be used with all options\&.
+option, a change will only be part of the runtime configuration\&.
 .sp
-If you want to make a change in runtime and permanent configuration, use the same call with and without the\fB\-\-permanent\fR
+If you want to make a change in runtime and permanent configuration, use the same call with and without the
+\fB\-\-permanent\fR
 option\&.
 .sp
 The

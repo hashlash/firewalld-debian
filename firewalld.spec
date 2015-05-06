@@ -1,6 +1,6 @@
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 0.3.12
+Version: 0.3.13
 Release: 1%{?dist}
 URL:     http://www.firewalld.org
 License: GPLv2+
@@ -21,10 +21,18 @@ Requires: iptables, ebtables
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
+Requires: firewalld-filesystem = %{version}-%{release}
 
 %description
 firewalld is a firewall service daemon that provides a dynamic customizable 
 firewall with a D-Bus interface.
+
+%package -n firewalld-filesystem
+Summary: Firewalld directory layout and rpm macros
+
+%description -n firewalld-filesystem
+This package provides directories and rpm macros which
+are required by other packages that add firewalld configuration files.
 
 %package -n firewall-applet
 Summary: Firewall panel applet
@@ -116,14 +124,10 @@ fi
 %{_bindir}/firewall-offline-cmd
 %dir %{_datadir}/bash-completion/completions
 %{_datadir}/bash-completion/completions/firewall-cmd
-%defattr(0640,root,root)
-%attr(0750,root,root) %dir %{_prefix}/lib/firewalld
-%attr(0750,root,root) %dir %{_prefix}/lib/firewalld/icmptypes
-%attr(0750,root,root) %dir %{_prefix}/lib/firewalld/services
-%attr(0750,root,root) %dir %{_prefix}/lib/firewalld/zones
 %{_prefix}/lib/firewalld/icmptypes/*.xml
 %{_prefix}/lib/firewalld/services/*.xml
 %{_prefix}/lib/firewalld/zones/*.xml
+%{_prefix}/lib/firewalld/xmlschema/*.xsd
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld
 %config(noreplace) %{_sysconfdir}/firewalld/firewalld.conf
 %config(noreplace) %{_sysconfdir}/firewalld/lockdown-whitelist.xml
@@ -151,6 +155,13 @@ fi
 %{_mandir}/man1/firewall*cmd*.1*
 %{_mandir}/man1/firewalld*.1*
 %{_mandir}/man5/firewall*.5*
+
+%files -n firewalld-filesystem
+%dir %{_prefix}/lib/firewalld
+%dir %{_prefix}/lib/firewalld/icmptypes
+%dir %{_prefix}/lib/firewalld/services
+%dir %{_prefix}/lib/firewalld/zones
+%dir %{_prefix}/lib/firewalld/xmlschema
 %{_rpmconfigdir}/macros.d/macros.firewalld
 
 %files -n firewall-applet
@@ -173,6 +184,26 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
+* Thu Dec 04 2014 Jiri Popelka <jpopelka@redhat.com> - 0.3.13-1
+- firewalld:
+  - ipXtables: use -w or -w2 if supported (RHBZ#1161745, RHBZ#1151067)
+  - DROP INVALID packets (RHBZ#1169837)
+  - don't use ipv6header for protocol matching. (RHBZ#1065565)
+  - removeAllPassthroughs(): remove passthroughs in reverse order (RHBZ#1167100)
+  - fix config.service.removeDestination() (RHBZ#1164584)
+- firewall-config:
+  - portProtoDialog: other protocol excludes port number/range
+  - better fix for updating zoneStore also in update_active_zones()
+  - fix typo in menu
+- configuration:
+  - new services: tinc, vdsm, mosh, iscsi-target, rsyncd
+  - ship and install XML Schema files. (#8)
+- man pages:
+  - firewalld.dbus, firewalld.direct, firewalld, firewall-cmd
+- spec file:
+  - filesystem subpackage
+  - make dirs&files in /usr/lib/ world-readable (RHBZ#915988)
+
 * Tue Oct 14 2014 Jiri Popelka <jpopelka@redhat.com> - 0.3.12-1
 - firewalld:
   - new runtimeToPermanent and tracked passsthrough support

@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.3.12
+.\"    Source: firewalld 0.3.13
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.3.12" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.3.13" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -421,7 +421,13 @@ being either
 \fIipv6\fR
 (ip6tables) or
 \fIeb\fR
-(ebtables)\&. For permanent operation see
+(ebtables)\&. Valid commands in args are only
+\fI\-A/\-\-append\fR,
+\fI\-I/\-\-insert\fR
+and
+\fI\-N/\-\-new\-chain\fR\&. This method is (unlike passthrough method) tracked, i\&.e\&. firewalld remembers it\&. It\*(Aqs useful with
+org.fedoraproject.FirewallD1.Methods.runtimeToPermanent
+For permanent operation see
 org.fedoraproject.FirewallD1.config.direct.Methods.addPassthrough\&.
 .sp
 Possible errors: INVALID_IPV, ALREADY_ENABLED, COMMAND_FAILED
@@ -483,6 +489,25 @@ org.fedoraproject.FirewallD1.config.direct.Methods.getAllPassthroughs\&.
 \fIipv (s)\fR: either \fIipv4\fR (iptables) or \fIipv6\fR (ip6tables) or \fIeb\fR (ebtables)\&.
 .RS 4
 .RE
+.PP
+\fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
+.RS 4
+.RE
+.sp
+.RE
+.PP
+getPassthroughs(s: ipv) → aas
+.RS 4
+Get tracked passthrough rules added in either
+\fIipv4\fR
+(iptables) or
+\fIipv6\fR
+(ip6tables) or
+\fIeb\fR
+(ebtables)\&. This concerns only rules previously added with
+addPassthrough\&. Return value is a array of (array of
+\fIarguments\fR)\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.direct.Methods.getPassthroughs\&.
 .PP
 \fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
 .RS 4
@@ -702,6 +727,12 @@ can be removed this way\&. For permanent operation see
 org.fedoraproject.FirewallD1.config.direct.Methods.removePassthrough\&.
 .sp
 Possible errors: INVALID_IPV, NOT_ENABLED, COMMAND_FAILED
+.RE
+.PP
+removePassthrough() → Nothing
+.RS 4
+Remove all passthrough rules previously added with
+addPassthrough\&.
 .RE
 .PP
 removeRules(s: ipv, s: table, s: chain) → Nothing
@@ -2278,6 +2309,25 @@ org.fedoraproject.FirewallD1.direct.Methods.getAllPassthroughs\&.
 .sp
 .RE
 .PP
+getPassthroughs(s: ipv) → aas
+.RS 4
+Get tracked passthrough rules added in either
+\fIipv4\fR
+(iptables) or
+\fIipv6\fR
+(ip6tables) or
+\fIeb\fR
+(ebtables)\&. This concerns only rules previously added with
+addPassthrough\&. Return value is a array of (array of
+\fIarguments\fR)\&. For runtime operation see
+org.fedoraproject.FirewallD1.direct.Methods.getPassthroughs\&.
+.PP
+\fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
+.RS 4
+.RE
+.sp
+.RE
+.PP
 getAllRules() → a(sssias)
 .RS 4
 Get all rules added to all chains in all tables in format: ipv, table, chain, priority, rule\&. This concerns only rules previously added with
@@ -3807,10 +3857,7 @@ tag in
 .PP
 getDestination(s: family) → s
 .RS 4
-Permanently set a destination address\&. destination is in format: (\fIIP_family\fR,
-\fIIP_address\fR) where
-\fIIP_family\fR
-can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
+Get destination for IP family being either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
 \fIdestination\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
@@ -3818,11 +3865,11 @@ tag in
 Possible errors: ALREADY_ENABLED
 .RE
 .PP
-setDestination(ss: destination) → Nothing
+setDestination(s: family, s: address) → Nothing
 .RS 4
-Permanently set a destination address\&. destination is in format: (\fIIP_family\fR,
-\fIIP_address\fR) where
-\fIIP_family\fR
+Permanently set a destination address\&. destination is in format: (\fIIP family\fR,
+\fIIP address\fR) where
+\fIIP family\fR
 can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
 \fIdestination\fR
 tag in
@@ -3843,13 +3890,13 @@ tag in
 Possible errors: NOT_ENABLED
 .RE
 .PP
-queryDestination(ss: destination) → b
+queryDestination(s: family, s: address) → b
 .RS 4
 Return whether a
 \fIdestination\fR
-is in dictionary of destinations of this service\&. destination is in format: (\fIIP_family\fR,
-\fIIP_address\fR) where
-\fIIP_family\fR
+is in dictionary of destinations of this service\&. destination is in format: (\fIIP family\fR,
+\fIIP address\fR) where
+\fIIP family\fR
 can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
 \fIdestination\fR
 tag in
