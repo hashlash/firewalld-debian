@@ -1,3 +1,16 @@
+firewalld (0.3.14.2-1) unstable; urgency=medium
+
+  * Team upload.
+  * Imported Upstream version 0.3.14.2
+  * Add dh-python to the build-dependencies
+  * Split firewall-config out of the firewall-applet package
+  * Update the Vcs-* URL's to please lintian
+  * Fix PermissionDenied when trying to change the zone of a connection
+    (Closes: #767888)
+  * d/p/03_avoid-PyGIWarning.patch: avoid PyGIWarning seen with Gtk-3.17
+
+ -- Laurent Bigonville <bigon@debian.org>  Sat, 17 Oct 2015 00:16:17 +0200
+
 firewalld (0.3.13-1) unstable; urgency=medium
 
   * New upstream release.
