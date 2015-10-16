@@ -14,8 +14,8 @@ Build-Depends: debhelper (>= 9),
                python (>= 2.6.6-3~),
                xsltproc
 Standards-Version: 3.9.6
-Vcs-Git: git://git.debian.org/git/pkg-utopia/firewalld.git
-Vcs-Browser: http://git.debian.org/?p=pkg-utopia/firewalld.git;a=summary
+Vcs-Git: git://anonscm.debian.org/pkg-utopia/firewalld.git
+Vcs-Browser: https://anonscm.debian.org/cgit/pkg-utopia/firewalld.git;a=summary
 Homepage: https://fedorahosted.org/firewalld/
 X-Python-Version: >= 2.7
 
