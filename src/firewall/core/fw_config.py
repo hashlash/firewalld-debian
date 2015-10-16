@@ -30,7 +30,7 @@ from firewall.core.io.zone import Zone, zone_reader, zone_writer
 from firewall.functions import portStr
 from firewall.errors import *
 
-class FirewallConfig:
+class FirewallConfig(object):
     def __init__(self, fw):
         self._fw = fw
         self.__init_vars()
@@ -108,7 +108,7 @@ class FirewallConfig:
         return self._firewalld_conf
 
     def update_firewalld_conf(self):
-        if not os.path.exists(LOCKDOWN_WHITELIST):
+        if not os.path.exists(FIREWALLD_CONF):
             self._firewalld_conf.clear()
         else:
             self._firewalld_conf.read()

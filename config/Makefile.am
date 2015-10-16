@@ -22,8 +22,7 @@ polkit1_action_DATA = $(polkit1_action_FILES:.in=)
 dbus_policydir = $(sysconfdir)/dbus-1/system.d
 dist_dbus_policy_DATA = FirewallD.conf
 
-gsettings_in_file = org.fedoraproject.FirewallApplet.gschema.xml.in \
-	org.fedoraproject.FirewallConfig.gschema.xml.in
+gsettings_in_file = org.fedoraproject.FirewallConfig.gschema.xml.in
 gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
 
 xmlschemadir = $(prefixlibdir)/xmlschema
@@ -76,6 +75,7 @@ EXTRA_DIST = \
 	services/dhcpv6.xml \
 	services/dhcp.xml \
 	services/dns.xml \
+	services/dropbox-lansync.xml \
 	services/ftp.xml \
 	services/freeipa-ldap.xml \
 	services/freeipa-ldaps.xml \
@@ -111,6 +111,7 @@ EXTRA_DIST = \
 	services/postgresql.xml \
 	services/privoxy.xml \
 	services/proxy-dhcp.xml \
+	services/ptp.xml \
 	services/puppetmaster.xml \
 	services/radius.xml \
 	services/rpc-bind.xml \

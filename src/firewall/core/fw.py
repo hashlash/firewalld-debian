@@ -46,7 +46,7 @@ from firewall.errors import *
 #
 ############################################################################
 
-class Firewall:
+class Firewall(object):
     def __init__(self):
         self._firewalld_conf = firewalld_conf(FIREWALLD_CONF)
 
@@ -82,20 +82,20 @@ class Firewall:
         self._module_refcount = { }
         self._marks = [ ]
         self._min_mark = FALLBACK_MINIMAL_MARK # will be overloaded by firewalld.conf
-        self.cleanup_on_exit = True
-        self.ipv6_rpfilter_enabled = True
+        self.cleanup_on_exit = FALLBACK_CLEANUP_ON_EXIT
+        self.ipv6_rpfilter_enabled = FALLBACK_IPV6_RPFILTER
 
     def _check_tables(self):
         # check if iptables, ip6tables and ebtables are usable, else disable
-        if not "filter" in ipXtables.ip4tables_available_tables:
+        if "filter" not in ipXtables.ip4tables_available_tables:
             log.warning("iptables not usable, disabling IPv4 firewall.")
             self.ip4tables_enabled = False
 
-        if not "filter" in ipXtables.ip6tables_available_tables:
+        if "filter" not in ipXtables.ip6tables_available_tables:
             log.warning("ip6tables not usable, disabling IPv6 firewall.")
             self.ip6tables_enabled = False
 
-        if not "filter" in ebtables.ebtables_available_tables:
+        if "filter" not in ebtables.ebtables_available_tables:
             log.error("ebtables not usable, disabling ethernet bridge firewall.")
             self.ebtables_enabled = False
 
@@ -112,19 +112,14 @@ class Firewall:
         try:
             self._firewalld_conf.read()
         except Exception as msg:
-            log.error("Failed to open firewalld config file '%s': %s",
-                      FIREWALLD_CONF, msg)
+            log.warning("Using fallback firewalld configuration settings.")
         else:
             if self._firewalld_conf.get("DefaultZone"):
                 default_zone = self._firewalld_conf.get("DefaultZone")
+
             if self._firewalld_conf.get("MinimalMark"):
-                mark = self._firewalld_conf.get("MinimalMark")
-                if mark is not None:
-                    try:
-                        self._min_mark = int(mark)
-                    except Exception as msg:
-                        log.error("MinimalMark %s is not valid, using default "
-                                  "value %d", mark, self._min_mark)
+                self._min_mark = int(self._firewalld_conf.get("MinimalMark"))
+
             if self._firewalld_conf.get("CleanupOnExit"):
                 value = self._firewalld_conf.get("CleanupOnExit")
                 if value is not None and value.lower() in [ "no", "false" ]:
@@ -197,7 +192,7 @@ class Firewall:
         # check minimum required zones
         error = False
         for z in [ "block", "drop", "trusted" ]:
-            if not z in self.zone.get_zones():
+            if z not in self.zone.get_zones():
                 log.fatal("Zone '%s' is not available.", z)
                 error = True
         if error:
@@ -216,9 +211,7 @@ class Firewall:
                 log.debug1("Failed to load direct rules file '%s': %s",
                            FIREWALLD_DIRECT, msg)
             else:
-                self.direct.set_config((obj.get_all_chains(),
-                                        obj.get_all_rules(),
-                                        obj.get_all_passthroughs()))
+                self.direct.set_permanent_config(obj)
         self.config.set_direct(copy.deepcopy(obj))
 
         # check if default_zone is a valid zone
@@ -542,12 +535,16 @@ class Firewall:
             self._ip4tables.flush()
         if self.ip6tables_enabled:
             self._ip6tables.flush()
+        if self.ebtables_enabled:
+            self._ebtables.flush()
 
     def _set_policy(self, policy, which="used"):
         if self.ip4tables_enabled:
             self._ip4tables.set_policy(policy, which)
         if self.ip6tables_enabled:
             self._ip6tables.set_policy(policy, which)
+        if self.ebtables_enabled:
+            self._ebtables.set_policy(policy, which)
 
     # rule function used in handle_ functions
 
@@ -673,7 +670,7 @@ class Firewall:
         for zone in self.zone.get_zones():
             _zone_interfaces[zone] = self.zone.get_settings(zone)["interfaces"]
         # save direct config
-        _direct_config = self.direct.get_config()
+        _direct_config = self.direct.get_runtime_config()
         _old_dz = self.get_default_zone()
 
         # stop

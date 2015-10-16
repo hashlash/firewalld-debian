@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-applet
-.\"    Source: firewalld 0.3.13
+.\"    Source: firewalld 0.3.14.2
 .\"  Language: English
 .\"
-.TH "FIREWALL\-APPLET" "1" "" "firewalld 0.3.13" "firewall-applet"
+.TH "FIREWALL\-APPLET" "1" "" "firewalld 0.3.14.2" "firewall-applet"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -38,7 +38,7 @@ firewall\-applet is a tray applet for firewalld\&.
 .SH "OPTIONS"
 .PP
 \fBfirewall\-applet\fR
-does not support any special options\&. The only options that can be used are the general options that Gtk uses for Gtk application initialization\&. For more information on these options, please have a look at the runtime documentation for Gtk\&.
+does not support any special options\&.
 .PP
 The following options are supported:
 .PP
@@ -46,15 +46,27 @@ The following options are supported:
 .RS 4
 Prints a short help text and exists\&.
 .RE
-.SH "GSETTINGS"
+.SH "QSETTINGS"
 .PP
 \fBfirewall\-applet\fR
-has additional settings to adapt the look and feel\&. The used backend depends on the distribution and can be either dconf or GConf\&. The path to the settings is
-\fIorg\&.fedoraproject\&.FirewallApplet\fR\&. You can use
-\fBdconf\-editor\fR
-or
-\fBgconf\-editor\fR
-to see and modify them\&.
+has additional settings to adapt the look and feel\&. QSettings is used and stores them in
+\fI~/\&.config/firewall/applet\&.conf\fR\&.
+.PP
+Here is an example
+\fIapplet\&.conf\fR
+file:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+[General]
+notifications=true
+      
+.fi
+.if n \{\
+.RE
+.\}
 .PP
 The following settings are supported:
 .PP
@@ -152,20 +164,6 @@ Show applet also if firewalld is not running\&. If firewalld has been stopped or
 .sp
 This setting defaults to
 \fBfalse\fR\&.
-.RE
-.PP
-\fBshields\-up\fR
-.RS 4
-The shields\-up zone name to be used if shields\-up is enabled\&.
-.sp
-This setting defaults to \*(Aq\fBblock\fR\*(Aq\&.
-.RE
-.PP
-\fBshields\-down\fR
-.RS 4
-The shields\-down zone name to be used if shields\-up has been deactivated again\&.
-.sp
-This setting defaults to \*(Aq\fBpublic\fR\*(Aq\&.
 .RE
 .PP
 \fBblink\fR
