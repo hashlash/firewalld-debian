@@ -1,0 +1,70 @@
+From 0c230bfa0c28bec27323d1c09f23b12e55d1a65b Mon Sep 17 00:00:00 2001
+From: Thomas Woerner <twoerner@redhat.com>
+Date: Wed, 8 Jul 2015 17:33:27 +0200
+Subject: [PATCH] firewall-applet,-config: Additional fix for PermissionDenied
+ excpetion with NM (RHBZ#1190520, RHBZ#1227413)
+
+The former fix for this bug was not sufficient. The Update call has been done on the object intead of the interface. This was working sometimes, but not always.
+
+This also fixes https://github.com/t-woerner/firewalld/issues/26
+---
+ src/firewall-applet | 11 ++---------
+ src/firewall-config | 11 ++---------
+ 2 files changed, 4 insertions(+), 18 deletions(-)
+
+--- a/src/firewall-applet
++++ b/src/firewall-applet
+@@ -165,9 +165,6 @@ class ZoneConnectionEditor(ZoneInterface
+         props = dbus.Interface(obj, dbus_interface=DBUS_PROPS)
+         active_connections = props.Get(NM_IF, "ActiveConnections")
+ 
+-        conection_obj = None
+-        settings = None
+-
+         for active in active_connections:
+             active_obj = self.fw.bus.get_object(NM_IF, active)
+             active_props = dbus.Interface(active_obj, dbus_interface=DBUS_PROPS)
+@@ -180,13 +177,9 @@ class ZoneConnectionEditor(ZoneInterface
+             settings = connection_iface.GetSettings()
+ 
+             if settings["connection"]["id"] == self.connection:
++                settings["connection"]["zone"] = self.get_zone()
++                connection_iface.Update(settings)
+                 break
+-            else:
+-                connection_obj = None
+-                settings = None
+-        if settings and connection_obj:
+-            settings["connection"]["zone"] = self.get_zone()
+-            connection_obj.Update(settings)
+         self.hide()
+ 
+ # ZoneSourceEditor ############################################################
+--- a/src/firewall-config
++++ b/src/firewall-config
+@@ -5294,9 +5294,6 @@ class ZoneConnectionEditor(Gtk.Dialog):
+         props = dbus.Interface(obj, dbus_interface=DBUS_PROPS)
+         active_connections = props.Get(NM_IF, "ActiveConnections")
+ 
+-        conection_obj = None
+-        settings = None
+-
+         for active in active_connections:
+             active_obj = self.fw.bus.get_object(NM_IF, active)
+             active_props = dbus.Interface(active_obj, dbus_interface=DBUS_PROPS)
+@@ -5309,13 +5306,9 @@ class ZoneConnectionEditor(Gtk.Dialog):
+             settings = connection_iface.GetSettings()
+ 
+             if settings["connection"]["id"] == self.connection:
++                settings["connection"]["zone"] = self.get_zone()
++                connection_iface.Update(settings)
+                 break
+-            else:
+-                connection_obj = None
+-                settings = None
+-        if settings and connection_obj:
+-            settings["connection"]["zone"] = self.get_zone()
+-            connection_obj.Update(settings)
+ 
+ class ZoneInterfaceEditor(Gtk.Dialog):
+     def __init__(self, fw, interface, zone):
