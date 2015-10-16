@@ -1,7 +1,14 @@
+%if (0%{?fedora} >= 13 || 0%{?rhel} >= 7)
+%global with_python3 1
+%if (0%{?fedora} >= 23 || 0%{?rhel} >= 8)
+%global use_python3 1
+%endif
+%endif
+
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 0.3.13
-Release: 1%{?dist}
+Version: 0.3.14.2
+Release: 0%{?dist}
 URL:     http://www.firewalld.org
 License: GPLv2+
 Source0: https://fedorahosted.org/released/firewalld/%{name}-%{version}.tar.bz2
@@ -13,19 +20,48 @@ BuildRequires: intltool
 BuildRequires: glib2, glib2-devel
 BuildRequires: systemd-units
 BuildRequires: docbook-style-xsl
-Requires: dbus-python
-Requires: python-slip-dbus
-Requires: python-decorator
-Requires: pygobject3-base
+BuildRequires:  python2-devel
+%if 0%{?with_python3}
+BuildRequires:  python3-devel
+%endif #0%{?with_python3}
 Requires: iptables, ebtables
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
 Requires: firewalld-filesystem = %{version}-%{release}
+%if 0%{?use_python3}
+Requires: python3-firewall  = %{version}-%{release}
+%else #0%{?use_python3}
+Requires: python-firewall  = %{version}-%{release}
+%endif #0%{?use_python3}
 
 %description
 firewalld is a firewall service daemon that provides a dynamic customizable 
 firewall with a D-Bus interface.
+
+%package -n python-firewall
+Summary: Python2 bindings for firewalld
+Provides: python2-firewall
+Obsoletes: python2-firewall
+Requires: dbus-python
+Requires: python-slip-dbus
+Requires: python-decorator
+Requires: pygobject3-base
+
+%description -n python-firewall
+Python2 bindings for firewalld.
+
+%if 0%{?with_python3}
+%package -n python3-firewall
+Summary: Python3 bindings for firewalld
+Requires: python3-dbus
+Requires: python3-slip-dbus
+Requires: python3-decorator
+Requires: python3-gobject
+
+%description -n python3-firewall
+Python3 bindings for firewalld.
+%endif #0%{?with_python3}
 
 %package -n firewalld-filesystem
 Summary: Firewalld directory layout and rpm macros
@@ -39,8 +75,13 @@ Summary: Firewall panel applet
 Requires: %{name} = %{version}-%{release}
 Requires: firewall-config = %{version}-%{release}
 Requires: hicolor-icon-theme
-Requires: gtk3
+%if 0%{?use_python3}
+Requires: python3-PyQt4
+Requires: python3-gobject
+%else
+Requires: PyQt4
 Requires: pygobject3-base
+%endif
 Requires: libnotify
 Requires: NetworkManager-glib
 
@@ -53,7 +94,11 @@ Summary: Firewall configuration application
 Requires: %{name} = %{version}-%{release}
 Requires: hicolor-icon-theme
 Requires: gtk3
+%if 0%{?use_python3}
+Requires: python3-gobject
+%else
 Requires: pygobject3-base
+%endif
 Requires: NetworkManager-glib
 
 %description -n firewall-config
@@ -63,11 +108,40 @@ firewalld.
 %prep
 %setup -q
 
+%if 0%{?with_python3}
+rm -rf %{py3dir}
+cp -a . %{py3dir}
+%if 0%{?use_python3}
+sed -i -e 's|/usr/bin/python -Es|%{__python3} -Es|' %{py3dir}/fix_python_shebang.sh
+sed -i 's|/usr/bin/python|%{__python3}|' %{py3dir}/config/lockdown-whitelist.xml
+%endif #0%{?use_python3}
+%endif #0%{?with_python3}
+
 %build
 %configure --enable-sysconfig --enable-rpmmacros
 
+%if 0%{?with_python3}
+pushd %{py3dir}
+%configure --enable-sysconfig --enable-rpmmacros PYTHON=%{__python3}
+popd
+%endif #0%{?with_python3}
+
 %install
-make install DESTDIR=%{buildroot}
+%if 0%{?use_python3}
+make -C src install-nobase_dist_pythonDATA PYTHON=%{__python2} DESTDIR=%{buildroot}
+%else
+make install PYTHON=%{__python2} DESTDIR=%{buildroot}
+%endif #0%{?use_python3}
+
+%if 0%{?with_python3}
+pushd %{py3dir}
+%if 0%{?use_python3}
+make install PYTHON=%{__python3} DESTDIR=%{buildroot}
+%else
+make -C src install-nobase_dist_pythonDATA PYTHON=%{__python3} DESTDIR=%{buildroot}
+%endif #0%{?use_python3}
+popd
+%endif #0%{?with_python3}
 
 desktop-file-install --delete-original \
   --dir %{buildroot}%{_sysconfdir}/xdg/autostart \
@@ -142,19 +216,45 @@ fi
 %{_datadir}/polkit-1/actions/org.fedoraproject.FirewallD1.desktop.policy
 %{_datadir}/polkit-1/actions/org.fedoraproject.FirewallD1.server.policy
 %{_datadir}/polkit-1/actions/org.fedoraproject.FirewallD1.policy
-%attr(0755,root,root) %dir %{python_sitelib}/firewall
-%attr(0755,root,root) %dir %{python_sitelib}/firewall/config
-%attr(0755,root,root) %dir %{python_sitelib}/firewall/core
-%attr(0755,root,root) %dir %{python_sitelib}/firewall/core/io
-%attr(0755,root,root) %dir %{python_sitelib}/firewall/server
-%{python_sitelib}/firewall/*.py*
-%{python_sitelib}/firewall/config/*.py*
-%{python_sitelib}/firewall/core/*.py*
-%{python_sitelib}/firewall/core/io/*.py*
-%{python_sitelib}/firewall/server/*.py*
 %{_mandir}/man1/firewall*cmd*.1*
 %{_mandir}/man1/firewalld*.1*
 %{_mandir}/man5/firewall*.5*
+
+%files -n python-firewall
+%attr(0755,root,root) %dir %{python2_sitelib}/firewall
+%attr(0755,root,root) %dir %{python2_sitelib}/firewall/config
+%attr(0755,root,root) %dir %{python2_sitelib}/firewall/core
+%attr(0755,root,root) %dir %{python2_sitelib}/firewall/core/io
+%attr(0755,root,root) %dir %{python2_sitelib}/firewall/server
+%{python2_sitelib}/firewall/*.py*
+%{python2_sitelib}/firewall/config/*.py*
+%{python2_sitelib}/firewall/core/*.py*
+%{python2_sitelib}/firewall/core/io/*.py*
+%{python2_sitelib}/firewall/server/*.py*
+
+%if 0%{?with_python3}
+%files -n python3-firewall
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/__pycache__
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/config
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/config/__pycache__
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/core
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/core/__pycache__
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/core/io
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/core/io/__pycache__
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/server
+%attr(0755,root,root) %dir %{python3_sitelib}/firewall/server/__pycache__
+%{python3_sitelib}/firewall/__pycache__/*.py*
+%{python3_sitelib}/firewall/*.py*
+%{python3_sitelib}/firewall/config/*.py*
+%{python3_sitelib}/firewall/config/__pycache__/*.py*
+%{python3_sitelib}/firewall/core/*.py*
+%{python3_sitelib}/firewall/core/__pycache__/*.py*
+%{python3_sitelib}/firewall/core/io/*.py*
+%{python3_sitelib}/firewall/core/io/__pycache__/*.py*
+%{python3_sitelib}/firewall/server/*.py*
+%{python3_sitelib}/firewall/server/__pycache__/*.py*
+%endif #0%{?with_python3}
 
 %files -n firewalld-filesystem
 %dir %{_prefix}/lib/firewalld
@@ -169,7 +269,6 @@ fi
 %defattr(0644,root,root)
 %{_sysconfdir}/xdg/autostart/firewall-applet.desktop
 %{_datadir}/icons/hicolor/*/apps/firewall-applet*.*
-%{_datadir}/glib-2.0/schemas/org.fedoraproject.FirewallApplet.gschema.xml
 %{_mandir}/man1/firewall-applet*.1*
 
 %files -n firewall-config
@@ -184,6 +283,62 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
+* Tue Jun 16 2015 Thomas Woerner <twoerner@redhat.com> - 0.3.14.2-0
+- fixed requirements for -applet and -config
+- adapted firewall-applet man page to new version
+- firewall-applet, firewall-config: Only honour active connections
+- firewall-applet: Change QSettings path and file names
+- Updated translations, marked translations for "Connections" as fuzzy
+
+* Fri Jun 12 2015 Thomas Woerner <twoerner@redhat.com> - 0.3.14.1-0
+- spec file adaptions from Fedora
+- dropped gtk applet remain: org.fedoraproject.FirewallApplet.gschema.xml
+
+* Fri Jun 12 2015 Thomas Woerner <twoerner@redhat.com> - 0.3.14-1
+- firewalld:
+  - print real zone names in error messages
+  - iptables 1.4.21 does not accept limits of 1/day, minimum is 2/day now
+  - rate limit fix for rich rules
+  - fix readdition of removed permanent direct settings
+  - adaption of the polkit domains to use PK_ACTION_DIRECT_INFO
+  - fixed two minor Python3 issues in firewall.core.io.direct
+  - fixed use of fallback configuration values
+  - fixed use without firewalld.conf
+  - firewalld main restructureization
+  - IPv6_rpfilter now also available as a property on D-Bus in the config interface
+  - fixed wait option use for ipXtables
+  - added --concurrent support for ebtables
+  - richLanguage: allow masquerading with destination
+  - richLanguage: limit masquerading forward rule to new connections
+  - ipXtables: No dns lookups in available_tables and _detect_wait_option
+  - full ebtables support: start, stop, reload, panic mode, direct chains and rules
+  - fix for reload with direct rules
+  - fix or flaws found by landscape.io
+  - pid file handling fixes in case of pid file removal
+  - fix for client issue in case of a dbus NoReply error
+- configuration
+  - new services: dropbox-lansync, ptp
+  - new icmptypes: timestamp-request, timestamp-reply
+- man pages:
+  - firewalld.zones(5): fixed typos
+  - firewalld.conf(5): Fixed wrong reference to firewalld.lockdown-whitelist page
+- firewall-applet:
+  - new version using Qt4 fixing several issues with the Gtk version
+- spec file:
+  - enabled Python3 support: new backends python-firewall and python3-firewall
+  - some cleanup
+- git:
+  - migrated to github
+- translations:
+  - migrated to zanata
+- build environment:
+  - no need for autoconf-2.69, 2.68 is sufficient
+
+* Wed Jan 28 2015 Thomas Woerner <twoerner@redhat.com> - 0.3.14-0
+- enable python2 and python3 bindings for fedora >= 20 and rhel >= 7
+- use python3 bindings on fedora >= 22 and rhel >= 8 for firewalld,
+  firewall-config and firewall-applet
+
 * Thu Dec 04 2014 Jiri Popelka <jpopelka@redhat.com> - 0.3.13-1
 - firewalld:
   - ipXtables: use -w or -w2 if supported (RHBZ#1161745, RHBZ#1151067)

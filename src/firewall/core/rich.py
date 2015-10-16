@@ -167,7 +167,7 @@ class Rich_Limit(object):
         except:
             raise FirewallError(INVALID_LIMIT, self.value)
 
-        if rate < 0 or duration not in [ "s", "m", "h", "d" ]:
+        if rate < 1 or duration not in [ "s", "m", "h", "d" ]:
             raise FirewallError(INVALID_LIMIT, self.value)
 
         mult = 1
@@ -182,6 +182,10 @@ class Rich_Limit(object):
 
         if 10000 * mult / rate == 0:
             raise FirewallError(INVALID_LIMIT, "%s too fast" % self.value)
+
+        if rate == 1 and duration == "d":
+            # iptables (v1.4.21) doesn't accept 1/d
+            raise FirewallError(INVALID_LIMIT, "%s too slow" % self.value)
 
     def __str__(self):
         return 'limit value="%s"' % (self.value)
@@ -465,7 +469,7 @@ class Rich_Rule(object):
         elif type(self.element) == Rich_Port:
             if not functions.check_port(self.element.port):
                 raise FirewallError(INVALID_PORT, self.element.port)
-            if not self.element.protocol in [ "tcp", "udp" ]:
+            if self.element.protocol not in [ "tcp", "udp" ]:
                 raise FirewallError(INVALID_PROTOCOL, self.element.protocol)
 
         # protocol
@@ -475,8 +479,6 @@ class Rich_Rule(object):
 
         # masquerade
         elif type(self.element) == Rich_Masquerade:
-            if self.destination is not None:
-                raise FirewallError(INVALID_RULE, "masquerade and destination")
             if self.action is not None:
                 raise FirewallError(INVALID_RULE, "masquerade and action")
 
@@ -494,7 +496,7 @@ class Rich_Rule(object):
         elif type(self.element) == Rich_ForwardPort:
             if not functions.check_port(self.element.port):
                 raise FirewallError(INVALID_PORT, self.element.port)
-            if not self.element.protocol in [ "tcp", "udp" ]:
+            if self.element.protocol not in [ "tcp", "udp" ]:
                 raise FirewallError(INVALID_PROTOCOL, self.element.protocol)
             if self.element.to_port == "" and self.element.to_address == "":
                 raise FirewallError(INVALID_PORT, self.element.to_port)
