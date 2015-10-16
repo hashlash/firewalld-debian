@@ -1,4 +1,7 @@
-usr/share/man/
+usr/share/man/man5/
+usr/share/man/man1/firewall-offline-cmd.1
+usr/share/man/man1/firewall-cmd.1
+usr/share/man/man1/firewalld.1
 usr/share/polkit-1/
 usr/share/locale/
 usr/share/bash-completion/

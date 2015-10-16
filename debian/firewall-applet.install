@@ -1,10 +1,5 @@
 usr/bin/firewall-applet
-usr/bin/firewall-config
-usr/share/appdata/firewall-config.appdata.xml
-usr/share/applications/
-usr/share/glib-2.0/schemas/
-usr/share/firewalld/firewall-config.glade
-usr/share/firewalld/gtk3_chooserbutton.py
-usr/share/icons/
-etc/xdg/autostart/
-
+etc/xdg/autostart/firewall-applet.desktop
+usr/share/icons/hicolor/*/apps/firewall-applet*.png
+usr/share/icons/hicolor/*/apps/firewall-applet*.svg
+usr/share/man/man1/firewall-applet.1
