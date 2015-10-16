@@ -6,13 +6,13 @@ Uploaders: Michael Biebl <biebl@debian.org>
 Build-Depends: debhelper (>= 9),
                dh-python,
                dh-systemd,
-               pkg-config,
-               intltool,
-               python (>= 2.6.6-3~),
-               libglib2.0-dev,
-               xsltproc,
+               docbook-xml,
                docbook-xsl,
-               docbook-xml
+               intltool,
+               libglib2.0-dev,
+               pkg-config,
+               python (>= 2.6.6-3~),
+               xsltproc
 Standards-Version: 3.9.6
 Vcs-Git: git://git.debian.org/git/pkg-utopia/firewalld.git
 Vcs-Browser: http://git.debian.org/?p=pkg-utopia/firewalld.git;a=summary
@@ -22,15 +22,15 @@ X-Python-Version: >= 2.7
 Package: firewalld
 Architecture: all
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${python:Depends},
-         python-dbus,
-         python-slip-dbus,
-         python-gi,
+Depends: dbus,
          gir1.2-glib-2.0,
          iptables,
-         dbus,
-         policykit-1
+         policykit-1,
+         python-dbus,
+         python-gi,
+         python-slip-dbus,
+         ${misc:Depends},
+         ${python:Depends}
 Recommends: ebtables
 Description: dynamically managed firewall with support for network zones
  firewalld is a dynamically managed firewall daemon with support for
@@ -44,17 +44,17 @@ Description: dynamically managed firewall with support for network zones
 Package: firewall-applet
 Architecture: all
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${python:Depends},
+Depends: firewall-config (= ${source:Version}),
          firewalld (= ${source:Version}),
-         firewall-config (= ${source:Version}),
+         gir1.2-networkmanager-1.0,
+         gir1.2-notify-0.7,
          python-dbus,
-         python-slip-dbus,
          python-gi,
          python-qt4,
          python-qt4-dbus,
-         gir1.2-notify-0.7,
-         gir1.2-networkmanager-1.0
+         python-slip-dbus,
+         ${misc:Depends},
+         ${python:Depends}
 Breaks: firewalld (<< 0.3.14.2-1~)
 Replaces: firewalld (<< 0.3.14.2-1~)
 Description: panel applet providing status information of firewalld
@@ -72,15 +72,15 @@ Description: panel applet providing status information of firewalld
 Package: firewall-config
 Architecture: all
 Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-         ${python:Depends},
-         firewalld (= ${source:Version}),
+Depends: firewalld (= ${source:Version}),
+         gir1.2-glib-2.0,
+         gir1.2-gtk-3.0,
+         gir1.2-networkmanager-1.0,
+         gir1.2-pango-1.0,
          python-dbus,
          python-gi,
-         gir1.2-gtk-3.0,
-         gir1.2-pango-1.0,
-         gir1.2-glib-2.0,
-         gir1.2-networkmanager-1.0
+         ${misc:Depends},
+         ${python:Depends}
 Breaks: firewall-applet (<< 0.3.14), firewalld (<< 0.3.14.2-1~)
 Replaces: firewall-applet (<< 0.3.14), firewalld (<< 0.3.14.2-1~)
 Description: graphical configuration tool to change the firewall settings
