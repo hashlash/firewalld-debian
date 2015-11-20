@@ -11,13 +11,13 @@ Build-Depends: debhelper (>= 9),
                intltool,
                libglib2.0-dev,
                pkg-config,
-               python (>= 2.6.6-3~),
+               python3 (>= 3.2),
                xsltproc
 Standards-Version: 3.9.6
 Vcs-Git: git://anonscm.debian.org/pkg-utopia/firewalld.git
 Vcs-Browser: https://anonscm.debian.org/cgit/pkg-utopia/firewalld.git;a=summary
 Homepage: https://fedorahosted.org/firewalld/
-X-Python-Version: >= 2.7
+X-Python3-Version: >= 3.2
 
 Package: firewalld
 Architecture: all
@@ -26,11 +26,11 @@ Depends: dbus,
          gir1.2-glib-2.0,
          iptables,
          policykit-1,
-         python-dbus,
-         python-gi,
-         python-slip-dbus,
+         python3-dbus,
+         python3-gi,
+         python3-slip-dbus,
          ${misc:Depends},
-         ${python:Depends}
+         ${python3:Depends}
 Recommends: ebtables
 Description: dynamically managed firewall with support for network zones
  firewalld is a dynamically managed firewall daemon with support for
@@ -48,13 +48,13 @@ Depends: firewall-config (= ${source:Version}),
          firewalld (= ${source:Version}),
          gir1.2-networkmanager-1.0,
          gir1.2-notify-0.7,
-         python-dbus,
-         python-gi,
-         python-qt4,
-         python-qt4-dbus,
-         python-slip-dbus,
+         python3-dbus,
+         python3-gi,
+         python3-pyqt4,
+         python3-dbus.mainloop.qt,
+         python3-slip-dbus,
          ${misc:Depends},
-         ${python:Depends}
+         ${python3:Depends}
 Breaks: firewalld (<< 0.3.14.2-1~)
 Replaces: firewalld (<< 0.3.14.2-1~)
 Description: panel applet providing status information of firewalld
@@ -77,10 +77,10 @@ Depends: firewalld (= ${source:Version}),
          gir1.2-gtk-3.0,
          gir1.2-networkmanager-1.0,
          gir1.2-pango-1.0,
-         python-dbus,
-         python-gi,
+         python3-dbus,
+         python3-gi,
          ${misc:Depends},
-         ${python:Depends}
+         ${python3:Depends}
 Breaks: firewall-applet (<< 0.3.14), firewalld (<< 0.3.14.2-1~)
 Replaces: firewall-applet (<< 0.3.14), firewalld (<< 0.3.14.2-1~)
 Description: graphical configuration tool to change the firewall settings
