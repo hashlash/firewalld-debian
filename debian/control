@@ -31,7 +31,7 @@ Depends: dbus,
          python3-slip-dbus,
          ${misc:Depends},
          ${python3:Depends}
-Recommends: ebtables
+Recommends: ebtables, ipset
 Description: dynamically managed firewall with support for network zones
  firewalld is a dynamically managed firewall daemon with support for
  network/firewall zones to define the trust level of network connections
