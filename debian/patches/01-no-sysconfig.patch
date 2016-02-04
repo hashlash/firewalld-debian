@@ -1,9 +1,7 @@
-Index: firewalld/config/firewalld.service.in
-===================================================================
---- firewalld.orig/config/firewalld.service.in	2013-03-28 22:22:08.995826857 +0100
-+++ firewalld/config/firewalld.service.in	2013-03-28 22:22:22.056028858 +0100
-@@ -6,8 +6,7 @@
- Conflicts=iptables.service ip6tables.service ebtables.service
+--- a/config/firewalld.service.in
++++ b/config/firewalld.service.in
+@@ -8,8 +8,7 @@ After=polkit.service
+ Conflicts=iptables.service ip6tables.service ebtables.service ipset.service
  
  [Service]
 -EnvironmentFile=-/etc/sysconfig/firewalld
