@@ -1,4 +1,2 @@
 01-no-sysconfig.patch
-02-fix-changing-zone.patch
-03_avoid-PyGIWarning.patch
 04-python3.patch
