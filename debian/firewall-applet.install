@@ -1,3 +1,4 @@
+etc/firewall/applet.conf
 etc/xdg/autostart/firewall-applet.desktop
 usr/bin/firewall-applet
 usr/share/icons/hicolor/*/apps/firewall-applet*.png
