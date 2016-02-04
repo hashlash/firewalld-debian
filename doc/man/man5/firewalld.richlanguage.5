@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.richlanguage
-.\"    Source: firewalld 0.3.14.2
+.\"    Source: firewalld 0.4.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 0.3.14.2" "firewalld.richlanguage"
+.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 0.4.0" "firewalld.richlanguage"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -52,7 +52,7 @@ rule
   service|port|protocol|icmp\-block|masquerade|forward\-port
   [log]
   [audit]
-  [accept|reject|drop]
+  [accept|reject|drop|mark]
       
 .fi
 .if n \{\
@@ -71,7 +71,7 @@ rule
   source
   [log]
   [audit]
-  accept|reject|drop
+  accept|reject|drop|mark
       
 .fi
 .if n \{\
@@ -102,14 +102,14 @@ If the rule family is provided, it can be either "ipv4" or "ipv6", which limits 
 .RS 4
 .\}
 .nf
-source [not] address="address[/mask]"
+source [not] address="address[/mask]"|mac="mac\-address"|ipset="ipset"
 	  
 .fi
 .if n \{\
 .RE
 .\}
 .sp
-With the source address the origin of a connection attempt can be limited to the source address\&. An address is either a single IP address, or a network IP address\&. The address has to match the rule family (IPv4/IPv6)\&. Subnet mask is expressed in either dot\-decimal (/x\&.x\&.x\&.x) or prefix (/x) notations for IPv4, and in prefix notation (/x) for IPv6 network addresses\&. It is possible to invert the sense of an address by adding
+With the source address the origin of a connection attempt can be limited to the source address\&. An address is either a single IP address, or a network IP address, a MAC address or an IPSet\&. The address has to match the rule family (IPv4/IPv6)\&. Subnet mask is expressed in either dot\-decimal (/x\&.x\&.x\&.x) or prefix (/x) notations for IPv4, and in prefix notation (/x) for IPv6 network addresses\&. It is possible to invert the sense of an address by adding
 \fBnot\fR
 before
 \fBaddress\fR\&. All but the specified address will match then\&.
@@ -277,9 +277,10 @@ tag\&.
 .PP
 An action can be one of
 \fBaccept\fR,
-\fBreject\fR
+\fBreject\fR,
+\fBdrop\fR
 or
-\fBdrop\fR\&.
+\fBmark\fR\&.
 .PP
 The rule can either contain an element or also a source only\&. If the rule contains an element, then new connection matching the element will be handled with the action\&. If the rule does not contain an element, then everything from the source address will be handled with the action\&.
 .PP
@@ -316,6 +317,17 @@ drop [limit value="rate/duration"]
 .RE
 .\}
 .PP
+.if n \{\
+.RS 4
+.\}
+.nf
+mark set="mark[/mask]" [limit value="rate/duration"]
+	
+.fi
+.if n \{\
+.RE
+.\}
+.PP
 With
 \fBaccept\fR
 all new connection attempts will be granted\&. With
@@ -326,7 +338,13 @@ in
 \fBiptables-extensions\fR(8)
 man page\&. Because reject types are different for IPv4 and IPv6 you have to specify rule family when using reject type\&. With
 \fBdrop\fR
-all packets will be dropped immediately, there is no information sent to the source\&. See Limit section for description of
+all packets will be dropped immediately, there is no information sent to the source\&. With
+\fBmark\fR
+all packets will be marked in the
+\fBPREROUTING\fR
+chain in the
+\fBmange\fR
+table with the mark and mask combination\&. See Limit section for description of
 \fBlimit\fR
 tag\&.
 .SS "Limit"

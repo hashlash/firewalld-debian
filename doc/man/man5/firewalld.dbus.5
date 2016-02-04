@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.3.14.2
+.\"    Source: firewalld 0.4.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.3.14.2" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.0" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -42,6 +42,7 @@ the section called \(lqINTERFACES\(rq\&.
   Interfaces
     org.fedoraproject.FirewallD1
     org.fedoraproject.FirewallD1.direct
+    org.fedoraproject.FirewallD1.ipset
     org.fedoraproject.FirewallD1.policies
     org.fedoraproject.FirewallD1.zone
     org\&.freedesktop\&.DBus\&.Introspectable
@@ -64,6 +65,12 @@ the section called \(lqINTERFACES\(rq\&.
 /org/fedoraproject/FirewallD1/config/service/i
   Interfaces:
     org.fedoraproject.FirewallD1.config.service
+    org\&.freedesktop\&.DBus\&.Introspectable
+    org\&.freedesktop\&.DBus\&.Properties
+
+/org/fedoraproject/FirewallD1/config/ipset/i
+  Interfaces
+    org.fedoraproject.FirewallD1.config.ipset
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
 
@@ -91,16 +98,14 @@ This interface contains general runtime operations, like: reloading, panic mode,
 \fBMethods\fR
 .RS 4
 .PP
+authorizeAll() → Nothing
+.RS 4
+Initiate authorization for the complete firewalld D\-Bus interface\&. This method it mostly useful for configuration applications\&.
+.RE
+.PP
 completeReload() → Nothing
 .RS 4
 Reload firewall completely, even netfilter kernel modules\&. This will most likely terminate active connections, because state information is lost\&. This option should only be used in case of severe firewall problems\&. For example if there are state information problems that no connection can be established with correct firewall rules\&.
-.RE
-.PP
-enablePanicMode() → Nothing
-.RS 4
-Enable panic mode\&. All incoming and outgoing packets are dropped, active connections will expire\&. Enable this only if there are serious problems with your network environment\&.
-.sp
-Possible errors: ALREADY_ENABLED, COMMAND_FAILED
 .RE
 .PP
 disablePanicMode() → Nothing
@@ -108,6 +113,13 @@ disablePanicMode() → Nothing
 Disable panic mode\&. After disabling panic mode established connections might work again, if panic mode was enabled for a short period of time\&.
 .sp
 Possible errors: NOT_ENABLED, COMMAND_FAILED
+.RE
+.PP
+enablePanicMode() → Nothing
+.RS 4
+Enable panic mode\&. All incoming and outgoing packets are dropped, active connections will expire\&. Enable this only if there are serious problems with your network environment\&.
+.sp
+Possible errors: ALREADY_ENABLED, COMMAND_FAILED
 .RE
 .PP
 getDefaultZone() → s
@@ -144,7 +156,7 @@ org.fedoraproject.FirewallD1.config.icmptype.Methods.getSettings\&. Settings are
 Possible errors: INVALID_ICMPTYPE
 .RE
 .PP
-getServiceSettings(s: \fIservice\fR) → (sssa(ss)asa{ss})
+getServiceSettings(s: \fIservice\fR) → (sssa(ss)asa{ss}as)
 .RS 4
 Return runtime settings of given
 \fIservice\fR\&. For getting permanent settings see
@@ -155,7 +167,9 @@ org.fedoraproject.FirewallD1.config.service.Methods.getSettings\&. Settings are 
 \fIports\fR
 (port, protocol), array of
 \fImodule names\fR, dictionary of
-\fIdestinations\fR\&.
+\fIdestinations\fR
+and array of
+\fIprotocols\fR\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -180,11 +194,15 @@ org.fedoraproject.FirewallD1.config.service.Methods.getSettings\&. Settings are 
 \fIdestinations (a{ss})\fR: dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See \fIdestination\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIprotocols (as)\fR: array of protocols, see \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: INVALID_SERVICE
 .RE
 .PP
-getZoneSettings(s: \fIzone\fR) → (sssbsasa(ss)asba(ssss)asasas)
+getZoneSettings(s: \fIzone\fR) → (sssbsasa(ss)asba(ssss)asasasas)
 .RS 4
 Return runtime settings of given
 \fIzone\fR\&. For getting permanent settings see
@@ -204,6 +222,8 @@ org.fedoraproject.FirewallD1.config.zone.Methods.getSettings\&. Settings are in 
 \fIinterfaces\fR, array of
 \fIsources\fR, array of
 \fIrich rules\fR
+and array of
+\fIprotocols\fR\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIzone\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
@@ -256,6 +276,10 @@ org.fedoraproject.FirewallD1.config.zone.Methods.getSettings\&. Settings are in 
 \fIrich rules (as)\fR: array of rich\-language rules\&. See \fIrule\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIprotocols (as)\fR: array of protocols, see \fIprotocol\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -282,19 +306,19 @@ reload() → Nothing
 Reload firewall rules and keep state information\&. Current permanent configuration will become new runtime configuration, i\&.e\&. all runtime only changes done until reload are lost with reload if they have not been also in permanent configuration\&.
 .RE
 .PP
+runtimeToPermanent() → Nothing
+.RS 4
+Make runtime settings permanent\&. Replaces permanent settings with runtime settings for zones, services, icmptypes, direct and policies (lockdown whitelist)\&.
+.sp
+Possible errors: RT_TO_PERM_FAILED
+.RE
+.PP
 setDefaultZone(s: \fIzone\fR) → Nothing
 .RS 4
 Set default zone for connections and interfaces where no zone has been selected to
 \fIzone\fR\&. Setting the default zone changes the zone for the connections or interfaces, that are using the default zone\&. This is a runtime and permanent change\&.
 .sp
 Possible errors: ZONE_ALREADY_SET, COMMAND_FAILED
-.RE
-.PP
-runtimeToPermanent() → Nothing
-.RS 4
-Make runtime settings permanent\&. Replaces permanent settings with runtime settings for zones, services, icmptypes, direct and policies (lockdown whitelist)\&.
-.sp
-Possible errors: RT_TO_PERM_FAILED
 .RE
 .RE
 .sp
@@ -351,6 +375,11 @@ Indicates whether the firewall has IPv4 support\&.
 Indicates whether the firewall has IPv6 support\&.
 .RE
 .PP
+\fIIPv6_rpfilter\fR \- b \- (ro)
+.RS 4
+Indicates whether the reverse path filter test on a packet for IPv6 is enabled\&. If a reply to the packet would be sent via the same interface that the packet arrived on, the packet will match and be accepted, otherwise dropped\&.
+.RE
+.PP
 \fIinterface_version\fR \- s \- (ro)
 .RS 4
 firewalld D\-Bus interface version string\&.
@@ -369,6 +398,141 @@ state, firewalld is starting up and initializing\&.
 \fIversion\fR \- s \- (ro)
 .RS 4
 firewalld version string\&.
+.RE
+.RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.ipset"
+.PP
+Operations in this interface allows to get, add, remove and query runtime ipset settings\&. For permanent configuration see
+org.fedoraproject.FirewallD1.config.ipset
+interface\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+addEntry(s: ipset, s: entry) → as
+.RS 4
+Add a new
+\fIentry\fR
+to
+\fIipset\fR\&. The entry must match the type of the ipset\&. If the ipset is using the timeout option, it is not possible to see the entries, as they are timing out automatically in the kernel\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.ipset.Methods.addEntry\&.
+.sp
+Possible errors: INVALID_IPSET, IPSET_WITH_TIMEOUT
+.RE
+.PP
+getEntries(s: ipset) → Nothing
+.RS 4
+Get all entries added to the
+\fIipset\fR\&. If the ipset is using the timeout option, it is not possible to see the entries, as they are timing out automatically in the kernel\&. Return value is a array of
+\fIentry\fR\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.ipset.Methods.getEntries\&.
+.sp
+Possible errors: INVALID_IPSET, IPSET_WITH_TIMEOUT
+.RE
+.PP
+getSettings(s: ipset) → (ssssa{ss}as)
+.RS 4
+Return runtime settings of given
+\fIipset\fR\&. For getting permanent settings see
+org.fedoraproject.FirewallD1.config.ipset.Methods.getSettings\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR,
+\fItype\fR, dictionary of
+\fIoptions\fR
+and array of
+\fIentries\fR\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIipset\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fItype (s)\fR: see \fItype\fR attribute of \fIipset\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIoptions (a{ss})\fR: dictionary of {option : value} \&. See \fIoptions\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIentries (as)\fR: array of entries, see \fIentry\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.sp
+Possible errors: INVALID_IPSET
+.RE
+.PP
+getIPSets() → as
+.RS 4
+Return array of ipset names (s) in runtime configuration\&. For permanent configuration see
+org.fedoraproject.FirewallD1.config.Methods.listIPSets\&.
+.RE
+.PP
+queryService(s: ipset, s: entry) → b
+.RS 4
+Return whether
+\fIentry\fR
+has been added to
+\fIipset\fR\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.ipset.Methods.queryEntry\&.
+.sp
+Possible errors: INVALID_IPSET
+.RE
+.PP
+queryService(s: ipset) → b
+.RS 4
+Return whether
+\fIipset\fR
+is defined in runtime configuration\&.
+.RE
+.PP
+removeEntry(s: ipset, s: entry) → as
+.RS 4
+Removes an
+\fIentry\fR
+from
+\fIipset\fR\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.ipset.Methods.removeEntry\&.
+.sp
+Possible errors: INVALID_IPSET, IPSET_WITH_TIMEOUT
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+EntryAdded(s: ipset, s: entry)
+.RS 4
+Emitted when
+\fIentry\fR
+has been added to
+\fIipset\fR\&.
+.RE
+.PP
+EntryRemoved(s: ipset, s: entry)
+.RS 4
+Emitted when
+\fIentry\fR
+has been removed from
+\fIipset\fR\&.
 .RE
 .RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.direct"
@@ -496,25 +660,6 @@ org.fedoraproject.FirewallD1.config.direct.Methods.getAllPassthroughs\&.
 .sp
 .RE
 .PP
-getPassthroughs(s: ipv) → aas
-.RS 4
-Get tracked passthrough rules added in either
-\fIipv4\fR
-(iptables) or
-\fIipv6\fR
-(ip6tables) or
-\fIeb\fR
-(ebtables)\&. This concerns only rules previously added with
-addPassthrough\&. Return value is a array of (array of
-\fIarguments\fR)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.getPassthroughs\&.
-.PP
-\fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
-.RS 4
-.RE
-.sp
-.RE
-.PP
 getAllRules() → a(sssias)
 .RS 4
 Get all rules added to all chains in all tables in format: ipv, table, chain, priority, rule\&. This concerns only rules previously added with
@@ -566,6 +711,25 @@ org.fedoraproject.FirewallD1.config.direct.Methods.getChains\&.
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
 .PP
+getPassthroughs(s: ipv) → aas
+.RS 4
+Get tracked passthrough rules added in either
+\fIipv4\fR
+(iptables) or
+\fIipv6\fR
+(ip6tables) or
+\fIeb\fR
+(ebtables)\&. This concerns only rules previously added with
+addPassthrough\&. Return value is a array of (array of
+\fIarguments\fR)\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.direct.Methods.getPassthroughs\&.
+.PP
+\fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
+.RS 4
+.RE
+.sp
+.RE
+.PP
 getRules(s: ipv, s: table, s: chain) → a(ias)
 .RS 4
 Get all rules added to
@@ -594,6 +758,30 @@ org.fedoraproject.FirewallD1.config.direct.Methods.getRules\&.
 .RE
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
+.RE
+.PP
+passthrough(s: ipv, as: args) → s
+.RS 4
+Pass a command through to the firewall\&.
+\fIipv\fR
+can be either
+\fIipv4\fR
+(iptables) or
+\fIipv6\fR
+(ip6tables) or
+\fIeb\fR
+(ebtables)\&.
+\fIargs\fR
+can be all
+\fBiptables\fR,
+\fBip6tables\fR
+and
+\fBebtables\fR
+command line arguments\&.
+\fIargs\fR
+can be all iptables, ip6tables and ebtables command line arguments\&. This command is untracked, which means that firewalld is not able to provide information about this command later on\&.
+.sp
+Possible errors: COMMAND_FAILED
 .RE
 .PP
 queryChain(s: ipv, s: table, s: chain) → b
@@ -661,6 +849,12 @@ org.fedoraproject.FirewallD1.config.direct.Methods.queryRule\&.
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
 .PP
+removeAllPassthroughs() → Nothing
+.RS 4
+Remove all passthrough rules previously added with
+addPassthrough\&.
+.RE
+.PP
 removeChain(s: ipv, s: table, s: chain) → Nothing
 .RS 4
 Remove a
@@ -681,6 +875,26 @@ can be removed this way\&. For permanent operation see
 org.fedoraproject.FirewallD1.config.direct.Methods.removeChain\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, NOT_ENABLED, COMMAND_FAILED
+.RE
+.PP
+removePassthrough(s: ipv, as: args) → Nothing
+.RS 4
+Remove a tracked passthrough rule with arguments
+\fIargs\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+(iptables) or
+\fIipv6\fR
+(ip6tables) or
+\fIeb\fR
+(ebtables)\&. Only rules previously added with
+addPassthrough
+can be removed this way\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.direct.Methods.removePassthrough\&.
+.sp
+Possible errors: INVALID_IPV, NOT_ENABLED, COMMAND_FAILED
 .RE
 .PP
 removeRule(s: ipv, s: table, s: chain, i: priority, as: args) → Nothing
@@ -709,32 +923,6 @@ org.fedoraproject.FirewallD1.config.direct.Methods.removeRule\&.
 Possible errors: INVALID_IPV, INVALID_TABLE, NOT_ENABLED, COMMAND_FAILED
 .RE
 .PP
-removePassthrough(s: ipv, as: args) → Nothing
-.RS 4
-Remove a tracked passthrough rule with arguments
-\fIargs\fR
-for
-\fIipv\fR
-being either
-\fIipv4\fR
-(iptables) or
-\fIipv6\fR
-(ip6tables) or
-\fIeb\fR
-(ebtables)\&. Only rules previously added with
-addPassthrough
-can be removed this way\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.removePassthrough\&.
-.sp
-Possible errors: INVALID_IPV, NOT_ENABLED, COMMAND_FAILED
-.RE
-.PP
-removePassthrough() → Nothing
-.RS 4
-Remove all passthrough rules previously added with
-addPassthrough\&.
-.RE
-.PP
 removeRules(s: ipv, s: table, s: chain) → Nothing
 .RS 4
 Remove all rules from
@@ -750,33 +938,10 @@ being either
 (ip6tables) or
 \fIeb\fR
 (ebtables)\&. This concerns only rules previously added with
-addRule\&.
+addRule\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.direct.Methods.removeRules\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
-.RE
-.PP
-passthrough(s: ipv, as: args) → s
-.RS 4
-Pass a command through to the firewall\&.
-\fIipv\fR
-can be either
-\fIipv4\fR
-(iptables) or
-\fIipv6\fR
-(ip6tables) or
-\fIeb\fR
-(ebtables)\&.
-\fIargs\fR
-can be all
-\fBiptables\fR,
-\fBip6tables\fR
-and
-\fBebtables\fR
-command line arguments\&.
-\fIargs\fR
-can be all iptables, ip6tables and ebtables command line arguments\&. This command is untracked, which means that firewalld is not able to provide information about this command later on\&.
-.sp
-Possible errors: COMMAND_FAILED
 .RE
 .RE
 .sp
@@ -1258,6 +1423,23 @@ Returns name of zone to which the port was added\&.
 Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL, ALREADY_ENABLED, INVALID_COMMAND
 .RE
 .PP
+addProtocol(s: zone, s: protocol, i: timeout) → s
+.RS 4
+Add protocol into
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. The protocol can be any protocol supported by the system\&. Please have a look at
+\fI/etc/protocols\fR
+for supported protocols\&. If
+\fItimeout\fR
+is non\-zero, the operation will be active only for the amount of seconds\&. For permanent settings see
+org.fedoraproject.FirewallD1.config.zone.Methods.addProtocol\&.
+.sp
+Returns name of zone to which the protocol was added\&.
+.sp
+Possible errors: INVALID_ZONE, INVALID_PROTOCOL, ALREADY_ENABLED, INVALID_COMMAND
+.RE
+.PP
 addRichRule(s: zone, s: rule, i: timeout) → s
 .RS 4
 Add rich language
@@ -1408,6 +1590,17 @@ org.fedoraproject.FirewallD1.config.zone.Methods.getPorts\&.
 Possible errors: INVALID_ZONE
 .RE
 .PP
+getProtocols(s: zone) → as
+.RS 4
+Return array of protocols (s) previously enabled in
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For getting permanent settings see
+org.fedoraproject.FirewallD1.config.zone.Methods.getProtocols\&.
+.sp
+Possible errors: INVALID_ZONE
+.RE
+.PP
 getRichRules(s: zone) → as
 .RS 4
 Return array of rich language rules (s) previously added into
@@ -1533,6 +1726,19 @@ org.fedoraproject.FirewallD1.config.zone.Methods.queryPort\&.
 Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL
 .RE
 .PP
+queryProtocol(s: zone, s: protocol) → b
+.RS 4
+Return whether
+\fIprotocol\fR
+has been added in
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.zone.Methods.queryProtocol\&.
+.sp
+Possible errors: INVALID_ZONE, INVALID_PROTOCOL
+.RE
+.PP
 queryRichRule(s: zone, s: rule) → b
 .RS 4
 Return whether rich rule
@@ -1634,7 +1840,9 @@ Possible errors: INVALID_ZONE, NOT_ENABLED, INVALID_COMMAND
 .PP
 removePort(s: zone, s: port, s: protocol) → s
 .RS 4
-Remove port/protocol from
+Remove
+\fIport\fR/\fIprotocol\fR
+from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
@@ -1643,6 +1851,19 @@ org.fedoraproject.FirewallD1.config.zone.Methods.removePort\&.
 Returns name of zone from which the port was removed\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL, NOT_ENABLED, INVALID_COMMAND
+.RE
+.PP
+removeProtocol(s: zone, s: protocol) → s
+.RS 4
+Remove protocol from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.zone.Methods.removeProtocol\&.
+.sp
+Returns name of zone from which the protocol was removed\&.
+.sp
+Possible errors: INVALID_ZONE, INVALID_PROTOCOL, NOT_ENABLED, INVALID_COMMAND
 .RE
 .PP
 removeRichRule(s: zone, s: rule) → s
@@ -1779,6 +2000,24 @@ has been removed from
 \fIzone\fR\&.
 .RE
 .PP
+ProtocolAdded(s: zone, s: protocol, i: timeout)
+.RS 4
+Emitted when
+\fIprotocol\fR
+has been added to
+\fIzone\fR
+with
+\fItimeout\fR\&.
+.RE
+.PP
+ProtocolRemoved(s: zone, s: protocol)
+.RS 4
+Emitted when
+\fIprotocol\fR
+has been removed from
+\fIzone\fR\&.
+.RE
+.PP
 RichRuleAdded(s: zone, s: rule, i: timeout)
 .RS 4
 Emitted when rich language
@@ -1864,6 +2103,48 @@ Allows to permanently add, remove and query zones, services and icmp types\&.
 \fBMethods\fR
 .RS 4
 .PP
+addIPSet(s: ipset, (ssssa{ss}as): settings) → o
+.RS 4
+Add
+\fIipset\fR
+with given
+\fIsettings\fR
+into permanent configuration\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR,
+\fItype\fR, dictionary of
+\fIoptions\fR
+and array of
+\fIentries\fR\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIipset\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fItype (s)\fR: see \fItype\fR attribute of \fIipset\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIoptions (a{ss})\fR: dictionary of {option : value} \&. See \fIoptions\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIentries (as)\fR: array of entries, see \fIentry\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.sp
+Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
+.RE
+.PP
 addIcmpType(s: icmptype, (sssas): settings) → o
 .RS 4
 Add
@@ -1895,7 +2176,7 @@ into permanent configuration\&. Settings are in format:
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .RE
 .PP
-addService(s: service, (sssa(ss)asa{ss}): settings) → o
+addService(s: service, (sssa(ss)asa{ss}as): settings) → o
 .RS 4
 Add
 \fIservice\fR
@@ -1908,7 +2189,9 @@ into permanent configuration\&. Settings are in format:
 \fIports\fR
 (port, protocol), array of
 \fImodule names\fR, dictionary of
-\fIdestinations\fR\&. Returns object path of the new icmp type\&.
+\fIdestinations\fR
+and array of
+\fIprotocols\fR\&. Returns object path of the new icmp type\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -1933,11 +2216,15 @@ into permanent configuration\&. Settings are in format:
 \fIdestinations (a{ss})\fR: dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See \fIdestination\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .RE
 .PP
-addZone(s: zone, (sssbsasa(ss)asba(ssss)asasas): settings) → o
+addZone(s: zone, (sssbsasa(ss)asba(ssss)asasasas): settings) → o
 .RS 4
 Add
 \fIzone\fR
@@ -1959,6 +2246,8 @@ into permanent configuration\&. Settings are in format:
 \fIinterfaces\fR, array of
 \fIsources\fR, array of
 \fIrich rules\fR
+and array of
+\fIprotocols\fR\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIzone\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
@@ -2011,8 +2300,21 @@ into permanent configuration\&. Settings are in format:
 \fIrich rules (as)\fR: array of rich\-language rules\&. See \fIrule\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
+.RE
+.PP
+getIPSetByName(s: ipset) → o
+.RS 4
+Return object path (permanent configuration) of
+\fIipset\fR
+with given name\&.
+.sp
+Possible errors: INVALID_IPSET
 .RE
 .PP
 getIcmpTypeByName(s: icmptype) → o
@@ -2054,6 +2356,14 @@ getZoneOfSource(s: source) → s
 Return name of zone the
 \fIsource\fR
 is bound to or empty string\&.
+.RE
+.PP
+listIPSets() → ao
+.RS 4
+Return array of object paths (o) of
+ipset
+in permanent configuration\&. For runtime configuration see
+org.fedoraproject.FirewallD1.ipset.Methods.getIPSets\&.
 .RE
 .PP
 listIcmpTypes() → ao
@@ -2129,6 +2439,11 @@ DefaultZone \- s \- (ro)
 Default zone for connections or interfaces if the zone is not selected or specified by NetworkManager, initscripts or command line tool\&.
 .RE
 .PP
+\fIIPv6_rpfilter\fR \- s \- (rw)
+.RS 4
+Indicates whether the reverse path filter test on a packet for IPv6 is enabled\&. If a reply to the packet would be sent via the same interface that the packet arrived on, the packet will match and be accepted, otherwise dropped\&.
+.RE
+.PP
 Lockdown \- s \- (rw)
 .RS 4
 If this property is enabled, firewall changes with the D\-Bus interface will be limited to applications that are listed in the lockdown whitelist\&.
@@ -2153,56 +2468,6 @@ interface\&.
 .ps +1
 \fBMethods\fR
 .RS 4
-.PP
-getSettings() → (a(sss)a(sssias)a(sas))
-.RS 4
-Get settings of permanent direct configuration in format: array of
-\fIchains\fR, array of
-\fIrules\fR, array of
-\fIpassthroughs\fR\&.
-.PP
-\fIchains (a(sss))\fR: array of (\fIipv\fR, \fItable\fR, \fIchain\fR), see \*(Aqchain\*(Aq in \fBfirewalld.direct\fR(5)\&.
-.RS 4
-.RE
-\&.
-                  .PP
-\fIrules (a(sssias))\fR: array of (\fIipv\fR, \fItable\fR, \fIchain\fR, \fIpriority\fR, array of \fIarguments\fR), see \*(Aqrule\*(Aq in \fBfirewalld.direct\fR(5)\&.
-.RS 4
-.RE
-\&.
-                  .PP
-\fIpassthroughs (a(sas))\fR: array of (\fIipv\fR, array of \fIarguments\fR), see passthrough in \fBfirewalld.direct\fR(5)\&.
-.RS 4
-.RE
-\&.
-                .sp
-.RE
-.PP
-update((a(sss)a(sssias)a(sas)): settings) → Nothing
-.RS 4
-Update permanent direct configuration with given
-\fIsettings\fR\&. Settings are in format: array of
-\fIchains\fR, array of
-\fIrules\fR, array of
-\fIpassthroughs\fR\&.
-.PP
-\fIchains (a(sss))\fR: array of (\fIipv\fR, \fItable\fR, \fIchain\fR), see \*(Aqchain\*(Aq in \fBfirewalld.direct\fR(5)\&.
-.RS 4
-.RE
-\&.
-                  .PP
-\fIrules (a(sssias))\fR: array of (\fIipv\fR, \fItable\fR, \fIchain\fR, \fIpriority\fR, array of \fIarguments\fR), see \*(Aqrule\*(Aq in \fBfirewalld.direct\fR(5)\&.
-.RS 4
-.RE
-\&.
-                  .PP
-\fIpassthroughs (a(sas))\fR: array of (\fIipv\fR, array of \fIarguments\fR), see passthrough in \fBfirewalld.direct\fR(5)\&.
-.RS 4
-.RE
-\&.
-                .sp
-Possible errors: INVALID_TYPE
-.RE
 .PP
 addChain(s: ipv, s: table, s: chain) → Nothing
 .RS 4
@@ -2309,25 +2574,6 @@ org.fedoraproject.FirewallD1.direct.Methods.getAllPassthroughs\&.
 .sp
 .RE
 .PP
-getPassthroughs(s: ipv) → aas
-.RS 4
-Get tracked passthrough rules added in either
-\fIipv4\fR
-(iptables) or
-\fIipv6\fR
-(ip6tables) or
-\fIeb\fR
-(ebtables)\&. This concerns only rules previously added with
-addPassthrough\&. Return value is a array of (array of
-\fIarguments\fR)\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.getPassthroughs\&.
-.PP
-\fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
-.RS 4
-.RE
-.sp
-.RE
-.PP
 getAllRules() → a(sssias)
 .RS 4
 Get all rules added to all chains in all tables in format: ipv, table, chain, priority, rule\&. This concerns only rules previously added with
@@ -2379,6 +2625,25 @@ org.fedoraproject.FirewallD1.direct.Methods.getChains\&.
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
 .PP
+getPassthroughs(s: ipv) → aas
+.RS 4
+Get tracked passthrough rules added in either
+\fIipv4\fR
+(iptables) or
+\fIipv6\fR
+(ip6tables) or
+\fIeb\fR
+(ebtables)\&. This concerns only rules previously added with
+addPassthrough\&. Return value is a array of (array of
+\fIarguments\fR)\&. For runtime operation see
+org.fedoraproject.FirewallD1.direct.Methods.getPassthroughs\&.
+.PP
+\fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
+.RS 4
+.RE
+.sp
+.RE
+.PP
 getRules(s: ipv, s: table, s: chain) → a(ias)
 .RS 4
 Get all rules added to
@@ -2407,6 +2672,30 @@ org.fedoraproject.FirewallD1.direct.Methods.getRules\&.
 .RE
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
+.RE
+.PP
+getSettings() → (a(sss)a(sssias)a(sas))
+.RS 4
+Get settings of permanent direct configuration in format: array of
+\fIchains\fR, array of
+\fIrules\fR, array of
+\fIpassthroughs\fR\&.
+.PP
+\fIchains (a(sss))\fR: array of (\fIipv\fR, \fItable\fR, \fIchain\fR), see \*(Aqchain\*(Aq in \fBfirewalld.direct\fR(5)\&.
+.RS 4
+.RE
+\&.
+                  .PP
+\fIrules (a(sssias))\fR: array of (\fIipv\fR, \fItable\fR, \fIchain\fR, \fIpriority\fR, array of \fIarguments\fR), see \*(Aqrule\*(Aq in \fBfirewalld.direct\fR(5)\&.
+.RS 4
+.RE
+\&.
+                  .PP
+\fIpassthroughs (a(sas))\fR: array of (\fIipv\fR, array of \fIarguments\fR), see passthrough in \fBfirewalld.direct\fR(5)\&.
+.RS 4
+.RE
+\&.
+                .sp
 .RE
 .PP
 queryChain(s: ipv, s: table, s: chain) → b
@@ -2496,6 +2785,26 @@ org.fedoraproject.FirewallD1.direct.Methods.removeChain\&.
 Possible errors: INVALID_IPV, INVALID_TABLE, NOT_ENABLED
 .RE
 .PP
+removePassthrough(s: ipv, as: args) → Nothing
+.RS 4
+Remove a passthrough rule with arguments
+\fIargs\fR
+for
+\fIipv\fR
+being either
+\fIipv4\fR
+(iptables) or
+\fIipv6\fR
+(ip6tables) or
+\fIeb\fR
+(ebtables)\&. Only rules previously added with
+addPassthrough
+can be removed this way\&. For runtime operation see
+org.fedoraproject.FirewallD1.direct.Methods.removePassthrough\&.
+.sp
+Possible errors: INVALID_IPV, NOT_ENABLED
+.RE
+.PP
 removeRule(s: ipv, s: table, s: chain, i: priority, as: args) → Nothing
 .RS 4
 Remove a rule with
@@ -2522,26 +2831,6 @@ org.fedoraproject.FirewallD1.direct.Methods.removeRule\&.
 Possible errors: INVALID_IPV, INVALID_TABLE, NOT_ENABLED
 .RE
 .PP
-removePassthrough(s: ipv, as: args) → Nothing
-.RS 4
-Remove a passthrough rule with arguments
-\fIargs\fR
-for
-\fIipv\fR
-being either
-\fIipv4\fR
-(iptables) or
-\fIipv6\fR
-(ip6tables) or
-\fIeb\fR
-(ebtables)\&. Only rules previously added with
-addPassthrough
-can be removed this way\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.removePassthrough\&.
-.sp
-Possible errors: INVALID_IPV, NOT_ENABLED
-.RE
-.PP
 removeRules(s: ipv, s: table, s: chain) → Nothing
 .RS 4
 Remove all rules from
@@ -2561,6 +2850,32 @@ addRule\&. For runtime operation see
 org.fedoraproject.FirewallD1.direct.Methods.removeRules\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
+.RE
+.PP
+update((a(sss)a(sssias)a(sas)): settings) → Nothing
+.RS 4
+Update permanent direct configuration with given
+\fIsettings\fR\&. Settings are in format: array of
+\fIchains\fR, array of
+\fIrules\fR, array of
+\fIpassthroughs\fR\&.
+.PP
+\fIchains (a(sss))\fR: array of (\fIipv\fR, \fItable\fR, \fIchain\fR), see \*(Aqchain\*(Aq in \fBfirewalld.direct\fR(5)\&.
+.RS 4
+.RE
+\&.
+                  .PP
+\fIrules (a(sssias))\fR: array of (\fIipv\fR, \fItable\fR, \fIchain\fR, \fIpriority\fR, array of \fIarguments\fR), see \*(Aqrule\*(Aq in \fBfirewalld.direct\fR(5)\&.
+.RS 4
+.RE
+\&.
+                  .PP
+\fIpassthroughs (a(sas))\fR: array of (\fIipv\fR, array of \fIarguments\fR), see passthrough in \fBfirewalld.direct\fR(5)\&.
+.RS 4
+.RE
+\&.
+                .sp
+Possible errors: INVALID_TYPE
 .RE
 .RE
 .sp
@@ -2591,60 +2906,6 @@ interface\&.
 .ps +1
 \fBMethods\fR
 .RS 4
-.PP
-getLockdownWhitelist() → (asasasai)
-.RS 4
-Get settings of permanent lockdown\-whitelist configuration in format:
-\fIcommands\fR,
-\fIselinux contexts\fR,
-\fIusers\fR,
-\fIuids\fR
-.PP
-\fIcommands (as)\fR: see \fIcommand\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIselinux contexts (as)\fR: see \fIselinux\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIusers (as)\fR: see \fIname\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIuids (ai)\fR: see \fIid\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.sp
-.RE
-.PP
-setLockdownWhitelist((asasasai): settings) → Nothing
-.RS 4
-Set permanent lockdown\-whitelist configuration to
-\fIsettings\fR\&. Settings are in format:
-\fIcommands\fR,
-\fIselinux contexts\fR,
-\fIusers\fR,
-\fIuids\fR
-.PP
-\fIcommands (as)\fR: see \fIcommand\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIselinux contexts (as)\fR: see \fIselinux\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIusers (as)\fR: see \fIname\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIuids (ai)\fR: see \fIid\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.sp
-Possible errors: INVALID_TYPE
-.RE
 .PP
 addLockdownWhitelistCommand(s: command) → Nothing
 .RS 4
@@ -2696,6 +2957,32 @@ option in
 org.fedoraproject.FirewallD1.policies.Methods.addLockdownWhitelistUser\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_TYPE
+.RE
+.PP
+getLockdownWhitelist() → (asasasai)
+.RS 4
+Get settings of permanent lockdown\-whitelist configuration in format:
+\fIcommands\fR,
+\fIselinux contexts\fR,
+\fIusers\fR,
+\fIuids\fR
+.PP
+\fIcommands (as)\fR: see \fIcommand\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIselinux contexts (as)\fR: see \fIselinux\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIusers (as)\fR: see \fIname\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIuids (ai)\fR: see \fIid\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
+.RS 4
+.RE
+.sp
 .RE
 .PP
 getLockdownWhitelistCommands() → as
@@ -2793,6 +3080,34 @@ org.fedoraproject.FirewallD1.policies.Methods.removeLockdownWhitelistUser\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
+.PP
+setLockdownWhitelist((asasasai): settings) → Nothing
+.RS 4
+Set permanent lockdown\-whitelist configuration to
+\fIsettings\fR\&. Settings are in format:
+\fIcommands\fR,
+\fIselinux contexts\fR,
+\fIusers\fR,
+\fIuids\fR
+.PP
+\fIcommands (as)\fR: see \fIcommand\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIselinux contexts (as)\fR: see \fIselinux\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIusers (as)\fR: see \fIname\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIuids (ai)\fR: see \fIid\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
+.RS 4
+.RE
+.sp
+Possible errors: INVALID_TYPE
+.RE
 .RE
 .sp
 .it 1 an-trap
@@ -2808,6 +3123,360 @@ LockdownWhitelistUpdated()
 Emitted when permanent lockdown\-whitelist configuration has been updated\&.
 .RE
 .RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.config\&.ipset"
+.PP
+Interface for permanent ipset configuration, see also
+\fBfirewalld.ipset\fR(5)\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+addEntry(s: entry) → Nothing
+.RS 4
+Permanently add
+\fIentry\fR
+to list of entries of ipset\&. See
+\fIentry\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.ipset.Methods.addEntry\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+addEntry(s: key, s:value) → Nothing
+.RS 4
+Permanently add (\fIkey\fR,
+\fIvalue\fR) to the ipset\&. See
+\fIoption\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+getDescription() → s
+.RS 4
+Get description of ipset\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+getEntries() → as
+.RS 4
+Get list of entries added to ipset\&. See
+\fIentry\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.ipset.Methods.getEntries\&.
+.sp
+Possible errors: IPSET_WITH_TIMEOUT
+.RE
+.PP
+getEntries() → a{ss}
+.RS 4
+Get dictionary of
+\fIoptions\fR
+set for ipset\&. See
+\fIoption\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+getSettings() → (ssssa{ss}as)
+.RS 4
+Return permament settings of the ipset\&. For getting runtime settings see
+org.fedoraproject.FirewallD1.ipset.Methods.getIPSetSettings\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR,
+\fItype\fR, dictionary of
+\fIoptions\fR
+and array of
+\fIentries\fR\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIipset\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fItype (s)\fR: see \fItype\fR attribute of \fIipset\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIoptions (a{ss})\fR: dictionary of {option : value} \&. See \fIoptions\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIentries (as)\fR: array of entries, see \fIentry\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.sp
+.RE
+.PP
+getShort() → s
+.RS 4
+Get name of ipset\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+getType() → s
+.RS 4
+Get type of ipset\&. See
+\fItype\fR
+attribute of
+\fIipset\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+getVersion() → s
+.RS 4
+Get version of ipset\&. See
+\fIversion\fR
+attribute of
+\fIipset\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+loadDefaults() → Nothing
+.RS 4
+Load default settings for built\-in ipset\&.
+.sp
+Possible errors: NO_DEFAULTS
+.RE
+.PP
+queryEntry(s: entry) → b
+.RS 4
+Return whether
+\fIentry\fR
+has been added to
+\fIipset\fR\&. For runtime operation see
+org.fedoraproject.FirewallD1.ipset.Methods.queryEntry\&.
+.RE
+.PP
+queryOption(s: key, s:value) → b
+.RS 4
+Return whether (\fIkey\fR,
+\fIvalue\fR) has been added to options of the
+\fIipset\fR\&.
+.RE
+.PP
+remove() → Nothing
+.RS 4
+Remove not built\-in ipset\&.
+.sp
+Possible errors: BUILTIN_IPSET
+.RE
+.PP
+removeEntry(s: entry) → Nothing
+.RS 4
+Permanently remove
+\fIentry\fR
+from ipset\&. See
+\fIentry\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.ipset.Methods.removeEntry\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeOption(s: key, s:value) → Nothing
+.RS 4
+Permanently remove (\fIkey\fR,
+\fIvalue\fR) from the ipset\&. See
+\fIoption\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+rename(s: name) → Nothing
+.RS 4
+Rename not built\-in ipset to
+\fIname\fR\&.
+.sp
+Possible errors: BUILTIN_IPSET
+.RE
+.PP
+setDescription(s: description) → Nothing
+.RS 4
+Permanently set description of ipset to
+\fIdescription\fR\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+setEntries(as: entries) → Nothing
+.RS 4
+Permanently set list of entries to
+\fIentries\fR\&. See
+\fIentry\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+setOptions(a{ss}: options) → Nothing
+.RS 4
+Permanently set dict of options to
+\fIoptions\fR\&. See
+\fIoption\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+setShort(s: short) → Nothing
+.RS 4
+Permanently set name of ipset to
+\fIshort\fR\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+setType(s: type) → Nothing
+.RS 4
+Permanently set type of ipset to
+\fItype\fR\&. See
+\fItype\fR
+attribute of
+\fIipset\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+setVersion(s: version) → Nothing
+.RS 4
+Permanently set version of ipset to
+\fIversion\fR\&. See
+\fIversion\fR
+attribute of
+\fIipset\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
+.RE
+.PP
+update((ssssa{ss}as): settings) → Nothing
+.RS 4
+Update settings of ipset to
+\fIsettings\fR\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR,
+\fItype\fR, dictionary of
+\fIoptions\fR
+and array of
+\fIentries\fR\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIipset\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fItype (s)\fR: see \fItype\fR attribute of \fIipset\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIoptions (a{ss})\fR: dictionary of {option : value} \&. See \fIoptions\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIentries (as)\fR: array of entries, see \fIentry\fR tag in \fBfirewalld.ipset\fR(5)\&.
+.RS 4
+.RE
+.sp
+Possible errors: INVALID_TYPE
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+Removed(s: name)
+.RS 4
+Emitted when ipset with
+\fIname\fR
+has been removed\&.
+.RE
+.PP
+Renamed(s: name)
+.RS 4
+Emitted when ipset has been renamed to
+\fIname\fR\&.
+.RE
+.PP
+Updated(s: name)
+.RS 4
+Emitted when ipset with
+\fIname\fR
+has been updated\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBProperties\fR
+.RS 4
+.PP
+builtin \- b \- (ro)
+.RS 4
+True if ipset is build\-in, false else\&.
+.RE
+.PP
+default \- b \- (ro)
+.RS 4
+True if build\-in ipset has default settings\&. False if it has been modified\&. Always False for not build\-in ipsets\&.
+.RE
+.PP
+filename \- s \- (ro)
+.RS 4
+Name (including \&.xml extension) of file where the configuration is stored\&.
+.RE
+.PP
+name \- s \- (ro)
+.RS 4
+Name of ipset\&.
+.RE
+.PP
+path \- s \- (ro)
+.RS 4
+Path to directory where the ipset configuration is stored\&. Should be either /usr/lib/firewalld/ipsets or /etc/firewalld/ipsets\&.
+.RE
+.RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.config\&.zone"
 .PP
 Interface for permanent zone configuration, see also
@@ -2821,7 +3490,203 @@ Interface for permanent zone configuration, see also
 \fBMethods\fR
 .RS 4
 .PP
-getSettings() → (sssbsasa(ss)asba(ssss)asasas)
+addForwardPort(s: port, s: protocol, s: toport, s: toaddr) → Nothing
+.RS 4
+Permanently add (\fIport\fR,
+\fIprotocol\fR,
+\fItoport\fR,
+\fItoaddr\fR) to list of forward ports of zone\&. See
+\fIforward\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addForwardPort\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+addIcmpBlock(s: icmptype) → Nothing
+.RS 4
+Permanently add
+\fIicmptype\fR
+to list of icmp types blocked in zone\&. See
+\fIicmp\-block\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addIcmpBlock\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+addInterface(s: interface) → Nothing
+.RS 4
+Permanently add
+\fIinterface\fR
+to list of interfaces bound to zone\&. See
+\fIinterface\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addInterface\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+addMasquerade() → Nothing
+.RS 4
+Permanently enable masquerading in zone\&. See
+\fImasquerade\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addMasquerade\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+addPort(s: port, s: protocol) → Nothing
+.RS 4
+Permanently add (\fIport\fR,
+\fIprotocol\fR) to list of ports of zone\&. See
+\fIport\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addPort\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+addProtocol(s: protocol) → Nothing
+.RS 4
+Permanently add protocol into
+\fIzone\fR\&. The protocol can be any protocol supported by the system\&. Please have a look at
+\fI/etc/protocols\fR
+for supported protocols\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addProtocol\&.
+.sp
+Possible errors: INVALID_PROTOCOL, ALREADY_ENABLED
+.RE
+.PP
+addRichRule(s: rule) → Nothing
+.RS 4
+Permanently add
+\fIrule\fR
+to list of rich\-language rules in zone\&. See
+\fIrule\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addRichRule\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+addService(s: service) → Nothing
+.RS 4
+Permanently add
+\fIservice\fR
+to list of services used in zone\&. See
+\fIservice\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addService\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+addSource(s: source) → Nothing
+.RS 4
+Permanently add
+\fIsource\fR
+to list of source addresses bound to zone\&. See
+\fIsource\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addSource\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+getDescription() → s
+.RS 4
+Get description of zone\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+getForwardPorts() → a(ssss)
+.RS 4
+Get list of (\fIport\fR,
+\fIprotocol\fR,
+\fItoport\fR,
+\fItoaddr\fR) defined in zone\&. See
+\fIforward\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.getForwardPorts\&.
+.RE
+.PP
+getIcmpBlocks() → as
+.RS 4
+Get list of icmp type names blocked in zone\&. See
+\fIicmp\-block\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.getIcmpBlocks\&.
+.RE
+.PP
+getInterfaces() → as
+.RS 4
+Get list of interfaces bound to zone\&. See
+\fIinterface\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.getInterfaces\&.
+.RE
+.PP
+getMasquerade() → b
+.RS 4
+Return whether
+\fImasquerade\fR
+is enabled in zone\&. This is the same as queryMasquerade() method\&. See
+\fImasquerade\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+getPorts() → a(ss)
+.RS 4
+Get list of (\fIport\fR,
+\fIprotocol\fR) defined in zone\&. See
+\fIport\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.getPorts\&.
+.RE
+.PP
+getProtocols() → as
+.RS 4
+Return array of protocols (s) previously enabled in
+\fIzone\fR\&. For getting runtime settings see
+org.fedoraproject.FirewallD1.zone.Methods.getProtocols\&.
+.RE
+.PP
+getRichRules() → as
+.RS 4
+Get list of rich\-language rules in zone\&. See
+\fIrule\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.getRichRules\&.
+.RE
+.PP
+getServices() → as
+.RS 4
+Get list of service names used in zone\&. See
+\fIservice\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.getServices\&.
+.RE
+.PP
+getSettings() → (sssbsasa(ss)asba(ssss)asasasas)
 .RS 4
 Return permanent settings of given
 \fIzone\fR\&. For getting runtime settings see
@@ -2841,6 +3706,8 @@ org.fedoraproject.FirewallD1.Methods.getZoneSettings\&. Settings are in format:
 \fIinterfaces\fR, array of
 \fIsources\fR, array of
 \fIrich rules\fR
+and array of
+\fIprotocols\fR\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIzone\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
@@ -2893,7 +3760,48 @@ org.fedoraproject.FirewallD1.Methods.getZoneSettings\&. Settings are in format:
 \fIrich rules (as)\fR: array of rich\-language rules\&. See \fIrule\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
+.RE
+.PP
+getShort() → s
+.RS 4
+Get name of zone\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+getSources() → as
+.RS 4
+Get list of source addresses bound to zone\&. See
+\fIsource\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.getSources\&.
+.RE
+.PP
+getTarget() → s
+.RS 4
+Get target of zone\&. See
+\fItarget\fR
+attribute of
+\fIzone\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+getVersion() → s
+.RS 4
+Get version of zone\&. See
+\fIversion\fR
+attribute of
+\fIzone\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
 .RE
 .PP
 loadDefaults() → Nothing
@@ -2903,11 +3811,221 @@ Load default settings for built\-in zone\&.
 Possible errors: NO_DEFAULTS
 .RE
 .PP
+queryForwardPort(s: port, s: protocol, s: toport, s: toaddr) → b
+.RS 4
+Return whether (\fIport\fR,
+\fIprotocol\fR,
+\fItoport\fR,
+\fItoaddr\fR) is in list of forward ports of zone\&. See
+\fIforward\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryForwardPort\&.
+.RE
+.PP
+queryIcmpBlock(s: icmptype) → b
+.RS 4
+Return whether
+\fIicmptype\fR
+is in list of icmp types blocked in zone\&. See
+\fIicmp\-block\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryIcmpBlock\&.
+.RE
+.PP
+queryInterface(s: interface) → b
+.RS 4
+Return whether
+\fIinterface\fR
+is in list of interfaces bound to zone\&. See
+\fIinterface\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryInterface\&.
+.RE
+.PP
+queryMasquerade() → b
+.RS 4
+Return whether
+\fImasquerade\fR
+is enabled in zone\&. This is the same as getMasquerade() method\&. See
+\fImasquerade\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryMasquerade\&.
+.RE
+.PP
+queryPort(s: port, s: protocol) → b
+.RS 4
+Return whether (\fIport\fR,
+\fIprotocol\fR) is in list of ports of zone\&. See
+\fIport\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryPort\&.
+.RE
+.PP
+queryProtocol(s: protocol) → b
+.RS 4
+Return whether
+\fIprotocol\fR
+has been added in
+\fIzone\fR\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryProtocol\&.
+.sp
+Possible errors: INVALID_PROTOCOL
+.RE
+.PP
+queryRichRule(s: rule) → b
+.RS 4
+Return whether
+\fIrule\fR
+is in list of rich\-language rules in zone\&. See
+\fIrule\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryRichRule\&.
+.RE
+.PP
+queryService(s: service) → b
+.RS 4
+Return whether
+\fIservice\fR
+is in list of services used in zone\&. See
+\fIservice\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryService\&.
+.RE
+.PP
+querySource(s: source) → b
+.RS 4
+Return whether
+\fIsource\fR
+is in list of source addresses bound to zone\&. See
+\fIsource\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.querySource\&.
+.RE
+.PP
 remove() → Nothing
 .RS 4
 Remove not built\-in zone\&.
 .sp
 Possible errors: BUILTIN_ZONE
+.RE
+.PP
+removeForwardPort(s: port, s: protocol, s: toport, s: toaddr) → Nothing
+.RS 4
+Permanently remove (\fIport\fR,
+\fIprotocol\fR,
+\fItoport\fR,
+\fItoaddr\fR) from list of forward ports of zone\&. See
+\fIforward\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeForwardPort\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeIcmpBlock(s: icmptype) → Nothing
+.RS 4
+Permanently remove
+\fIicmptype\fR
+from list of icmp types blocked in zone\&. See
+\fIicmp\-block\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeIcmpBlock\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeInterface(s: interface) → Nothing
+.RS 4
+Permanently remove
+\fIinterface\fR
+from list of interfaces bound to zone\&. See
+\fIinterface\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeInterface\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeMasquerade() → Nothing
+.RS 4
+Permanently disable masquerading in zone\&. See
+\fImasquerade\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeMasquerade\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removePort(s: port, s: protocol) → Nothing
+.RS 4
+Permanently remove (\fIport\fR,
+\fIprotocol\fR) from list of ports of zone\&. See
+\fIport\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removePort\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeProtocol(s: protocol) → Nothing
+.RS 4
+Permanently remove protocol from
+\fIzone\fR\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeProtocol\&.
+.sp
+Possible errors: INVALID_PROTOCOL, NOT_ENABLED
+.RE
+.PP
+removeRichRule(s: rule) → Nothing
+.RS 4
+Permanently remove
+\fIrule\fR
+from list of rich\-language rules in zone\&. See
+\fIrule\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeRichRule\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeService(s: service) → Nothing
+.RS 4
+Permanently remove
+\fIservice\fR
+from list of services used in zone\&. See
+\fIservice\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeService\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeSource(s: source) → Nothing
+.RS 4
+Permanently remove
+\fIsource\fR
+from list of source addresses bound to zone\&. See
+\fIsource\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeSource\&.
+.sp
+Possible errors: NOT_ENABLED
 .RE
 .PP
 rename(s: name) → Nothing
@@ -2918,7 +4036,130 @@ Rename not built\-in zone to
 Possible errors: BUILTIN_ZONE
 .RE
 .PP
-update((sssbsasa(ss)asba(ssss)asasas): settings) → Nothing
+setDescription(s: description) → Nothing
+.RS 4
+Permanently set description of zone to
+\fIdescription\fR\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setForwardPorts(a(ssss): ports) → Nothing
+.RS 4
+Permanently set forward ports of zone to list of (\fIport\fR,
+\fIprotocol\fR,
+\fItoport\fR,
+\fItoaddr\fR)\&. See
+\fIforward\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setIcmpBlocks(as: icmptypes) → Nothing
+.RS 4
+Permanently set list of icmp types blocked in zone to
+\fIicmptypes\fR\&. See
+\fIicmp\-block\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setInterfaces(as: interfaces) → Nothing
+.RS 4
+Permanently set list of interfaces bound to zone to
+\fIinterfaces\fR\&. See
+\fIinterface\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setMasquerade(b: masquerade) → Nothing
+.RS 4
+Permanently set masquerading in zone to
+\fImasquerade\fR\&. See
+\fImasquerade\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setPorts(a(ss): ports) → Nothing
+.RS 4
+Permanently set ports of zone to list of (\fIport\fR,
+\fIprotocol\fR)\&. See
+\fIport\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setProtocols(as: protocols) → Nothing
+.RS 4
+Permanently set list of protocols used in zone to
+\fIprotocols\fR\&. See
+\fIprotocol\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setRichRules(as: rules) → Nothing
+.RS 4
+Permanently set list of rich\-language rules to
+\fIrules\fR\&. See
+\fIrule\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setServices(as: services) → Nothing
+.RS 4
+Permanently set list of services used in zone to
+\fIservices\fR\&. See
+\fIservice\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setShort(s: short) → Nothing
+.RS 4
+Permanently set name of zone to
+\fIshort\fR\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setSources(as: sources) → Nothing
+.RS 4
+Permanently set list of source addresses bound to zone to
+\fIsources\fR\&. See
+\fIsource\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setTarget(s: target) → Nothing
+.RS 4
+Permanently set target of zone to
+\fItarget\fR\&. See
+\fItarget\fR
+attribute of
+\fIzone\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setVersion(s: version) → Nothing
+.RS 4
+Permanently set version of zone to
+\fIversion\fR\&. See
+\fIversion\fR
+attribute of
+\fIzone\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+update((sssbsasa(ss)asba(ssss)asasasas): settings) → Nothing
 .RS 4
 Update settings of zone to
 \fIsettings\fR\&. Settings are in format:
@@ -2937,6 +4178,8 @@ Update settings of zone to
 \fIinterfaces\fR, array of
 \fIsources\fR, array of
 \fIrich rules\fR
+and array of
+\fIprotocols\fR\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIzone\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
@@ -2989,527 +4232,12 @@ Update settings of zone to
 \fIrich rules (as)\fR: array of rich\-language rules\&. See \fIrule\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: INVALID_TYPE
-.RE
-.PP
-getVersion() → s
-.RS 4
-Get version of zone\&. See
-\fIversion\fR
-attribute of
-\fIzone\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-setVersion(s: version) → Nothing
-.RS 4
-Permanently set version of zone to
-\fIversion\fR\&. See
-\fIversion\fR
-attribute of
-\fIzone\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-getShort() → s
-.RS 4
-Get name of zone\&. See
-\fIshort\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-setShort(s: short) → Nothing
-.RS 4
-Permanently set name of zone to
-\fIshort\fR\&. See
-\fIshort\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-getDescription() → s
-.RS 4
-Get description of zone\&. See
-\fIdescription\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-setDescription(s: description) → Nothing
-.RS 4
-Permanently set description of zone to
-\fIdescription\fR\&. See
-\fIdescription\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-getTarget() → s
-.RS 4
-Get target of zone\&. See
-\fItarget\fR
-attribute of
-\fIzone\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-setTarget(s: target) → Nothing
-.RS 4
-Permanently set target of zone to
-\fItarget\fR\&. See
-\fItarget\fR
-attribute of
-\fIzone\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-getServices() → as
-.RS 4
-Get list of service names used in zone\&. See
-\fIservice\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getServices\&.
-.RE
-.PP
-setServices(as: services) → Nothing
-.RS 4
-Permanently set list of services used in zone to
-\fIservices\fR\&. See
-\fIservice\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-addService(s: service) → Nothing
-.RS 4
-Permanently add
-\fIservice\fR
-to list of services used in zone\&. See
-\fIservice\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addService\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removeService(s: service) → Nothing
-.RS 4
-Permanently remove
-\fIservice\fR
-from list of services used in zone\&. See
-\fIservice\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeService\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-queryService(s: service) → Nothing
-.RS 4
-Return whether
-\fIservice\fR
-is in list of services used in zone\&. See
-\fIservice\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryService\&.
-.RE
-.PP
-getPorts() → a(ss)
-.RS 4
-Get list of (\fIport\fR,
-\fIprotocol\fR) defined in zone\&. See
-\fIport\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getPorts\&.
-.RE
-.PP
-setPorts(a(ss): ports) → Nothing
-.RS 4
-Permanently set ports of zone to list of (\fIport\fR,
-\fIprotocol\fR)\&. See
-\fIport\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-addPort(s: port, s: protocol) → Nothing
-.RS 4
-Permanently add (\fIport\fR,
-\fIprotocol\fR) to list of ports of zone\&. See
-\fIport\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addPort\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removePort(s: port, s: protocol) → Nothing
-.RS 4
-Permanently remove (\fIport\fR,
-\fIprotocol\fR) from list of ports of zone\&. See
-\fIport\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removePort\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-queryPort(s: port, s: protocol) → Nothing
-.RS 4
-Return whether (\fIport\fR,
-\fIprotocol\fR) is in list of ports of zone\&. See
-\fIport\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryPort\&.
-.RE
-.PP
-getIcmpBlocks() → as
-.RS 4
-Get list of icmp type names blocked in zone\&. See
-\fIicmp\-block\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getIcmpBlocks\&.
-.RE
-.PP
-setIcmpBlocks(as: icmptypes) → Nothing
-.RS 4
-Permanently set list of icmp types blocked in zone to
-\fIicmptypes\fR\&. See
-\fIicmp\-block\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-addIcmpBlock(s: icmptype) → Nothing
-.RS 4
-Permanently add
-\fIicmptype\fR
-to list of icmp types blocked in zone\&. See
-\fIicmp\-block\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addIcmpBlock\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removeIcmpBlock(s: icmptype) → Nothing
-.RS 4
-Permanently remove
-\fIicmptype\fR
-from list of icmp types blocked in zone\&. See
-\fIicmp\-block\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeIcmpBlock\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-queryIcmpBlock(s: icmptype) → Nothing
-.RS 4
-Return whether
-\fIicmptype\fR
-is in list of icmp types blocked in zone\&. See
-\fIicmp\-block\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryIcmpBlock\&.
-.RE
-.PP
-getMasquerade() → b
-.RS 4
-Return whether
-\fImasquerade\fR
-is enabled in zone\&. This is the same as queryMasquerade() method\&. See
-\fImasquerade\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-setMasquerade(b: masquerade) → Nothing
-.RS 4
-Permanently set masquerading in zone to
-\fImasquerade\fR\&. See
-\fImasquerade\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-addMasquerade() → Nothing
-.RS 4
-Permanently enable masquerading in zone\&. See
-\fImasquerade\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addMasquerade\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removeMasquerade() → Nothing
-.RS 4
-Permanently disable masquerading in zone\&. See
-\fImasquerade\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeMasquerade\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-queryMasquerade() → b
-.RS 4
-Return whether
-\fImasquerade\fR
-is enabled in zone\&. This is the same as getMasquerade() method\&. See
-\fImasquerade\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryMasquerade\&.
-.RE
-.PP
-getForwardPorts() → a(ssss)
-.RS 4
-Get list of (\fIport\fR,
-\fIprotocol\fR,
-\fItoport\fR,
-\fItoaddr\fR) defined in zone\&. See
-\fIforward\-port\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getForwardPorts\&.
-.RE
-.PP
-setForwardPorts(a(ssss): ports) → Nothing
-.RS 4
-Permanently set forward ports of zone to list of (\fIport\fR,
-\fIprotocol\fR,
-\fItoport\fR,
-\fItoaddr\fR)\&. See
-\fIforward\-port\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-addForwardPort(s: port, s: protocol, s: toport, s: toaddr) → Nothing
-.RS 4
-Permanently add (\fIport\fR,
-\fIprotocol\fR,
-\fItoport\fR,
-\fItoaddr\fR) to list of forward ports of zone\&. See
-\fIforward\-port\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addForwardPort\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removeForwardPort(s: port, s: protocol, s: toport, s: toaddr) → Nothing
-.RS 4
-Permanently remove (\fIport\fR,
-\fIprotocol\fR,
-\fItoport\fR,
-\fItoaddr\fR) from list of forward ports of zone\&. See
-\fIforward\-port\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeForwardPort\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-queryForwardPort(s: port, s: protocol, s: toport, s: toaddr) → Nothing
-.RS 4
-Return whether (\fIport\fR,
-\fIprotocol\fR,
-\fItoport\fR,
-\fItoaddr\fR) is in list of forward ports of zone\&. See
-\fIforward\-port\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryForwardPort\&.
-.RE
-.PP
-getInterfaces() → as
-.RS 4
-Get list of interfaces bound to zone\&. See
-\fIinterface\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getInterfaces\&.
-.RE
-.PP
-setInterfaces(as: interfaces) → Nothing
-.RS 4
-Permanently set list of interfaces bound to zone to
-\fIinterfaces\fR\&. See
-\fIinterface\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-addInterface(s: interface) → Nothing
-.RS 4
-Permanently add
-\fIinterface\fR
-to list of interfaces bound to zone\&. See
-\fIinterface\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addInterface\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removeInterface(s: interface) → Nothing
-.RS 4
-Permanently remove
-\fIinterface\fR
-from list of interfaces bound to zone\&. See
-\fIinterface\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeInterface\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-queryInterface(s: interface) → Nothing
-.RS 4
-Return whether
-\fIinterface\fR
-is in list of interfaces bound to zone\&. See
-\fIinterface\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryInterface\&.
-.RE
-.PP
-getSources() → as
-.RS 4
-Get list of source addresses bound to zone\&. See
-\fIsource\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getSources\&.
-.RE
-.PP
-setSources(as: sources) → Nothing
-.RS 4
-Permanently set list of source addresses bound to zone to
-\fIsources\fR\&. See
-\fIsource\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-addSource(s: source) → Nothing
-.RS 4
-Permanently add
-\fIsource\fR
-to list of source addresses bound to zone\&. See
-\fIsource\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addSource\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removeSource(s: source) → Nothing
-.RS 4
-Permanently remove
-\fIsource\fR
-from list of source addresses bound to zone\&. See
-\fIsource\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeSource\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-querySource(s: source) → Nothing
-.RS 4
-Return whether
-\fIsource\fR
-is in list of source addresses bound to zone\&. See
-\fIsource\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.querySource\&.
-.RE
-.PP
-getRichRules() → as
-.RS 4
-Get list of rich\-language rules in zone\&. See
-\fIrule\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getRichRules\&.
-.RE
-.PP
-setRichRules(as: rules) → Nothing
-.RS 4
-Permanently set list of rich\-language rules to
-\fIrules\fR\&. See
-\fIrule\fR
-tag in
-\fBfirewalld.zone\fR(5)\&.
-.RE
-.PP
-addRichRule(s: rule) → Nothing
-.RS 4
-Permanently add
-\fIrule\fR
-to list of rich\-language rules in zone\&. See
-\fIrule\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addRichRule\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removeRichRule(s: rule) → Nothing
-.RS 4
-Permanently remove
-\fIrule\fR
-from list of rich\-language rules in zone\&. See
-\fIrule\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeRichRule\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-queryRichRule(s: rule) → Nothing
-.RS 4
-Return whether
-\fIrule\fR
-is in list of rich\-language rules in zone\&. See
-\fIrule\fR
-tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryRichRule\&.
 .RE
 .RE
 .sp
@@ -3550,6 +4278,11 @@ has been updated\&.
 \fBProperties\fR
 .RS 4
 .PP
+builtin \- b \- (ro)
+.RS 4
+True if zone is build\-in, false else\&.
+.RE
+.PP
 default \- b \- (ro)
 .RS 4
 True if build\-in zone has default settings\&. False if it has been modified\&. Always False for not build\-in zones\&.
@@ -3583,177 +4316,16 @@ Interface for permanent service configuration, see also
 \fBMethods\fR
 .RS 4
 .PP
-getSettings() → (sssa(ss)asa{ss})
+addModule(s: module) → Nothing
 .RS 4
-Return permanent settings of a
-\fIservice\fR\&. For getting runtime settings see
-org.fedoraproject.FirewallD1.Methods.getServiceSettings\&. Settings are in format:
-\fIversion\fR,
-\fIname\fR,
-\fIdescription\fR, array of
-\fIports\fR
-(port, protocol), array of
-\fImodule names\fR, dictionary of
-\fIdestinations\fR\&.
-.PP
-\fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIports (a(ss))\fR: array of port and protocol pairs\&. See \fIport\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fImodule names (as)\fR: array of kernel netfilter helpers, see \fImodule\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIdestinations (a{ss})\fR: dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See \fIdestination\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
+Permanently add
+\fImodule\fR
+to list of modules (netfilter kernel helpers) used in service\&. See
+\fImodule\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
 .sp
-.RE
-.PP
-loadDefaults() → Nothing
-.RS 4
-Load default settings for built\-in service\&.
-.sp
-Possible errors: NO_DEFAULTS
-.RE
-.PP
-remove() → Nothing
-.RS 4
-Remove not built\-in service\&.
-.sp
-Possible errors: BUILTIN_SERVICE
-.RE
-.PP
-rename(s: name) → Nothing
-.RS 4
-Rename not built\-in service to
-\fIname\fR\&.
-.sp
-Possible errors: BUILTIN_SERVICE
-.RE
-.PP
-update((sssa(ss)asa{ss}): settings) → Nothing
-.RS 4
-Update settings of service to
-\fIsettings\fR\&. Settings are in format:
-\fIversion\fR,
-\fIname\fR,
-\fIdescription\fR, array of
-\fIports\fR
-(port, protocol), array of
-\fImodule names\fR, dictionary of
-\fIdestinations\fR\&.
-.PP
-\fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIports (a(ss))\fR: array of port and protocol pairs\&. See \fIport\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fImodule names (as)\fR: array of kernel netfilter helpers, see \fImodule\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIdestinations (a{ss})\fR: dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See \fIdestination\fR tag in \fBfirewalld.service\fR(5)\&.
-.RS 4
-.RE
-.sp
-Possible errors: INVALID_TYPE
-.RE
-.PP
-getVersion() → s
-.RS 4
-Get version of service\&. See
-\fIversion\fR
-attribute of
-\fIservice\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-setVersion(s: version) → Nothing
-.RS 4
-Permanently set version of service to
-\fIversion\fR\&. See
-\fIversion\fR
-attribute of
-\fIservice\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-getShort() → s
-.RS 4
-Get name of service\&. See
-\fIshort\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-setShort(s: short) → Nothing
-.RS 4
-Permanently set name of service to
-\fIshort\fR\&. See
-\fIshort\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-getDescription() → s
-.RS 4
-Get description of service\&. See
-\fIdescription\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-setDescription(s: description) → Nothing
-.RS 4
-Permanently set description of service to
-\fIdescription\fR\&. See
-\fIdescription\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-getPorts() → a(ss)
-.RS 4
-Get list of (\fIport\fR,
-\fIprotocol\fR) defined in service\&. See
-\fIport\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-setPorts(a(ss): ports) → Nothing
-.RS 4
-Permanently set ports of service to list of (\fIport\fR,
-\fIprotocol\fR)\&. See
-\fIport\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
+Possible errors: ALREADY_ENABLED
 .RE
 .PP
 addPort(s: port, s: protocol) → Nothing
@@ -3767,22 +4339,41 @@ tag in
 Possible errors: ALREADY_ENABLED
 .RE
 .PP
-removePort(s: port, s: protocol) → Nothing
+addProtocol(s: protocol) → Nothing
 .RS 4
-Permanently remove (\fIport\fR,
-\fIprotocol\fR) from list of ports in service\&. See
-\fIport\fR
+Permanently add protocol into
+\fIzone\fR\&. The protocol can be any protocol supported by the system\&. Please have a look at
+\fI/etc/protocols\fR
+for supported protocols\&. See
+\fIprotocol\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
 .sp
-Possible errors: NOT_ENABLED
+Possible errors: INVALID_PROTOCOL, ALREADY_ENABLED
 .RE
 .PP
-queryPort(s: port, s: protocol) → Nothing
+getDescription() → s
 .RS 4
-Return whether (\fIport\fR,
-\fIprotocol\fR) is in list of ports in service\&. See
-\fIport\fR
+Get description of service\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+getDestination(s: family) → s
+.RS 4
+Get destination for IP family being either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
+\fIdestination\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+getDestinations() → a{ss}
+.RS 4
+Get list of destinations\&. Return value is a dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
+\fIdestination\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
 .RE
@@ -3795,25 +4386,153 @@ tag in
 \fBfirewalld.service\fR(5)\&.
 .RE
 .PP
-setModules(as: modules) → Nothing
+getPorts() → a(ss)
 .RS 4
-Permanently set list of modules (netfilter kernel helpers) used in service to
-\fImodules\fR\&. See
+Get list of (\fIport\fR,
+\fIprotocol\fR) defined in service\&. See
+\fIport\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+getProtocols() → as
+.RS 4
+Return array of protocols (s) defined in
+\fIservice\fR\&. See
+\fIprotocol\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+getSettings() → (sssa(ss)asa{ss}as)
+.RS 4
+Return permanent settings of a
+\fIservice\fR\&. For getting runtime settings see
+org.fedoraproject.FirewallD1.Methods.getServiceSettings\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR, array of
+\fIports\fR
+(port, protocol), array of
+\fImodule names\fR, dictionary of
+\fIdestinations\fR
+and array of
+\fIprotocols\fR\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIports (a(ss))\fR: array of port and protocol pairs\&. See \fIport\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fImodule names (as)\fR: array of kernel netfilter helpers, see \fImodule\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdestinations (a{ss})\fR: dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See \fIdestination\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.sp
+.RE
+.PP
+getShort() → s
+.RS 4
+Get name of service\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+getVersion() → s
+.RS 4
+Get version of service\&. See
+\fIversion\fR
+attribute of
+\fIservice\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+loadDefaults() → Nothing
+.RS 4
+Load default settings for built\-in service\&.
+.sp
+Possible errors: NO_DEFAULTS
+.RE
+.PP
+queryDestination(s: family, s: address) → b
+.RS 4
+Return whether a
+\fIdestination\fR
+is in dictionary of destinations of this service\&. destination is in format: (\fIIP family\fR,
+\fIIP address\fR) where
+\fIIP family\fR
+can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
+\fIdestination\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+queryModule(s: module) → b
+.RS 4
+Return whether
+\fImodule\fR
+is in list of modules (netfilter kernel helpers) used in service\&. See
 \fImodule\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
 .RE
 .PP
-addModule(s: module) → Nothing
+queryPort(s: port, s: protocol) → b
 .RS 4
-Permanently add
-\fImodule\fR
-to list of modules (netfilter kernel helpers) used in service\&. See
-\fImodule\fR
+Return whether (\fIport\fR,
+\fIprotocol\fR) is in list of ports in service\&. See
+\fIport\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+queryProtocol(s: protocol) → b
+.RS 4
+Return whether
+\fIprotocol\fR
+is in list of protocols in service\&. See
+\fIprotocol\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+remove() → Nothing
+.RS 4
+Remove not built\-in service\&.
+.sp
+Possible errors: BUILTIN_SERVICE
+.RE
+.PP
+removeDestination(s: family) → Nothing
+.RS 4
+Permanently remove a destination with
+\fIfamily\fR
+(\*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq) from service\&. See
+\fIdestination\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
 .sp
-Possible errors: ALREADY_ENABLED
+Possible errors: NOT_ENABLED
 .RE
 .PP
 removeModule(s: module) → Nothing
@@ -3828,41 +4547,44 @@ tag in
 Possible errors: NOT_ENABLED
 .RE
 .PP
-queryModule(s: module) → Nothing
+removePort(s: port, s: protocol) → Nothing
 .RS 4
-Return whether
-\fImodule\fR
-is in list of modules (netfilter kernel helpers) used in service\&. See
-\fImodule\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-getDestinations() → a{ss}
-.RS 4
-Get list of destinations\&. Return value is a dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
-\fIdestination\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-setDestinations(a{ss}: destinations) → Nothing
-.RS 4
-Permanently set destinations of service to
-\fIdestinations\fR, which is a dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
-\fIdestination\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.RE
-.PP
-getDestination(s: family) → s
-.RS 4
-Get destination for IP family being either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
-\fIdestination\fR
+Permanently remove (\fIport\fR,
+\fIprotocol\fR) from list of ports in service\&. See
+\fIport\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
 .sp
-Possible errors: ALREADY_ENABLED
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeProtocol(s: protocol) → Nothing
+.RS 4
+Permanently remove
+\fIprotocol\fR
+from list of protocols in service\&. See
+\fIprotocol\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+rename(s: name) → Nothing
+.RS 4
+Rename not built\-in service to
+\fIname\fR\&.
+.sp
+Possible errors: BUILTIN_SERVICE
+.RE
+.PP
+setDescription(s: description) → Nothing
+.RS 4
+Permanently set description of service to
+\fIdescription\fR\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
 .RE
 .PP
 setDestination(s: family, s: address) → Nothing
@@ -3878,29 +4600,105 @@ tag in
 Possible errors: ALREADY_ENABLED
 .RE
 .PP
-removeDestination(s: family) → Nothing
+setDestinations(a{ss}: destinations) → Nothing
 .RS 4
-Permanently remove a destination with
-\fIfamily\fR
-(\*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq) from service\&. See
+Permanently set destinations of service to
+\fIdestinations\fR, which is a dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
 \fIdestination\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
-.sp
-Possible errors: NOT_ENABLED
 .RE
 .PP
-queryDestination(s: family, s: address) → b
+setModules(as: modules) → Nothing
 .RS 4
-Return whether a
-\fIdestination\fR
-is in dictionary of destinations of this service\&. destination is in format: (\fIIP family\fR,
-\fIIP address\fR) where
-\fIIP family\fR
-can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See
-\fIdestination\fR
+Permanently set list of modules (netfilter kernel helpers) used in service to
+\fImodules\fR\&. See
+\fImodule\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+setPorts(a(ss): ports) → Nothing
+.RS 4
+Permanently set ports of service to list of (\fIport\fR,
+\fIprotocol\fR)\&. See
+\fIport\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+setProtocols(as: protocols) → Nothing
+.RS 4
+Permanently set protocols of service to list of
+\fIprotocols\fR\&. See
+\fIprotocol\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+setShort(s: short) → Nothing
+.RS 4
+Permanently set name of service to
+\fIshort\fR\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+setVersion(s: version) → Nothing
+.RS 4
+Permanently set version of service to
+\fIversion\fR\&. See
+\fIversion\fR
+attribute of
+\fIservice\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+update((sssa(ss)asa{ss}as): settings) → Nothing
+.RS 4
+Update settings of service to
+\fIsettings\fR\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR, array of
+\fIports\fR
+(port, protocol), array of
+\fImodule names\fR, dictionary of
+\fIdestinations\fR
+and array of
+\fIprotocols\fR\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIports (a(ss))\fR: array of port and protocol pairs\&. See \fIport\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fImodule names (as)\fR: array of kernel netfilter helpers, see \fImodule\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdestinations (a{ss})\fR: dictionary of {IP family : IP address} where \*(AqIP family\*(Aq key can be either \*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq\&. See \fIdestination\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.sp
+Possible errors: INVALID_TYPE
 .RE
 .RE
 .sp
@@ -3941,6 +4739,11 @@ has been updated\&.
 \fBProperties\fR
 .RS 4
 .PP
+builtin \- b \- (ro)
+.RS 4
+True if service is build\-in, false else\&.
+.RE
+.PP
 default \- b \- (ro)
 .RS 4
 True if build\-in service has default settings\&. False if it has been modified\&. Always False for not build\-in services\&.
@@ -3974,6 +4777,34 @@ Interface for permanent icmp type configuration, see also
 \fBMethods\fR
 .RS 4
 .PP
+addDestination(s: destination) → Nothing
+.RS 4
+Permanently add a
+\fIdestination\fR
+(\*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq) to list of destinations of this icmp type\&. See
+\fIdestination\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+getDescription() → s
+.RS 4
+Get description of icmp type\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.RE
+.PP
+getDestinations() → as
+.RS 4
+Get list of destinations\&. See
+\fIdestination\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.RE
+.PP
 getSettings() → (sssas)
 .RS 4
 Return permanent settings of
@@ -4002,11 +4833,39 @@ org.fedoraproject.FirewallD1.Methods.getIcmpTypeSettings\&. Settings are in form
 .sp
 .RE
 .PP
+getShort() → s
+.RS 4
+Get name of icmp type\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.RE
+.PP
+getVersion() → s
+.RS 4
+Get version of icmp type\&. See
+\fIversion\fR
+attribute of
+\fIicmptype\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.RE
+.PP
 loadDefaults() → Nothing
 .RS 4
 Load default settings for built\-in icmp type\&.
 .sp
 Possible errors: NO_DEFAULTS
+.RE
+.PP
+queryDestination(s: destination) → b
+.RS 4
+Return whether a
+\fIdestination\fR
+(\*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq) is in list of destinations of this icmp type\&. See
+\fIdestination\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
 .RE
 .PP
 remove() → Nothing
@@ -4016,12 +4875,62 @@ Remove not built\-in icmp type\&.
 Possible errors: BUILTIN_ICMPTYPE
 .RE
 .PP
+removeDestination(s: destination) → Nothing
+.RS 4
+Permanently remove a
+\fIdestination\fR
+(\*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq) from list of destinations of this icmp type\&. See
+\fIdestination\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
 rename(s: name) → Nothing
 .RS 4
 Rename not built\-in icmp type to
 \fIname\fR\&.
 .sp
 Possible errors: BUILTIN_ICMPTYPE
+.RE
+.PP
+setDescription(s: description) → Nothing
+.RS 4
+Permanently set description of icmp type to
+\fIdescription\fR\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.RE
+.PP
+setDestinations(as: destinations) → Nothing
+.RS 4
+Permanently set destinations of icmp type to
+\fIdestinations\fR, which is array, either empty or containing strings \*(Aqipv4\*(Aq and/or \*(Aqipv6\*(Aq\&. See
+\fIdestination\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.RE
+.PP
+setShort(s: short) → Nothing
+.RS 4
+Permanently set name of icmp type to
+\fIshort\fR\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
+.RE
+.PP
+setVersion(s: version) → Nothing
+.RS 4
+Permanently set version of icmp type to
+\fIversion\fR\&. See
+\fIversion\fR
+attribute of
+\fIicmptype\fR
+tag in
+\fBfirewalld.icmptype\fR(5)\&.
 .RE
 .PP
 update((sssas): settings) → Nothing
@@ -4049,112 +4958,6 @@ Update permanent settings of icmp type to
 .RS 4
 .RE
 .sp
-.RE
-.PP
-getVersion() → s
-.RS 4
-Get version of icmp type\&. See
-\fIversion\fR
-attribute of
-\fIicmptype\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.RE
-.PP
-setVersion(s: version) → Nothing
-.RS 4
-Permanently set version of icmp type to
-\fIversion\fR\&. See
-\fIversion\fR
-attribute of
-\fIicmptype\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.RE
-.PP
-getShort() → s
-.RS 4
-Get name of icmp type\&. See
-\fIshort\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.RE
-.PP
-setShort(s: short) → Nothing
-.RS 4
-Permanently set name of icmp type to
-\fIshort\fR\&. See
-\fIshort\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.RE
-.PP
-getDescription() → s
-.RS 4
-Get description of icmp type\&. See
-\fIdescription\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.RE
-.PP
-setDescription(s: description) → Nothing
-.RS 4
-Permanently set description of icmp type to
-\fIdescription\fR\&. See
-\fIdescription\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.RE
-.PP
-getDestinations() → as
-.RS 4
-Get list of destinations\&. See
-\fIdestination\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.RE
-.PP
-setDestinations(as: destinations) → Nothing
-.RS 4
-Permanently set destinations of icmp type to
-\fIdestinations\fR, which is array, either empty or containing strings \*(Aqipv4\*(Aq and/or \*(Aqipv6\*(Aq\&. See
-\fIdestination\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.RE
-.PP
-addDestination(s: destination) → Nothing
-.RS 4
-Permanently add a
-\fIdestination\fR
-(\*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq) to list of destinations of this icmp type\&. See
-\fIdestination\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-removeDestination(s: destination) → Nothing
-.RS 4
-Permanently remove a
-\fIdestination\fR
-(\*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq) from list of destinations of this icmp type\&. See
-\fIdestination\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-queryDestination(s: destination) → b
-.RS 4
-Return whether a
-\fIdestination\fR
-(\*(Aqipv4\*(Aq or \*(Aqipv6\*(Aq) is in list of destinations of this icmp type\&. See
-\fIdestination\fR
-tag in
-\fBfirewalld.icmptype\fR(5)\&.
 .RE
 .RE
 .sp
@@ -4194,6 +4997,11 @@ has been updated\&.
 .ps +1
 \fBProperties\fR
 .RS 4
+.PP
+builtin \- b \- (ro)
+.RS 4
+True if icmptype is build\-in, false else\&.
+.RE
 .PP
 default \- b \- (ro)
 .RS 4

@@ -19,6 +19,9 @@
 <row><entry>ACCESS_DENIED</entry><entry>29</entry></row>
 <row><entry>UNKNOWN_SOURCE</entry><entry>30</entry></row>
 <row><entry>RT_TO_PERM_FAILED</entry><entry>31</entry></row>
+<row><entry>IPSET_WITH_TIMEOUT</entry><entry>32</entry></row>
+<row><entry>BUILTIN_IPSET</entry><entry>33</entry></row>
+<row><entry>ALREADY_SET</entry><entry>34</entry></row>
 <row><entry>INVALID_ACTION</entry><entry>100</entry></row>
 <row><entry>INVALID_SERVICE</entry><entry>101</entry></row>
 <row><entry>INVALID_PORT</entry><entry>102</entry></row>
@@ -53,6 +56,10 @@
 <row><entry>INVALID_UID</entry><entry>131</entry></row>
 <row><entry>INVALID_MODULE</entry><entry>132</entry></row>
 <row><entry>INVALID_PASSTHROUGH</entry><entry>133</entry></row>
+<row><entry>INVALID_MAC</entry><entry>134</entry></row>
+<row><entry>INVALID_IPSET</entry><entry>135</entry></row>
+<row><entry>INVALID_ENTRY</entry><entry>136</entry></row>
+<row><entry>INVALID_OPTION</entry><entry>137</entry></row>
 <row><entry>MISSING_TABLE</entry><entry>200</entry></row>
 <row><entry>MISSING_CHAIN</entry><entry>201</entry></row>
 <row><entry>MISSING_PORT</entry><entry>202</entry></row>

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 #
-# Copyright (C) 2011-2012 Red Hat, Inc.
+# Copyright (C) 2011-2015 Red Hat, Inc.
 #
 # Authors:
 # Thomas Woerner <twoerner@redhat.com>
@@ -23,7 +23,8 @@ import time
 from firewall.core.base import *
 from firewall.core.logger import log
 from firewall.functions import portStr, checkIPnMask, checkIP6nMask, \
-    checkProtocol, enable_ip_forwarding, check_single_address
+    checkProtocol, enable_ip_forwarding, check_single_address, check_mac, \
+    checkIP, checkIP6
 from firewall.core.rich import *
 from firewall.errors import *
 from firewall.core.ipXtables import ip4tables_available_tables,\
@@ -70,6 +71,14 @@ INTERFACE_ZONE_OPTS = {
     "FORWARD_OUT": "-o",
     "OUTPUT": "-o",
 }
+
+SOURCE_ZONE_OPTS = { }
+# transform INTERFACE_ZONE_OPTS for source address
+for x in INTERFACE_ZONE_OPTS:
+    if INTERFACE_ZONE_OPTS[x] == "-i":
+        SOURCE_ZONE_OPTS[x] = "-s"
+    if INTERFACE_ZONE_OPTS[x] == "-o":
+        SOURCE_ZONE_OPTS[x] = "-d"
 
 class FirewallZone(object):
     def __init__(self, fw):
@@ -121,7 +130,8 @@ class FirewallZone(object):
         obj.settings = { x : {} for x in [ "interfaces", "sources",
                                            "services", "ports",
                                            "masquerade", "forward_ports",
-                                           "icmp_blocks", "rules" ] }
+                                           "icmp_blocks", "rules",
+                                           "protocols" ] }
 
         self._zones[obj.name] = obj
 
@@ -146,6 +156,8 @@ class FirewallZone(object):
                 self._error2warning(self.add_service, obj.name, args)
             for args in obj.ports:
                 self._error2warning(self.add_port, obj.name, *args)
+            for args in obj.protocols:
+                self._error2warning(self.add_protocol, obj.name, args)
             if obj.masquerade:
                 self._error2warning(self.add_masquerade, obj.name)
             for args in obj.rules:
@@ -158,6 +170,36 @@ class FirewallZone(object):
                 applied = True
 
             obj.applied = applied
+
+    # zone from chain
+
+    def zone_from_chain(self, ipv, table, chain):
+        if not "_" in chain:
+            # no zone chain
+            return None
+        splits = chain.split("_")
+        if len(splits) < 2:
+            return None
+        _chain = None
+        for x in SHORTCUTS:
+            if splits[0] == SHORTCUTS[x]:
+                _chain = x
+        if _chain is not None:
+            # next part needs to be zone name
+            if splits[1] not in self.get_zones():
+                return None
+            if len(splits) == 2 or \
+               (len(splits) == 3 and splits[2] in [ "log", "deny", "allow" ]):
+                return (splits[1], _chain)
+        return None
+
+    def create_zone_base_by_chain(self, ipv, table, chain):
+        # Create zone base chains if the chain is reserved for a zone
+        if ipv in [ "ipv4", "ipv6" ]:
+            x = self.zone_from_chain(ipv, table, chain)
+            if x != None:
+                (_zone, _chain) = x
+                self.add_chain(_zone, table, _chain)
 
     # dynamic chain handling
 
@@ -175,44 +217,49 @@ class FirewallZone(object):
 
         chains = [ ]
         rules = [ ]
-        zones = [ DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain],
-                                                  zone=zone) ]
+        _zone = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
 
-        # TODO: simplify for one zone only
-        for _zone in zones:
-            ipvs = []
-            if self._fw.is_table_available("ipv4", table):
-                ipvs.append("ipv4")
-            if self._fw.is_table_available("ipv6", table):
-                ipvs.append("ipv6")
+        ipvs = []
+        if self._fw.is_table_available("ipv4", table):
+            ipvs.append("ipv4")
+        if self._fw.is_table_available("ipv6", table):
+            ipvs.append("ipv6")
 
-            for ipv in ipvs:
-                OUR_CHAINS[table].update(set([_zone,
-                                              "%s_log" % _zone,
-                                              "%s_deny" % _zone,
-                                              "%s_allow" % _zone]))
-                chains.append((ipv, [ _zone, "-t", table ]))
-                chains.append((ipv, [ "%s_log" % (_zone), "-t", table ]))
-                chains.append((ipv, [ "%s_deny" % (_zone), "-t", table ]))
-                chains.append((ipv, [ "%s_allow" % (_zone), "-t", table ]))
-                rules.append((ipv, [ _zone, 1, "-t", table,
-                                     "-j", "%s_log" % (_zone) ]))
-                rules.append((ipv, [ _zone, 2, "-t", table,
-                                     "-j", "%s_deny" % (_zone) ]))
-                rules.append((ipv, [ _zone, 3, "-t", table,
-                                     "-j", "%s_allow" % (_zone) ]))
+        for ipv in ipvs:
+            OUR_CHAINS[table].update(set([_zone,
+                                          "%s_log" % _zone,
+                                          "%s_deny" % _zone,
+                                          "%s_allow" % _zone]))
+            chains.append((ipv, [ _zone, "-t", table ]))
+            chains.append((ipv, [ "%s_log" % (_zone), "-t", table ]))
+            chains.append((ipv, [ "%s_deny" % (_zone), "-t", table ]))
+            chains.append((ipv, [ "%s_allow" % (_zone), "-t", table ]))
+            rules.append((ipv, [ _zone, 1, "-t", table,
+                                 "-j", "%s_log" % (_zone) ]))
+            rules.append((ipv, [ _zone, 2, "-t", table,
+                                 "-j", "%s_deny" % (_zone) ]))
+            rules.append((ipv, [ _zone, 3, "-t", table,
+                                 "-j", "%s_allow" % (_zone) ]))
 
-                # Handle trust, block and drop zones:
-                # Add an additional rule with the zone target (accept, reject
-                # or drop) to the base _zone only in the filter table.
-                # Otherwise it is not be possible to have a zone with drop
-                # target, that is allowing traffic that is locally initiated
-                # or that adds additional rules. (RHBZ#1055190)
-                target = self._zones[zone].target
+            # Handle trust, block and drop zones:
+            # Add an additional rule with the zone target (accept, reject
+            # or drop) to the base _zone only in the filter table.
+            # Otherwise it is not be possible to have a zone with drop
+            # target, that is allowing traffic that is locally initiated
+            # or that adds additional rules. (RHBZ#1055190)
+            target = self._zones[zone].target
+            if table == "filter" and \
+               target in [ "ACCEPT", "REJECT", "%%REJECT%%", "DROP" ] and \
+               chain in [ "INPUT", "FORWARD_IN", "FORWARD_OUT", "OUTPUT" ]:
+                rules.append((ipv, [ _zone, 4, "-t", table, "-j", target ]))
+
+            if self._fw._log_denied != "off":
                 if table == "filter" and \
-                   target in [ "ACCEPT", "REJECT", "%%REJECT%%", "DROP" ] and \
                    chain in [ "INPUT", "FORWARD_IN", "FORWARD_OUT", "OUTPUT" ]:
-                    rules.append((ipv, [ _zone, 4, "-t", table, "-j", target ]))
+                    if target in [ "REJECT", "%%REJECT%%" ]:
+                        rules.append((ipv, [ _zone, 4, "-t", table, "-j", "LOG", "--log-prefix", "\"%s_REJECT: \"" % _zone ]))
+                    if target == "DROP":
+                        rules.append((ipv, [ _zone, 4, "-t", table, "-j", "LOG", "--log-prefix", "\"%s_DROP: \"" % _zone ]))
 
         if create:
             # handle chains first
@@ -306,6 +353,8 @@ class FirewallZone(object):
                         self.add_service(zone, args)
                     elif key == "ports":
                         self.add_port(zone, *args)
+                    elif key == "protocols":
+                        self.add_protocol(zone, *args)
                     elif key == "masquerade":
                         self.add_masquerade(zone)
                     elif key == "rules":
@@ -341,6 +390,8 @@ class FirewallZone(object):
                         self.__service(enable, zone, args)
                     elif key == "ports":
                         self.__port(enable, zone, *args)
+                    elif key == "protocols":
+                        self.__protocol(enable, zone, args)
                     elif key == "masquerade":
                         self.__masquerade(enable, zone)
                     elif key == "rules":
@@ -373,16 +424,17 @@ class FirewallZone(object):
         """
         :return: exported config updated with runtime settings
         """
-        config = self.get_zone(zone).export_config()
-        config = config[:5] + (self.list_services(zone),
-                               self.list_ports(zone),
-                               self.list_icmp_blocks(zone),
-                               self.query_masquerade(zone),
-                               self.list_forward_ports(zone),
-                               self.list_interfaces(zone),
-                               self.list_sources(zone),
-                               self.list_rules(zone))
-        return config
+        config = list(self.get_zone(zone).export_config())
+        config[5] = self.list_services(zone)
+        config[6] = self.list_ports(zone)
+        config[7] = self.list_icmp_blocks(zone)
+        config[8] = self.query_masquerade(zone)
+        config[9] = self.list_forward_ports(zone)
+        config[10] = self.list_interfaces(zone)
+        config[11] = self.list_sources(zone)
+        config[12] = self.list_rules(zone)
+        config[13] = self.list_protocols(zone)
+        return tuple(config)
 
     # handle chains, modules and rules for a zone
     def handle_cmr(self, zone, chains, modules, rules, enable):
@@ -399,7 +451,7 @@ class FirewallZone(object):
         module_return = self._fw.handle_modules(modules, enable)
         if module_return is None:
             # handle rules
-            rules_return = self._fw.handle_rules2(rules, enable)
+            rules_return = self._fw.handle_rules(rules, enable)
             if rules_return is not None:
                 (cleanup_rules, msg) = rules_return
                 cleanup_chains = chains
@@ -422,7 +474,7 @@ class FirewallZone(object):
                 self._fw.handle_modules(cleanup_modules, not enable)
             # cleanup rules
             if cleanup_rules is not None:
-                self._fw.handle_rules2(cleanup_rules, not enable)
+                self._fw.handle_rules(cleanup_rules, not enable)
 
         # cleanup chains last
         if not enable:
@@ -494,7 +546,7 @@ class FirewallZone(object):
 
         if interface_id in _obj.settings["interfaces"]:
             raise FirewallError(ZONE_ALREADY_SET,
-                         "'%s' already bound to '%s'" % (interface_id, zone))
+                         "'%s' already bound to '%s'" % (interface, zone))
         if self.get_zone_of_interface(interface) is not None:
             raise FirewallError(ZONE_CONFLICT,
                                 "'%s' already bound to a zone" % interface)
@@ -559,6 +611,13 @@ class FirewallZone(object):
     def list_interfaces(self, zone):
         return sorted(self.get_settings(zone)["interfaces"].keys())
 
+    # IPSETS
+
+    def ipset_family(self, name):
+        if self._fw.ipset.get_type(name) == "hash:mac":
+            return None
+        return self._fw.ipset.get_family(name)
+
     # SOURCES
 
     def check_source(self, source):
@@ -566,6 +625,10 @@ class FirewallZone(object):
             return "ipv4"
         elif checkIP6nMask(source):
             return "ipv6"
+        elif check_mac(source):
+            return ""
+        elif source.startswith("ipset:"):
+            return self.ipset_family(source[6:])
         else:
             raise FirewallError(INVALID_ADDR, source)
 
@@ -574,43 +637,79 @@ class FirewallZone(object):
         return (ipv, source)
 
     def __source(self, enable, zone, ipv, source):
+        # make sure mac addresses are unique
+        if check_mac(source):
+            source = source.upper()
+
         rules = [ ]
 
-        for table in ZONE_CHAINS:
-            for chain in ZONE_CHAINS[table]:
-                # create needed chains if not done already
-                if enable:
-                    self.add_chain(zone, table, chain)
+        # For mac source bindings ipv is an empty string, the mac source will
+        # be added for ipv4 and ipv6
+        if ipv == "" or ipv == None:
+            for ipv in [ "ipv4", "ipv6" ]:
+                for table in ZONE_CHAINS:
+                    for chain in ZONE_CHAINS[table]:
+                        # create needed chains if not done already
+                        if enable:
+                            self.add_chain(zone, table, chain)
 
-                # handle trust and block zone directly, accept or reject
-                # others will be placed into the proper zone chains
-                opt = INTERFACE_ZONE_OPTS[chain]
+                        opt = SOURCE_ZONE_OPTS[chain]
+                        # for zone mac source bindings the features are limited
+                        # outgoing can not be set
+                        if source.startswith("ipset:"):
+                            if opt == "-d":
+                                opt = "dst"
+                            else:
+                                opt = "src"
+                        else:
+                            if opt == "-d":
+                                continue
 
-                # transform INTERFACE_ZONE_OPTS for source address
-                if opt == "-i":
-                    opt = "-s"
-                if opt == "-o":
-                    opt = "-d"
+                        target = DEFAULT_ZONE_TARGET.format(
+                            chain=SHORTCUTS[chain], zone=zone)
+                        if self._zones[zone].target == DEFAULT_ZONE_TARGET:
+                            action = "-g"
+                        else:
+                            action = "-j"
+                        if source.startswith("ipset:"):
+                            rule = [ "%s_ZONES_SOURCE" % chain, "-t", table,
+                                     "-m", "set", "--match-set", source[6:],
+                                     opt, action, target ]
+                        else:
+                            rule = [ "%s_ZONES_SOURCE" % chain, "-t", table,
+                                     "-m", "mac", "--mac-source", source,
+                                     action, target ]
+                        rules.append((ipv, rule))
 
-                target = self._zones[zone].target.format(
-                    chain=SHORTCUTS[chain], zone=zone)
-                if target in [ "REJECT", "%%REJECT%%" ] and \
-                        chain not in [ "INPUT", "FORWARD", "OUTPUT" ]:
-                    # REJECT is only valid in the INPUT, FORWARD and
-                    # OUTPUT chains, and user-defined chains which are 
-                    # only called from those chains
-                    continue
-                if target == "DROP" and table == "nat":
-                    # DROP is not supported in nat table
-                    continue
-                # append rule
-                if self._zones[zone].target == DEFAULT_ZONE_TARGET:
-                    action = "-g"
-                else:
-                    action = "-j"
-                rule = [ "%s_ZONES_SOURCE" % chain, "-t", table,
-                         opt, source, action, target ]
-                rules.append((ipv, rule))
+        else:
+            for table in ZONE_CHAINS:
+                for chain in ZONE_CHAINS[table]:
+                    # create needed chains if not done already
+                    if enable:
+                        self.add_chain(zone, table, chain)
+
+                    # handle all zone bindings in the same way
+                    # trust, block and drop zone targets are handled in __chain
+                    if self._zones[zone].target == DEFAULT_ZONE_TARGET:
+                        action = "-g"
+                    else:
+                        action = "-j"
+                    target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain],
+                                                        zone=zone)
+                    opt = SOURCE_ZONE_OPTS[chain]
+
+                    if source.startswith("ipset:"):
+                        if opt == "-d":
+                            opt = "dst"
+                        else:
+                            opt = "src"
+                        rule = [ "%s_ZONES_SOURCE" % chain, "-t", table,
+                                 "-m", "set", "--match-set", source[6:], opt,
+                                 action, target ]
+                    else:
+                        rule = [ "%s_ZONES_SOURCE" % chain, "-t", table,
+                                 opt, source, action, target ]
+                    rules.append((ipv, rule))
 
         # handle rules
         ret = self._fw.handle_rules(rules, enable)
@@ -620,11 +719,6 @@ class FirewallZone(object):
             log.debug2(msg)
             raise FirewallError(COMMAND_FAILED, msg)
 
-#        if not enable:
-#            for table in ZONE_CHAINS:
-#                for chain in ZONE_CHAINS[table]:
-#                    self.remove_chain(zone, table, chain)
-
     def add_source(self, zone, source, sender=None):
         self._fw.check_panic()
         _zone = self._fw.check_zone(zone)
@@ -632,14 +726,17 @@ class FirewallZone(object):
         if not _obj.applied:
             self.apply_zone_settings(zone)
 
+        if check_mac(source):
+            source = source.upper()
+
         source_id = self.__source_id(source)
 
         if source_id in _obj.settings["sources"]:
             raise FirewallError(ZONE_ALREADY_SET,
-                            "'%s' already bound to '%s'" % (source_id, _zone))
+                            "'%s' already bound to '%s'" % (source, _zone))
         if self.get_zone_of_source(source) is not None:
             raise FirewallError(ZONE_CONFLICT,
-                                "'%s' already bound to a zone" % source_id)
+                                "'%s' already bound to a zone" % source)
 
         self.__source(True, _zone, source_id[0], source_id[1])
 
@@ -658,6 +755,9 @@ class FirewallZone(object):
         if _new_zone == _old_zone:
             return _old_zone
 
+        if check_mac(source):
+            source = source.upper()
+
         if _old_zone is not None:
             self.remove_source(_old_zone, source)
 
@@ -665,6 +765,8 @@ class FirewallZone(object):
 
     def remove_source(self, zone, source):
         self._fw.check_panic()
+        if check_mac(source):
+            source = source.upper()
         zos = self.get_zone_of_source(source)
         if zos is None:
             raise FirewallError(UNKNOWN_SOURCE,
@@ -687,6 +789,8 @@ class FirewallZone(object):
         return _zone
 
     def query_source(self, zone, source):
+        if check_mac(source):
+            source = source.upper()
         return self.__source_id(source) in self.get_settings(zone)["sources"]
 
     def list_sources(self, zone):
@@ -701,11 +805,40 @@ class FirewallZone(object):
         self.check_rule(rule)
         return (str(rule))
 
+    def __rule_source_ipv(self, source):
+        if not source:
+            return None
+
+        if source.addr:
+            if checkIPnMask(source.addr):
+                return "ipv4"
+            elif checkIP6nMask(source.addr):
+                return "ipv6"
+        elif hasattr(source, "mac") and source.mac:
+            return ""
+        elif hasattr(source, "ipset") and source.ipset:
+            return self.ipset_family(source.ipset)
+
+        return None
+
     def __rule_source(self, source, command):
         if source:
-            if source.invert:
-                command.append("!")
-            command += [ "-s", source.addr ]
+            if source.addr:
+                if source.invert:
+                    command.append("!")
+                command += [ "-s", source.addr ]
+
+            elif hasattr(source, "mac") and source.mac:
+                command += [ "-m", "mac" ]
+                if source.invert:
+                    command.append("!")
+                command += [ "--mac-source", source.mac ]
+
+            elif hasattr(source, "ipset") and source.ipset:
+                command += [ "-m", "set" ]
+                if source.invert:
+                    command.append("!")
+                command += [ "--match-set", source.ipset, "src" ]
 
     def __rule_destination(self, destination, command):
         if destination:
@@ -725,9 +858,9 @@ class FirewallZone(object):
         _command = command[:]
         _command += [ "-j", "LOG" ]
         if rule.log.prefix:
-            _command += [ "--log-prefix", '%s' % rule.log.prefix ]
+            _command += [ "--log-prefix", '"%s"' % rule.log.prefix ]
         if rule.log.level:
-            _command += [ "--log-level", '%s' % rule.log.level ]
+            _command += [ "--log-level", '"%s"' % rule.log.level ]
         _command += self.__rule_limit(rule.log.limit)
         rules.append((ipv, table, chain, _command))
 
@@ -748,7 +881,8 @@ class FirewallZone(object):
         _command += self.__rule_limit(rule.audit.limit)
         rules.append((ipv, table, chain, _command))
 
-    def __rule_action(self, ipv, table, target, rule, command, rules):
+    def __rule_action(self, zone, ipv, table, target, rule, command, chains,
+                      rules):
         if not rule.action:
             return
         _command = command[:]
@@ -763,6 +897,13 @@ class FirewallZone(object):
         elif type(rule.action) ==  Rich_Drop:
             chain = "%s_deny" % target
             _command += [ "-j", "DROP" ]
+        elif type(rule.action) == Rich_Mark:
+            chains.append([ "mangle", "PREROUTING" ])
+            table = "mangle"
+            target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["PREROUTING"],
+                                                zone=zone)
+            chain = "%s_allow" % target
+            _command += [ "-j", "MARK", "--set-xmark", rule.action.set ]
         else:
             raise FirewallError(INVALID_RULE,
                                 "Unknown action %s" % type(rule.action))
@@ -778,6 +919,17 @@ class FirewallZone(object):
             ipvs = [ rule.family ]
         else:
             ipvs = [ "ipv4", "ipv6" ]
+
+        source_ipv = self.__rule_source_ipv(rule.source)
+        if source_ipv != None:
+            if rule.family != None:
+                # rule family is defined by user, no way to change it
+                if rule.family != source_ipv:
+                    raise FirewallError(INVALID_RULE,
+                                        "Source address family '%s' conflicts with rule family '%s'." % (source_ipv, rule.family))
+            else:
+                # use the source family as rule family
+                ipvs = [ source_ipv ]
 
         for ipv in ipvs:
 
@@ -816,11 +968,30 @@ class FirewallZone(object):
                         command += [ "--dport", "%s" % portStr(port) ]
                     if ipv in svc.destination and svc.destination[ipv] != "":
                         command += [ "-d",  svc.destination[ipv] ]
-                    command += [ "-m", "conntrack", "--ctstate", "NEW" ]
+                    if type(rule.action) != Rich_Mark:
+                        command += [ "-m", "conntrack", "--ctstate", "NEW" ]
 
                     self.__rule_log(ipv, table, target, rule, command, rules)
                     self.__rule_audit(ipv, table, target, rule, command, rules)
-                    self.__rule_action(ipv, table, target, rule, command, rules)
+                    self.__rule_action(zone, ipv, table, target, rule, command,
+                                       chains, rules)
+
+                for proto in svc.protocols:
+                    table = "filter"
+                    command = [ ]
+                    self.__rule_source(rule.source, command)
+                    self.__rule_destination(rule.destination, command)
+
+                    command += [ "-p", proto ]
+                    if ipv in svc.destination and svc.destination[ipv] != "":
+                        command += [ "-d",  svc.destination[ipv] ]
+                    if type(rule.action) != Rich_Mark:
+                        command += [ "-m", "conntrack", "--ctstate", "NEW" ]
+
+                    self.__rule_log(ipv, table, target, rule, command, rules)
+                    self.__rule_audit(ipv, table, target, rule, command, rules)
+                    self.__rule_action(zone, ipv, table, target, rule, command,
+                                       chains, rules)
 
             # PORT
             elif type(rule.element) == Rich_Port:
@@ -837,12 +1008,14 @@ class FirewallZone(object):
                 self.__rule_source(rule.source, command)
                 self.__rule_destination(rule.destination, command)
                 command += [ "-m", protocol, "-p", protocol,
-                           "--dport", portStr(port),
-                           "-m", "conntrack", "--ctstate", "NEW" ]
+                           "--dport", portStr(port) ]
+                if type(rule.action) != Rich_Mark:
+                    command += [ "-m", "conntrack", "--ctstate", "NEW" ]
 
                 self.__rule_log(ipv, table, target, rule, command, rules)
                 self.__rule_audit(ipv, table, target, rule, command, rules)
-                self.__rule_action(ipv, table, target, rule, command, rules)
+                self.__rule_action(zone, ipv, table, target, rule, command,
+                                   chains, rules)
 
             # PROTOCOL
             elif type(rule.element) == Rich_Protocol:
@@ -857,12 +1030,14 @@ class FirewallZone(object):
                 command = [ ]
                 self.__rule_source(rule.source, command)
                 self.__rule_destination(rule.destination, command)
-                command += [ "-p", protocol, 
-                             "-m", "conntrack", "--ctstate", "NEW" ]
+                command += [ "-p", protocol ]
+                if type(rule.action) != Rich_Mark:
+                    command += ["-m", "conntrack", "--ctstate", "NEW" ]
 
                 self.__rule_log(ipv, table, target, rule, command, rules)
                 self.__rule_audit(ipv, table, target, rule, command, rules)
-                self.__rule_action(ipv, table, target, rule, command, rules)
+                self.__rule_action(zone, ipv, table, target, rule, command,
+                                   chains, rules)
 
             # MASQUERADE
             elif type(rule.element) == Rich_Masquerade:
@@ -878,7 +1053,7 @@ class FirewallZone(object):
                 command = [ ]
                 self.__rule_source(rule.source, command)
                 self.__rule_destination(rule.destination, command)
-                command += [ "-j", "MASQUERADE" ]
+                command += [ "!", "-o", "lo", "-j", "MASQUERADE" ]
                 rules.append((ipv, "nat", "%s_allow" % target, command))
 
                 # FORWARD_OUT
@@ -983,7 +1158,8 @@ class FirewallZone(object):
                 self.__rule_log(ipv, table, target, rule, command, rules)
                 self.__rule_audit(ipv, table, target, rule, command, rules)
                 if rule.action:
-                    self.__rule_action(ipv, table, target, rule, command, rules)
+                    self.__rule_action(zone, ipv, table, target, rule, command,
+                                       chains, rules)
                 else:
                     command += [ "-j", "%%REJECT%%" ]
                     rules.append((ipv, table, "%s_deny" % target, command))
@@ -998,7 +1174,8 @@ class FirewallZone(object):
                 self.__rule_log(ipv, table, target, rule, command, rules)
                 self.__rule_audit(ipv, table, target, rule, command, rules)
                 if rule.action:
-                    self.__rule_action(ipv, table, target, rule, command, rules)
+                    self.__rule_action(zone, ipv, table, target, rule, command,
+                                       chains, rules)
                 else:
                     command += [ "-j", "%%REJECT%%" ]
                     rules.append((ipv, table, "%s_deny" % target, command))
@@ -1013,7 +1190,8 @@ class FirewallZone(object):
                 self.__rule_source(rule.source, command)
                 self.__rule_log(ipv, table, target, rule, command, rules)
                 self.__rule_audit(ipv, table, target, rule, command, rules)
-                self.__rule_action(ipv, table, target, rule, command, rules)
+                self.__rule_action(zone, ipv, table, target, rule, command,
+                                   chains, rules)
 
             # EVERYTHING ELSE
             else:
@@ -1109,6 +1287,14 @@ class FirewallZone(object):
                 rule += [ "-j", "ACCEPT" ]
                 rules.append((ipv, rule))
 
+            for protocol in svc.protocols:
+                target = DEFAULT_ZONE_TARGET.format(
+                    chain=SHORTCUTS["INPUT"], zone=zone)
+                rules.append((ipv, [ "%s_allow" % (target),
+                                     "-t", "filter", "-p", protocol,
+                                     "-m", "conntrack", "--ctstate", "NEW",
+                                     "-j", "ACCEPT" ]))
+
         cleanup_rules = None
         cleanup_modules = None
         msg = None
@@ -1142,7 +1328,7 @@ class FirewallZone(object):
         service_id = self.__service_id(service)
         if service_id in _obj.settings["services"]:
             raise FirewallError(ALREADY_ENABLED,
-                                "'%s' already in '%s'" % (service_id, _zone))
+                                "'%s' already in '%s'" % (service, _zone))
 
         if _obj.applied:
             self.__service(True, _zone, service)
@@ -1180,7 +1366,7 @@ class FirewallZone(object):
 
     def check_port(self, port, protocol):
         self._fw.check_port(port)
-        self._fw.check_protocol(protocol)
+        self._fw.check_tcpudp(protocol)
 
     def __port_id(self, port, protocol):
         self.check_port(port, protocol)
@@ -1260,6 +1446,76 @@ class FirewallZone(object):
         if not checkProtocol(protocol):
             raise FirewallError(INVALID_PROTOCOL, protocol)
 
+    def __protocol_id(self, protocol):
+        self.check_protocol(protocol)
+        return protocol
+
+    def __protocol(self, enable, zone, protocol):
+        if enable:
+            self.add_chain(zone, "filter", "INPUT")
+
+        rules = [ ]
+        for ipv in [ "ipv4", "ipv6" ]:
+            target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"],
+                                                     zone=zone)
+            rules.append((ipv, [ "%s_allow" % (target),
+                                 "-t", "filter", "-p", protocol,
+                                 "-m", "conntrack", "--ctstate", "NEW",
+                                 "-j", "ACCEPT" ]))
+
+        # handle rules
+        ret = self._fw.handle_rules(rules, enable)
+        if ret:
+            (cleanup_rules, msg) = ret
+            self._fw.handle_rules(cleanup_rules, not enable)
+            raise FirewallError(COMMAND_FAILED, msg)
+
+        if not enable:
+            self.remove_chain(zone, "filter", "INPUT")
+
+    def add_protocol(self, zone, protocol, timeout=0, sender=None):
+        _zone = self._fw.check_zone(zone)
+        self._fw.check_timeout(timeout)
+        self._fw.check_panic()
+        _obj = self._zones[_zone]
+
+        protocol_id = self.__protocol_id(protocol)
+        if protocol_id in _obj.settings["protocols"]:
+            raise FirewallError(ALREADY_ENABLED,
+                          "'%s' already in '%s'" % (protocol, _zone))
+
+        if _obj.applied:
+            self.__protocol(True, _zone, protocol)
+
+        _obj.settings["protocols"][protocol_id] = \
+            self.__gen_settings(timeout, sender)
+
+        return _zone
+
+    def remove_protocol(self, zone, protocol):
+        _zone = self._fw.check_zone(zone)
+        self._fw.check_panic()
+        _obj = self._zones[_zone]
+
+        protocol_id = self.__protocol_id(protocol)
+        if protocol_id not in _obj.settings["protocols"]:
+            raise FirewallError(NOT_ENABLED,
+                             "'%s' not in '%s'" % (protocol, _zone))
+
+        if _obj.applied:
+            self.__protocol(False, _zone, protocol)
+
+        if protocol_id in _obj.settings["protocols"]:
+            del _obj.settings["protocols"][protocol_id]
+
+        return _zone
+
+    def query_protocol(self, zone, protocol):
+        return self.__protocol_id(protocol) in self.get_settings(zone)["protocols"]
+
+    def list_protocols(self, zone):
+        return list(self.get_settings(zone)["protocols"].keys())
+
     # MASQUERADE
 
     def __masquerade_id(self):
@@ -1275,7 +1531,7 @@ class FirewallZone(object):
         for ipv in [ "ipv4" ]: # IPv4 only!
             target = DEFAULT_ZONE_TARGET.format(
                 chain=SHORTCUTS["POSTROUTING"], zone=zone)
-            rules.append((ipv, [ "%s_allow" % (target), "!", "-i", "lo",
+            rules.append((ipv, [ "%s_allow" % (target), "!", "-o", "lo",
                                  "-t", "nat", "-j", "MASQUERADE" ]))
             # FORWARD_OUT
             target = DEFAULT_ZONE_TARGET.format(
@@ -1338,7 +1594,7 @@ class FirewallZone(object):
 
     def check_forward_port(self, ipv, port, protocol, toport=None, toaddr=None):
         self._fw.check_port(port)
-        self._fw.check_protocol(protocol)
+        self._fw.check_tcpudp(protocol)
         if toport:
             self._fw.check_port(toport)
         if toaddr:

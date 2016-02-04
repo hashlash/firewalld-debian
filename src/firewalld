@@ -65,7 +65,8 @@ def setup_logging(args):
     log_file = FileLog(config.FIREWALLD_LOGFILE, "a")
     log.setDateFormat("%Y-%m-%d %H:%M:%S")
     log.setFormat("%(date)s %(label)s%(message)s")
-    log.setInfoLogging("*", log.syslog, [ log.FATAL, log.ERROR ])
+    log.setInfoLogging("*", log.syslog, [ log.FATAL, log.ERROR ],
+                       fmt="%(label)s%(message)s")
     log.addInfoLogging("*", log_file, [ log.FATAL, log.ERROR ])
     log.setInfoLogging("*", log_file, [ log.WARNING ])
     log.setDebugLogLevel(log.NO_INFO)
@@ -82,6 +83,7 @@ def setup_logging(args):
             log.addDebugLogging("*", log.stdout)
 
 def startup(args):
+    pid_file = "/var/run/firewalld.pid"
     try:
         if not args.nofork:
             # do the UNIX double-fork magic, see Stevens' "Advanced
@@ -119,36 +121,38 @@ def startup(args):
 
         if not args.nopid:
             # write the pid file
-            pid_file = "/var/run/firewalld.pid"
             with open(pid_file, "w") as f:
                 f.write(str(os.getpid()))
+
+        if not os.path.exists(config.FIREWALLD_TEMPDIR):
+            os.mkdir(config.FIREWALLD_TEMPDIR, 0o750)
 
         # Start the server mainloop here
         from firewall.server import server
         server.run_server(args.debug_gc)
 
         # Clean up on exit
-        if os.path.exists(pid_file) and not args.nopid:
+        if not args.nopid and os.path.exists(pid_file):
             os.remove(pid_file)
 
     except OSError as e:
         log.fatal(_("Fork #1 failed: %d (%s)") % (e.errno, e.strerror))
         log.error(traceback.format_exc())
-        if os.path.exists(pid_file) and not args.nopid:
+        if not args.nopid and os.path.exists(pid_file):
             os.remove(pid_file)
         sys.exit(1)
 
     except dbus.exceptions.DBusException as e:
         log.fatal(str(e))
         log.error(traceback.format_exc())
-        if os.path.exists(pid_file) and not args.nopid:
+        if not args.nopid and os.path.exists(pid_file):
             os.remove(pid_file)
         sys.exit(1)
 
     except IOError as e:
         log.fatal(str(e))
         log.error(traceback.format_exc())
-        if os.path.exists(pid_file) and not args.nopid:
+        if not args.nopid and os.path.exists(pid_file):
             os.remove(pid_file)
         sys.exit(1)
 

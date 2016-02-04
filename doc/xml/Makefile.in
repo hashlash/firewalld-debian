@@ -159,6 +159,8 @@ AWK = @AWK@
 BASHCOMPLETIONDIR = @BASHCOMPLETIONDIR@
 CYGPATH_W = @CYGPATH_W@
 DEFS = @DEFS@
+EBTABLES = @EBTABLES@
+EBTABLES_RESTORE = @EBTABLES_RESTORE@
 ECHO_C = @ECHO_C@
 ECHO_N = @ECHO_N@
 ECHO_T = @ECHO_T@
@@ -184,6 +186,11 @@ INTLTOOL_V_MERGE = @INTLTOOL_V_MERGE@
 INTLTOOL_V_MERGE_OPTIONS = @INTLTOOL_V_MERGE_OPTIONS@
 INTLTOOL__v_MERGE_ = @INTLTOOL__v_MERGE_@
 INTLTOOL__v_MERGE_0 = @INTLTOOL__v_MERGE_0@
+IP6TABLES = @IP6TABLES@
+IP6TABLES_RESTORE = @IP6TABLES_RESTORE@
+IPSET = @IPSET@
+IPTABLES = @IPTABLES@
+IPTABLES_RESTORE = @IPTABLES_RESTORE@
 KILL = @KILL@
 LIBOBJS = @LIBOBJS@
 LIBS = @LIBS@
@@ -288,6 +295,7 @@ man5_MANS = \
 	../man/man5/firewalld.dbus.5 \
 	../man/man5/firewalld.direct.5 \
 	../man/man5/firewalld.icmptype.5 \
+	../man/man5/firewalld.ipset.5 \
 	../man/man5/firewalld.lockdown-whitelist.5 \
 	../man/man5/firewalld.richlanguage.5 \
 	../man/man5/firewalld.service.5 \
