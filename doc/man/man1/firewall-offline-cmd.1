@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 0.3.14.2
+.\"    Source: firewalld 0.4.0
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.3.14.2" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.0" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -213,6 +213,36 @@ is bound to or
 \fIno zone\fR\&.
 .RE
 .PP
+\fB\-\-info\-zone=\fR\fB\fIzone\fR\fR
+.RS 4
+Print information about the zone
+\fIzone\fR\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIzone\fR
+  interfaces: \fIinterface1\fR \&.\&.
+  sources: \fIsource1\fR \&.\&.
+  services: \fIservice1\fR \&.\&.
+  ports: \fIport1\fR \&.\&.
+  protocols: \fIprotocol1\fR \&.\&.
+  forward\-ports:
+        \fIforward\-port1\fR
+        \&.\&.
+  icmp\-blocks: \fIicmp\-type1\fR \&.\&.
+  rich rules:
+        \fIrich\-rule1\fR
+        \&.\&.
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+.RE
+.PP
 \fB\-\-list\-all\-zones\fR
 .RS 4
 List everything added for or enabled in all zones\&. The output format is:
@@ -226,6 +256,7 @@ List everything added for or enabled in all zones\&. The output format is:
   sources: \fIsource1\fR \&.\&.
   services: \fIservice1\fR \&.\&.
   ports: \fIport1\fR \&.\&.
+  protocols: \fIprotocol1\fR \&.\&.
   forward\-ports:
         \fIforward\-port1\fR
         \&.\&.
@@ -334,6 +365,46 @@ Remove the port from
 [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
 .RS 4
 Return whether the port has been added for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-protocols\fR
+.RS 4
+List protocols added for
+\fIzone\fR
+as a space separated list\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-protocol\fR=\fIprotocol\fR
+.RS 4
+Add the protocol for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+\fItimeval\fR
+is either a number (of seconds) or number followed by one of characters
+\fIs\fR
+(seconds),
+\fIm\fR
+(minutes),
+\fIh\fR
+(hours), for example
+\fI20m\fR
+or
+\fI1h\fR\&.
+.sp
+The protocol can be any protocol supported by the system\&. Please have a look at
+\fI/etc/protocols\fR
+for supported protocols\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-protcol\fR=\fIprotocol\fR
+.RS 4
+Remove the protocol from
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-protocol\fR=\fIprotocol\fR
+.RS 4
+Return whether the protocol has been added for
 \fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
@@ -562,7 +633,7 @@ from zone
 .PP
 Binding a source to a zone means that this zone settings will be used to restrict traffic from this source\&.
 .PP
-A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
+A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6 or a MAC address (no mask)\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
 .PP
 Options in this section affect only one particular zone\&. If used with
 \fB\-\-zone\fR=\fIzone\fR
@@ -612,7 +683,86 @@ Remove binding of source
 from zone
 \fIzone\fR\&. If zone is omitted, default zone will be used\&.
 .RE
+.SS "IPSet Options"
+.PP
+\fB\-\-new\-ipset\fR=\fIipset\fR \fB\-\-type\fR=\fIipset type\fR [\fB\-\-option\fR=\fIipset option\fR[=\fIvalue\fR]]
+.RS 4
+Add a new permanent ipset with specifying the type and optional options\&.
+.RE
+.PP
+\fB\-\-delete\-ipset\fR=\fIipset\fR
+.RS 4
+Delete an existing permanent ipset\&.
+.RE
+.PP
+\fB\-\-info\-ipset=\fR\fB\fIipset\fR\fR
+.RS 4
+Print information about the ipset
+\fIipset\fR\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIipset\fR
+  type: \fItype\fR
+  options: \fIoption1[=value1]\fR \&.\&.
+  entries: \fIentry1\fR \&.\&.
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+.RE
+.PP
+\fB\-\-get\-ipsets\fR
+.RS 4
+Print predefined ipsets as a space separated list\&.
+.RE
+.PP
+\fB\-\-ipset\fR=\fIipset\fR \fB\-\-add\-entry\fR=\fIentry\fR
+.RS 4
+Add a new entry to the ipset\&.
+.RE
+.PP
+\fB\-\-ipset\fR=\fIipset\fR \fB\-\-remove\-entry\fR=\fIentry\fR
+.RS 4
+Remove an entry from the ipset\&.
+.RE
+.PP
+\fB\-\-ipset\fR=\fIipset\fR \fB\-\-query\-entry\fR=\fIentry\fR
+.RS 4
+Return whether the entry has been added to an ipset\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+\fB\-\-ipset\fR=\fIipset\fR \fB\-\-get\-entries\fR
+.RS 4
+List all entries of the ipset\&.
+.RE
 .SS "Service Options"
+.PP
+\fB\-\-info\-service=\fR\fB\fIservice\fR\fR
+.RS 4
+Print information about the service
+\fIservice\fR\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIservice\fR
+  ports: \fIport1\fR \&.\&.
+  protocols: \fIprotocol1\fR \&.\&.
+  modules: \fImodule1\fR \&.\&.
+  destination: \fIipv1\fR:\fIaddress1\fR \&.\&.
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+.RE
 .PP
 \fB\-\-new\-service\fR=\fIservice\fR
 .RS 4
@@ -623,7 +773,106 @@ Add a new permanent service\&.
 .RS 4
 Delete an existing permanent service\&.
 .RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-add\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Add a new port to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-remove\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Remove a port from the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-query\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Return wether the port has been added to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-get\-ports\fR
+.RS 4
+List ports added to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-add\-protocol\fR=\fIprotocol\fR
+.RS 4
+Add a new protocol to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-remove\-protocol\fR=\fIprotocol\fR
+.RS 4
+Remove a protocol from the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-query\-protocol\fR=\fIprotocol\fR
+.RS 4
+Return wether the protocol has been added to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-get\-protocols\fR
+.RS 4
+List protocols added to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-add\-module\fR=\fImodule\fR
+.RS 4
+Add a new module to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-remove\-module\fR=\fImodule\fR
+.RS 4
+Remove a module from the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-query\-module\fR=\fImodule\fR
+.RS 4
+Return wether the module has been added to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-get\-modules\fR
+.RS 4
+List modules added to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-add\-destination\fR=\fIipv\fR:\fIaddress\fR[/\fImask\fR]
+.RS 4
+Set destination for ipv to address[/mask] in the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-remove\-destination\fR=\fIipv\fR
+.RS 4
+Remove the destination for ipv from the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-query\-destination\fR=\fIipv\fR:\fIaddress\fR[/\fImask\fR]
+.RS 4
+Return wether the destination ipv to address[/mask] has been set in the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-get\-destinations\fR
+.RS 4
+List destinations added to the permanent service\&.
+.RE
 .SS "Internet Control Message Protocol (ICMP) type Options"
+.PP
+\fB\-\-info\-icmptype=\fR\fB\fIicmptype\fR\fR
+.RS 4
+Print information about the icmptype
+\fIicmptype\fR\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIicmptype\fR
+  destination: \fIipv1\fR \&.\&.
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+.RE
 .PP
 \fB\-\-new\-icmptype\fR=\fIicmptype\fR
 .RS 4
@@ -633,6 +882,35 @@ Add a new permanent icmptype\&.
 \fB\-\-delete\-icmptype\fR=\fIicmptype\fR
 .RS 4
 Delete an existing permanent icmptype\&.
+.RE
+.PP
+\fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-add\-destination\fR=\fIipv\fR
+.RS 4
+Enable destination for ipv in permanent icmptype\&. ipv is one of
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.PP
+\fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-remove\-destination\fR=\fIipv\fR
+.RS 4
+Disable destination for ipv in permanent icmptype\&. ipv is one of
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.PP
+\fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-query\-destination\fR=\fIipv\fR
+.RS 4
+Return whether destination for ipv is enabled in permanent icmptype\&. ipv is one of
+\fIipv4\fR
+or
+\fIipv6\fR\&.
+.RE
+.PP
+\fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-get\-destinations\fR
+.RS 4
+List destinations in permanent icmptype\&.
 .RE
 .SS "Direct Options"
 .PP

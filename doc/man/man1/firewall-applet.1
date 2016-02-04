@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-applet
-.\"    Source: firewalld 0.3.14.2
+.\"    Source: firewalld 0.4.0
 .\"  Language: English
 .\"
-.TH "FIREWALL\-APPLET" "1" "" "firewalld 0.3.14.2" "firewall-applet"
+.TH "FIREWALL\-APPLET" "1" "" "firewalld 0.4.0" "firewall-applet"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -50,7 +50,10 @@ Prints a short help text and exists\&.
 .PP
 \fBfirewall\-applet\fR
 has additional settings to adapt the look and feel\&. QSettings is used and stores them in
-\fI~/\&.config/firewall/applet\&.conf\fR\&.
+\fI~/\&.config/firewall/applet\&.conf\fR\&. The file is automatically reloaded if it has been changed and the new settings will immediately be effective\&.
+.PP
+There is also the global config file
+\fI/etc/firewall/applet\&.conf\fR, which contains the default values\&. The settings in this file will be overloaded by settings in the user settings file\&.
 .PP
 Here is an example
 \fIapplet\&.conf\fR
@@ -62,6 +65,7 @@ file:
 .nf
 [General]
 notifications=true
+show\-inactive=true
       
 .fi
 .if n \{\
@@ -164,6 +168,20 @@ Show applet also if firewalld is not running\&. If firewalld has been stopped or
 .sp
 This setting defaults to
 \fBfalse\fR\&.
+.RE
+.PP
+\fBshields\-up\fR
+.RS 4
+The shields\-up zone name to be used if shields\-up is enabled\&.
+.sp
+This setting defaults to \*(Aq\fBblock\fR\*(Aq\&.
+.RE
+.PP
+\fBshields\-down\fR
+.RS 4
+The shields\-down zone name to be used if shields\-up has been deactivated again\&.
+.sp
+This setting defaults to \*(Aq\fBpublic\fR\*(Aq\&.
 .RE
 .PP
 \fBblink\fR

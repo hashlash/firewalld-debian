@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 #
-# Copyright (C) 2011-2014 Red Hat, Inc.
+# Copyright (C) 2011-2015 Red Hat, Inc.
 #
 # Authors:
 # Thomas Woerner <twoerner@redhat.com>
@@ -22,8 +22,10 @@
 
 import sys
 import string
+import gi
 
 try:
+    gi.require_version('Gtk', '3.0')
     from gi.repository import Gtk, Gdk, Pango, Gio
     Gtk.init (sys.argv)
 except RuntimeError as e:
@@ -31,6 +33,7 @@ except RuntimeError as e:
     print ("This is a graphical application and requires DISPLAY to be set.")
     sys.exit (1)
 
+gi.require_version('NetworkManager', '1.0')
 from gi.repository import NetworkManager
 
 from gi.repository import GObject, GLib
@@ -48,9 +51,11 @@ from firewall import client
 from firewall.functions import *
 from firewall.dbus_utils import dbus_to_python
 from firewall.core.base import DEFAULT_ZONE_TARGET
+from firewall.core.ipset import IPSET_MAXNAMELEN, IPSET_TYPES
 from firewall.core.io.zone import Zone
 from firewall.core.io.service import Service
 from firewall.core.io.icmptype import IcmpType
+from firewall.core.io.ipset import IPSet
 from firewall.core.rich import *
 
 if not datadir:
@@ -125,6 +130,8 @@ class FirewallConfig(object):
         self.mainToolbar.hide()
 
         self.mainNotebook = builder.get_object("mainNotebook")
+        self.ipsetsBox = builder.get_object("ipsetsBox")
+        self.ipsetsMenuitem = builder.get_object("ipsetsMenuitem")
         self.icmpTypesBox = builder.get_object("icmpTypesBox")
         self.icmpTypesMenuitem = builder.get_object("icmpTypesMenuitem")
         self.directBox = builder.get_object("directBox")
@@ -231,6 +238,8 @@ class FirewallConfig(object):
             builder.get_object("serviceConfServicesEditBox")
         self.serviceConfPortBox = \
             builder.get_object("serviceConfPortBox")
+        self.serviceConfProtocolBox = \
+            builder.get_object("serviceConfProtocolBox")
         self.serviceConfModuleBox = \
             builder.get_object("serviceConfModuleBox")
         self.serviceConfDestinationGrid = \
@@ -391,6 +400,15 @@ class FirewallConfig(object):
         self.defaultZoneView.get_selection().connect(\
             "changed", self.on_defaultZoneViewSelection_changed)
 
+        self.logDeniedLabel = builder.get_object("logDeniedLabel")
+        self.logDeniedDialog = builder.get_object("logDeniedDialog")
+        self.logDeniedDialogOkButton = \
+            builder.get_object("logDeniedDialogOkButton")
+        self.logDeniedDialogValueCombobox = \
+            builder.get_object("logDeniedDialogValueCombobox")
+        for value in LOG_DENIED_VALUES:
+            self.logDeniedDialogValueCombobox.append_text(value)
+
         self.zoneEditBox = builder.get_object("zoneEditBox")
         self.zoneEditBox.hide()
         self.zoneEditLoadDefaultsButton = \
@@ -450,10 +468,23 @@ class FirewallConfig(object):
         self.portDialogProtoCombobox = \
             builder.get_object("portDialogProtoCombobox")
 
+        self.protocolView = builder.get_object("protocolView")
+        self.protocolStore = Gtk.ListStore(GObject.TYPE_STRING)
+        self.protocolView.append_column(
+            Gtk.TreeViewColumn(_("Protocol"), Gtk.CellRendererText(), text=0))
+        self.protocolView.set_model(self.protocolStore)
+        self.protocolStore.set_sort_column_id(0, Gtk.SortType.ASCENDING)
+        self.protocolView.get_selection().connect("changed",
+                                              self.change_protocol_selection_cb)
+
+        self.editProtocolButton = builder.get_object("editProtocolButton")
+        self.removeProtocolButton = builder.get_object("removeProtocolButton")
+
         self.protoDialog = builder.get_object("protoDialog")
         self.protoDialogOkButton = builder.get_object("protoDialogOkButton")
         self.protoDialogCancelButton = \
             builder.get_object("protoDialogCancelButton")
+        self.protoDialogProtoLabel = builder.get_object("protoDialogProtoLabel")
         self.protoDialogProtoCombobox = \
             builder.get_object("protoDialogProtoCombobox")
         self.protoDialogOtherProtoCheck = \
@@ -507,6 +538,83 @@ class FirewallConfig(object):
             builder.get_object("forwardDialogToAddrLabel")
         self.forwardDialogToAddrEntry = \
             builder.get_object("forwardDialogToAddrEntry")
+
+        self.ipsetConfIPSetView = builder.get_object("ipsetConfIPSetView")
+        self.ipsetConfIPSetStore = Gtk.ListStore(GObject.TYPE_STRING)  # name
+        self.ipsetConfIPSetView.append_column(
+            Gtk.TreeViewColumn("", Gtk.CellRendererText(), text=0))
+        self.ipsetConfIPSetView.set_model(self.ipsetConfIPSetStore)
+        self.ipsetConfIPSetStore.set_sort_column_id(
+            0, Gtk.SortType.ASCENDING)
+        self.ipsetConfIPSetView.get_selection().connect("changed",
+                                                        self.onChangeIPSet)
+
+        self.ipsetConfEntryLabel = builder.get_object("ipsetConfEntryLabel")
+        self.ipsetConfTimeoutLabel = builder.get_object("ipsetConfTimeoutLabel")
+        self.ipsetConfEntrySW = builder.get_object("ipsetConfEntrySW")
+        self.ipsetConfEntryView = builder.get_object("ipsetConfEntryView")
+        self.ipsetConfEntryStore = Gtk.ListStore(GObject.TYPE_STRING)
+        self.ipsetConfEntryView.append_column(
+            Gtk.TreeViewColumn(_("Entry"), Gtk.CellRendererText(), text=0))
+        self.ipsetConfEntryView.set_model(self.ipsetConfEntryStore)
+        self.ipsetConfEntryStore.set_sort_column_id(0, Gtk.SortType.ASCENDING)
+        self.ipsetConfEntryView.get_selection().connect(\
+            "changed", self.change_ipset_conf_entry_selection_cb)
+
+        self.ipsetConfIPSetEditBox = \
+            builder.get_object("ipsetConfIPSetEditBox")
+        self.ipsetConfEntryBox = \
+            builder.get_object("ipsetConfEntryBox")
+
+        self.ipsetConfEditIPSetButton = \
+            builder.get_object("ipsetConfEditIPSetButton")
+        self.ipsetConfRemoveIPSetButton = \
+            builder.get_object("ipsetConfRemoveIPSetButton")
+        self.ipsetConfLoadDefaultsIPSetButton = \
+            builder.get_object("ipsetConfLoadDefaultsIPSetButton")
+
+        self.ipsetConfEditEntryButton = \
+            builder.get_object("ipsetConfEditEntryButton")
+        self.ipsetConfRemoveEntryButton = \
+            builder.get_object("ipsetConfRemoveEntryButton")
+
+        self.ipsetEntryDialog = \
+            builder.get_object("ipsetEntryDialog")
+
+        self.ipsetEntryDialogCancelButton = \
+            builder.get_object("ipsetEntryDialogCancelButton")
+        self.ipsetEntryDialogOkButton = \
+            builder.get_object("ipsetEntryDialogOkButton")
+        self.ipsetEntryDialogEntryEntry = \
+            builder.get_object("ipsetEntryDialogEntryEntry")
+
+        self.ipsetBaseDialog = builder.get_object("ipsetBaseDialog")
+        self.ipsetBaseDialogOkButton = \
+            builder.get_object("ipsetBaseDialogOkButton")
+
+        self.ipsetBaseDialogNameEntry = \
+            builder.get_object("ipsetBaseDialogNameEntry")
+        self.ipsetBaseDialogVersionEntry = \
+            builder.get_object("ipsetBaseDialogVersionEntry")
+        self.ipsetBaseDialogShortEntry = \
+            builder.get_object("ipsetBaseDialogShortEntry")
+        self.ipsetBaseDialogDescText = \
+            builder.get_object("ipsetBaseDialogDescText")
+        self.ipsetBaseDialogDescText.get_buffer().connect(\
+            "changed", self.onIPSetBaseDialogChanged)
+        self.ipsetBaseDialogTypeCombobox = \
+            builder.get_object("ipsetBaseDialogTypeCombobox")
+
+        self.ipsetBaseDialogFamilyLabel = \
+            builder.get_object("ipsetBaseDialogFamilyLabel")
+        self.ipsetBaseDialogFamilyCombobox = \
+            builder.get_object("ipsetBaseDialogFamilyCombobox")
+        self.ipsetBaseDialogTimeoutEntry = \
+            builder.get_object("ipsetBaseDialogTimeoutEntry")
+        self.ipsetBaseDialogHashsizeEntry = \
+            builder.get_object("ipsetBaseDialogHashsizeEntry")
+        self.ipsetBaseDialogMaxelemEntry = \
+            builder.get_object("ipsetBaseDialogMaxelemEntry")
 
         self.icmpView = builder.get_object("icmpView")
         self.icmpStore = Gtk.ListStore(GObject.TYPE_BOOLEAN, # checked
@@ -566,7 +674,6 @@ class FirewallConfig(object):
             "richRuleDialogElementBox")
         self.richRuleDialogElementCombobox = builder.get_object( \
             "richRuleDialogElementCombobox")
-        
 
         self.richRuleDialogElementChooser = ChooserButton(builder.get_object( \
             "richRuleDialogElementChooser"))
@@ -582,6 +689,10 @@ class FirewallConfig(object):
             "richRuleDialogActionRejectTypeCheck")
         self.richRuleDialogActionRejectTypeCombobox = builder.get_object( \
             "richRuleDialogActionRejectTypeCombobox")
+        self.richRuleDialogActionMarkBox = builder.get_object( \
+            "richRuleDialogActionMarkBox")
+        self.richRuleDialogActionMarkChooser = ChooserButton(builder.get_object( \
+            "richRuleDialogActionMarkChooser"))
         self.richRuleDialogActionLimitCheck = builder.get_object( \
             "richRuleDialogActionLimitCheck")
         self.richRuleDialogActionLimitBox = builder.get_object( \
@@ -592,10 +703,10 @@ class FirewallConfig(object):
             "richRuleDialogActionLimitDurationCombobox")
         self.richRuleDialogSourceLabel = builder.get_object( \
             "richRuleDialogSourceLabel")
-        self.richRuleDialogSourceBox = builder.get_object( \
-            "richRuleDialogSourceBox")
         self.richRuleDialogSourceInvertCheck = builder.get_object( \
             "richRuleDialogSourceInvertCheck")
+        self.richRuleDialogSourceTypeCombobox = builder.get_object( \
+            "richRuleDialogSourceTypeCombobox")
         self.richRuleDialogSourceChooser = ChooserButton(builder.get_object( \
                 "richRuleDialogSourceChooser"))
         self.richRuleDialogDestinationLabel = builder.get_object( \
@@ -659,7 +770,7 @@ class FirewallConfig(object):
         self.removeInterfaceButton = builder.get_object("removeInterfaceButton")
 
         self.sourceView = builder.get_object("sourceView")
-        self.sourceStore = Gtk.ListStore(GObject.TYPE_STRING) # 
+        self.sourceStore = Gtk.ListStore(GObject.TYPE_STRING) # source
         self.sourceView.append_column(
             Gtk.TreeViewColumn("Source", Gtk.CellRendererText(), text=0))
         self.sourceView.set_model(self.sourceStore)
@@ -668,20 +779,6 @@ class FirewallConfig(object):
 
         self.editSourceButton = builder.get_object("editSourceButton")
         self.removeSourceButton = builder.get_object("removeSourceButton")
-
-        self.portProtoDialog = builder.get_object("portProtoDialog")
-        self.portProtoDialogOkButton = \
-            builder.get_object("portProtoDialogOkButton")
-        self.portProtoDialogCancelButton = \
-            builder.get_object("portProtoDialogCancelButton")
-        self.portProtoDialogPortEntry = \
-            builder.get_object("portProtoDialogPortEntry")
-        self.portProtoDialogProtoCombobox = \
-            builder.get_object("portProtoDialogProtoCombobox")
-        self.portProtoDialogOtherProtoCheck = \
-            builder.get_object("portProtoDialogOtherProtoCheck")
-        self.portProtoDialogOtherProtoEntry = \
-            builder.get_object("portProtoDialogOtherProtoEntry")
 
         self.serviceConfServiceNotebook = \
             builder.get_object("serviceConfServiceNotebook")
@@ -708,7 +805,7 @@ class FirewallConfig(object):
 
         self.serviceConfPortView = builder.get_object("serviceConfPortView")
         self.serviceConfPortStore = Gtk.ListStore(GObject.TYPE_STRING,
-                                                    GObject.TYPE_STRING)
+                                                  GObject.TYPE_STRING)
         self.serviceConfPortView.append_column(
             Gtk.TreeViewColumn(_("Port"), Gtk.CellRendererText(), text=0))
         self.serviceConfPortView.append_column(
@@ -722,6 +819,22 @@ class FirewallConfig(object):
             builder.get_object("serviceConfEditPortButton")
         self.serviceConfRemovePortButton = \
             builder.get_object("serviceConfRemovePortButton")
+
+        self.serviceConfProtocolView = \
+            builder.get_object("serviceConfProtocolView")
+        self.serviceConfProtocolStore = Gtk.ListStore(GObject.TYPE_STRING)
+        self.serviceConfProtocolView.append_column(
+            Gtk.TreeViewColumn(_("Protocol"), Gtk.CellRendererText(), text=0))
+        self.serviceConfProtocolView.set_model(self.serviceConfProtocolStore)
+        self.serviceConfProtocolStore.set_sort_column_id(0,
+                                                         Gtk.SortType.ASCENDING)
+        self.serviceConfProtocolView.get_selection().connect(\
+            "changed", self.change_service_dialog_protocol_selection_cb)
+
+        self.serviceConfEditProtocolButton = \
+            builder.get_object("serviceConfEditProtocolButton")
+        self.serviceConfRemoveProtocolButton = \
+            builder.get_object("serviceConfRemoveProtocolButton")
 
         self.serviceConfModuleView = \
             builder.get_object("serviceConfModuleView")
@@ -754,12 +867,59 @@ class FirewallConfig(object):
 
         self.addressDialog = builder.get_object("addressDialog")
         self.addressDialogLabel = builder.get_object("addressDialogLabel")
+        self.addressDialogLabel2 = builder.get_object("addressDialogLabel2")
         self.addressDialogOkButton = \
             builder.get_object("addressDialogOkButton")
         self.addressDialogCancelButton = \
             builder.get_object("addressDialogCancelButton")
         self.addressDialogAddressEntry = \
             builder.get_object("addressDialogAddressEntry")
+
+        self.macDialog = builder.get_object("macDialog")
+        self.macDialogOkButton = \
+            builder.get_object("macDialogOkButton")
+        self.macDialogCancelButton = \
+            builder.get_object("macDialogCancelButton")
+        self.macDialogMacEntry = \
+            builder.get_object("macDialogMacEntry")
+
+        self.ipsetDialog = builder.get_object("ipsetDialog")
+        self.ipsetDialogOkButton = \
+            builder.get_object("ipsetDialogOkButton")
+        self.ipsetDialogCancelButton = \
+            builder.get_object("ipsetDialogCancelButton")
+        self.ipsetDialogIPSetView = \
+            builder.get_object("ipsetDialogIPSetView")
+
+        self.ipsetDialogIPSetStore = Gtk.ListStore(GObject.TYPE_STRING,
+                                                   GObject.TYPE_STRING)
+        self.ipsetDialogIPSetView.append_column(
+            Gtk.TreeViewColumn("IPSet", Gtk.CellRendererText(), text=0))
+        self.ipsetDialogIPSetView.append_column(
+            Gtk.TreeViewColumn("Type", Gtk.CellRendererText(), text=1))
+        self.ipsetDialogIPSetView.set_model(self.ipsetDialogIPSetStore)
+        self.ipsetDialogIPSetView.get_selection().connect( \
+            "changed", self.change_ipset_selection_cb)
+
+        self.sourceDialog = builder.get_object("sourceDialog")
+        self.sourceDialogOkButton = \
+            builder.get_object("sourceDialogOkButton")
+        self.sourceDialogCancelButton = \
+            builder.get_object("sourceDialogCancelButton")
+        self.sourceDialogSourceTypeCombobox = \
+            builder.get_object("sourceDialogSourceTypeCombobox")
+        self.sourceDialogSourceChooser = ChooserButton(builder.get_object( \
+                "sourceDialogSourceChooser"))
+
+        self.markDialog = builder.get_object("markDialog")
+        self.markDialogOkButton = \
+            builder.get_object("markDialogOkButton")
+        self.markDialogCancelButton = \
+            builder.get_object("markDialogCancelButton")
+        self.markDialogMarkEntry = \
+            builder.get_object("markDialogMarkEntry")
+        self.markDialogMaskEntry = \
+            builder.get_object("markDialogMaskEntry")
 
         self.serviceBaseDialog = builder.get_object("serviceBaseDialog")
         self.serviceBaseDialogOkButton = \
@@ -877,10 +1037,14 @@ class FirewallConfig(object):
         self.fw.connect("lockdown-enabled", self.lockdown_enabled_cb)
         self.fw.connect("lockdown-disabled", self.lockdown_disabled_cb)
 
+        self.fw.connect("log-denied-changed", self.log_denied_changed_cb)
+
         self.fw.connect("service-added", self.service_added_cb)
         self.fw.connect("service-removed", self.service_removed_cb)
         self.fw.connect("port-added", self.port_added_cb)
         self.fw.connect("port-removed", self.port_removed_cb)
+        self.fw.connect("protocol-added", self.protocol_added_cb)
+        self.fw.connect("protocol-removed", self.protocol_removed_cb)
         self.fw.connect("masquerade-added", self.masquerade_added_cb)
         self.fw.connect("masquerade-removed", self.masquerade_removed_cb)
         self.fw.connect("forward-port-added", self.forward_port_added_cb)
@@ -897,6 +1061,9 @@ class FirewallConfig(object):
         self.fw.connect("source-removed", self.source_removed_cb)
         self.fw.connect("zone-of-source-changed",
                         self.zone_of_source_changed_cb)
+
+        self.fw.connect("ipset-entry-added", self.ipset_entry_added_cb)
+        self.fw.connect("ipset-entry-removed", self.ipset_entry_removed_cb)
 
         self.fw.connect("lockdown-whitelist-command-added",
                         self.lockdown_whitelist_command_added_cb)
@@ -927,6 +1094,10 @@ class FirewallConfig(object):
         self.fw.connect("config:zone-updated", self.conf_zone_updated_cb)
         self.fw.connect("config:zone-removed", self.conf_zone_removed_cb)
         self.fw.connect("config:zone-renamed", self.conf_zone_renamed_cb)
+        self.fw.connect("config:ipset-added", self.conf_ipset_added_cb)
+        self.fw.connect("config:ipset-updated", self.conf_ipset_updated_cb)
+        self.fw.connect("config:ipset-removed", self.conf_ipset_removed_cb)
+        self.fw.connect("config:ipset-renamed", self.conf_ipset_renamed_cb)
         self.fw.connect("config:service-added", self.conf_service_added_cb)
         self.fw.connect("config:service-updated", self.conf_service_updated_cb)
         self.fw.connect("config:service-removed", self.conf_service_removed_cb)
@@ -940,6 +1111,10 @@ class FirewallConfig(object):
 
         # settings
         
+        self.settings.connect("changed::show-ipsets",
+                              self.settings_show_ipsets_changed)
+        self.settings_show_ipsets_changed(self.settings, "show-ipsets")
+
         self.settings.connect("changed::show-icmp-types",
                               self.settings_show_icmp_types_changed)
         self.settings_show_icmp_types_changed(self.settings, "show-icmp-types")
@@ -1031,6 +1206,20 @@ class FirewallConfig(object):
         if result == 2:
             self.fw.changeZoneOfSource(editor.get_zone(), source)
         del self.zone_source_editors[source]
+
+    def onViewIPSet_toggled(self, button):
+        self.settings.set_boolean("show-ipsets", button.get_active())
+
+    def settings_show_ipsets_changed(self, settings, key):
+        self.show_ipsets = settings.get_boolean(key)
+        self.ipsetsBox.set_visible(self.show_ipsets)
+        self.ipsetsMenuitem.set_active(self.show_ipsets)
+
+        if self.show_ipsets:
+            if self.fw.connected:
+                self.load_ipsets()
+        else:
+            self.ipsetConfIPSetStore.clear()
 
     def onViewICMPTypes_toggled(self, button):
         self.settings.set_boolean("show-icmp-types", button.get_active())
@@ -1132,7 +1321,7 @@ class FirewallConfig(object):
                 if interface in self.connections:
                     comment = self.used_by % self.connections[interface]
                 self.interfaceStore.set_value(iter, 1, comment)
-            iter = self.portStore.iter_next(iter)
+            iter = self.interfaceStore.iter_next(iter)
         self.change_interface_selection_cb(self.interfaceView.get_selection())
 
     def _dialog(self, text, msg=None, title=None,
@@ -1177,6 +1366,8 @@ class FirewallConfig(object):
             self.statusLabel.set_text(self.connected)
             self.default_zone = self.fw.getDefaultZone()
             self.defaultZoneLabel.set_text(self.default_zone)
+            self.log_denied = self.fw.getLogDenied()
+            self.logDeniedLabel.set_text(self.log_denied)
             if self.fw.queryLockdown():
                 self.lockdownLabel.set_text(self.enabled)
             else:
@@ -1232,6 +1423,9 @@ class FirewallConfig(object):
     def reload_cb(self):
         self.default_zone = self.fw.getDefaultZone()
         self.defaultZoneLabel.set_text(self.default_zone)
+        self.log_denied = self.fw.getLogDenied()
+        self.logDeniedLabel.set_text(self.log_denied)
+        self.load_ipsets()
         self.load_zones()
         self.load_services()
         self.load_icmps()
@@ -1256,6 +1450,7 @@ class FirewallConfig(object):
         self.zoneStore.clear()
         self.serviceStore.clear()
         self.portStore.clear()
+        self.protocolStore.clear()
         self.forwardStore.clear()
         self.icmpStore.clear()
         self.richRuleStore.clear()
@@ -1398,6 +1593,15 @@ class FirewallConfig(object):
             self.editPortButton.set_sensitive(False)
             self.removePortButton.set_sensitive(False)
 
+    def change_protocol_selection_cb(self, selection):
+        (model, iter) = selection.get_selected()
+        if iter:
+            self.editProtocolButton.set_sensitive(True)
+            self.removeProtocolButton.set_sensitive(True)
+        else:
+            self.editProtocolButton.set_sensitive(False)
+            self.removeProtocolButton.set_sensitive(False)
+
     def change_forward_selection_cb(self, selection):
         (model, iter) = selection.get_selected()
         if iter:
@@ -1492,12 +1696,20 @@ class FirewallConfig(object):
                     action += "\n" + obj.action.type
             elif type(obj.action) == Rich_Drop:
                 action = _("drop")
+            elif type(obj.action) == Rich_Mark:
+                action = _("mark")
+                action += "\nset " + obj.action.set
             if obj.action.limit:
                 action += "\n" + _("limit") + " " + obj.action.limit.value
         if obj.source:
-            src = obj.source.addr
             if obj.source.invert:
-                src = "! %s" % src
+                src = "! "
+            if obj.source.addr:
+                src += "IP: %s" % obj.source.addr
+            elif obj.source.mac:
+                src += "MAC: %s" % obj.source.mac
+            elif obj.source.ipset:
+                src += "ipset:%s" % obj.source.ipset
         if obj.destination:
             dest = obj.destination.addr
             if obj.destination.invert:
@@ -1680,12 +1892,12 @@ class FirewallConfig(object):
         while iter:
             if self.zoneStore.get_value(iter, 0) not in zones:
                 if use_iter is not None:
-                    return self._update_zoneStore()
+                    return self.load_zones()
                 use_iter = iter
             iter = self.zoneStore.iter_next(iter)
 
         if use_iter is None:
-            return self._update_zoneStore()
+            return self.load_zones()
 
         self.zoneStore.set_value(use_iter, 0, zone)
 
@@ -1747,20 +1959,26 @@ class FirewallConfig(object):
         self.serviceConfDestinationGrid.set_sensitive(not self.runtime_view)
         self.icmpDialogDestIpv4Check.set_sensitive(not self.runtime_view)
         self.icmpDialogDestIpv6Check.set_sensitive(not self.runtime_view)
+        self.ipsetConfEntryBox.set_sensitive(False)
 
         if self.runtime_view:
             self.zoneEditBox.hide()
+            self.ipsetConfIPSetEditBox.hide()
             self.serviceConfServiceEditBox.hide()
             self.serviceConfPortBox.hide()
+            self.serviceConfProtocolBox.hide()
             self.serviceConfModuleBox.hide()
             self.icmpDialogIcmpEditBox.hide()
         else:
             self.zoneEditBox.show()
+            self.ipsetConfIPSetEditBox.show()
             self.serviceConfServiceEditBox.show()
             self.serviceConfPortBox.show()
+            self.serviceConfProtocolBox.show()
             self.serviceConfModuleBox.show()
             self.icmpDialogIcmpEditBox.show()
 
+        self.load_ipsets()
         self.load_zones()
         self.load_services()
         self.load_icmps()
@@ -1920,6 +2138,29 @@ class FirewallConfig(object):
                 self.default_zone = new_default_zone
                 self.changes_applied()
 
+    def on_logDeniedDialogValueCombobox_changed(self, combo):
+        self.logDeniedDialogOkButton.set_sensitive(
+            combo.get_active_text() != self.log_denied)
+
+    def onChangeLogDenied(self, *args):
+        combobox_select_text(self.logDeniedDialogValueCombobox,
+                             self.fw.getLogDenied())
+        self.logDeniedDialogOkButton.set_sensitive(False)
+        self.logDeniedDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.logDeniedDialog.set_transient_for(self.mainWindow)
+        self.logDeniedDialog.show_all()
+        result = self.logDeniedDialog.run()
+        self.logDeniedDialog.hide()
+        if result == 1:
+            value = self.logDeniedDialogValueCombobox.get_active_text()
+            if value != self.log_denied:
+                self.fw.setLogDenied(value)
+                self.changes_applied()
+
+    def log_denied_changed_cb(self, value):
+        self.logDeniedLabel.set_text(value)
+        combobox_select_text(self.logDeniedDialogValueCombobox, value)
+
     def onRuntimeToPermanent(self, *args):
         self.fw.runtimeToPermanent()
 
@@ -1942,6 +2183,7 @@ class FirewallConfig(object):
         ### load zone settings
 
         self.portStore.clear()
+        self.protocolStore.clear()
         self.forwardStore.clear()
         self.richRuleStore.clear()
         self.interfaceStore.clear()
@@ -1949,6 +2191,7 @@ class FirewallConfig(object):
 
         self.serviceView.get_selection().set_mode(Gtk.SelectionMode.NONE)
         self.portView.get_selection().set_mode(Gtk.SelectionMode.NONE)
+        self.protocolView.get_selection().set_mode(Gtk.SelectionMode.NONE)
         self.forwardView.get_selection().set_mode(Gtk.SelectionMode.NONE)
         self.icmpView.get_selection().set_mode(Gtk.SelectionMode.NONE)
         self.richRuleView.get_selection().set_mode(Gtk.SelectionMode.NONE)
@@ -1977,6 +2220,7 @@ class FirewallConfig(object):
 
         services = [ ]
         ports = [ ]
+        protocols = [ ]
         masquerade = False
         forward_ports = [ ]
         icmpblocks = [ ]
@@ -1989,6 +2233,7 @@ class FirewallConfig(object):
 
             services = self.fw.getServices(selected_zone)
             ports = self.fw.getPorts(selected_zone)
+            protocols = self.fw.getProtocols(selected_zone)
             masquerade = self.fw.queryMasquerade(selected_zone)
             forward_ports = self.fw.getForwardPorts(selected_zone)
             icmpblocks = self.fw.getIcmpBlocks(selected_zone)
@@ -2007,6 +2252,7 @@ class FirewallConfig(object):
             settings = zone.getSettings()
             services = settings.getServices()
             ports = settings.getPorts()
+            protocols = settings.getProtocols()
             masquerade = settings.getMasquerade()
             forward_ports = settings.getForwardPorts()
             icmpblocks = settings.getIcmpBlocks()
@@ -2017,7 +2263,7 @@ class FirewallConfig(object):
             builtin = zone.get_property("builtin")
 
         self.zoneNotebook.set_sensitive(True)
-        self.zoneEditRemoveButton.set_sensitive(not builtin)
+        self.zoneEditRemoveButton.set_sensitive(not builtin and default)
         self.zoneEditLoadDefaultsButton.set_sensitive(not default)
 
         # set services
@@ -2050,6 +2296,10 @@ class FirewallConfig(object):
         # set ports
         for item in ports:
             self.portStore.append(item)
+
+        # set protocols
+        for item in protocols:
+            self.protocolStore.append([item])
 
         # set masquerade
         self.masqueradeCheck.set_active(masquerade)
@@ -2100,6 +2350,7 @@ class FirewallConfig(object):
 
         self.serviceView.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
         self.portView.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
+        self.protocolView.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
         self.forwardView.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
         self.icmpView.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
         self.richRuleView.get_selection().set_mode(Gtk.SelectionMode.SINGLE)
@@ -2174,7 +2425,13 @@ class FirewallConfig(object):
         self.zoneBaseDialogTargetCombobox.set_sensitive(not val)
 
     def add_edit_zone(self, add):
+        l = max_zone_name_len()
+        self.zoneBaseDialogNameEntry.set_max_length(l)
+        self.zoneBaseDialogNameEntry.set_width_chars(l)
+        self.zoneBaseDialogNameEntry.set_max_width_chars(l)
+
         if add:
+            default = True
             builtin = False
             old_name = None
             old_version = None
@@ -2192,6 +2449,7 @@ class FirewallConfig(object):
             selected_zone = self.get_selected_zone()
             zone = self.fw.config().getZoneByName(selected_zone)
             settings = zone.getSettings()
+            default = zone.get_property("default")
             builtin = zone.get_property("builtin")
     
             old_name = zone.get_property("name")
@@ -2204,7 +2462,8 @@ class FirewallConfig(object):
             self.zoneBaseDialogVersionEntry.set_text(old_version)
             self.zoneBaseDialogShortEntry.set_text(old_short)
             self.zoneBaseDialogDescText.get_buffer().set_text(old_desc)
-            if old_target == DEFAULT_ZONE_TARGET:
+            if old_target == "default" or \
+               old_target == DEFAULT_ZONE_TARGET:
                 self.zoneBaseDialogTargetCheck.set_active(True)
                 self.zoneBaseDialogTargetCombobox.set_active(0)
             else:
@@ -2219,7 +2478,7 @@ class FirewallConfig(object):
                 _("Built-in zone, rename not supported."))
         else:
             self.zoneBaseDialogNameEntry.set_tooltip_markup("")
-        self.zoneBaseDialogNameEntry.set_sensitive(not builtin)
+        self.zoneBaseDialogNameEntry.set_sensitive(not builtin and default)
 
         self.zoneBaseDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
         self.zoneBaseDialog.set_transient_for(self.mainWindow)
@@ -2236,7 +2495,7 @@ class FirewallConfig(object):
         buffer = self.zoneBaseDialogDescText.get_buffer()
         desc = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(),
                                False)
-        target = DEFAULT_ZONE_TARGET
+        target = "default" # this has been DEFAULT_ZONE_TARGET before
         if not self.zoneBaseDialogTargetCheck.get_active():
             target = self.zoneBaseDialogTargetCombobox.get_active_text()
             if target == "REJECT":
@@ -2307,10 +2566,13 @@ class FirewallConfig(object):
         self.richRuleDialogActionCombobox.set_active(0)
         self.richRuleDialogActionRejectTypeCheck.set_active(False)
         self.richRuleDialogActionRejectTypeCombobox.set_active(0)
+        self.richRuleDialogActionMarkChooser.set_text("")
         self.richRuleDialogActionLimitCheck.set_active(False)
         self.richRuleDialogActionLimitRateEntry.set_text("")
         self.richRuleDialogActionLimitDurationCombobox.set_active(0)
         self.richRuleDialogSourceInvertCheck.set_active(False)
+        self.richRuleDialogSourceTypeCombobox.set_active(0)
+
         self.richRuleDialogSourceChooser.set_text("")
         self.richRuleDialogDestinationInvertCheck.set_active(False)
         self.richRuleDialogDestinationChooser.set_text("")
@@ -2417,6 +2679,10 @@ class FirewallConfig(object):
                                 set_active_id(REJECT_TYPES[old_obj.family][0])
                 elif type(old_obj.action) == Rich_Drop:
                     action = "drop"
+                elif type(old_obj.action) == Rich_Mark:
+                    action = "mark"
+                    self.richRuleDialogActionMarkChooser.set_text(old_obj.action.set)
+
                 combobox_select_text(self.richRuleDialogActionCombobox, action)
 
                 if old_obj.action.limit:
@@ -2429,7 +2695,18 @@ class FirewallConfig(object):
 
             # source
             if old_obj.source:
-                self.richRuleDialogSourceChooser.set_text(old_obj.source.addr)
+                if old_obj.source.addr:
+                    combobox_select_text(self.richRuleDialogSourceTypeCombobox,
+                                         "IP")
+                    self.richRuleDialogSourceChooser.set_text(old_obj.source.addr)
+                elif old_obj.source.mac:
+                    combobox_select_text(self.richRuleDialogSourceTypeCombobox,
+                                         "MAC")
+                    self.richRuleDialogSourceChooser.set_text(old_obj.source.mac)
+                elif old_obj.source.ipset:
+                    combobox_select_text(self.richRuleDialogSourceTypeCombobox,
+                                         "ipset")
+                    self.richRuleDialogSourceChooser.set_text(old_obj.source.ipset)
                 self.richRuleDialogSourceInvertCheck.set_active( \
                     old_obj.source.invert == True)
 
@@ -2471,6 +2748,7 @@ class FirewallConfig(object):
                         smhd[duration], insensitive=True)
 
         self.richRuleDialogOkButton.set_sensitive(False)
+        self.on_richRuleDialog_changed()
 
         self.richRuleDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
         self.richRuleDialog.set_transient_for(self.mainWindow)
@@ -2567,8 +2845,14 @@ class FirewallConfig(object):
 
     def onProtoChanged(self, *args):
         if self.protoDialogOtherProtoCheck.get_active():
+            self.protoDialogProtoLabel.set_sensitive(False)
+            self.protoDialogProtoCombobox.set_sensitive(False)
+            self.protoDialogOtherProtoEntry.set_sensitive(True)
             proto = self.protoDialogOtherProtoEntry.get_text()
         else:
+            self.protoDialogProtoLabel.set_sensitive(True)
+            self.protoDialogProtoCombobox.set_sensitive(True)
+            self.protoDialogOtherProtoEntry.set_sensitive(False)
             proto = self.protoDialogProtoCombobox.get_active_text()
         if checkProtocol(proto):
             self.protoDialogOkButton.set_sensitive(True)
@@ -2705,6 +2989,10 @@ class FirewallConfig(object):
         return icmptype
 
     def on_richRuleDialogSourceChooser_clicked(self, *args):
+        old_address =  self.richRuleDialogSourceChooser.get_text()
+
+        _type = self.richRuleDialogSourceTypeCombobox.get_active_text()
+
         combolabel = self.richRuleDialogFamilyCombobox.get_active_text()
         if combolabel == _("ipv4"):
             family = "ipv4"
@@ -2712,11 +3000,21 @@ class FirewallConfig(object):
             family = "ipv6"
         else:
             family = None
-        old_address =  self.richRuleDialogSourceChooser.get_text()
 
-        address = self.address_select_dialog(family, old_address)
-        if address is not None:
-            self.richRuleDialogSourceChooser.set_text(address)
+        if _type == "IP":
+            address = self.address_select_dialog(family, old_address)
+            if address is not None:
+                self.richRuleDialogSourceChooser.set_text(address)
+
+        elif _type == "MAC":
+            address = self.mac_select_dialog(old_address)
+            if address is not None:
+                self.richRuleDialogSourceChooser.set_text(address.upper())
+
+        elif _type == "ipset":
+            address = self.ipset_select_dialog(old_address, family)
+            if address is not None:
+                self.richRuleDialogSourceChooser.set_text(address)
 
     def on_richRuleDialogDestinationChooser_clicked(self, *args):
         combolabel = self.richRuleDialogFamilyCombobox.get_active_text()
@@ -2834,13 +3132,24 @@ class FirewallConfig(object):
                 rule.action = Rich_Reject(_type, limit)
             elif combolabel == _("drop"):
                 rule.action = Rich_Drop(limit)
+            elif combolabel == _("mark"):
+                _set = self.richRuleDialogActionMarkChooser.get_text()
+                rule.action = Rich_Mark(_set, limit)
 
         # source
-        if self.richRuleDialogSourceBox.is_sensitive() and \
+        if self.richRuleDialogSourceChooser.is_sensitive() and \
            (self.richRuleDialogSourceChooser.get_text() != "" \
             or self.richRuleDialogSourceInvertCheck.get_active()):
+            txt = self.richRuleDialogSourceTypeCombobox.get_active_text()
+            addr = mac = ipset = None
+            if txt == "IP":
+                addr = self.richRuleDialogSourceChooser.get_text()
+            if txt == "MAC":
+                mac = self.richRuleDialogSourceChooser.get_text()
+            if txt == "ipset":
+                ipset = self.richRuleDialogSourceChooser.get_text()
             rule.source = Rich_Source(
-                self.richRuleDialogSourceChooser.get_text(),
+                addr, mac, ipset,
                 self.richRuleDialogSourceInvertCheck.get_active())
 
         # destination
@@ -2903,6 +3212,28 @@ class FirewallConfig(object):
     def on_richRuleDialogElementCombobox_changed(self, *args):
         self.richRuleDialogElementChooser.set_text("")
 
+    def on_richRuleDialogActionMarkChooser_clicked(self, *args):
+        old_value = self.richRuleDialogActionMarkChooser.get_text()
+        if "/" in old_value:
+            try:
+                (old_mark, old_mask) = old_value.split("/")
+            except:
+                return
+        else:
+            old_mark = old_value
+            old_mask = ""
+
+        _value = self.mark_select_dialog(old_mark, old_mask)
+        if _value is None:
+            return
+
+        (mark, mask) = _value
+        if mask != "":
+            value = "%s/%s" % (mark, mask)
+        else:
+            value = mark
+        self.richRuleDialogActionMarkChooser.set_text(value)
+
     def on_richRuleDialog_changed(self, *args):
         combolabel = self.richRuleDialogFamilyCombobox.get_active_text()
         if combolabel == _("ipv4"):
@@ -2911,15 +3242,19 @@ class FirewallConfig(object):
             family = "ipv6"
         else:
             family = None
+        v4v6_source = (self.richRuleDialogSourceTypeCombobox.get_active_text()
+                       == "MAC" or \
+                       self.richRuleDialogSourceTypeCombobox.get_active_text()
+                       == "ipset")
 
         if family is None:
-            self.richRuleDialogSourceLabel.set_sensitive(False)
-            self.richRuleDialogSourceBox.set_sensitive(False)
+            self.richRuleDialogSourceChooser.set_sensitive(v4v6_source)
+            self.richRuleDialogSourceInvertCheck.set_sensitive(v4v6_source)
             self.richRuleDialogDestinationLabel.set_sensitive(False)
             self.richRuleDialogDestinationBox.set_sensitive(False)
         else:
-            self.richRuleDialogSourceLabel.set_sensitive(True)
-            self.richRuleDialogSourceBox.set_sensitive(True)
+            self.richRuleDialogSourceChooser.set_sensitive(True)
+            self.richRuleDialogSourceInvertCheck.set_sensitive(True)
             self.richRuleDialogDestinationLabel.set_sensitive(True)
             self.richRuleDialogDestinationBox.set_sensitive(True)
 
@@ -2938,6 +3273,7 @@ class FirewallConfig(object):
             self.richRuleDialogActionRejectTypeCheck.get_active())
         self.richRuleDialogActionRejectBox.set_sensitive(family is not None and \
             self.richRuleDialogActionCombobox.get_active_text() == _("reject"))
+        self.richRuleDialogActionMarkBox.set_sensitive(self.richRuleDialogActionCombobox.get_active_text() == _("mark"))
         self.richRuleDialogLogGrid.set_sensitive(
             self.richRuleDialogLogCheck.get_active())
         self.richRuleDialogLogLimitBox.set_sensitive(
@@ -2953,8 +3289,6 @@ class FirewallConfig(object):
                 self.richRuleDialogElementChooser.set_sensitive(False)
                 self.richRuleDialogActionCheck.set_sensitive(False)
                 self.richRuleDialogActionBox.set_sensitive(False)
-                self.richRuleDialogDestinationLabel.set_sensitive(False)
-                self.richRuleDialogDestinationBox.set_sensitive(False)
                 self.richRuleDialogLogCheck.set_sensitive(False)
                 self.richRuleDialogLogGrid.set_sensitive(False)
                 self.richRuleDialogAuditCheck.set_sensitive(False)
@@ -3132,7 +3466,8 @@ class FirewallConfig(object):
                 return
             old_source = self.sourceStore.get_value(iter, 0)
 
-        source = self.address_select_dialog(None, old_source)
+        #source = self.address_select_dialog(None, old_source, True, True)
+        source = self.source_select_dialog(old_source)
         if not source:
             return
 
@@ -3142,6 +3477,9 @@ class FirewallConfig(object):
                 if not add:
                     self.fw.removeSource(selected_zone, old_source)
                 self.changes_applied()
+            else:
+                self._warning("Source '%s' already bound to zone '%s'" % \
+                              (old_source, selected_zone))
         else:
             zone = self.fw.config().getZoneByName(selected_zone)
             if not zone.querySource(source):
@@ -3149,6 +3487,221 @@ class FirewallConfig(object):
                     zone.removeSource(old_source)
                 zone.addSource(source)
                 self.changes_applied()
+            else:
+                self._warning("Source '%s' already bound to zone '%s'" % \
+                              (old_source, selected_zone))
+
+    def on_markDialog_changed(self, entry, old_mark, old_mask):
+        mark = self.markDialogMarkEntry.get_text()
+        mask = self.markDialogMaskEntry.get_text()
+
+        if not checkUINT32(mark):
+            self.markDialogOkButton.set_sensitive(False)
+        else:
+            if mask != "" and not checkUINT32(mask):
+                self.markDialogOkButton.set_sensitive(False)
+            else:
+                if old_mark != mark or old_mask != mask:
+                    self.markDialogOkButton.set_sensitive(True)
+
+    def mark_select_dialog(self, old_mark, old_mask):
+        self.markDialogMarkEntry.set_text(old_mark)
+        self.markDialogMaskEntry.set_text(old_mask)
+
+        handler_id1 = self.markDialogMarkEntry.connect(
+            "changed", self.on_markDialog_changed, old_mark, old_mask)
+        handler_id2 = self.markDialogMaskEntry.connect(
+            "changed", self.on_markDialog_changed, old_mark, old_mask)
+
+        self.markDialogOkButton.set_sensitive(False)
+
+        self.markDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.markDialog.set_transient_for(self.mainWindow)
+        self.markDialog.show_all()
+        result = self.markDialog.run()
+        self.markDialog.hide()
+
+        self.markDialogMarkEntry.disconnect(handler_id1)
+        self.markDialogMaskEntry.disconnect(handler_id2)
+
+        mark = self.markDialogMarkEntry.get_text()
+        mask = self.markDialogMaskEntry.get_text()
+
+        if result != 1 or (old_mark == mark and old_mask == mask):
+            return None
+        return (mark, mask)
+
+    def on_macDialog_changed(self, entry, old_mac):
+        text = entry.get_text()
+        if text == "":
+            self.macDialogOkButton.set_sensitive(True)
+            return
+
+        self.macDialogOkButton.set_sensitive(False)
+        if check_mac(text) and text != old_mac:
+            self.macDialogOkButton.set_sensitive(True)
+
+    def mac_select_dialog(self, old_mac):
+        self.macDialogMacEntry.set_text(old_mac)
+        handler_id = self.macDialogMacEntry.connect("changed",
+                                                    self.on_macDialog_changed,
+                                                    old_mac)
+        self.macDialogOkButton.set_sensitive(False)
+
+        self.macDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.macDialog.set_transient_for(self.mainWindow)
+        self.macDialog.show_all()
+        result = self.macDialog.run()
+        self.macDialog.hide()
+
+        self.macDialogMacEntry.disconnect(handler_id)
+
+        mac = self.macDialogMacEntry.get_text()
+
+        if result != 1 or old_mac == mac:
+            return None
+        return mac.upper()
+
+    def change_ipset_selection_cb(self, selection):
+        (model, iter) = selection.get_selected()
+        if iter:
+            self.ipsetDialogOkButton.set_sensitive(True)
+        else:
+            self.ipsetDialogOkButton.set_sensitive(False)
+
+    def ipset_select_dialog(self, old_ipset="", ipv=None):
+        self.ipsetDialogIPSetStore.clear()
+
+        ipsets = { }
+        if self.runtime_view:
+            for x in self.fw.getIPSets():
+                settings = self.fw.getIPSetSettings(x)
+                ipsets[x] = settings
+        else:
+            for i in self.fw.config().listIPSets():
+                obj = self.fw.config().getIPSet(i)
+                ipsets[obj.get_property("name")] = obj.getSettings()
+
+        for i in sorted(ipsets.keys()):
+            # for all hash:ip and hash:net types, ipv has to match the family
+            # of the set
+            ipset_type = ipsets[i].getType()
+            if ipset_type in [ "hash:ip", "hash:net" ]:
+                opts = ipsets[i].getOptions()
+                if "family" in opts:
+                    if opts["family"] == "inet6" and \
+                       (ipv != "ipv6" and ipv != "all"):
+                        continue
+                else:
+                    if ipv == "ipv6" or ipv == None:
+                        continue
+            self.ipsetDialogIPSetStore.append([i, ipset_type])
+
+        selection = self.ipsetDialogIPSetView.get_selection()
+        selection.set_mode(Gtk.SelectionMode.SINGLE)
+        #selection.select_path(0)
+        iter = self.ipsetDialogIPSetStore.get_iter_first()
+        while iter:
+            if self.ipsetDialogIPSetStore.get_value(iter, 0) == old_ipset:
+                selection.select_iter(iter)
+            iter = self.ipsetDialogIPSetStore.iter_next(iter)
+
+        self.ipsetDialogOkButton.set_sensitive(False)
+        self.ipsetDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.ipsetDialog.set_transient_for(self.mainWindow)
+        self.ipsetDialog.show_all()
+
+        result = self.ipsetDialog.run()
+        self.ipsetDialog.hide()
+
+        #self.ipsetDialogIPSetEntry.disconnect(handler_id)
+
+        #ipset = self.ipsetDialogIPSetEntry.get_text()
+
+        if result != 1:
+            return None
+
+        (model, iter) = selection.get_selected()
+        if not iter:
+            return None
+        ipset = self.ipsetDialogIPSetStore.get_value(iter, 0)
+        if old_ipset == ipset:
+            return None
+        return ipset
+
+    def on_sourceDialog_changed(self, arg, old_type, old_source):
+        _type = self.sourceDialogSourceTypeCombobox.get_active_text()
+        _source = self.sourceDialogSourceChooser.get_text()
+
+        self.sourceDialogOkButton.set_sensitive(False)
+
+        if old_source != _source:
+            if _type == "MAC" and check_mac(_source):
+                self.sourceDialogOkButton.set_sensitive(True)
+            elif _type == "IP" and (checkIP(_source) or checkIP6(_source)):
+                self.sourceDialogOkButton.set_sensitive(True)
+            elif _type == "ipset":
+                self.sourceDialogOkButton.set_sensitive(True)
+
+    def on_sourceDialogSourceChooser_clicked(self, *args):
+        old_address =  self.sourceDialogSourceChooser.get_text()
+
+        _type = self.sourceDialogSourceTypeCombobox.get_active_text()
+
+        if _type == "IP":
+            address = self.address_select_dialog(None, old_address)
+            if address is not None:
+                self.sourceDialogSourceChooser.set_text(address)
+
+        elif _type == "MAC":
+            address = self.mac_select_dialog(old_address)
+            if address is not None:
+                self.sourceDialogSourceChooser.set_text(address.upper())
+
+        elif _type == "ipset":
+            address = self.ipset_select_dialog(old_address, "all")
+            if address is not None:
+                self.sourceDialogSourceChooser.set_text(address)
+
+    def source_select_dialog(self, old_source):
+        if old_source:
+            if old_source.startswith("ipset:"):
+                old_type = "ipset"
+                old_source = old_source[6:]
+            elif check_mac(old_source):
+                old_type = "MAC"
+            else:
+                old_type = "IP"
+            combobox_select_text(self.sourceDialogSourceTypeCombobox, old_type)
+        else:
+            old_type = None
+            self.sourceDialogSourceTypeCombobox.set_active(0)
+
+        self.sourceDialogSourceChooser.set_text(old_source)
+
+        h_type_id = self.sourceDialogSourceTypeCombobox.connect(
+            "changed", self.on_sourceDialog_changed, old_type, old_source)
+        h_addr_id = self.sourceDialogSourceChooser.connect(
+            "clicked", self.on_sourceDialog_changed, old_type, old_source)
+
+        self.sourceDialogOkButton.set_sensitive(False)
+
+        self.sourceDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.sourceDialog.set_transient_for(self.mainWindow)
+        self.sourceDialog.show_all()
+        result = self.sourceDialog.run()
+        self.sourceDialog.hide()
+
+        self.sourceDialogSourceTypeCombobox.disconnect(h_type_id)
+        self.sourceDialogSourceChooser.disconnect(h_addr_id)
+
+        source = self.sourceDialogSourceChooser.get_text()
+        if self.sourceDialogSourceTypeCombobox.get_active_text() == "ipset":
+            source = "ipset:%s" % source
+
+        if result != 1 or old_source == source:
+            return None
+        return source
 
     def onAddPort(self, *args):
         self.add_edit_port(True)
@@ -3237,33 +3790,22 @@ class FirewallConfig(object):
                 self.changes_applied()
 
     def onPortProtoChanged(self, *args):
-        text = self.portProtoDialogPortEntry.get_text()
-        ports = getPortRange(self.portProtoDialogPortEntry.get_text())
-        if text != "" and not (isinstance(ports, list) or \
-                               isinstance(ports, tuple)):
-            self.portProtoDialogOkButton.set_sensitive(False)
+        ports = getPortRange(self.portDialogPortEntry.get_text())
+        if not ports or not (isinstance(ports, list) or \
+                             isinstance(ports, tuple)):
+            self.portDialogOkButton.set_sensitive(False)
         else:
-            if self.portProtoDialogOtherProtoCheck.get_active() and \
-                    not checkProtocol(self.portProtoDialogOtherProtoEntry.get_text()):
-                self.portProtoDialogOkButton.set_sensitive(False)
-            else:
-                self.portProtoDialogOkButton.set_sensitive(True)
+            self.portDialogOkButton.set_sensitive(True)
 
     def onPortProtoDialogOtherProtoCheckToggled(self, check, *args):
-        self.portProtoDialogPortEntry.set_sensitive(not check.get_active())
-        self.portProtoDialogProtoCombobox.set_sensitive(not check.get_active())
-        self.portProtoDialogOtherProtoEntry.set_sensitive(check.get_active())
+        self.portDialogPortEntry.set_sensitive(not check.get_active())
+        self.portDialogProtoCombobox.set_sensitive(not check.get_active())
 
-    def add_edit_port_proto(self, add):
+    def service_conf_add_edit_port(self, add):
         active_service = self.get_active_service()
 
-        self.portProtoDialogPortEntry.set_text("")
-        self.portProtoDialogProtoCombobox.set_active(0)
-        self.portProtoDialogOtherProtoEntry.set_sensitive(True)
-        self.portProtoDialogOtherProtoEntry.set_text("")
-        self.portProtoDialogOtherProtoCheck.set_active(True)
-        self.portProtoDialogOtherProtoCheck.set_active(False)
-        self.portProtoDialogOtherProtoCheck.set_sensitive(True)
+        self.portDialogPortEntry.set_text("")
+        self.portDialogProtoCombobox.set_active(0)
 
         old_port = None
         old_proto = None
@@ -3277,29 +3819,23 @@ class FirewallConfig(object):
             old_proto = self.serviceConfPortStore.get_value(iter, 1)
 
         if old_port:
-            self.portProtoDialogPortEntry.set_text(old_port)
+            self.portDialogPortEntry.set_text(old_port)
         if old_proto:
-            if not combobox_select_text(self.portProtoDialogProtoCombobox,
-                                        old_proto):
-                self.portProtoDialogOtherProtoEntry.set_text(old_proto)
-                self.portProtoDialogOtherProtoCheck.set_active(True)
+            combobox_select_text(self.portDialogProtoCombobox, old_proto)
 
-        self.portProtoDialogOkButton.set_sensitive(False)
+        self.portDialogOkButton.set_sensitive(False)
 
-        self.portProtoDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
-        self.portProtoDialog.set_transient_for(self.mainWindow)
-        self.portProtoDialog.show_all()
-        result = self.portProtoDialog.run()
-        self.portProtoDialog.hide()
+        self.portDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.portDialog.set_transient_for(self.mainWindow)
+        self.portDialog.show_all()
+        result = self.portDialog.run()
+        self.portDialog.hide()
 
         if result != 1:
             return
 
-        port = self.portProtoDialogPortEntry.get_text()
-        if self.portProtoDialogOtherProtoCheck.get_active():
-            proto = self.portProtoDialogOtherProtoEntry.get_text()
-        else:
-            proto = self.portProtoDialogProtoCombobox.get_active_text()
+        port = self.portDialogPortEntry.get_text()
+        proto = self.portDialogProtoCombobox.get_active_text()
         
         if (old_port == port and old_proto == proto):
             # nothing to change
@@ -3335,6 +3871,148 @@ class FirewallConfig(object):
                 self.portStore.remove(iter)
                 break
             iter = self.portStore.iter_next(iter)
+
+    def onAddProtocol(self, *args):
+        self.add_edit_protocol(True)
+
+    def onEditProtocol(self, *args):
+        self.add_edit_protocol(False)
+
+    def onProtocolClicked(self, widget, event):
+        if event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS:
+            self.add_edit_protocol(False)
+
+    def onRemoveProtocol(self, *args):
+        selected_zone = self.get_selected_zone()
+        selection = self.protocolView.get_selection()
+        (model, iter) = selection.get_selected()
+        if iter is None:
+            return
+        proto = self.protocolStore.get_value(iter, 0)
+
+        if self.runtime_view:
+            self.fw.removeProtocol(selected_zone, proto)
+        else:
+            zone = self.fw.config().getZoneByName(selected_zone)
+            zone.removeProtocol(proto)
+        self.changes_applied()
+
+    def add_edit_protocol(self, add):
+        selected_zone = self.get_selected_zone()
+
+        old_proto = None
+        if not add:
+            selection = self.protocolView.get_selection()
+            (model, iter) = selection.get_selected()
+            if iter is None:
+                return
+            old_proto = self.protocolStore.get_value(iter, 0)
+
+        self.protoDialogProtoCombobox.set_active(0)
+        self.protoDialogOtherProtoCheck.set_active(False)
+
+        if old_proto:
+            combobox_select_text(self.protoDialogProtoCombobox, old_proto)
+
+        self.protoDialogOkButton.set_sensitive(False)
+
+        self.protoDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.protoDialog.set_transient_for(self.mainWindow)
+        self.protoDialog.show_all()
+        result = self.protoDialog.run()
+        self.protoDialog.hide()
+
+        if result != 1:
+            return
+
+        if self.protoDialogOtherProtoCheck.get_active():
+            proto = self.protoDialogOtherProtoEntry.get_text()
+        else:
+            proto = self.protoDialogProtoCombobox.get_active_text()
+
+        if (old_proto == proto):
+            # nothing to change
+            return
+
+        if self.runtime_view:
+            if not self.fw.queryProtocol(selected_zone, proto):
+                self.fw.addProtocol(selected_zone, proto)
+                if not add:
+                    self.fw.removeProtocol(selected_zone, old_proto)
+                self.changes_applied()
+        else:
+            zone = self.fw.config().getZoneByName(selected_zone)
+            if not zone.queryProtocol(proto):
+                if not add:
+                    zone.removeProtocol(old_proto)
+                zone.addProtocol(proto)
+                self.changes_applied()
+
+    def service_conf_add_edit_protocol(self, add):
+        active_service = self.get_active_service()
+
+        old_proto = None
+        if not add:
+            selection = self.serviceConfProtocolView.get_selection()
+            (model, iter) = selection.get_selected()
+            if iter is None:
+                return
+            old_proto = self.serviceConfProtocolStore.get_value(iter, 0)
+
+        self.protoDialogProtoCombobox.set_active(0)
+        self.protoDialogOtherProtoCheck.set_active(False)
+
+        if old_proto:
+            combobox_select_text(self.protoDialogProtoCombobox, old_proto)
+
+        self.protoDialogOkButton.set_sensitive(False)
+
+        self.protoDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.protoDialog.set_transient_for(self.mainWindow)
+        self.protoDialog.show_all()
+        result = self.protoDialog.run()
+        self.protoDialog.hide()
+
+        if result != 1:
+            return
+
+        if self.protoDialogOtherProtoCheck.get_active():
+            proto = self.protoDialogOtherProtoEntry.get_text()
+        else:
+            proto = self.protoDialogProtoCombobox.get_active_text()
+
+        if (old_proto == proto):
+            # nothing to change
+            return
+
+        service = self.fw.config().getServiceByName(active_service)
+        if not service.queryProtocol(proto):
+            if not add:
+                service.removeProtocol(old_proto)
+            service.addProtocol(proto)
+            self.changes_applied()
+
+    def protocol_added_cb(self, zone, protocol, timeout):
+        if not self.runtime_view or zone != self.get_selected_zone():
+            return
+        iter = self.protocolStore.get_iter_first()
+        while iter:
+            if self.protocolStore.get_value(iter, 0) == protocol:
+                # already there
+                return
+            iter = self.protocolStore.iter_next(iter)
+        # nothing found, so add it
+        self.protocolStore.append([protocol])
+
+    def protocol_removed_cb(self, zone, protocol):
+        if not self.runtime_view or zone != self.get_selected_zone():
+            return
+        iter = self.protocolStore.get_iter_first()
+        while iter:
+            if self.protocolStore.get_value(iter, 0) == protocol:
+                self.protocolStore.remove(iter)
+                break
+            iter = self.protocolStore.iter_next(iter)
 
     def onForwardDialogChecksToggled(self, check, *args):
         val1 = self.forwardDialogLocalCheck.get_active()
@@ -3622,11 +4300,14 @@ class FirewallConfig(object):
         ### load service settings
 
         self.serviceConfPortStore.clear()
+        self.serviceConfProtocolStore.clear()
         self.serviceConfModuleStore.clear()
         self.serviceConfDestIpv4Chooser.set_text("")
         self.serviceConfDestIpv6Chooser.set_text("")
 
         self.serviceConfPortView.get_selection().set_mode(
+            Gtk.SelectionMode.NONE)
+        self.serviceConfProtocolView.get_selection().set_mode(
             Gtk.SelectionMode.NONE)
         self.serviceConfModuleView.get_selection().set_mode(
             Gtk.SelectionMode.NONE)
@@ -3640,6 +4321,7 @@ class FirewallConfig(object):
         self.serviceConfServiceNotebook.set_sensitive(True)
 
         ports = [ ]
+        protocols = [ ]
         modules = [ ]
         destination = { }
 
@@ -3648,6 +4330,7 @@ class FirewallConfig(object):
 
             settings = self.fw.getServiceSettings(active_service)
             ports = settings.getPorts()
+            protocols = settings.getProtocols()
             modules = settings.getModules()
             destination = settings.getDestinations()
             default = False
@@ -3661,17 +4344,22 @@ class FirewallConfig(object):
             # load permanent configuration
             settings = service.getSettings()
             ports = settings.getPorts()
+            protocols = settings.getProtocols()
             modules = settings.getModules()
             destination = settings.getDestinations()
             default = service.get_property("default")
             builtin = service.get_property("builtin")
 
-        self.serviceConfRemoveServiceButton.set_sensitive(not builtin)
+        self.serviceConfRemoveServiceButton.set_sensitive(not builtin and default)
         self.serviceConfLoadDefaultsServiceButton.set_sensitive(not default)
 
         # set ports
         for item in ports:
             self.serviceConfPortStore.append(item)
+
+        # set protocols
+        for item in protocols:
+            self.serviceConfProtocolStore.append([item])
 
         # set modules
         for item in modules:
@@ -3684,6 +4372,8 @@ class FirewallConfig(object):
             self.serviceConfDestIpv6Chooser.set_text(destination["ipv6"])
 
         self.serviceConfPortView.get_selection().set_mode(
+            Gtk.SelectionMode.SINGLE)
+        self.serviceConfProtocolView.get_selection().set_mode(
             Gtk.SelectionMode.SINGLE)
         self.serviceConfModuleView.get_selection().set_mode(
             Gtk.SelectionMode.SINGLE)
@@ -3753,15 +4443,15 @@ class FirewallConfig(object):
         self.serviceBaseDialogOkButton.set_sensitive(True)
 
     def onServiceConfAddPort(self, *args):
-        self.add_edit_port_proto(True)
+        self.service_conf_add_edit_port(True)
 
     def onServiceConfEditPort(self, *args):
-        self.add_edit_port_proto(False)
+        self.service_conf_add_edit_port(False)
 
     def onServiceConfPortClicked(self, widget, event):
         if event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS and \
            not self.runtime_view:
-            self.add_edit_port_proto(False)
+            self.service_conf_add_edit_port(False)
 
     def onServiceConfRemovePort(self, *args):
         active_service = self.get_active_service()
@@ -3785,8 +4475,41 @@ class FirewallConfig(object):
             self.serviceConfEditPortButton.set_sensitive(False)
             self.serviceConfRemovePortButton.set_sensitive(False)
 
+    def onServiceConfAddProtocol(self, *args):
+        self.service_conf_add_edit_protocol(True)
+
+    def onServiceConfEditProtocol(self, *args):
+        self.service_conf_add_edit_protocol(False)
+
+    def onServiceConfProtocolClicked(self, widget, event):
+        if event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS and \
+           not self.runtime_view:
+            self.service_conf_add_edit_protocol(False)
+
+    def onServiceConfRemoveProtocol(self, *args):
+        active_service = self.get_active_service()
+        selection = self.serviceConfProtocolView.get_selection()
+        (model, iter) = selection.get_selected()
+        if iter is None:
+            return
+        proto = self.serviceConfProtocolStore.get_value(iter, 0)
+
+        service = self.fw.config().getServiceByName(active_service)
+        service.removeProtocol(proto)
+        self.changes_applied()
+
+    def change_service_dialog_protocol_selection_cb(self, selection):
+        (model, iter) = selection.get_selected()
+        if iter:
+            self.serviceConfEditProtocolButton.set_sensitive(True)
+            self.serviceConfRemoveProtocolButton.set_sensitive(True)
+        else:
+            self.serviceConfEditProtocolButton.set_sensitive(False)
+            self.serviceConfRemoveProtocolButton.set_sensitive(False)
+
     def add_edit_service(self, add):
         if add:
+            default = True
             builtin = False
             old_name = None
             old_version = None
@@ -3802,6 +4525,7 @@ class FirewallConfig(object):
             active_service = self.get_active_service()
             service = self.fw.config().getServiceByName(active_service)
             settings = service.getSettings()
+            default = service.get_property("default")
             builtin = service.get_property("builtin")
     
             old_name = service.get_property("name")
@@ -3820,7 +4544,7 @@ class FirewallConfig(object):
                 _("Built-in service, rename not supported."))
         else:
             self.serviceBaseDialogNameEntry.set_tooltip_markup("")
-        self.serviceBaseDialogNameEntry.set_sensitive(not builtin)
+        self.serviceBaseDialogNameEntry.set_sensitive(not builtin and default)
 
         self.serviceBaseDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
         self.serviceBaseDialog.set_transient_for(self.mainWindow)
@@ -3940,7 +4664,7 @@ class FirewallConfig(object):
 
         module = self.moduleDialogModuleEntry.get_text()
         
-        if (old_module == module and old_proto == proto):
+        if (old_module == module):
             # nothing to change
             return
 
@@ -3959,7 +4683,10 @@ class FirewallConfig(object):
         active_service = self.get_active_service()
         service = self.fw.config().getServiceByName(active_service)
         if not service.queryDestination("ipv4", addr):
-            service.setDestination("ipv4", addr)
+            if addr != "":
+                service.setDestination("ipv4", addr)
+            else:
+                service.removeDestination("ipv4")
             self.changes_applied()
 
     def onChangeServiceConfDestIpv6(self, *args):
@@ -3970,7 +4697,10 @@ class FirewallConfig(object):
         active_service = self.get_active_service()
         service = self.fw.config().getServiceByName(active_service)
         if not service.queryDestination("ipv6", addr):
-            service.setDestination("ipv6", addr)
+            if addr != "":
+                service.setDestination("ipv6", addr)
+            else:
+                service.removeDestination("ipv6")
             self.changes_applied()
 
     def onAddressChanged(self, entry, addr_type, old_address):
@@ -3993,14 +4723,19 @@ class FirewallConfig(object):
 
     def address_select_dialog(self, addr_type, old_address):
         if addr_type == "ipv4":
-            self.addressDialogLabel.set_markup("Please enter an ipv4 address with the form address[/mask].\nThe mask can be a network mask or a number")
+            label1 = _("Please enter an ipv4 address with the form address[/mask].")
+            label2 = _("The mask can be a network mask or a number.")
         elif addr_type == "ipv6":
-            self.addressDialogLabel.set_markup("Please enter an ipv6 address with the form address[/mask].\nThe mask is a number.")
+            label1 = _("Please enter an ipv6 address with the form address[/mask].")
+            label2 = _("The mask is a number.")
         else:
-            self.addressDialogLabel.set_markup("Please enter an ipv4 or ipv6 address with the form address[/mask].\nThe mask can be a network mask or a number for ipv4.\nThe mask is a number for ipv6.")
+            label1 = _("Please enter an ipv4 or ipv6 address with the form address[/mask].")
+            label2 = _("The mask can be a network mask or a number for ipv4.\nThe mask is a number for ipv6.")
+        self.addressDialogLabel.set_markup(label1)
+        self.addressDialogLabel2.set_markup(label2)
 
         self.addressDialogAddressEntry.set_text(old_address)
-        handler_id = self.addressDialogAddressEntry.connect(\
+        handler_id = self.addressDialogAddressEntry.connect(
             "changed", self.onAddressChanged, addr_type, old_address)
         self.addressDialogOkButton.set_sensitive(False)
 
@@ -4015,9 +4750,464 @@ class FirewallConfig(object):
         address = self.addressDialogAddressEntry.get_text()
         #TODO: addr check according to addr_type
 
+        if check_mac(address):
+            address = address.upper()
+
         if result != 1 or old_address == address:
             return None
         return address
+
+    def get_active_ipset(self):
+        selection = self.ipsetConfIPSetView.get_selection()
+        (model, iter) = selection.get_selected()
+        if iter:
+            return self.ipsetConfIPSetStore.get_value(iter, 0)
+        return None
+
+    def load_ipsets(self):
+        if not self.show_ipsets:
+            return
+        active_ipset = self.get_active_ipset()
+
+        if self.runtime_view:
+            ipsets = self.fw.getIPSets()
+        else:
+            ipsets = [self.fw.config().getIPSet(s).get_property("name") \
+                        for s in self.fw.config().listIPSets()]
+            ipsets.sort()
+
+        selection = self.ipsetConfIPSetView.get_selection()
+        selection.set_mode(Gtk.SelectionMode.NONE)
+
+        # reset and fill notebook content according to view
+
+        self.ipsetConfIPSetStore.clear()
+
+        # ipsets
+
+        for ipset in ipsets:
+            self.ipsetConfIPSetStore.append([ipset])
+
+        selection.set_mode(Gtk.SelectionMode.SINGLE)
+
+        iter = self.ipsetConfIPSetStore.get_iter_first()
+        while iter:
+            if self.ipsetConfIPSetStore.get_value(iter, 0) == \
+                    active_ipset:
+                selection.select_iter(iter)
+                return
+            iter = self.ipsetConfIPSetStore.iter_next(iter)
+        selection.select_path(0)
+
+    def onIPSetConfAddIPSet(self, *args):
+        self.add_edit_ipset(True)
+
+    def onIPSetConfRemoveIPSet(self, *args):
+        active_ipset = self.get_active_ipset()
+        ipset = self.fw.config().getIPSetByName(active_ipset)
+        ipset.remove()
+        self.changes_applied()
+        self.load_ipsets()
+        self.onChangeIPSet()
+
+    def onIPSetConfEditIPSet(self, *args):
+        self.add_edit_ipset(False)
+
+    def onIPSetConfLoadDefaultsIPSet(self, *args):
+        active_ipset = self.get_active_ipset()
+        ipset = self.fw.config().getIPSetByName(active_ipset)
+        ipset.loadDefaults()
+        self.changes_applied()
+        self.onChangeIPSet()
+
+    def onIPSetBaseDialogChanged(self, *args):
+        def check_ipset_name(ipset):
+            return (len(ipset) <= IPSET_MAXNAMELEN, ipset)
+
+        OK=True
+        if args and (args[0] == self.ipsetBaseDialogNameEntry):
+            additional_chars = "".join(IPSet.ADDITIONAL_ALNUM_CHARS)
+            allowed_chars = string.ascii_letters+string.digits+additional_chars
+            OK = self.entry_changed(args[0], allowed_chars, check_ipset_name)
+        self.ipsetBaseDialogOkButton.set_sensitive(OK)
+
+    def add_edit_ipset(self, add):
+        self.ipsetBaseDialogTypeCombobox.remove_all()
+        for x in IPSET_TYPES:
+            self.ipsetBaseDialogTypeCombobox.append_text(x)
+
+        if add:
+            default = True
+            builtin = False
+            old_name = None
+            old_version = None
+            old_short = None
+            old_desc = None
+            old_ipset_type = None
+            old_options = { }
+
+            self.ipsetBaseDialogNameEntry.set_text("")
+            self.ipsetBaseDialogVersionEntry.set_text("")
+            self.ipsetBaseDialogShortEntry.set_text("")
+            self.ipsetBaseDialogDescText.get_buffer().set_text("")
+            self.ipsetBaseDialogTypeCombobox.set_active(0)
+            self.ipsetBaseDialogFamilyCombobox.set_active(0)
+            self.ipsetBaseDialogTimeoutEntry.set_text("")
+            self.ipsetBaseDialogHashsizeEntry.set_text("")
+            self.ipsetBaseDialogMaxelemEntry.set_text("")
+        else:
+            active_ipset = self.get_active_ipset()
+            ipset = self.fw.config().getIPSetByName(active_ipset)
+            settings = ipset.getSettings()
+            default = ipset.get_property("default")
+            builtin = ipset.get_property("builtin")
+
+            old_name = ipset.get_property("name")
+            old_version = settings.getVersion()
+            old_short = settings.getShort()
+            old_desc = settings.getDescription()
+            old_ipset_type = settings.getType()
+            old_options = settings.getOptions()
+
+            self.ipsetBaseDialogNameEntry.set_text(old_name)
+            self.ipsetBaseDialogVersionEntry.set_text(old_version)
+            self.ipsetBaseDialogShortEntry.set_text(old_short)
+            self.ipsetBaseDialogDescText.get_buffer().set_text(old_desc)
+            combobox_select_text(self.ipsetBaseDialogTypeCombobox,
+                                 old_ipset_type)
+            if "family" in old_options and \
+               old_options["family"] in [ "inet", "inet6" ]:
+                combobox_select_text(self.ipsetBaseDialogFamilyCombobox,
+                                     old_options["family"])
+            else:
+                self.ipsetBaseDialogFamilyCombobox.set_active(0)
+            if "timeout" in old_options:
+                self.ipsetBaseDialogTimeoutEntry.set_text(
+                    old_options["timeout"])
+            else:
+                self.ipsetBaseDialogTimeoutEntry.set_text("")
+            if "hashsize" in old_options:
+                self.ipsetBaseDialogHashsizeEntry.set_text(
+                    old_options["hashsize"])
+            else:
+                self.ipsetBaseDialogHashsizeEntry.set_text("")
+            if "maxelem" in old_options:
+                self.ipsetBaseDialogMaxelemEntry.set_text(
+                    old_options["maxelem"])
+            else:
+                self.ipsetBaseDialogMaxelemEntry.set_text("")
+
+        self.ipsetBaseDialogOkButton.set_sensitive(False)
+        if builtin:
+            self.ipsetBaseDialogNameEntry.set_tooltip_markup(\
+                _("Built-in ipset, rename not supported."))
+        else:
+            self.ipsetBaseDialogNameEntry.set_tooltip_markup("")
+        self.ipsetBaseDialogNameEntry.set_sensitive(not builtin and default)
+
+        self.ipsetBaseDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.ipsetBaseDialog.set_transient_for(self.mainWindow)
+        self.ipsetBaseDialog.show_all()
+        result = self.ipsetBaseDialog.run()
+        self.ipsetBaseDialog.hide()
+
+        if result != 1:
+            return
+
+        name = self.ipsetBaseDialogNameEntry.get_text()
+        version = self.ipsetBaseDialogVersionEntry.get_text()
+        short = self.ipsetBaseDialogShortEntry.get_text()
+        buffer = self.ipsetBaseDialogDescText.get_buffer()
+        desc = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(),
+                               False)
+        ipset_type = self.ipsetBaseDialogTypeCombobox.get_active_text()
+        options = { }
+        if self.ipsetBaseDialogFamilyCombobox.is_sensitive():
+            x = self.ipsetBaseDialogFamilyCombobox.get_active_text()
+            if x != "inet":
+                options["family"] = x
+        if self.ipsetBaseDialogTimeoutEntry.is_sensitive():
+            x = self.ipsetBaseDialogTimeoutEntry.get_text()
+            if x != "":
+                options["timeout"] = x
+        x = self.ipsetBaseDialogHashsizeEntry.get_text()
+        if x != "":
+            options["hashsize"] = x
+        x = self.ipsetBaseDialogMaxelemEntry.get_text()
+        if x != "":
+            options["maxelem"] = x
+
+        if old_name == name and \
+                old_version == version and old_short == short and \
+                old_desc == desc and old_ipset_type == ipset_type and \
+                old_options == options:
+            # no changes
+            return
+
+        if not add:
+            active_ipset = self.get_active_ipset()
+            ipset = self.fw.config().getIPSetByName(active_ipset)
+            settings = ipset.getSettings()
+        else:
+            settings = client.FirewallClientIPSetSettings()
+
+        if old_version != version or old_short != short or \
+                old_desc != desc or old_ipset_type != ipset_type or \
+                old_options != options:
+            # settings
+            settings.setVersion(version)
+            settings.setShort(short)
+            settings.setDescription(desc)
+            settings.setType(ipset_type)
+            settings.setOptions(options)
+            if not add:
+                ipset.update(settings)
+
+        if not add:
+            if old_name == name:
+                return
+            ipset.rename(name)
+        else:
+            self.fw.config().addIPSet(name, settings)
+        self.changes_applied()
+
+    def onIPSetChanged(self, *args):
+        if self.ipsetBaseDialogTypeCombobox.get_active_text() == "hash:mac":
+            self.ipsetBaseDialogFamilyLabel.set_sensitive(False)
+            self.ipsetBaseDialogFamilyCombobox.set_sensitive(False)
+        else:
+            self.ipsetBaseDialogFamilyLabel.set_sensitive(True)
+            self.ipsetBaseDialogFamilyCombobox.set_sensitive(True)
+
+        self.ipsetBaseDialogOkButton.set_sensitive(True)
+
+    def onIPSetConfAddEntry(self, *args):
+        self.add_edit_ipset_entry(True)
+
+    def onIPSetConfEditEntry(self, *args):
+        self.add_edit_ipset_entry(False)
+
+    def onIPSetConfEntryClicked(self, widget, event):
+        if event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS and \
+           not self.runtime_view:
+            self.add_edit_ipset_entry(False)
+
+    def onIPSetConfRemoveEntry(self, *args):
+        active_ipset = self.get_active_ipset()
+        selection = self.ipsetConfEntryView.get_selection()
+        (model, iter) = selection.get_selected()
+        if iter is None:
+            return
+        entry = self.ipsetConfEntryStore.get_value(iter, 0)
+
+        if self.runtime_view:
+            if self.fw.queryEntry(active_ipset, entry):
+                self.fw.removeEntry(active_ipset, entry)
+                self.changes_applied()
+        else:
+            ipset = self.fw.config().getIPSetByName(active_ipset)
+            ipset.removeEntry(entry)
+            self.changes_applied()
+
+    def onIPSetEntryChanged(self, *args):
+        settings = self.active_ipset_settings
+        entry = self.ipsetEntryDialogEntryEntry.get_text()
+
+        try:
+            IPSet.check_entry(entry, settings.getOptions(), settings.getType())
+        except Exception as e:
+            self.ipsetEntryDialogOkButton.set_sensitive(False)
+        else:
+            self.ipsetEntryDialogOkButton.set_sensitive(True)
+
+    def change_ipset_conf_entry_selection_cb(self, selection):
+        (model, iter) = selection.get_selected()
+        if iter:
+            self.ipsetConfEditEntryButton.set_sensitive(True)
+            self.ipsetConfRemoveEntryButton.set_sensitive(True)
+        else:
+            self.ipsetConfEditEntryButton.set_sensitive(False)
+            self.ipsetConfRemoveEntryButton.set_sensitive(False)
+
+    def add_edit_ipset_entry(self, add):
+        active_ipset = self.get_active_ipset()
+        if self.runtime_view:
+            settings = self.fw.getIPSetSettings(active_ipset)
+        else:
+            settings = self.fw.config().getIPSetByName(active_ipset).getSettings()
+        self.active_ipset_settings = settings
+
+        self.ipsetEntryDialogEntryEntry.set_text("")
+
+        old_entry = None
+
+        if not add:
+            selection = self.ipsetConfEntryView.get_selection()
+            (model, iter) = selection.get_selected()
+            if iter is None:
+                return
+            old_entry = self.ipsetConfEntryStore.get_value(iter, 0)
+
+        if old_entry:
+            self.ipsetEntryDialogEntryEntry.set_text(old_entry)
+
+        self.ipsetEntryDialogOkButton.set_sensitive(False)
+
+        self.ipsetEntryDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+        self.ipsetEntryDialog.set_transient_for(self.mainWindow)
+        self.ipsetEntryDialog.show_all()
+        result = self.ipsetEntryDialog.run()
+        self.ipsetEntryDialog.hide()
+        self.active_ipset_settings = None
+
+        if result != 1:
+            return
+
+        entry = self.ipsetEntryDialogEntryEntry.get_text()
+
+        if (old_entry == entry):
+            # nothing to change
+            return
+
+        if self.runtime_view:
+            if not self.fw.queryEntry(active_ipset, entry):
+                self.fw.addEntry(active_ipset, entry)
+                if not add:
+                    self.fw.removeEntry(active_ipset, old_entry)
+                self.changes_applied()
+        else:
+            ipset = self.fw.config().getIPSetByName(active_ipset)
+            if not ipset.queryEntry(entry):
+                if not add:
+                    ipset.removeEntry(old_entry)
+                ipset.addEntry(entry)
+                self.changes_applied()
+
+    def ipset_entry_added_cb(self, ipset, entry):
+        if not self.runtime_view or ipset != self.get_active_ipset():
+            return
+        iter = self.ipsetConfEntryStore.get_iter_first()
+        while iter:
+            if self.ipsetConfEntryStore.get_value(iter, 0) == entry:
+                # already there
+                return
+            iter = self.ipsetConfEntryStore.iter_next(iter)
+        # nothing found, so add it
+        self.ipsetConfEntryStore.append([entry])
+
+    def ipset_entry_removed_cb(self, ipset, entry):
+        if not self.runtime_view or ipset != self.get_active_ipset():
+            return
+        iter = self.ipsetConfEntryStore.get_iter_first()
+        while iter:
+            if self.ipsetConfEntryStore.get_value(iter, 0) == entry:
+                self.ipsetConfEntryStore.remove(iter)
+                break
+            iter = self.ipsetConfEntryStore.iter_next(iter)
+
+    def conf_ipset_added_cb(self, ipset):
+        if self.runtime_view:
+            return
+        self.ipsetConfIPSetStore.append([ipset])
+
+    def conf_ipset_updated_cb(self, ipset):
+        if self.runtime_view or ipset != self.get_active_ipset():
+            return
+        self.onChangeIPSet()
+
+    def conf_ipset_removed_cb(self, ipset):
+        if self.runtime_view:
+            return
+        iter = self.ipsetConfIPSetStore.get_iter_first()
+        while iter:
+            if self.ipsetConfIPSetStore.get_value(iter, 0) == ipset:
+                self.ipsetConfIPSetStore.remove(iter)
+                break
+            iter = self.ipsetConfIPSetStore.iter_next(iter)
+
+    def conf_ipset_renamed_cb(self, ipset):
+        if self.runtime_view:
+            return
+
+        # Get all ipsets, renamed the one that is missing.
+        # If more or less than one is missing, update ipset store.
+
+        ipsets = [ self.fw.config().getIPSet(z).get_property("name")
+                  for z in self.fw.config().listIPSets() ]
+
+        use_iter = None
+        iter = self.ipsetConfIPSetStore.get_iter_first()
+        while iter:
+            if self.ipsetConfIPSetStore.get_value(iter, 0) not in ipsets:
+                if use_iter is not None:
+                    return self.load_ipsets()
+                use_iter = iter
+            iter = self.ipsetConfIPSetStore.iter_next(iter)
+
+        if use_iter is None:
+            return self.load_ipsets()
+
+        self.ipsetConfIPSetStore.set_value(use_iter, 0, ipset)
+
+    def onChangeIPSet(self, *args):
+        active_ipset = self.get_active_ipset()
+
+        self.ipsetConfEntryStore.clear()
+
+        self.ipsetConfEntryView.get_selection().set_mode(
+            Gtk.SelectionMode.NONE)
+
+        if not active_ipset:
+            self.ipsetConfIPSetEditBox.set_sensitive(False)
+            self.ipsetConfEntryBox.set_sensitive(False)
+            return
+
+        self.ipsetConfIPSetEditBox.set_sensitive(True)
+        self.ipsetConfEntryBox.set_sensitive(True)
+
+        entries = [ ]
+
+        if self.runtime_view:
+            # load runtime configuration
+
+            settings = self.fw.getIPSetSettings(active_ipset)
+            entries = settings.getEntries()
+            options = settings.getOptions()
+            default = False
+            builtin = False
+        else:
+            try:
+                ipset = self.fw.config().getIPSetByName(active_ipset)
+            except:
+                return
+
+            # load permanent configuration
+            settings = ipset.getSettings()
+            entries = settings.getEntries()
+            options = settings.getOptions()
+            default = ipset.get_property("default")
+            builtin = ipset.get_property("builtin")
+
+        if "timeout" in options:
+            self.ipsetConfEntrySW.hide()
+            self.ipsetConfEntryBox.hide()
+            self.ipsetConfEntryLabel.hide()
+            self.ipsetConfTimeoutLabel.show()
+        else:
+            self.ipsetConfEntrySW.show()
+            self.ipsetConfEntryBox.show()
+            self.ipsetConfEntryLabel.show()
+            self.ipsetConfTimeoutLabel.hide()
+
+            # set entries
+            for item in entries:
+                self.ipsetConfEntryStore.append([item])
+
+            self.ipsetConfEntryView.get_selection().set_mode(
+                Gtk.SelectionMode.SINGLE)
+
+        self.ipsetConfRemoveIPSetButton.set_sensitive(not builtin and default)
+        self.ipsetConfLoadDefaultsIPSetButton.set_sensitive(not default)
 
     def get_active_icmp(self):
         selection = self.icmpDialogIcmpView.get_selection()
@@ -4098,7 +5288,7 @@ class FirewallConfig(object):
             default = icmp.get_property("default")
             builtin = icmp.get_property("builtin")
 
-        self.icmpDialogRemoveIcmpButton.set_sensitive(not builtin)
+        self.icmpDialogRemoveIcmpButton.set_sensitive(not builtin and default)
         self.icmpDialogLoadDefaultsIcmpButton.set_sensitive(not default)
 
         ipv4 = "ipv4" in destination
@@ -4131,17 +5321,9 @@ class FirewallConfig(object):
 
         self.icmpBaseDialogOkButton.set_sensitive(True)
 
-    def change_icmp_dialog_port_selection_cb(self, selection):
-        (model, iter) = selection.get_selected()
-        if iter:
-            self.icmpDialogEditPortButton.set_sensitive(True)
-            self.icmpDialogRemovePortButton.set_sensitive(True)
-        else:
-            self.icmpDialogEditPortButton.set_sensitive(False)
-            self.icmpDialogRemovePortButton.set_sensitive(False)
-
     def add_edit_icmp(self, add):
         if add:
+            default = True
             builtin = False
             old_name = None
             old_version = None
@@ -4157,6 +5339,7 @@ class FirewallConfig(object):
             active_icmp = self.get_active_icmp()
             icmp = self.fw.config().getIcmpTypeByName(active_icmp)
             settings = icmp.getSettings()
+            default = icmp.get_property("default")
             builtin = icmp.get_property("builtin")
     
             old_name = icmp.get_property("name")
@@ -4175,7 +5358,7 @@ class FirewallConfig(object):
                 _("Built-in icmp, rename not supported."))
         else:
             self.icmpBaseDialogNameEntry.set_tooltip_markup("")
-        self.icmpBaseDialogNameEntry.set_sensitive(not builtin)
+        self.icmpBaseDialogNameEntry.set_sensitive(not builtin and default)
 
         self.icmpBaseDialog.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
         self.icmpBaseDialog.set_transient_for(self.mainWindow)
@@ -5294,9 +6477,6 @@ class ZoneConnectionEditor(Gtk.Dialog):
         props = dbus.Interface(obj, dbus_interface=DBUS_PROPS)
         active_connections = props.Get(NM_IF, "ActiveConnections")
 
-        conection_obj = None
-        settings = None
-
         for active in active_connections:
             active_obj = self.fw.bus.get_object(NM_IF, active)
             active_props = dbus.Interface(active_obj, dbus_interface=DBUS_PROPS)
@@ -5309,13 +6489,9 @@ class ZoneConnectionEditor(Gtk.Dialog):
             settings = connection_iface.GetSettings()
 
             if settings["connection"]["id"] == self.connection:
+                settings["connection"]["zone"] = self.get_zone()
+                connection_iface.Update(settings)
                 break
-            else:
-                connection_obj = None
-                settings = None
-        if settings and connection_obj:
-            settings["connection"]["zone"] = self.get_zone()
-            connection_obj.Update(settings)
 
 class ZoneInterfaceEditor(Gtk.Dialog):
     def __init__(self, fw, interface, zone):

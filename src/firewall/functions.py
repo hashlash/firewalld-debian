@@ -24,7 +24,9 @@ import os.path
 import shlex, pipes
 import string
 import sys
+import tempfile
 from firewall.core.logger import log
+from firewall.config import FIREWALLD_TEMPDIR
 
 PY2 = sys.version < '3'
 
@@ -222,6 +224,16 @@ def checkInterface(iface):
     #    return False
     return True
 
+def checkUINT32(val):
+    try:
+        x = int(val, 0)
+    except:
+        return False
+    else:
+        if x >= 0 and x <= 4294967295:
+            return True
+    return False
+
 def firewalld_is_active():
     """ Check if firewalld is active
 
@@ -251,14 +263,23 @@ def firewalld_is_active():
 
     return False
 
+def tempFile():
+    try:
+        return tempfile.NamedTemporaryFile(mode='wt', prefix="temp.",
+                                           dir=FIREWALLD_TEMPDIR, delete=False)
+    except Exception as msg:
+        log.error("Failed to create temporary file: %s" % msg)
+        raise
+    return None
+
 def readfile(filename):
+    i = 1
     try:
         with open(filename, "r") as f:
-            line = "".join(f.readlines())
+            return f.readlines()
     except Exception as e:
         log.error('Failed to read file "%s": %s' % (filename, e))
-        return None
-    return line
+    return None
 
 def writefile(filename, line):
     try:
@@ -306,6 +327,18 @@ def check_single_address(ipv, source):
         return checkIP6(source)
     else:
         return False
+
+def check_mac(mac):
+    if len(mac) == 12+5:
+        # 0 1 : 3 4 : 6 7 : 9 10 : 12 13 : 15 16
+        for i in (2, 5, 8, 11, 14):
+            if mac[i] != ":":
+                return False
+        for i in (0, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16):
+            if mac[i] not in string.hexdigits:
+                return False
+        return True
+    return False
 
 def uniqify(input):
     # removes duplicates from list, whilst preserving order

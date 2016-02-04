@@ -1,4 +1,4 @@
-%if (0%{?fedora} >= 13 || 0%{?rhel} >= 7)
+%if (0%{?fedora} >= 13 || 0%{?rhel} > 7)
 %global with_python3 1
 %if (0%{?fedora} >= 23 || 0%{?rhel} >= 8)
 %global use_python3 1
@@ -7,8 +7,8 @@
 
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 0.3.14.2
-Release: 0%{?dist}
+Version: 0.4.0
+Release: 1%{?dist}
 URL:     http://www.firewalld.org
 License: GPLv2+
 Source0: https://fedorahosted.org/released/firewalld/%{name}-%{version}.tar.bz2
@@ -24,7 +24,7 @@ BuildRequires:  python2-devel
 %if 0%{?with_python3}
 BuildRequires:  python3-devel
 %endif #0%{?with_python3}
-Requires: iptables, ebtables
+Requires: iptables, ebtables, ipset
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
@@ -57,7 +57,11 @@ Summary: Python3 bindings for firewalld
 Requires: python3-dbus
 Requires: python3-slip-dbus
 Requires: python3-decorator
+%if (0%{?fedora} >= 23 || 0%{?rhel} >= 8)
+Requires: python3-gobject-base
+%else
 Requires: python3-gobject
+%endif
 
 %description -n python3-firewall
 Python3 bindings for firewalld.
@@ -84,6 +88,7 @@ Requires: pygobject3-base
 %endif
 Requires: libnotify
 Requires: NetworkManager-glib
+Requires: dbus-x11
 
 %description -n firewall-applet
 The firewall panel applet provides a status information of firewalld and also 
@@ -100,6 +105,7 @@ Requires: python3-gobject
 Requires: pygobject3-base
 %endif
 Requires: NetworkManager-glib
+Requires: dbus-x11
 
 %description -n firewall-config
 The firewall configuration application provides an configuration interface for 
@@ -199,8 +205,10 @@ fi
 %dir %{_datadir}/bash-completion/completions
 %{_datadir}/bash-completion/completions/firewall-cmd
 %{_prefix}/lib/firewalld/icmptypes/*.xml
+%{_prefix}/lib/firewalld/ipsets/README
 %{_prefix}/lib/firewalld/services/*.xml
 %{_prefix}/lib/firewalld/zones/*.xml
+%{_prefix}/lib/firewalld/xmlschema/check.sh
 %{_prefix}/lib/firewalld/xmlschema/*.xsd
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld
 %config(noreplace) %{_sysconfdir}/firewalld/firewalld.conf
@@ -268,6 +276,8 @@ fi
 %{_bindir}/firewall-applet
 %defattr(0644,root,root)
 %{_sysconfdir}/xdg/autostart/firewall-applet.desktop
+%dir %{_sysconfdir}/firewall
+%{_sysconfdir}/firewall/applet.conf
 %{_datadir}/icons/hicolor/*/apps/firewall-applet*.*
 %{_mandir}/man1/firewall-applet*.1*
 
@@ -283,6 +293,21 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
+* Fri Jan 29 2016 Thomas Woerner <twoerner@redhat.com> - 0.4.0-1
+- Several new services
+- Lots of bug fixes
+- Speed up: Using -restore commands
+- Optimizations
+- ipset support
+- MAC address support
+- Enhancements
+  - Rich language
+  - documentation
+  - firewall-config
+  - firewall-applet
+  - Command line tools
+- Log of denied packets
+
 * Tue Jun 16 2015 Thomas Woerner <twoerner@redhat.com> - 0.3.14.2-0
 - fixed requirements for -applet and -config
 - adapted firewall-applet man page to new version
