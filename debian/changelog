@@ -1,3 +1,22 @@
+firewalld (0.4.0-1) unstable; urgency=medium
+
+  * Team upload.
+  [ Michael Biebl ]
+  * Unbreak Vcs-Browser
+
+  [ Laurent Bigonville ]
+  * Imported Upstream version 0.4.0
+  * d/p/01-no-sysconfig.patch: Refreshed
+  * d/p/02-fix-changing-zone.patch, d/p/03_avoid-PyGIWarning.patch: Dropped,
+    applied upstream.
+  * d/firewall-applet.install: Install /etc/firewall/applet.conf
+  * debian/control: Add ipset to the Recommends
+  * debian/rules: Hardcode the paths to all the *config utilities
+  * debian/control: firewalld now needs ebtables-restore which is only
+    available starting version 2.0.10.4-3.1~
+
+ -- Laurent Bigonville <bigon@debian.org>  Sun, 07 Feb 2016 22:41:33 +0100
+
 firewalld (0.3.14.2-2) unstable; urgency=medium
 
   * Team upload.
