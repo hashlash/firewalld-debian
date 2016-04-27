@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.4.0
+.\"    Source: firewalld 0.4.1.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.0" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.1.2" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -508,6 +508,16 @@ from
 org.fedoraproject.FirewallD1.config.ipset.Methods.removeEntry\&.
 .sp
 Possible errors: INVALID_IPSET, IPSET_WITH_TIMEOUT
+.RE
+.PP
+setEntries(as: entries) → Nothing
+.RS 4
+Permanently set list of entries to
+\fIentries\fR\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.ipset.Methods.setEntries\&. See
+\fIentry\fR
+tag in
+\fBfirewalld.ipset\fR(5)\&.
 .RE
 .RE
 .sp

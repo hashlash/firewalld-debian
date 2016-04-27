@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.4.0
+.\"    Source: firewalld 0.4.1.2
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.4.0" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.4.1.2" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -255,6 +255,26 @@ Add a new permanent zone\&.
 \fB\-\-permanent\fR \fB\-\-delete\-zone\fR=\fIzone\fR
 .RS 4
 Delete an existing permanent zone\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-set\-description\fR=\fIdescription\fR
+.RS 4
+Set new description to zone
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-get\-description\fR
+.RS 4
+Print description for zone
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-set\-short\fR=\fIdescription\fR
+.RS 4
+Set short description to zone
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-get\-short\fR
+.RS 4
+Print short description for zone
 .RE
 .PP
 \fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-get\-target\fR
@@ -830,6 +850,26 @@ Print information about the ipset
 Print predefined ipsets as a space separated list\&.
 .RE
 .PP
+\fB\-\-permanent\fR \fB\-\-ipset\fR=\fIipset\fR \fB\-\-set\-description\fR=\fIdescription\fR
+.RS 4
+Set new description to ipset
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-ipset\fR=\fIipset\fR \fB\-\-get\-description\fR
+.RS 4
+Print description for ipset
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-ipset\fR=\fIipset\fR \fB\-\-set\-short\fR=\fIdescription\fR
+.RS 4
+Set short description to ipset
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-ipset\fR=\fIipset\fR \fB\-\-get\-short\fR
+.RS 4
+Print short description for ipset
+.RE
+.PP
 [\fB\-\-permanent\fR] \fB\-\-ipset\fR=\fIipset\fR \fB\-\-add\-entry\fR=\fIentry\fR
 .RS 4
 Add a new entry to the ipset\&.
@@ -848,6 +888,20 @@ Return whether the entry has been added to an ipset\&. Returns 0 if true, 1 othe
 [\fB\-\-permanent\fR] \fB\-\-ipset\fR=\fIipset\fR \fB\-\-get\-entries\fR
 .RS 4
 List all entries of the ipset\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-ipset\fR=\fIipset\fR \fB\-\-add\-entries\-from\-file\fR=\fIfilename\fR
+.RS 4
+Add a new entries to the ipset from the file\&. For all entries that are listed in the file but already in the ipset, a warning will be printed\&.
+.sp
+The file should contain an entry per line\&. Lines starting with an hash or semicolon are ignored\&. Also empty lines\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-ipset\fR=\fIipset\fR \fB\-\-remove\-entries\-from\-file\fR=\fIfilename\fR
+.RS 4
+Remove existing entries from the ipset from the file\&. For all entries that are listed in the file but not in the ipset, a warning will be printed\&.
+.sp
+The file should contain an entry per line\&. Lines starting with an hash or semicolon are ignored\&. Also empty lines\&.
 .RE
 .SS "Service Options"
 .PP
@@ -885,6 +939,26 @@ Add a new permanent service\&.
 \fB\-\-permanent\fR \fB\-\-delete\-service\fR=\fIservice\fR
 .RS 4
 Delete an existing permanent service\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-set\-description\fR=\fIdescription\fR
+.RS 4
+Set new description to service
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-get\-description\fR
+.RS 4
+Print description for service
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-set\-short\fR=\fIdescription\fR
+.RS 4
+Set short description to service
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-get\-short\fR
+.RS 4
+Print short description for service
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-add\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
@@ -999,6 +1073,26 @@ Add a new permanent icmptype\&.
 \fB\-\-permanent\fR \fB\-\-delete\-icmptype\fR=\fIicmptype\fR
 .RS 4
 Delete an existing permanent icmptype\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-set\-description\fR=\fIdescription\fR
+.RS 4
+Set new description to icmptype
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-get\-description\fR
+.RS 4
+Print description for icmptype
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-set\-short\fR=\fIdescription\fR
+.RS 4
+Set short description to icmptype
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-get\-short\fR
+.RS 4
+Print short description for icmptype
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-add\-destination\fR=\fIipv\fR
@@ -1526,6 +1620,7 @@ l r
 l r
 l r
 l r
+l r
 l r.
 T{
 ALREADY_ENABLED
@@ -1646,6 +1741,11 @@ T{
 ALREADY_SET
 T}:T{
 34
+T}
+T{
+MISSING_IMPORT
+T}:T{
+35
 T}
 T{
 INVALID_ACTION

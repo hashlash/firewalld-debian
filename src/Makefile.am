@@ -24,6 +24,7 @@ nobase_dist_python_DATA = \
 	firewall/core/fw_direct.py \
 	firewall/core/fw_icmptype.py \
 	firewall/core/fw_ipset.py \
+	firewall/core/fw_nm.py \
 	firewall/core/fw_policies.py \
 	firewall/core/fw.py \
 	firewall/core/fw_service.py \
@@ -61,7 +62,7 @@ EXTRA_DIST = \
 
 CLEANFILES = *~ *\# .\#* *.py?
 
-install-data-local:
+install-data-local: install-dist_sbinSCRIPTS install-dist_binSCRIPTS
 	@echo "Fixing python shebang"
 	@list='$(dist_bin_SCRIPTS)'; \
 	for p in $$list; do \

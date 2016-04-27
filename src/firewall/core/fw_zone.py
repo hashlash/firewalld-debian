@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 #
-# Copyright (C) 2011-2015 Red Hat, Inc.
+# Copyright (C) 2011-2016 Red Hat, Inc.
 #
 # Authors:
 # Thomas Woerner <twoerner@redhat.com>
@@ -26,65 +26,68 @@ from firewall.functions import portStr, checkIPnMask, checkIP6nMask, \
     checkProtocol, enable_ip_forwarding, check_single_address, check_mac, \
     checkIP, checkIP6
 from firewall.core.rich import *
-from firewall.errors import *
-from firewall.core.ipXtables import ip4tables_available_tables,\
-    ip6tables_available_tables, OUR_CHAINS
-
-mangle = []
-if "mangle" in ip4tables_available_tables:
-    mangle.append("ipv4")
-if "mangle" in ip6tables_available_tables:
-    mangle.append("ipv6")
-
-nat = []
-if "nat" in ip4tables_available_tables:
-    nat.append("ipv4")
-else:
-    if "ipv4" in mangle:
-        mangle.remove("ipv4")
-if "nat" in ip6tables_available_tables:
-    nat.append("ipv6")
-else:
-    if "ipv6" in mangle:
-        mangle.remove("ipv6")
-
-ZONE_CHAINS = {
-    "filter": {
-        "INPUT": [ "ipv4", "ipv6" ],
-        "FORWARD_IN": [ "ipv4", "ipv6" ],
-        "FORWARD_OUT": [ "ipv4", "ipv6" ],
-        },
-    "nat": {
-        "PREROUTING": nat,
-        "POSTROUTING": nat,
-        },
-    "mangle": {
-        "PREROUTING": mangle,
-        },
-}
-
-INTERFACE_ZONE_OPTS = {
-    "PREROUTING": "-i",
-    "POSTROUTING": "-o",
-    "INPUT": "-i",
-    "FORWARD_IN": "-i",
-    "FORWARD_OUT": "-o",
-    "OUTPUT": "-o",
-}
-
-SOURCE_ZONE_OPTS = { }
-# transform INTERFACE_ZONE_OPTS for source address
-for x in INTERFACE_ZONE_OPTS:
-    if INTERFACE_ZONE_OPTS[x] == "-i":
-        SOURCE_ZONE_OPTS[x] = "-s"
-    if INTERFACE_ZONE_OPTS[x] == "-o":
-        SOURCE_ZONE_OPTS[x] = "-d"
+from firewall.core.ipXtables import OUR_CHAINS
+from firewall import errors
+from firewall.errors import FirewallError
 
 class FirewallZone(object):
     def __init__(self, fw):
         self._fw = fw
         self._chains = { }
         self._zones = { }
+
+        ip4tables_tables = self._fw.get_available_tables("ipv4")
+        ip6tables_tables = self._fw.get_available_tables("ipv6")
+
+        mangle = []
+        if "mangle" in ip4tables_tables:
+            mangle.append("ipv4")
+        if "mangle" in ip6tables_tables:
+            mangle.append("ipv6")
+
+        nat = []
+        if "nat" in ip4tables_tables:
+            nat.append("ipv4")
+        else:
+            if "ipv4" in mangle:
+                mangle.remove("ipv4")
+
+        if "nat" in ip6tables_tables:
+            nat.append("ipv6")
+        else:
+            if "ipv6" in mangle:
+                mangle.remove("ipv6")
+
+        self.zone_chains = {
+            "filter": {
+                "INPUT": [ "ipv4", "ipv6" ],
+                "FORWARD_IN": [ "ipv4", "ipv6" ],
+                "FORWARD_OUT": [ "ipv4", "ipv6" ],
+            },
+            "nat": {
+                "PREROUTING": nat,
+                "POSTROUTING": nat,
+            },
+            "mangle": {
+                "PREROUTING": mangle,
+            },
+        }
+
+        self.interface_zone_opts = {
+            "PREROUTING": "-i",
+            "POSTROUTING": "-o",
+            "INPUT": "-i",
+            "FORWARD_IN": "-i",
+            "FORWARD_OUT": "-o",
+            "OUTPUT": "-o",
+        }
+
+        ## transform self.interface_zone_opts for source address
+        tbl = { "-i": "-s",
+                "-o": "-d" }
+        self.source_zone_opts = {
+            key: tbl[val] for key,val in self.interface_zone_opts.items()
+        }
 
     def __repr__(self):
         return '%s(%r, %r)' % (self.__class__, self._chains, self._zones)
@@ -197,7 +200,7 @@ class FirewallZone(object):
         # Create zone base chains if the chain is reserved for a zone
         if ipv in [ "ipv4", "ipv6" ]:
             x = self.zone_from_chain(ipv, table, chain)
-            if x != None:
+            if x is not None:
                 (_zone, _chain) = x
                 self.add_chain(_zone, table, _chain)
 
@@ -219,10 +222,10 @@ class FirewallZone(object):
         rules = [ ]
         _zone = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
 
-        ipvs = []
-        if self._fw.is_table_available("ipv4", table):
+        ipvs = [ ]
+        if table in self._fw.get_available_tables("ipv4"):
             ipvs.append("ipv4")
-        if self._fw.is_table_available("ipv6", table):
+        if table in self._fw.get_available_tables("ipv4"):
             ipvs.append("ipv6")
 
         for ipv in ipvs:
@@ -268,7 +271,7 @@ class FirewallZone(object):
                 (cleanup_chains, msg) = ret
                 log.debug2(msg)
                 self._fw.handle_chains(cleanup_chains, not create)
-                raise FirewallError(COMMAND_FAILED, msg)
+                raise FirewallError(errors.COMMAND_FAILED, msg)
 
             # handle rules
             ret = self._fw.handle_rules(rules, create, insert=True)
@@ -278,7 +281,7 @@ class FirewallZone(object):
 
                 (cleanup_rules, msg) = ret
                 self._fw.handle_rules(cleanup_rules, not create)
-                raise FirewallError(COMMAND_FAILED, msg)
+                raise FirewallError(errors.COMMAND_FAILED, msg)
         else:
             # reverse rule order for cleanup
             rules.reverse()
@@ -287,7 +290,7 @@ class FirewallZone(object):
             if ret:
                 (cleanup_rules, msg) = ret
                 self._fw.handle_rules(cleanup_rules, not create)
-                raise FirewallError(COMMAND_FAILED, msg)
+                raise FirewallError(errors.COMMAND_FAILED, msg)
             
             # cleanup chains
             ret = self._fw.handle_chains(chains, create)
@@ -298,7 +301,7 @@ class FirewallZone(object):
 
                 (cleanup_chains, msg) = ret
                 self._fw.handle_chains(cleanup_chains, not create)
-                raise FirewallError(COMMAND_FAILED, msg)
+                raise FirewallError(errors.COMMAND_FAILED, msg)
 
         if create:
             self._chains.setdefault(zone, { }).setdefault(table, [ ]).append(chain)
@@ -424,17 +427,17 @@ class FirewallZone(object):
         """
         :return: exported config updated with runtime settings
         """
-        config = list(self.get_zone(zone).export_config())
-        config[5] = self.list_services(zone)
-        config[6] = self.list_ports(zone)
-        config[7] = self.list_icmp_blocks(zone)
-        config[8] = self.query_masquerade(zone)
-        config[9] = self.list_forward_ports(zone)
-        config[10] = self.list_interfaces(zone)
-        config[11] = self.list_sources(zone)
-        config[12] = self.list_rules(zone)
-        config[13] = self.list_protocols(zone)
-        return tuple(config)
+        conf = list(self.get_zone(zone).export_config())
+        conf[5] = self.list_services(zone)
+        conf[6] = self.list_ports(zone)
+        conf[7] = self.list_icmp_blocks(zone)
+        conf[8] = self.query_masquerade(zone)
+        conf[9] = self.list_forward_ports(zone)
+        conf[10] = self.list_interfaces(zone)
+        conf[11] = self.list_sources(zone)
+        conf[12] = self.list_rules(zone)
+        conf[13] = self.list_protocols(zone)
+        return tuple(conf)
 
     # handle chains, modules and rules for a zone
     def handle_cmr(self, zone, chains, modules, rules, enable):
@@ -500,16 +503,16 @@ class FirewallZone(object):
 
     def __interface(self, enable, zone, interface, append=False):
         rules = [ ]
-        for table in ZONE_CHAINS:
-            for chain in ZONE_CHAINS[table]:
+        for table in self.zone_chains:
+            for chain in self.zone_chains[table]:
                 # create needed chains if not done already
                 if enable:
                     self.add_chain(zone, table, chain)
 
-                for ipv in ZONE_CHAINS[table][chain]:
+                for ipv in self.zone_chains[table][chain]:
                     # handle all zones in the same way here, now
                     # trust and block zone targets are handled now in __chain
-                    opt = INTERFACE_ZONE_OPTS[chain]
+                    opt = self.interface_zone_opts[chain]
                     target = DEFAULT_ZONE_TARGET.format(
                         chain=SHORTCUTS[chain], zone=zone)
                     if self._zones[zone].target == DEFAULT_ZONE_TARGET:
@@ -528,11 +531,11 @@ class FirewallZone(object):
             (cleanup_rules, msg) = ret
             self._fw.handle_rules(cleanup_rules, not enable)
             log.debug2(msg)
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
 #        if not enable:
-#            for table in ZONE_CHAINS:
-#                for chain in ZONE_CHAINS[table]:
+#            for table in self.zone_chains:
+#                for chain in self.zone_chains[table]:
 #                    self.remove_chain(zone, table, chain)
 
     def add_interface(self, zone, interface, sender=None):
@@ -545,10 +548,10 @@ class FirewallZone(object):
         interface_id = self.__interface_id(interface)
 
         if interface_id in _obj.settings["interfaces"]:
-            raise FirewallError(ZONE_ALREADY_SET,
+            raise FirewallError(errors.ZONE_ALREADY_SET,
                          "'%s' already bound to '%s'" % (interface, zone))
         if self.get_zone_of_interface(interface) is not None:
-            raise FirewallError(ZONE_CONFLICT,
+            raise FirewallError(errors.ZONE_CONFLICT,
                                 "'%s' already bound to a zone" % interface)
 
         log.debug1("Setting zone of interface '%s' to '%s'" % (interface, _zone))
@@ -586,11 +589,11 @@ class FirewallZone(object):
         self._fw.check_panic()
         zoi = self.get_zone_of_interface(interface)
         if zoi is None:
-            raise FirewallError(UNKNOWN_INTERFACE,
+            raise FirewallError(errors.UNKNOWN_INTERFACE,
                                 "'%s' is not in any zone" % interface)
         _zone = zoi if zone == "" else self._fw.check_zone(zone)
         if zoi != _zone:
-            raise FirewallError(ZONE_CONFLICT,
+            raise FirewallError(errors.ZONE_CONFLICT,
                                 "remove_interface(%s, %s): zoi='%s'" % \
                                 (zone, interface, zoi))
 
@@ -630,7 +633,7 @@ class FirewallZone(object):
         elif source.startswith("ipset:"):
             return self.ipset_family(source[6:])
         else:
-            raise FirewallError(INVALID_ADDR, source)
+            raise FirewallError(errors.INVALID_ADDR, source)
 
     def __source_id(self, source):
         ipv = self.check_source(source)
@@ -645,15 +648,15 @@ class FirewallZone(object):
 
         # For mac source bindings ipv is an empty string, the mac source will
         # be added for ipv4 and ipv6
-        if ipv == "" or ipv == None:
+        if ipv == "" or ipv is None:
             for ipv in [ "ipv4", "ipv6" ]:
-                for table in ZONE_CHAINS:
-                    for chain in ZONE_CHAINS[table]:
+                for table in self.zone_chains:
+                    for chain in self.zone_chains[table]:
                         # create needed chains if not done already
                         if enable:
                             self.add_chain(zone, table, chain)
 
-                        opt = SOURCE_ZONE_OPTS[chain]
+                        opt = self.source_zone_opts[chain]
                         # for zone mac source bindings the features are limited
                         # outgoing can not be set
                         if source.startswith("ipset:"):
@@ -682,8 +685,8 @@ class FirewallZone(object):
                         rules.append((ipv, rule))
 
         else:
-            for table in ZONE_CHAINS:
-                for chain in ZONE_CHAINS[table]:
+            for table in self.zone_chains:
+                for chain in self.zone_chains[table]:
                     # create needed chains if not done already
                     if enable:
                         self.add_chain(zone, table, chain)
@@ -696,7 +699,7 @@ class FirewallZone(object):
                         action = "-j"
                     target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain],
                                                         zone=zone)
-                    opt = SOURCE_ZONE_OPTS[chain]
+                    opt = self.source_zone_opts[chain]
 
                     if source.startswith("ipset:"):
                         if opt == "-d":
@@ -717,7 +720,7 @@ class FirewallZone(object):
             (cleanup_rules, msg) = ret
             self._fw.handle_rules(cleanup_rules, not enable)
             log.debug2(msg)
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
     def add_source(self, zone, source, sender=None):
         self._fw.check_panic()
@@ -732,10 +735,10 @@ class FirewallZone(object):
         source_id = self.__source_id(source)
 
         if source_id in _obj.settings["sources"]:
-            raise FirewallError(ZONE_ALREADY_SET,
+            raise FirewallError(errors.ZONE_ALREADY_SET,
                             "'%s' already bound to '%s'" % (source, _zone))
         if self.get_zone_of_source(source) is not None:
-            raise FirewallError(ZONE_CONFLICT,
+            raise FirewallError(errors.ZONE_CONFLICT,
                                 "'%s' already bound to a zone" % source)
 
         self.__source(True, _zone, source_id[0], source_id[1])
@@ -769,11 +772,11 @@ class FirewallZone(object):
             source = source.upper()
         zos = self.get_zone_of_source(source)
         if zos is None:
-            raise FirewallError(UNKNOWN_SOURCE,
+            raise FirewallError(errors.UNKNOWN_SOURCE,
                                 "'%s' is not in any zone" % source)
         _zone = zos if zone == "" else self._fw.check_zone(zone)
         if zos != _zone:
-            raise FirewallError(ZONE_CONFLICT,
+            raise FirewallError(errors.ZONE_CONFLICT,
                                 "remove_source(%s, %s): zos='%s'" % \
                                 (zone, source, zos))
 
@@ -905,7 +908,7 @@ class FirewallZone(object):
             chain = "%s_allow" % target
             _command += [ "-j", "MARK", "--set-xmark", rule.action.set ]
         else:
-            raise FirewallError(INVALID_RULE,
+            raise FirewallError(errors.INVALID_RULE,
                                 "Unknown action %s" % type(rule.action))
         _command += self.__rule_limit(rule.action.limit)
         rules.append((ipv, table, chain, _command))
@@ -921,11 +924,11 @@ class FirewallZone(object):
             ipvs = [ "ipv4", "ipv6" ]
 
         source_ipv = self.__rule_source_ipv(rule.source)
-        if source_ipv != None:
-            if rule.family != None:
+        if source_ipv is not None:
+            if rule.family is not None:
                 # rule family is defined by user, no way to change it
                 if rule.family != source_ipv:
-                    raise FirewallError(INVALID_RULE,
+                    raise FirewallError(errors.INVALID_RULE,
                                         "Source address family '%s' conflicts with rule family '%s'." % (source_ipv, rule.family))
             else:
                 # use the source family as rule family
@@ -940,12 +943,12 @@ class FirewallZone(object):
                 if len(svc.destination) > 0:
                     if ipv not in svc.destination:
                         # destination is set, only use if it contains ipv
-                        raise FirewallError(INVALID_RULE,
+                        raise FirewallError(errors.INVALID_RULE,
                                             "Service %s is not usable with %s" % 
                                             (rule.element.name, ipv))
                     if svc.destination[ipv] != "" and rule.destination:
                         # we can not use two destinations at the same time
-                        raise FirewallError(INVALID_RULE,
+                        raise FirewallError(errors.INVALID_RULE,
                                             "Destination conflict with service.")
 
                 table = "filter"
@@ -1069,9 +1072,6 @@ class FirewallZone(object):
 
             # FORWARD PORT
             elif type(rule.element) == Rich_ForwardPort:
-                if enable:
-                    enable_ip_forwarding(ipv)
-
                 port = rule.element.port
                 protocol = rule.element.protocol
                 toport = rule.element.to_port
@@ -1079,6 +1079,7 @@ class FirewallZone(object):
                 self.check_forward_port(ipv, port, protocol, toport, toaddr)
 
                 if enable:
+                    enable_ip_forwarding(ipv)
                     mark_id = self._fw.new_mark()
 
                 filter_chain = "INPUT" if not toaddr else "FORWARD_IN"
@@ -1104,8 +1105,13 @@ class FirewallZone(object):
                 command = [ ]
                 self.__rule_source(rule.source, command)
                 self.__rule_destination(rule.destination, command)
-                command += [ "-p", protocol, "--dport", port_str,
-                             "-j", "MARK", "--set-mark", mark_str ]
+                command += [ "-p", protocol, "--dport", port_str ]
+
+                # log
+                self.__rule_log(ipv, "mangle", target, rule, command, rules)
+
+                # mark for later dnat using mark
+                command += [ "-j", "MARK", "--set-mark", mark_str ]
                 rules.append((ipv, "mangle", "%s_allow" % target, command))
 
                 # local and remote
@@ -1129,10 +1135,10 @@ class FirewallZone(object):
 
                 if rule.action and type(rule.action) == Rich_Accept:
                     # icmp block might have reject or drop action, but not accept
-                    raise FirewallError(INVALID_RULE,
+                    raise FirewallError(errors.INVALID_RULE,
                                         "IcmpBlock not usable with accept action")
                 if ict.destination and ipv not in ict.destination:
-                    raise FirewallError(INVALID_RULE,
+                    raise FirewallError(errors.INVALID_RULE,
                                         "IcmpBlock %s not usable with %s" % 
                                         (rule.element.name, ipv))
 
@@ -1195,12 +1201,12 @@ class FirewallZone(object):
 
             # EVERYTHING ELSE
             else:
-                raise FirewallError(INVALID_RULE, "Unknown element %s" % 
+                raise FirewallError(errors.INVALID_RULE, "Unknown element %s" % 
                                     type(rule.element))
 
         msg = self.handle_cmr(zone, chains, modules, rules, enable)
         if msg is not None:
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
         return mark_id
 
@@ -1212,7 +1218,7 @@ class FirewallZone(object):
 
         rule_id = self.__rule_id(rule)
         if rule_id in _obj.settings["rules"]:
-            raise FirewallError(ALREADY_ENABLED,
+            raise FirewallError(errors.ALREADY_ENABLED,
                                 "'%s' already in '%s'" % (rule, _zone))
 
         if _obj.applied:
@@ -1232,7 +1238,7 @@ class FirewallZone(object):
 
         rule_id = self.__rule_id(rule)
         if rule_id not in _obj.settings["rules"]:
-            raise FirewallError(NOT_ENABLED,
+            raise FirewallError(errors.NOT_ENABLED,
                                 "'%s' not in '%s'" % (rule, _zone))
 
         if "mark" in _obj.settings["rules"][rule_id]:
@@ -1314,7 +1320,7 @@ class FirewallZone(object):
                 self._fw.handle_rules(cleanup_rules, not enable)
             if cleanup_modules:
                 self._fw.handle_modules(cleanup_modules, not enable)
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
         if not enable:
             self.remove_chain(zone, "filter", "INPUT")
@@ -1327,7 +1333,7 @@ class FirewallZone(object):
 
         service_id = self.__service_id(service)
         if service_id in _obj.settings["services"]:
-            raise FirewallError(ALREADY_ENABLED,
+            raise FirewallError(errors.ALREADY_ENABLED,
                                 "'%s' already in '%s'" % (service, _zone))
 
         if _obj.applied:
@@ -1345,7 +1351,7 @@ class FirewallZone(object):
 
         service_id = self.__service_id(service)
         if service_id not in _obj.settings["services"]:
-            raise FirewallError(NOT_ENABLED,
+            raise FirewallError(errors.NOT_ENABLED,
                                 "'%s' not in '%s'" % (service, _zone))
 
         if _obj.applied:
@@ -1392,7 +1398,7 @@ class FirewallZone(object):
         if ret:
             (cleanup_rules, msg) = ret
             self._fw.handle_rules(cleanup_rules, not enable)
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
         if not enable:
             self.remove_chain(zone, "filter", "INPUT")
@@ -1405,8 +1411,9 @@ class FirewallZone(object):
 
         port_id = self.__port_id(port, protocol)
         if port_id in _obj.settings["ports"]:
-            raise FirewallError(ALREADY_ENABLED,
-                          "'%s:%s' already in '%s'" % (port, protocol, _zone))
+            raise FirewallError(errors.ALREADY_ENABLED,
+                                "'%s:%s' already in '%s'" % (port, protocol,
+                                                             _zone))
 
         if _obj.applied:
             self.__port(True, _zone, port, protocol)
@@ -1423,8 +1430,8 @@ class FirewallZone(object):
 
         port_id = self.__port_id(port, protocol)
         if port_id not in _obj.settings["ports"]:
-            raise FirewallError(NOT_ENABLED,
-                             "'%s:%s' not in '%s'" % (port, protocol, _zone))
+            raise FirewallError(errors.NOT_ENABLED,
+                                "'%s:%s' not in '%s'" % (port, protocol, _zone))
 
         if _obj.applied:
             self.__port(False, _zone, port, protocol)
@@ -1444,7 +1451,7 @@ class FirewallZone(object):
 
     def check_protocol(self, protocol):
         if not checkProtocol(protocol):
-            raise FirewallError(INVALID_PROTOCOL, protocol)
+            raise FirewallError(errors.INVALID_PROTOCOL, protocol)
 
     def __protocol_id(self, protocol):
         self.check_protocol(protocol)
@@ -1468,7 +1475,7 @@ class FirewallZone(object):
         if ret:
             (cleanup_rules, msg) = ret
             self._fw.handle_rules(cleanup_rules, not enable)
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
         if not enable:
             self.remove_chain(zone, "filter", "INPUT")
@@ -1481,8 +1488,8 @@ class FirewallZone(object):
 
         protocol_id = self.__protocol_id(protocol)
         if protocol_id in _obj.settings["protocols"]:
-            raise FirewallError(ALREADY_ENABLED,
-                          "'%s' already in '%s'" % (protocol, _zone))
+            raise FirewallError(errors.ALREADY_ENABLED,
+                                "'%s' already in '%s'" % (protocol, _zone))
 
         if _obj.applied:
             self.__protocol(True, _zone, protocol)
@@ -1499,8 +1506,8 @@ class FirewallZone(object):
 
         protocol_id = self.__protocol_id(protocol)
         if protocol_id not in _obj.settings["protocols"]:
-            raise FirewallError(NOT_ENABLED,
-                             "'%s' not in '%s'" % (protocol, _zone))
+            raise FirewallError(errors.NOT_ENABLED,
+                                "'%s' not in '%s'" % (protocol, _zone))
 
         if _obj.applied:
             self.__protocol(False, _zone, protocol)
@@ -1544,7 +1551,7 @@ class FirewallZone(object):
         if ret:
             (cleanup_rules, msg) = ret
             self._fw.handle_rules(cleanup_rules, not enable)
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
         if not enable:
             self.remove_chain(zone, "nat", "POSTROUTING")
@@ -1558,7 +1565,7 @@ class FirewallZone(object):
 
         masquerade_id = self.__masquerade_id()
         if masquerade_id in _obj.settings["masquerade"]:
-            raise FirewallError(ALREADY_ENABLED,
+            raise FirewallError(errors.ALREADY_ENABLED,
                                 "masquerade already enabled in '%s'" % _zone)
 
         if _obj.applied:
@@ -1576,7 +1583,7 @@ class FirewallZone(object):
 
         masquerade_id = self.__masquerade_id()
         if masquerade_id not in _obj.settings["masquerade"]:
-            raise FirewallError(NOT_ENABLED,
+            raise FirewallError(errors.NOT_ENABLED,
                                 "masquerade not enabled in '%s'" % _zone)
 
         if _obj.applied:
@@ -1599,10 +1606,11 @@ class FirewallZone(object):
             self._fw.check_port(toport)
         if toaddr:
             if not check_single_address(ipv, toaddr):
-                raise FirewallError(INVALID_ADDR, toaddr)
+                raise FirewallError(errors.INVALID_ADDR, toaddr)
         if not toport and not toaddr:
-            raise FirewallError(INVALID_FORWARD,
-                            "port-forwarding is missing to-port AND to-addr")
+            raise FirewallError(
+                errors.INVALID_FORWARD,
+                "port-forwarding is missing to-port AND to-addr")
 
     def __forward_port_id(self, port, protocol, toport=None, toaddr=None):
         self.check_forward_port("ipv4", port, protocol, toport, toaddr)
@@ -1659,7 +1667,7 @@ class FirewallZone(object):
             self._fw.handle_rules(cleanup_rules, not enable)
             if enable:
                 self._fw.del_mark(mark_id)
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
         if not enable:
             self.remove_chain(zone, "mangle", "PREROUTING")
@@ -1675,7 +1683,7 @@ class FirewallZone(object):
 
         forward_id = self.__forward_port_id(port, protocol, toport, toaddr)
         if forward_id in _obj.settings["forward_ports"]:
-            raise FirewallError(ALREADY_ENABLED,
+            raise FirewallError(errors.ALREADY_ENABLED,
                                 "'%s:%s:%s:%s' already in '%s'" % \
                                 (port, protocol, toport, toaddr, _zone))
 
@@ -1697,7 +1705,7 @@ class FirewallZone(object):
 
         forward_id = self.__forward_port_id(port, protocol, toport, toaddr)
         if not forward_id in _obj.settings["forward_ports"]:
-            raise FirewallError(NOT_ENABLED,
+            raise FirewallError(errors.NOT_ENABLED,
                                 "'%s:%s:%s:%s' not in '%s'" % \
                                 (port, protocol, toport, toaddr, _zone))
 
@@ -1765,7 +1773,7 @@ class FirewallZone(object):
         if ret:
             (cleanup_rules, msg) = ret
             self._fw.handle_rules(cleanup_rules, not enable)
-            raise FirewallError(COMMAND_FAILED, msg)
+            raise FirewallError(errors.COMMAND_FAILED, msg)
 
         if not enable:
             self.remove_chain(zone, "filter", "INPUT")
@@ -1779,7 +1787,7 @@ class FirewallZone(object):
 
         icmp_id = self.__icmp_block_id(icmp)
         if icmp_id in _obj.settings["icmp_blocks"]:
-            raise FirewallError(ALREADY_ENABLED,
+            raise FirewallError(errors.ALREADY_ENABLED,
                                 "'%s' already in '%s'" % (icmp, _zone))
 
         if _obj.applied:
@@ -1797,7 +1805,7 @@ class FirewallZone(object):
 
         icmp_id = self.__icmp_block_id(icmp)
         if icmp_id not in _obj.settings["icmp_blocks"]:
-            raise FirewallError(NOT_ENABLED,
+            raise FirewallError(errors.NOT_ENABLED,
                                 "'%s' not in '%s'" % (icmp, _zone))
 
         if _obj.applied:
