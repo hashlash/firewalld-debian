@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 #
-# Copyright (C) 2015 Red Hat, Inc.
+# Copyright (C) 2015-2016 Red Hat, Inc.
 #
 # Authors:
 # Thomas Woerner <twoerner@redhat.com>
@@ -26,7 +26,7 @@ import shutil
 
 from firewall.config import ETC_FIREWALLD
 from firewall.errors import *
-from firewall.functions import checkProtocol, check_address, \
+from firewall.functions import checkProtocol, check_address, checkIP, checkIP6, \
                                checkIPnMask, checkIP6nMask, u2b_if_py2, \
                                check_mac
 from firewall.core.io.io_object import *
@@ -102,8 +102,8 @@ class IPSet(IO_Object):
                         "entry '%s' does not match ipset type '%s'" % \
                         (entry, ipset_type))
                 for split in splits:
-                    if (family == "ipv4" and not checkIP(entry)) or \
-                       (family == "ipv6" and not checkIP6(entry)):
+                    if (family == "ipv4" and not checkIP(split)) or \
+                       (family == "ipv6" and not checkIP6(split)):
                         raise FirewallError(
                             INVALID_ENTRY,
                             "entry '%s' does not match ipset type '%s'" % \
@@ -148,7 +148,7 @@ class IPSet(IO_Object):
 
 class ipset_ContentHandler(IO_Object_ContentHandler):
     def startElement(self, name, attrs):
-        IO_Object_ContentHandler.startElement(self, name)
+        IO_Object_ContentHandler.startElement(self, name, attrs)
         self.item.parser_check_element_attrs(name, attrs)
         if name == "ipset":
             if "type" in attrs:
@@ -220,9 +220,10 @@ def ipset_reader(filename, path):
         parser.parse(f)
     del handler
     del parser
-    if "timeout" in ipset.options:
+    if "timeout" in ipset.options and len(ipset.entries) > 0:
         # no entries visible for ipsets with timeout
-        log.warning("timeout option is set, entries are removed")
+        log.warning("ipset '%s': timeout option is set, entries are ignored",
+                    ipset.name)
         del ipset.entries[:]
     i = 0
     while i < len(ipset.entries):

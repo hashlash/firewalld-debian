@@ -26,7 +26,7 @@ import string
 import sys
 import tempfile
 from firewall.core.logger import log
-from firewall.config import FIREWALLD_TEMPDIR
+from firewall.config import FIREWALLD_TEMPDIR, FIREWALLD_PIDFILE
 
 PY2 = sys.version < '3'
 
@@ -60,13 +60,28 @@ def getPortRange(ports):
     @return Array containing start and end port id for a valid range or -1 if port can not be found and -2 if port is too big for integer input or -1 for invalid ranges or None if the range is ambiguous.
     """
 
-    if isinstance(ports, int):
+    # "<port-id>" case
+    if isinstance(ports, int) or ports.isdigit():
         id = getPortID(ports)
         if id >= 0:
             return (id,)
         return id
 
     splits = ports.split("-")
+
+    # "<port-id>-<port-id>" case
+    if len(splits) == 2 and splits[0].isdigit() and splits[1].isdigit():
+        id1 = getPortID(splits[0])
+        id2 = getPortID(splits[1])
+        if id1 >= 0 and id2 >= 0:
+            if id1 < id2:
+                return (id1, id2)
+            elif id1 > id2:
+                return (id2, id1)
+            else: # ids are the same
+                return (id1,)
+
+    # everything else "<port-str>[-<port-str>]"
     matched = [ ]
     for i in range(len(splits), 0, -1):
         id1 = getPortID("-".join(splits[:i]))
@@ -240,11 +255,11 @@ def firewalld_is_active():
     @return True if there is a firewalld pid file and the pid is used by firewalld
     """
 
-    if not os.path.exists("/var/run/firewalld.pid"):
+    if not os.path.exists(FIREWALLD_PIDFILE):
         return False
 
     try:
-        with open("/var/run/firewalld.pid", "r") as fd:
+        with open(FIREWALLD_PIDFILE, "r") as fd:
             pid = fd.readline()
     except:
         return False
@@ -265,6 +280,9 @@ def firewalld_is_active():
 
 def tempFile():
     try:
+        if not os.path.exists(FIREWALLD_TEMPDIR):
+            os.mkdir(FIREWALLD_TEMPDIR, 0o750)
+
         return tempfile.NamedTemporaryFile(mode='wt', prefix="temp.",
                                            dir=FIREWALLD_TEMPDIR, delete=False)
     except Exception as msg:
