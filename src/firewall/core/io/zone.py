@@ -27,9 +27,11 @@ import io
 import shutil
 
 from firewall.config import ETC_FIREWALLD
-from firewall.functions import checkIP, checkIP6, checkIPnMask, checkIP6nMask, checkInterface, uniqify, max_zone_name_len, u2b_if_py2, check_mac, portStr
+from firewall.functions import checkIP, checkIPnMask, checkIP6nMask, checkInterface, uniqify, max_zone_name_len, u2b_if_py2, check_mac, portStr
 from firewall.core.base import DEFAULT_ZONE_TARGET, ZONE_TARGETS
-from firewall.core.io.io_object import *
+from firewall.core.io.io_object import PY2, IO_Object, \
+    IO_Object_ContentHandler, IO_Object_XMLGenerator, check_port, \
+    check_tcpudp, check_protocol
 from firewall.core.rich import *
 from firewall.core.logger import log
 from firewall import errors
@@ -53,8 +55,10 @@ class Zone(IO_Object):
         ( "sources", [ "" ] ),                         # as
         ( "rules_str", [ "" ] ),                       # as
         ( "protocols", [ "", ], ),                     # as
+        ( "source_ports", [ ( "", "" ), ], ),          # a(ss)
+        ( "icmp_block_inversion", False ),             # b
         )
-    DBUS_SIGNATURE = '(sssbsasa(ss)asba(ssss)asasasas)'
+    DBUS_SIGNATURE = '(sssbsasa(ss)asba(ssss)asasasasa(ss)b)'
     ADDITIONAL_ALNUM_CHARS = [ "_", "-", "/" ]
     PARSER_REQUIRED_ELEMENT_ATTRS = {
         "short": None,
@@ -69,6 +73,7 @@ class Zone(IO_Object):
         "source": None,
         "destination": [ "address" ],
         "protocol": [ "value" ],
+        "source-port": [ "port", "protocol" ],
         "log":  None,
         "audit": None,
         "accept": None,
@@ -76,6 +81,7 @@ class Zone(IO_Object):
         "drop": None,
         "mark": [ "set" ],
         "limit": [ "value" ],
+        "icmp-block-inversion": None,
         }
     PARSER_OPTIONAL_ELEMENT_ATTRS = {
         "zone": [ "name", "immutable", "target", "version" ],
@@ -89,8 +95,8 @@ class Zone(IO_Object):
         }
 
     @staticmethod
-    def index_of (element):
-        for i, (el, val) in enumerate(Zone.IMPORT_EXPORT_STRUCTURE):
+    def index_of(element):
+        for i, (el, dummy) in enumerate(Zone.IMPORT_EXPORT_STRUCTURE):
             if el == element:
                 return i
         raise FirewallError(errors.UNKNOWN_ERROR, "index_of()")
@@ -108,10 +114,12 @@ class Zone(IO_Object):
         self.icmp_blocks = [ ]
         self.masquerade = False
         self.forward_ports = [ ]
+        self.source_ports = [ ]
         self.interfaces = [ ]
         self.sources = [ ]
         self.fw_config = None # to be able to check services and a icmp_blocks
         self.rules = [ ]
+        self.icmp_block_inversion = False
         self.combined = False
         self.applied = False
 
@@ -127,10 +135,12 @@ class Zone(IO_Object):
         del self.icmp_blocks[:]
         self.masquerade = False
         del self.forward_ports[:]
+        del self.source_ports[:]
         del self.interfaces[:]
         del self.sources[:]
         self.fw_config = None # to be able to check services and a icmp_blocks
         del self.rules[:]
+        self.icmp_block_inversion = False
         self.combined = False
         self.applied = False
 
@@ -147,6 +157,8 @@ class Zone(IO_Object):
         self.protocols = [u2b_if_py2(pr) for pr in self.protocols]
         self.icmp_blocks = [u2b_if_py2(i) for i in self.icmp_blocks]
         self.forward_ports = [(u2b_if_py2(p1),u2b_if_py2(p2),u2b_if_py2(p3),u2b_if_py2(p4)) for (p1,p2,p3,p4) in self.forward_ports]
+        self.source_ports = [(u2b_if_py2(po),u2b_if_py2(pr)) for (po,pr)
+                             in self.source_ports]
         self.interfaces = [u2b_if_py2(i) for i in self.interfaces]
         self.sources = [u2b_if_py2(s) for s in self.sources]
         self.rules = [u2b_if_py2(s) for s in self.rules]
@@ -201,6 +213,10 @@ class Zone(IO_Object):
                         raise FirewallError(
                             errors.INVALID_ADDR,
                             "to-addr '%s' is not a valid address" % fwd_port[3])
+        elif item == "source_ports":
+            for port in config:
+                check_port(port[0])
+                check_tcpudp(port[1])
         elif item == "target":
             if config not in ZONE_TARGETS:
                 raise FirewallError(errors.INVALID_TARGET, config)
@@ -264,8 +280,13 @@ class Zone(IO_Object):
         for forward in zone.forward_ports:
             if forward not in self.forward_ports:
                 self.forward_ports.append(forward)
+        for port in zone.source_ports:
+            if port not in self.source_ports:
+                self.source_ports.append(port)
         for rule in zone.rules:
             self.rules.append(rule)
+        if zone.icmp_block_inversion:
+            self.icmp_block_inversion = True
 
 # PARSER
 
@@ -368,9 +389,12 @@ class zone_ContentHandler(IO_Object_ContentHandler):
                             attrs["name"])
 
         elif name == "masquerade":
-            if "enabled" in attrs:
+            if "enabled" in attrs and \
+               attrs["enabled"].lower() in [ "no", "false" ] :
                 log.warning("Ignoring deprecated attribute enabled='%s'",
                             attrs["enabled"])
+                return
+
             if self._rule:
                 if self._rule.element:
                     log.warning("Invalid rule: More than one element in rule '%s', ignoring.",
@@ -422,6 +446,25 @@ class zone_ContentHandler(IO_Object_ContentHandler):
                             " >%s" % to_port if to_port else "",
                             " @%s" % to_addr if to_addr else "")
 
+        elif name == "source-port":
+            if self._rule:
+                if self._rule.element:
+                    log.warning("Invalid rule: More than one element in rule '%s', ignoring.",
+                                str(self._rule))
+                    self._rule_error = True
+                    return
+                self._rule.element = Rich_SourcePort(attrs["port"],
+                                                     attrs["protocol"])
+                return
+            check_port(attrs["port"])
+            check_tcpudp(attrs["protocol"])
+            entry = (portStr(attrs["port"], "-"), attrs["protocol"])
+            if entry not in self.item.source_ports:
+                self.item.source_ports.append(entry)
+            else:
+                log.warning("Source port '%s/%s' already set, ignoring.",
+                            attrs["port"], attrs["protocol"])
+
         elif name == "interface":
             if self._rule:
                 log.warning('Invalid rule: interface use in rule.')
@@ -432,7 +475,6 @@ class zone_ContentHandler(IO_Object_ContentHandler):
                 log.warning('Invalid interface: Name missing.')
                 self._rule_error = True
                 return
-            attrs["name"]
             if attrs["name"] not in self.item.interfaces:
                 self.item.interfaces.append(attrs["name"])
             else:
@@ -586,6 +628,12 @@ class zone_ContentHandler(IO_Object_ContentHandler):
             value = attrs["value"]
             self._limit_ok.limit = Rich_Limit(value)
 
+        elif name == "icmp-block-inversion":
+            if self.item.icmp_block_inversion:
+                log.warning("Icmp-Block-Inversion already set, ignoring.")
+            else:
+                self.item.icmp_block_inversion = True
+
         else:
             log.warning("Unknown XML element '%s'", name)
             return
@@ -716,6 +764,12 @@ def zone_writer(zone, path=None):
         handler.simpleElement("protocol", { "value": protocol })
         handler.ignorableWhitespace("\n")
 
+    # icmp-block-inversion
+    if zone.icmp_block_inversion:
+        handler.ignorableWhitespace("  ")
+        handler.simpleElement("icmp-block-inversion", { })
+        handler.ignorableWhitespace("\n")
+
     # icmp-blocks
     for icmp in uniqify(zone.icmp_blocks):
         handler.ignorableWhitespace("  ")
@@ -737,6 +791,13 @@ def zone_writer(zone, path=None):
         if forward[3] and forward[3] != "" :
             attrs["to-addr"] = forward[3]
         handler.simpleElement("forward-port", attrs)
+        handler.ignorableWhitespace("\n")
+
+    # source-ports
+    for port in uniqify(zone.source_ports):
+        handler.ignorableWhitespace("  ")
+        handler.simpleElement("source-port", { "port": port[0],
+                                               "protocol": port[1] })
         handler.ignorableWhitespace("\n")
 
     # rules
@@ -800,6 +861,10 @@ def zone_writer(zone, path=None):
                     attrs["to-port"] = rule.element.to_port
                 if rule.element.to_address != "":
                     attrs["to-addr"] = rule.element.to_address
+            elif type(rule.element) == Rich_SourcePort:
+                element = "source-port"
+                attrs["port"] = rule.element.port
+                attrs["protocol"] = rule.element.protocol
             else:
                 log.warning("Unknown element '%s'", type(rule.element))
 

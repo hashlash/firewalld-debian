@@ -336,6 +336,7 @@
   forward-ports:
         <replaceable>forward-port1</replaceable>
         ..
+  source-ports: <replaceable>source-port1</replaceable> ..
   icmp-blocks: <replaceable>icmp-type1</replaceable> ..
   rich rules:
         <replaceable>rich-rule1</replaceable>
@@ -360,6 +361,7 @@
   forward-ports:
         <replaceable>forward-port1</replaceable>
         ..
+  source-ports: <replaceable>source-port1</replaceable> ..
   icmp-blocks: <replaceable>icmp-type1</replaceable> ..
   rich rules:
         <replaceable>rich-rule1</replaceable>
@@ -375,6 +377,15 @@
           <listitem>
             <para>
               Add a new permanent zone.
+            </para>
+          </listitem>
+	</varlistentry>
+
+	<varlistentry>
+          <term><option>--new-zone-from-file</option>=<replaceable>filename</replaceable> <optional><option>--name</option>=<replaceable>zone</replaceable></optional></term>
+          <listitem>
+            <para>
+              Add a new permanent zone from a prepared zone file with an optional name override.
             </para>
           </listitem>
 	</varlistentry>
@@ -676,6 +687,47 @@
 	  </listitem>
 	</varlistentry>
 
+	<!-- list/add/remove/query source port -->
+
+	<varlistentry>
+	  <term><optional><option>--zone</option>=<replaceable>zone</replaceable></optional> <option>--list-source-ports</option></term>
+	  <listitem>
+	    <para>
+	      List source ports added for <replaceable>zone</replaceable> as a space separated list. A port is of the form <replaceable>portid</replaceable><optional>-<replaceable>portid</replaceable></optional>/<replaceable>protocol</replaceable>. If zone is omitted, default zone will be used.
+	    </para>
+	  </listitem>
+	</varlistentry>
+
+	<varlistentry>
+	  <term><optional><option>--zone</option>=<replaceable>zone</replaceable></optional> <option>--add-source-port</option>=<replaceable>portid</replaceable><optional>-<replaceable>portid</replaceable></optional>/<replaceable>protocol</replaceable></term>
+	  <listitem>
+	    <para>
+	      Add the source port for <replaceable>zone</replaceable>. If zone is omitted, default zone will be used. This option can be specified multiple times. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards.
+	    </para>
+	    <para>
+	      The port can either be a single port number or a port range <replaceable>portid</replaceable>-<replaceable>portid</replaceable>. The protocol can either be <literal>tcp</literal> or <literal>udp</literal>.
+	    </para>
+	  </listitem>
+	</varlistentry>
+
+	<varlistentry>
+	  <term><optional><option>--zone</option>=<replaceable>zone</replaceable></optional> <option>--remove-source-port</option>=<replaceable>portid</replaceable><optional>-<replaceable>portid</replaceable></optional>/<replaceable>protocol</replaceable></term>
+	  <listitem>
+	    <para>
+	      Remove the source port from <replaceable>zone</replaceable>. If zone is omitted, default zone will be used. This option can be specified multiple times.
+	    </para>
+	  </listitem>
+	</varlistentry>
+
+	<varlistentry>
+	  <term><optional><option>--zone</option>=<replaceable>zone</replaceable></optional> <option>--query-source-port</option>=<replaceable>portid</replaceable><optional>-<replaceable>portid</replaceable></optional>/<replaceable>protocol</replaceable></term>
+	  <listitem>
+	    <para>
+	      Return whether the source port has been added for <replaceable>zone</replaceable>. If zone is omitted, default zone will be used. Returns 0 if true, 1 otherwise.
+	    </para>
+	  </listitem>
+	</varlistentry>
+
 	<!-- add/remove/query masquerade -->
 
 	<varlistentry>
@@ -891,21 +943,29 @@
       <title>IPSet Options</title>
       <variablelist>
 	<varlistentry>
-         <term><option>--new-ipset</option>=<replaceable>ipset</replaceable> <option>--type</option>=<replaceable>ipset type</replaceable> <optional><option>--option</option>=<replaceable>ipset option</replaceable><optional>=<replaceable>value</replaceable></optional></optional></term>
-         <listitem>
-           <para>
-             Add a new permanent ipset with specifying the type and optional options.
-           </para>
-         </listitem>
-       </varlistentry>
-       <varlistentry>
-         <term><option>--delete-ipset</option>=<replaceable>ipset</replaceable></term>
-         <listitem>
-           <para>
-             Delete an existing permanent ipset.
-           </para>
-         </listitem>
-       </varlistentry>
+          <term><option>--new-ipset</option>=<replaceable>ipset</replaceable> <option>--type</option>=<replaceable>ipset type</replaceable> <optional><option>--option</option>=<replaceable>ipset option</replaceable><optional>=<replaceable>value</replaceable></optional></optional></term>
+          <listitem>
+            <para>
+              Add a new permanent ipset with specifying the type and optional options.
+            </para>
+          </listitem>
+	</varlistentry>
+	<varlistentry>
+          <term><option>--new-ipset-from-file</option>=<replaceable>filename</replaceable> <optional><option>--name</option>=<replaceable>ipset</replaceable></optional></term>
+          <listitem>
+            <para>
+	      Add a new permanent ipset from a prepared ipset file with an optional name override.
+            </para>
+          </listitem>
+	</varlistentry>
+	<varlistentry>
+          <term><option>--delete-ipset</option>=<replaceable>ipset</replaceable></term>
+          <listitem>
+            <para>
+              Delete an existing permanent ipset.
+            </para>
+          </listitem>
+	</varlistentry>
 	<varlistentry>
 	  <term><option>--info-ipset=<replaceable>ipset</replaceable></option></term>
 	  <listitem>
@@ -963,6 +1023,31 @@
            </para>
          </listitem>
        </varlistentry>
+
+	<varlistentry>
+         <term><option>--ipset</option>=<replaceable>ipset</replaceable> <option>--add-entries-from-file</option>=<replaceable>filename</replaceable></term>
+         <listitem>
+           <para>
+             Add a new entries to the ipset from the file. For all entries that are listed in the file but already in the ipset, a warning will be printed.
+           </para>
+           <para>
+	     The file should contain an entry per line. Lines starting with an hash or semicolon are ignored. Also empty lines.
+           </para>
+         </listitem>
+       </varlistentry>
+
+	<varlistentry>
+         <term><option>--ipset</option>=<replaceable>ipset</replaceable> <option>--remove-entries-from-file</option>=<replaceable>filename</replaceable></term>
+         <listitem>
+           <para>
+             Remove existing entries from the ipset from the file. For all entries that are listed in the file but not in the ipset, a warning will be printed.
+           </para>
+           <para>
+	     The file should contain an entry per line. Lines starting with an hash or semicolon are ignored. Also empty lines.
+           </para>
+         </listitem>
+       </varlistentry>
+
        <varlistentry>
          <term><option>--ipset</option>=<replaceable>ipset</replaceable> <option>--set-description</option>=<replaceable>description</replaceable></term>
          <listitem>
@@ -1010,6 +1095,7 @@
 <replaceable>service</replaceable>
   ports: <replaceable>port1</replaceable> ..
   protocols: <replaceable>protocol1</replaceable> ..
+  source-ports: <replaceable>source-port1</replaceable> ..
   modules: <replaceable>module1</replaceable> ..
   destination: <replaceable>ipv1</replaceable>:<replaceable>address1</replaceable> ..
               </programlisting>
@@ -1022,6 +1108,15 @@
          <listitem>
            <para>
              Add a new permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+
+       <varlistentry>
+         <term><option>--new-service-from-file</option>=<replaceable>filename</replaceable> <optional><option>--name</option>=<replaceable>service</replaceable></optional></term>
+         <listitem>
+           <para>
+              Add a new permanent service from a prepared service file with an optional name override.
            </para>
          </listitem>
        </varlistentry>
@@ -1133,6 +1228,39 @@
        </varlistentry>
 
        <varlistentry>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--add-source-port</option>=<replaceable>portid</replaceable><optional>-<replaceable>portid</replaceable></optional>/<replaceable>protocol</replaceable></term>
+         <listitem>
+           <para>
+             Add a new source port to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--remove-source-port</option>=<replaceable>portid</replaceable><optional>-<replaceable>portid</replaceable></optional>/<replaceable>protocol</replaceable></term>
+         <listitem>
+           <para>
+             Remove a source port from the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--query-source-port</option>=<replaceable>portid</replaceable><optional>-<replaceable>portid</replaceable></optional>/<replaceable>protocol</replaceable></term>
+         <listitem>
+           <para>
+             Return wether the source port has been added to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--get-source-ports</option></term>
+         <listitem>
+           <para>
+             List source ports added to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+
+       <varlistentry>
          <term><option>--service</option>=<replaceable>service</replaceable> <option>--add-module</option>=<replaceable>module</replaceable></term>
          <listitem>
            <para>
@@ -1166,7 +1294,7 @@
        </varlistentry>
 
        <varlistentry>
-         <term><option>--service</option>=<replaceable>service</replaceable> <option>--add-destination</option>=<replaceable>ipv</replaceable>:<replaceable>address</replaceable><optional>/<replaceable>mask</replaceable></optional></term>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--set-destination</option>=<replaceable>ipv</replaceable>:<replaceable>address</replaceable><optional>/<replaceable>mask</replaceable></optional></term>
          <listitem>
            <para>
              Set destination for ipv to address[/mask] in the permanent service.
@@ -1223,7 +1351,14 @@
            </para>
          </listitem>
        </varlistentry>
-
+       <varlistentry>
+         <term><option>--new-icmptype-from-file</option>=<replaceable>filename</replaceable> <optional><option>--name</option>=<replaceable>icmptype</replaceable></optional></term>
+         <listitem>
+           <para>
+	     Add a new permanent icmptype from a prepared icmptype file with an optional name override.
+           </para>
+         </listitem>
+       </varlistentry>
        <varlistentry>
          <term><option>--delete-icmptype</option>=<replaceable>icmptype</replaceable></term>
          <listitem>

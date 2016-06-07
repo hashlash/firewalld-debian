@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.service
-.\"    Source: firewalld 0.4.1.2
+.\"    Source: firewalld 0.4.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.SERVICE" "5" "" "firewalld 0.4.1.2" "firewalld.service"
+.TH "FIREWALLD\&.SERVICE" "5" "" "firewalld 0.4.2" "firewalld.service"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -110,6 +110,25 @@ value="\fIstring\fR"
 The protocol can be any protocol supported by the system\&. Please have a look at
 \fI/etc/protocols\fR
 for supported protocols\&.
+.RE
+.SS "source\-port"
+.PP
+Is an optional empty\-element tag and can be used several times to have more than one source port entry\&. All attributes of a source port entry are mandatory:
+.PP
+port="\fIstring\fR"
+.RS 4
+The port
+\fIstring\fR
+can be a single port number or a port range
+\fIportid\fR\-\fIportid\fR\&.
+.RE
+.PP
+protocol="\fIstring\fR"
+.RS 4
+The protocol value can either be
+\fBtcp\fR
+or
+\fBudp\fR\&.
 .RE
 .SS "module"
 .PP

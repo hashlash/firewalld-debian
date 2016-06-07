@@ -40,6 +40,7 @@ from firewall.dbus_utils import dbus_to_python
 from firewall.errors import *
 import slip.dbus
 import dbus
+import signal
 
 PATH = [ ]
 for p in os.getenv("PATH").split(":"):
@@ -121,7 +122,11 @@ class ZoneInterfaceEditor(QtGui.QDialog):
 
     def set_zone(self, zone):
         self.zone = zone
-        self.combo.setCurrentIndex(self.combo.findText(self.zone))
+        if zone == "":
+            self.combo.setCurrentIndex(self.combo.findText(
+                escape(_("Default Zone"))))
+        else:
+            self.combo.setCurrentIndex(self.combo.findText(self.zone))
         self.combo_changed()
 
     def get_zone(self):
@@ -160,7 +165,7 @@ class ZoneConnectionEditor(ZoneInterfaceEditor):
     def ok(self):
         # apply changes
         try:
-            nm_set_zone_for_connection(self.get_zone(), self.connection)
+            nm_set_zone_of_connection(self.get_zone(), self.connection)
         except Exception as msg:
             text = _("Failed to set zone {zone} for connection {connection}")
             QtGui.QMessageBox.warning(None, fromUTF8(escape(self.title)),
@@ -417,7 +422,6 @@ class TrayApplet(QtGui.QSystemTrayIcon):
         self._blink = False
         self._blink_count = 0
         self.show_inactive = False
-        self.connected = False
         self.tooltip_messages = [ ]
 
         self.active_zones = { }
@@ -483,7 +487,7 @@ class TrayApplet(QtGui.QSystemTrayIcon):
         self.panicAction.setCheckable(True)
         self.panicAction.setChecked(False)
         self.panicAction.triggered.connect(self.panic_mode_cb)
-        
+
         self.aboutAction = QtGui.QAction(fromUTF8(escape(_("About"))), self)
         self.aboutAction.triggered.connect(self.about_dialog.exec_)
 
@@ -546,7 +550,7 @@ class TrayApplet(QtGui.QSystemTrayIcon):
         if nm_is_imported():
             self.bus.add_signal_receiver(
                 self.nm_signal_receiver,
-                dbus_interface=NetworkManager.DBUS_INTERFACE,
+                dbus_interface=NM.DBUS_INTERFACE,
                 signal_name='PropertiesChanged',
                 member_keyword='member')
         self.nm_signal_receiver()
@@ -620,7 +624,7 @@ class TrayApplet(QtGui.QSystemTrayIcon):
         #print("blink-count=%s" % self.blink_count)
         #print("show-inactive=%s" % self.show_inactive)
 
-        if not self.connected:
+        if not self.fw.connected:
             self.setVisible(self.show_inactive)
         else:
             self.setVisible(True)
@@ -634,11 +638,11 @@ class TrayApplet(QtGui.QSystemTrayIcon):
 
         # remove all entries for the left menu
         self.left_menu.clear()
-        
+
         # add connections entry
         self.left_menu.addAction(self.connectionsAction)
 
-        if not self.connected:
+        if not self.fw.connected:
             return
 
         active_zones = self.fw.getActiveZones()
@@ -654,26 +658,34 @@ class TrayApplet(QtGui.QSystemTrayIcon):
                 for interface in sorted(self.active_zones[zone]["interfaces"]):
                     if interface not in self.connections:
                         interfaces[interface] = zone
-                    else:
-                        # NM controlled
-                        connection = self.connections[interface]
-                        if connection not in self.connections_uuid:
-                            uuid = None
-                        else:
-                            uuid = self.connections_uuid[connection]
-                        connections[connection] = [ zone, uuid ]
             if "sources" in self.active_zones[zone]:
                 for source in sorted(self.active_zones[zone]["sources"]):
                     sources[source] = zone
+        # NM controlled connections
+        for interface in self.connections:
+            connection = self.connections[interface]
+            if connection not in self.connections_uuid:
+                uuid = None
+            else:
+                uuid = self.connections_uuid[connection]
+            zone = nm_get_zone_of_connection(connection)
+            connections[connection] = [ zone, uuid ]
 
         binding = _("{entry} (Zone: {zone})")
 
         # add NM controlled bindings
         for connection in sorted(connections):
             zone = connections[connection][0]
-            action = QtGui.QAction(
-                fromUTF8(escape(binding.format(zone=zone, entry=connection))),
-                self)
+            if zone == "":
+                _binding = _("{entry} (Default Zone: {default_zone})")
+                action = QtGui.QAction(
+                    fromUTF8(escape(
+                        _binding.format(default_zone=self.default_zone,
+                                        entry=connection))), self)
+            else:
+                action = QtGui.QAction(
+                    fromUTF8(escape(binding.format(zone=zone,
+                                                   entry=connection))), self)
             action.triggered.connect(functools.partial(
                 self.zone_connection_editor, connection, zone))
             self.left_menu.addAction(action)
@@ -767,8 +779,7 @@ class TrayApplet(QtGui.QSystemTrayIcon):
 
     def notify(self, msg, urgency="noicon", timeout=5):
         #self.showMessage(fromUTF8(escape(self.name)), msg, self.urgencies[urgency], timeout*1000)
-        n = Notify.Notification.new(escape(self.name), msg,
-                                    self.icon_name)
+        n = Notify.Notification.new(escape(self.name), msg, self.icon_name)
         n.set_urgency(Notify.Urgency.NORMAL)
         try:
             n.show()
@@ -781,7 +792,7 @@ class TrayApplet(QtGui.QSystemTrayIcon):
         else:
             zone = str(self.shields_down)
 
-        if self.fw.connected and self.fw.getDefaultZone() != zone:
+        if self.fw.connected and self.default_zone != zone:
             try:
                 self.fw.setDefaultZone(zone)
             except dbus.exceptions.DBusException as e:
@@ -851,21 +862,31 @@ class TrayApplet(QtGui.QSystemTrayIcon):
         if self.default_zone:
             messages.append(_("Default Zone: '%s'") % self.default_zone)
 
+        for interface in self.connections:
+            connection = self.connections[interface]
+            zone = nm_get_zone_of_connection(connection)
+            if zone == "":
+                text = _("Default Zone '{default_zone}' active for connection "
+                         "'{connection}' on interface '{interface}'")
+            else:
+                text = _("Zone '{zone}' active for connection "
+                         "'{connection}' on interface '{interface}'")
+            messages.append(text.format(zone=zone,
+                                        default_zone=self.default_zone,
+                                        connection=connection,
+                                        interface=interface))
+
         if len(self.active_zones) > 0:
             for zone in sorted(self.active_zones):
                 if "interfaces" in self.active_zones[zone]:
                     for interface in sorted(self.active_zones[zone]["interfaces"]):
-                        if interface in self.connections:
-                            connection = self.connections[interface]
-                            text = _("Zone '{zone}' active for connection "
-                                     "'{connection}' on interface '{interface}'")
-                        else:
+                        if interface not in self.connections:
                             text = _("Zone '{zone}' active for interface "
                                      "'{interface}'")
                             connection = None
-                        messages.append(text.format(zone=zone,
-                                                    connection=connection,
-                                                    interface=interface))
+                            messages.append(text.format(zone=zone,
+                                                        connection=connection,
+                                                        interface=interface))
                 if "sources" in self.active_zones[zone]:
                     for source in sorted(self.active_zones[zone]["sources"]):
                         text = _("Zone '{zone}' active for source {source}")
@@ -883,7 +904,7 @@ class TrayApplet(QtGui.QSystemTrayIcon):
         pass
 
     def panic_mode_cb(self):
-        if not self.fw or not self.connected:
+        if not self.fw or not self.fw.connected:
             return
         if self.panicAction.isChecked():
             self.fw.enablePanicMode()
@@ -920,14 +941,11 @@ class TrayApplet(QtGui.QSystemTrayIcon):
     # firewallClient signal receivers
 
     def connection_established(self, first=False):
-        self.setVisible(True)
-        self.set_mode("normal")
         self.default_zone = self.fw.getDefaultZone()
-        self.connected = True
+        self.panicAction.setChecked(self.fw.queryPanicMode())
         self.update_active_zones()
         self.shields_editor.zones_changed()
 
-        self.panicAction.setChecked(self.fw.queryPanicMode())
         if self.shields_up:
             self.shieldsupAction.setChecked(
                 self.default_zone == self.shields_up)
@@ -935,9 +953,10 @@ class TrayApplet(QtGui.QSystemTrayIcon):
         self.update_tooltip()
         if self.notificationsAction.isChecked():
             self.notify(escape(_("Connection to FirewallD established.")))
+        self.setVisible(True)
+        self.set_mode("normal")
 
     def connection_lost(self):
-        self.connected = False
         self.default_zone = None
         self.set_mode("error")
         self.update_active_zones()
@@ -1003,15 +1022,24 @@ class TrayApplet(QtGui.QSystemTrayIcon):
                    0: _("deactivated") }
             if interface in self.connections:
                 connection = self.connections[interface]
-                text = _("Zone '{zone}' {activated_deactivated} for "
-                         "connection '{connection}' on "
-                         "interface '{interface}'")
+                zone = nm_get_zone_of_connection(connection)
+                if zone == "":
+                    text = _("Default zone '{default_zone}' "
+                             "{activated_deactivated} for "
+                             "connection '{connection}' on "
+                             "interface '{interface}'")
+                else:
+                    text = _("Zone '{zone}' {activated_deactivated} for "
+                             "connection '{connection}' on "
+                             "interface '{interface}'")
             else:
                 connection = None
                 text = _("Zone '{zone}' {activated_deactivated} for "
                          "interface '{interface}'")
             self.notify(escape(text.format(
-                zone=zone, activated_deactivated=ed[enable],
+                zone=zone,
+                default_zone=self.default_zone,
+                activated_deactivated=ed[enable],
                 connection=connection, interface=interface)))
 
     def interface_added(self, zone, interface):
@@ -1083,6 +1111,9 @@ Options:
   -h, --help     show this help message and exit
 """  % sys.argv[0])
     sys.exit(1)
+
+# reset SIGINT signal to default
+signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 app = QtGui.QApplication(sys.argv)
 app.setQuitOnLastWindowClosed(False)

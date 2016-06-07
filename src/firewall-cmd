@@ -32,6 +32,11 @@ import os
 from firewall.client import *
 from firewall.errors import *
 from firewall.functions import joinArgs, splitArgs
+from firewall.core.fw_nm import *
+from firewall.core.io.zone import zone_reader
+from firewall.core.io.service import service_reader
+from firewall.core.io.ipset import ipset_reader
+from firewall.core.io.icmptype import icmptype_reader
 
 def __print(msg=None):
     if msg and not a.quiet:
@@ -67,7 +72,7 @@ General Options
 Status Options
   --state              Return and print firewalld state
   --reload             Reload firewall and keep state information
-  --complete-reload    Reload firewall and loose state information
+  --complete-reload    Reload firewall and lose state information
   --runtime-to-permanent
                        Create permanent from runtime configuration
   --get-log-denied     Print the log denied value
@@ -93,7 +98,11 @@ Zone Options
                        Print name of the zone the source[/mask] is bound to [P]
   --list-all-zones     List everything added for or enabled in all zones [P]
   --new-zone=<zone>    Add a new zone [P only]
+  --new-zone-from-file=<filename> [--name=<zone>]
+                       Add a new zone from file with optional name [P only]
   --delete-zone=<zone> Delete an existing zone [P only]
+  --load-zone-defaults=<zone>
+                       Load zone default settings [P only] [Z]
   --zone=<zone>        Use this zone to set or query options, else default zone
                        Usable for options marked with [Z]
   --get-target         Get the zone target [P only] [Z]
@@ -105,8 +114,12 @@ Zone Options
 IPSet Options
   --new-ipset=<ipset> --type=<ipset type> [--option=<key>[=<value>]]..
                        Add a new ipset [P only]
+  --new-ipset-from-file=<filename> [--name=<ipset>]
+                       Add a new ipset from file with optional name [P only]
   --delete-ipset=<ipset>
                        Delete an existing ipset [P only]
+  --load-ipset-defaults=<ipset>
+                       Load ipset default settings [P only]
   --info-ipset=<ipset> Print information about an ipset
   --path-ipset=<ipset> Print file path of an ipset [P only]
   --get-ipsets         Print predefined ipsets
@@ -134,8 +147,12 @@ IPSet Options
 IcmpType Options
   --new-icmptype=<icmptype>
                        Add a new icmptype [P only]
+  --new-icmptype-from-file=<filename> [--name=<icmptype>]
+                       Add a new icmptype from file with optional name [P only]
   --delete-icmptype=<icmptype>
                        Delete an existing icmptype [P only]
+  --load-icmptype-defaults=<icmptype>
+                       Load icmptype default settings [P only]
   --info-icmptype=<icmptype>
                        Print information about an icmptype
   --path-icmptype=<icmptype>
@@ -160,8 +177,12 @@ IcmpType Options
 Service Options
   --new-service=<service>
                        Add a new service [P only]
+  --new-service-from-file=<filename> [--name=<service>]
+                       Add a new service from file with optional name [P only]
   --delete-service=<service>
                        Delete an existing service [P only]
+  --load-service-defaults=<service>
+                       Load icmptype default settings [P only]
   --info-service=<service>
                        Print information about a service
   --path-service=<service>
@@ -177,7 +198,7 @@ Service Options
   --service=<service> --add-port=<portid>[-<portid>]/<protocol>
                        Add a new port to service [P only]
   --service=<service> --remove-port=<portid>[-<portid>]/<protocol>
-                       Remove an entry from service [P only]
+                       Remove a port from service [P only]
   --service=<service> --query-port=<portid>[-<portid>]/<protocol>
                        Return whether the port has been added for service [P only]
   --service=<service> --get-ports
@@ -185,20 +206,28 @@ Service Options
   --service=<service> --add-protocol=<protocol>
                        Add a new protocol to service [P only]
   --service=<service> --remove-protocol=<protocol>
-                       Remove an entry from service [P only]
+                       Remove a protocol from service [P only]
   --service=<service> --query-protocol=<protocol>
                        Return whether the protocol has been added for service [P only]
   --service=<service> --get-protocols
                        List protocols of service [P only]
+  --service=<service> --add-source-port=<portid>[-<portid>]/<protocol>
+                       Add a new source port to service [P only]
+  --service=<service> --remove-source-port=<portid>[-<portid>]/<protocol>
+                       Remove a source port from service [P only]
+  --service=<service> --query-source-port=<portid>[-<portid>]/<protocol>
+                       Return whether the source port has been added for service [P only]
+  --service=<service> --get-source-ports
+                       List source ports of service [P only]
   --service=<service> --add-module=<module>
                        Add a new module to service [P only]
   --service=<service> --remove-module=<module>
-                       Remove an entry from service [P only]
+                       Remove a module from service [P only]
   --service=<service> --query-module=<module>
                        Return whether the module has been added for service [P only]
   --service=<service> --get-modules
                        List modules of service [P only]
-  --service=<service> --add-destination=<ipv>:<address>[/<mask>]
+  --service=<service> --set-destination=<ipv>:<address>[/<mask>]
                        Set destination for ipv to address in service [P only]
   --service=<service> --remove-destination=<ipv>
                        Disable destination for ipv i service [P only]
@@ -247,16 +276,28 @@ Options to Adapt and Query Zones
   --query-icmp-block=<icmptype>
                        Return whether an ICMP block has been added for a zone
                        [P] [Z]
+  --add-icmp-block-inversion
+                       Enable inversion of icmp blocks for a zone [P] [Z]
+  --remove-icmp-block-inversion
+                       Disable inversion of icmp blocks for a zone [P] [Z]
+  --query-icmp-block-inversion
+                       Return whether inversion of icmp blocks has been enabled
+                       for a zone [P] [Z]
   --list-forward-ports List IPv4 forward ports added for a zone [P] [Z]
   --add-forward-port=port=<portid>[-<portid>]:proto=<protocol>[:toport=<portid>[-<portid>]][:toaddr=<address>[/<mask>]]
                        Add the IPv4 forward port for a zone [P] [Z] [T]
   --remove-forward-port=port=<portid>[-<portid>]:proto=<protocol>[:toport=<portid>[-<portid>]][:toaddr=<address>[/<mask>]]
                        Remove the IPv4 forward port from a zone [P] [Z]
-
-
   --query-forward-port=port=<portid>[-<portid>]:proto=<protocol>[:toport=<portid>[-<portid>]][:toaddr=<address>[/<mask>]]
                        Return whether the IPv4 forward port has been added for
                        a zone [P] [Z]
+  --list-source-ports  List source ports added for a zone [P] [Z]
+  --add-solurce-port=<portid>[-<portid>]/<protocol>
+                       Add the source port for a zone [P] [Z] [T]
+  --remove-source-port=<portid>[-<portid>]/<protocol>
+                       Remove the source port from a zone [P] [Z]
+  --query-source-port=<portid>[-<portid>]/<protocol>
+                       Return whether the source port has been added for zone [P] [Z]
   --add-masquerade     Enable IPv4 masquerade for a zone [P] [Z] [T]
   --remove-masquerade  Disable IPv4 masquerade for a zone [P] [Z]
   --query-masquerade   Return whether IPv4 masquerading has been enabled for a
@@ -438,6 +479,8 @@ def _check_ipv(value):
     return value
 
 def __print_zone_info(zone, settings, verbose = False):
+    target = settings.getTarget()
+    icmp_block_inversion = settings.getIcmpBlockInversion()
     interfaces = settings.getInterfaces()
     sources = settings.getSources()
     services = settings.getServices()
@@ -445,6 +488,7 @@ def __print_zone_info(zone, settings, verbose = False):
     protocols = settings.getProtocols()
     masquerade = settings.getMasquerade()
     forward_ports = settings.getForwardPorts()
+    source_ports = settings.getSourcePorts()
     icmp_blocks = settings.getIcmpBlocks()
     rules = settings.getRichRules()
     description = settings.getDescription()
@@ -461,6 +505,8 @@ def __print_zone_info(zone, settings, verbose = False):
     if verbose:
         __print("  summary: " + short_description)
         __print("  description: " + description)
+    __print("  target: " + target)
+    __print("  icmp-block-inversion: %s" % ("yes" if icmp_block_inversion else "no"))
     __print("  interfaces: " + " ".join(interfaces))
     __print("  sources: " + " ".join(sources))
     __print("  services: " + " ".join(services))
@@ -468,12 +514,14 @@ def __print_zone_info(zone, settings, verbose = False):
     __print("  protocols: " + " ".join(protocols))
     __print("  masquerade: %s" % ("yes" if masquerade else "no"))
     __print("  forward-ports: " + "\n\t".join(["port=%s:proto=%s:toport=%s:toaddr=%s" % (port, protocol, toport, toaddr) for (port, protocol, toport, toaddr) in forward_ports]))
+    __print("  source-ports: " + " ".join(["%s/%s" % (port[0], port[1]) for port in source_ports]))
     __print("  icmp-blocks: " + " ".join(icmp_blocks))
     __print("  rich rules: \n\t" + "\n\t".join(rules))
 
 def __print_service_info(service, settings):
     ports = settings.getPorts()
     protocols = settings.getProtocols()
+    source_ports = settings.getSourcePorts()
     modules = settings.getModules()
     description = settings.getDescription()
     destinations = settings.getDestinations()
@@ -482,6 +530,7 @@ def __print_service_info(service, settings):
     __print("  summary: " + short_description)
     __print("  ports: " + " ".join(["%s/%s" % (port[0], port[1]) for port in ports]))
     __print("  protocols: " + " ".join(protocols))
+    __print("  source-ports: " + " ".join(["%s/%s" % (port[0], port[1]) for port in source_ports]))
     __print("  modules: " + " ".join(modules))
     __print("  destination: " + " ".join(["%s:%s" % (k,v)
                                           for k,v in destinations.items()]))
@@ -548,6 +597,26 @@ def get_ipset_entries_from_file(filename):
         f.close()
     return entries
 
+def try_set_zone_of_interface(_zone, interface):
+    if nm_is_imported():
+        try:
+            connection = nm_get_connection_of_interface(interface)
+        except Exception:
+            pass
+        else:
+            if connection is not None:
+                if _zone == nm_get_zone_of_connection(connection):
+                    if _zone == "":
+                        __print_and_exit("The interface is under control of NetworkManager and already bound to the default zone")
+                    else:
+                        __print_and_exit("The interface is under control of NetworkManager and already bound to '%s'" % _zone)
+                if _zone == "":
+                    __print("The interface is under control of NetworkManager, setting zone to default.")
+                else:
+                    __print("The interface is under control of NetworkManager, setting zone to '%s'." % _zone)
+                nm_set_zone_of_connection(_zone, connection)
+                __print_and_exit("success")
+
 parser = argparse.ArgumentParser(usage="see firewall-cmd man page",
                                  add_help=False)
 
@@ -591,17 +660,28 @@ parser_group_standalone.add_argument("--info-ipset", metavar="<ipset>")
 
 parser_group_config = parser.add_mutually_exclusive_group()
 parser_group_config.add_argument("--new-icmptype", metavar="<icmptype>")
+parser_group_config.add_argument("--new-icmptype-from-file", metavar="<filename>")
 parser_group_config.add_argument("--delete-icmptype", metavar="<icmptype>")
+parser_group_config.add_argument("--load-icmptype-defaults",
+                                 metavar="<icmptype>")
 parser_group_config.add_argument("--new-service", metavar="<service>")
+parser_group_config.add_argument("--new-service-from-file", metavar="<filename>")
 parser_group_config.add_argument("--delete-service", metavar="<service>")
+parser_group_config.add_argument("--load-service-defaults", metavar="<service>")
 parser_group_config.add_argument("--new-zone", metavar="<zone>")
+parser_group_config.add_argument("--new-zone-from-file", metavar="<filename>")
 parser_group_config.add_argument("--delete-zone", metavar="<zone>")
+parser_group_config.add_argument("--load-zone-defaults", metavar="<zone>")
 parser_group_config.add_argument("--new-ipset", metavar="<ipset>")
+parser_group_config.add_argument("--new-ipset-from-file", metavar="<filename>")
 parser_group_config.add_argument("--delete-ipset", metavar="<ipset>")
+parser_group_config.add_argument("--load-ipset-defaults", metavar="<ipset>")
 parser_group_config.add_argument("--path-zone", metavar="<zone>")
 parser_group_config.add_argument("--path-service", metavar="<service>")
 parser_group_config.add_argument("--path-icmptype", metavar="<icmptype>")
 parser_group_config.add_argument("--path-ipset", metavar="<ipset>")
+
+parser.add_argument("--name", default="", metavar="<name>")
 
 parser_group_lockdown_whitelist = parser.add_mutually_exclusive_group()
 parser_group_lockdown_whitelist.add_argument("--list-lockdown-whitelist-commands", action="store_true")
@@ -651,12 +731,18 @@ parser_group_zone.add_argument("--query-port", metavar="<port>")
 parser_group_zone.add_argument("--add-protocol", metavar="<protocol>", action='append')
 parser_group_zone.add_argument("--remove-protocol", metavar="<protocol>", action='append')
 parser_group_zone.add_argument("--query-protocol", metavar="<protocol>")
+parser_group_zone.add_argument("--add-source-port", metavar="<port>", action='append')
+parser_group_zone.add_argument("--remove-source-port", metavar="<port>", action='append')
+parser_group_zone.add_argument("--query-source-port", metavar="<port>")
 parser_group_zone.add_argument("--add-masquerade", action="store_true")
 parser_group_zone.add_argument("--remove-masquerade", action="store_true")
 parser_group_zone.add_argument("--query-masquerade", action="store_true")
 parser_group_zone.add_argument("--add-icmp-block", metavar="<icmptype>", action='append')
 parser_group_zone.add_argument("--remove-icmp-block", metavar="<icmptype>", action='append')
 parser_group_zone.add_argument("--query-icmp-block", metavar="<icmptype>")
+parser_group_zone.add_argument("--add-icmp-block-inversion", action="store_true")
+parser_group_zone.add_argument("--remove-icmp-block-inversion", action="store_true")
+parser_group_zone.add_argument("--query-icmp-block-inversion", action="store_true")
 parser_group_zone.add_argument("--add-forward-port", metavar="<port>", action='append')
 parser_group_zone.add_argument("--remove-forward-port", metavar="<port>", action='append')
 parser_group_zone.add_argument("--query-forward-port", metavar="<port>")
@@ -666,6 +752,7 @@ parser_group_zone.add_argument("--list-ports", action="store_true")
 parser_group_zone.add_argument("--list-protocols", action="store_true")
 parser_group_zone.add_argument("--list-icmp-blocks", action="store_true")
 parser_group_zone.add_argument("--list-forward-ports", action="store_true")
+parser_group_zone.add_argument("--list-source-ports", action="store_true")
 parser_group_zone.add_argument("--list-all", action="store_true")
 parser_group_zone.add_argument("--get-target", action="store_true")
 parser_group_zone.add_argument("--set-target", metavar="<target>")
@@ -700,6 +787,7 @@ parser.add_argument("--service", metavar="<service>")
 
 parser_service = parser.add_mutually_exclusive_group()
 parser_service.add_argument("--get-ports", action="store_true")
+parser_service.add_argument("--get-source-ports", action="store_true")
 parser_service.add_argument("--get-protocols", action="store_true")
 
 parser_service.add_argument("--add-module", metavar="<module>", action='append')
@@ -812,6 +900,7 @@ options_config = a.get_zones or a.get_services or a.get_icmptypes or \
 options_zone_action_action = \
     a.add_service or a.remove_service or a.query_service or \
     a.add_port or a.remove_port or a.query_port or \
+    a.add_source_port or a.remove_source_port or a.query_source_port or \
     a.add_protocol or a.remove_protocol or a.query_protocol or \
     a.add_icmp_block or a.remove_icmp_block or a.query_icmp_block or \
     a.add_forward_port or a.remove_forward_port or a.query_forward_port
@@ -826,7 +915,10 @@ options_zone_adapt_query = \
     a.add_rich_rule or a.remove_rich_rule or a.query_rich_rule or \
     a.add_masquerade or a.remove_masquerade or a.query_masquerade or \
     a.list_services or a.list_ports or a.list_protocols or \
+    a.list_source_ports or \
     a.list_icmp_blocks or a.list_forward_ports or a.list_rich_rules or \
+    a.add_icmp_block_inversion or a.remove_icmp_block_inversion or \
+    a.query_icmp_block_inversion or \
     a.list_all or a.get_target or a.set_target
 
 options_zone_ops = options_zone_interfaces_sources or \
@@ -847,6 +939,8 @@ options_service = a.add_port or a.remove_port or a.query_port or \
                   a.get_ports or \
                   a.add_protocol or a.remove_protocol or a.query_protocol or \
                   a.get_protocols or \
+                  a.add_source_port or a.remove_source_port or \
+                  a.query_source_port or a.get_source_ports or \
                   a.add_module or a.remove_module or a.query_module or \
                   a.get_modules or \
                   a.set_destination or a.remove_destination or \
@@ -858,9 +952,17 @@ options_permanent = a.permanent or options_config or \
                     a.ipset or options_ipset
 
 options_permanent_only = a.new_icmptype or a.delete_icmptype or \
+                         a.new_icmptype_from_file or \
+                         a.load_icmptype_defaults or \
                          a.new_service or a.delete_service or \
+                         a.new_service_from_file or \
+                         a.load_service_defaults or \
                          a.new_zone or a.delete_zone or \
+                         a.new_zone_from_file or \
+                         a.load_zone_defaults or \
                          a.new_ipset or a.delete_ipset or \
+                         a.new_ipset_from_file or \
+                         a.load_ipset_defaults or \
                          (a.icmptype and options_icmptype) or \
                          (a.service and options_service) or \
                          a.path_zone or a.path_icmptype or a.path_service or \
@@ -920,6 +1022,10 @@ if (a.direct and not options_direct) or (options_direct and not a.direct):
     __fail(parser.format_usage() +
            "Wrong usage of 'direct' options.")
 
+if (a.name and not (a.new_zone_from_file or a.new_service_from_file or \
+                    a.new_ipset_from_file or a.new_icmptype_from_file)):
+    __fail(parser.format_usage() + "Wrong usage of '--name' option.")
+
 if options_require_permanent and not a.permanent:
     __fail(parser.format_usage() +
            "Option can be used only with --permanent.")
@@ -965,7 +1071,7 @@ else:
 
 if a.timeout and not (a.add_service or a.add_port or a.add_protocol or \
                       a.add_icmp_block or a.add_forward_port or \
-                      a.add_masquerade or a.add_rich_rule):
+                      a.add_source_port or a.add_masquerade or a.add_rich_rule):
     __fail(parser.format_usage() + "Wrong --timeout usage")
 
 if a.permanent:
@@ -1008,21 +1114,13 @@ You most likely need to use --zone=%s option.\n""" % (default, ",".join(active),
 
 if a.permanent:
     if a.get_ipsets:
-        ipsets = fw.config().listIPSets()
-        l = [fw.config().getIPSet(i).get_property("name") for i in ipsets]
-        __print_and_exit(" ".join(sorted(l)))
+        __print_and_exit(" ".join(fw.config().getIPSetNames()))
     if a.get_zones:
-        zones = fw.config().listZones()
-        l = [fw.config().getZone(z).get_property("name") for z in zones]
-        __print_and_exit(" ".join(sorted(l)))
+        __print_and_exit(" ".join(fw.config().getZoneNames()))
     elif a.get_services:
-        services = fw.config().listServices()
-        l = [fw.config().getService(s).get_property("name") for s in services]
-        __print_and_exit(" ".join(sorted(l)))
+        __print_and_exit(" ".join(fw.config().getServiceNames()))
     elif a.get_icmptypes:
-        icmptypes = fw.config().listIcmpTypes()
-        l = [fw.config().getIcmpType(i).get_property("name") for i in icmptypes]
-        __print_and_exit(" ".join(sorted(l)))
+        __print_and_exit(" ".join(fw.config().getIcmpTypeNames()))
 
     elif a.new_ipset:
         if not a.type:
@@ -1037,9 +1135,30 @@ if a.permanent:
         settings.setType(a.type)
         config.addIPSet(a.new_ipset, settings)
 
+    elif a.new_ipset_from_file:
+        filename = os.path.basename(a.new_ipset_from_file)
+        dirname = os.path.dirname(a.new_ipset_from_file)
+        try:
+            obj = ipset_reader(filename, dirname)
+        except FirewallError as msg:
+            __fail("Failed to load ipset file '%s': %s" % \
+                   (a.new_ipset_from_file, msg))
+        except IOError as msg:
+            __fail("Failed to load ipset file: %s" % msg)
+
+        if a.name:
+            obj.name = a.name
+
+        config = fw.config()
+        config.addIPSet(obj.name, obj.export_config())
+
     elif a.delete_ipset:
         ipset = fw.config().getIPSetByName(a.delete_ipset)
         ipset.remove()
+
+    elif a.load_ipset_defaults:
+        ipset = fw.config().getIPSetByName(a.load_ipset_defaults)
+        ipset.loadDefaults()
 
     elif a.info_ipset:
         ipset = fw.config().getIPSetByName(a.info_ipset)
@@ -1109,9 +1228,30 @@ if a.permanent:
         config = fw.config()
         config.addZone(a.new_zone, FirewallClientZoneSettings())
 
+    elif a.new_zone_from_file:
+        filename = os.path.basename(a.new_zone_from_file)
+        dirname = os.path.dirname(a.new_zone_from_file)
+        try:
+            obj = zone_reader(filename, dirname)
+        except FirewallError as msg:
+            __fail("Failed to load zone file '%s': %s" % \
+                   (a.new_zone_from_file, msg))
+        except IOError as msg:
+            __fail("Failed to load zone file: %s" % msg)
+
+        if a.name:
+            obj.name = a.name
+
+        config = fw.config()
+        config.addZone(obj.name, obj.export_config())
+
     elif a.delete_zone:
         zone = fw.config().getZoneByName(a.delete_zone)
         zone.remove()
+
+    elif a.load_zone_defaults:
+        zone = fw.config().getZoneByName(a.load_zone_defaults)
+        zone.loadDefaults()
 
     elif a.info_zone:
         zone = fw.config().getZoneByName(a.info_zone)
@@ -1127,9 +1267,30 @@ if a.permanent:
         config = fw.config()
         config.addService(a.new_service, FirewallClientServiceSettings())
 
+    elif a.new_service_from_file:
+        filename = os.path.basename(a.new_service_from_file)
+        dirname = os.path.dirname(a.new_service_from_file)
+        try:
+            obj = service_reader(filename, dirname)
+        except FirewallError as msg:
+            __fail("Failed to load service file '%s': %s" % \
+                   (a.new_service_from_file, msg))
+        except IOError as msg:
+            __fail("Failed to load service file: %s" % msg)
+
+        if a.name:
+            obj.name = a.name
+
+        config = fw.config()
+        config.addService(obj.name, obj.export_config())
+
     elif a.delete_service:
         service = fw.config().getServiceByName(a.delete_service)
         service.remove()
+
+    elif a.load_service_defaults:
+        service = fw.config().getServiceByName(a.load_service_defaults)
+        service.loadDefaults()
 
     elif a.info_service:
         service = fw.config().getServiceByName(a.info_service)
@@ -1145,9 +1306,30 @@ if a.permanent:
         config = fw.config()
         config.addIcmpType(a.new_icmptype, FirewallClientIcmpTypeSettings())
 
+    elif a.new_icmptype_from_file:
+        filename = os.path.basename(a.new_icmptype_from_file)
+        dirname = os.path.dirname(a.new_icmptype_from_file)
+        try:
+            obj = icmptype_reader(filename, dirname)
+        except FirewallError as msg:
+            __fail("Failed to load icmptype file '%s': %s" % \
+                   (a.new_icmptype_from_file, msg))
+        except IOError as msg:
+            __fail("Failed to load icmptype file: %s" % msg)
+
+        if a.name:
+            obj.name = a.name
+
+        config = fw.config()
+        config.addIcmpType(obj.name, obj.export_config())
+
     elif a.delete_icmptype:
         icmptype = fw.config().getIcmpTypeByName(a.delete_icmptype)
         icmptype.remove()
+
+    elif a.load_icmptype_defaults:
+        icmptype = fw.config().getIcmpTypeByName(a.load_icmptype_defaults)
+        icmptype.loadDefaults()
 
     elif a.info_icmptype:
         icmptype = fw.config().getIcmpTypeByName(a.info_icmptype)
@@ -1240,6 +1422,26 @@ if a.permanent:
         elif a.get_protocols:
             l = settings.getProtocols()
             __print_and_exit(" ".join(["%s" % protocol for protocol in l]))
+
+        elif a.add_source_port:
+            for port_proto in a.add_source_port:
+                (port, proto) = __parse_port(port_proto)
+                settings.addSourcePort(port, proto)
+            service.update(settings)
+
+        elif a.remove_source_port:
+            for port_proto in a.remove_source_port:
+                (port, proto) = __parse_port(port_proto)
+                settings.removeSourcePort(port, proto)
+            service.update(settings)
+
+        elif a.query_source_port:
+            (port, proto) = __parse_port(a.query_source_port)
+            __print_query_result(settings.querySourcePort(port, proto))
+
+        elif a.get_source_ports:
+            l = settings.getSourcePorts()
+            __print_and_exit(" ".join(["%s/%s" % (port[0], port[1]) for port in l]))
 
         elif a.add_module:
             for module in a.add_module:
@@ -1469,6 +1671,7 @@ if a.permanent:
             else:
                 __fail("no zone")
         elif a.change_interface:
+            try_set_zone_of_interface(a.zone, a.change_interface)
             old_zone_name = fw.config().getZoneOfInterface(a.change_interface)
             if old_zone_name != zone:
                 if old_zone_name:
@@ -1476,8 +1679,10 @@ if a.permanent:
                     old_zone_obj.removeInterface(a.change_interface)  # remove from old
                 fw_zone.addInterface(a.change_interface)              # add to new
         elif a.add_interface:
+            try_set_zone_of_interface(a.zone, a.add_interface)
             fw_zone.addInterface(a.add_interface)
         elif a.remove_interface:
+            try_set_zone_of_interface("", a.remove_interface)
             fw_zone.removeInterface(a.remove_interface)
         elif a.query_interface:
             __print_query_result(fw_zone.queryInterface(a.query_interface))
@@ -1559,6 +1764,22 @@ if a.permanent:
         elif a.query_protocol:
             __print_query_result(fw_zone.queryProtocol(a.query_protocol))
 
+        # source port
+        elif a.list_source_ports:
+            l = fw_zone.getSourcePorts()
+            __print_and_exit(" ".join(["%s/%s" % (port[0], port[1]) for port in l]))
+        elif a.add_source_port:
+            for port_proto in a.add_source_port:
+                (port, proto) = __parse_port(port_proto)
+                fw_zone.addSourcePort(port, proto)
+        elif a.remove_source_port:
+            for port_proto in a.remove_source_port:
+                (port, proto) = __parse_port(port_proto)
+                fw_zone.removeSourcePort(port, proto)
+        elif a.query_source_port:
+            (port, proto) = __parse_port(a.query_source_port)
+            __print_query_result(fw_zone.querySourcePort(port, proto))
+
         # masquerade
         elif a.add_masquerade:
             fw_zone.addMasquerade()
@@ -1596,6 +1817,14 @@ if a.permanent:
         elif a.query_icmp_block:
             __print_query_result(fw_zone.queryIcmpBlock(a.query_icmp_block))
 
+        # icmp block inversion
+        elif a.add_icmp_block_inversion:
+            fw_zone.addIcmpBlockInversion()
+        elif a.remove_icmp_block_inversion:
+            fw_zone.removeIcmpBlockInversion()
+        elif a.query_icmp_block_inversion:
+            __print_query_result(fw_zone.queryIcmpBlockInversion())
+
         # zone target
         elif a.get_target:
             target = fw_zone.getTarget()
@@ -1610,8 +1839,7 @@ if a.permanent:
 
         # list everything
         elif a.list_all_zones:
-            zones = fw.config().listZones()
-            names = [fw.config().getZone(z).get_property("name") for z in zones]
+            names = fw.config().getZoneNames()
             for zone in sorted(names):
                 fw_zone = fw.config().getZoneByName(zone)
                 __print_zone_info(zone, fw_zone.getSettings())
@@ -1903,10 +2131,13 @@ elif a.get_zone_of_interface:
     else:
         __fail("no zone")
 elif a.add_interface:
+    try_set_zone_of_interface(zone, a.add_interface)
     fw.addInterface(zone, a.add_interface)
 elif a.change_interface:
+    try_set_zone_of_interface(zone, a.change_interface)
     fw.changeZoneOfInterface(zone, a.change_interface)
 elif a.remove_interface:
+    try_set_zone_of_interface("", a.remove_interface)
     fw.removeInterface(zone, a.remove_interface)
 elif a.query_interface:
     __print_query_result(fw.queryInterface(zone, a.query_interface))
@@ -1985,6 +2216,22 @@ elif a.remove_protocol:
 elif a.query_protocol:
     __print_query_result(fw.queryProtocol(zone, a.query_protocol))
 
+# source port
+elif a.list_source_ports:
+    l = fw.getSourcePorts(zone)
+    __print_and_exit(" ".join(["%s/%s" % (port[0], port[1]) for port in l]))
+elif a.add_source_port:
+    for port_proto in a.add_source_port:
+        (port, proto) = __parse_port(port_proto)
+        fw.addSourcePort(zone, port, proto, a.timeout)
+elif a.remove_source_port:
+    for port_proto in a.remove_source_port:
+        (port, proto) = __parse_port(port_proto)
+        fw.removeSourcePort(zone, port, proto)
+elif a.query_source_port:
+    (port, proto) = __parse_port(a.query_source_port)
+    __print_query_result(fw.querySourcePort(zone, port, proto))
+
 # masquerade
 elif a.add_masquerade:
     fw.addMasquerade(zone, a.timeout)
@@ -2021,6 +2268,14 @@ elif a.remove_icmp_block:
         fw.removeIcmpBlock(zone, ib)
 elif a.query_icmp_block:
     __print_query_result(fw.queryIcmpBlock(zone, a.query_icmp_block))
+
+# masquerade
+elif a.add_icmp_block_inversion:
+    fw.addIcmpBlockInversion(zone)
+elif a.remove_icmp_block_inversion:
+    fw.removeIcmpBlockInversion(zone)
+elif a.query_icmp_block_inversion:
+    __print_query_result(fw.queryIcmpBlockInversion(zone))
 
 # list all
 elif a.list_all:
