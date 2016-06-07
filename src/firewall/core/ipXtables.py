@@ -25,6 +25,7 @@ from firewall.core.prog import runProg
 from firewall.core.logger import log
 from firewall.functions import tempFile, readfile
 from firewall import config
+import string
 
 PROC_IPxTABLE_NAMES = {
     "ipv4": "/proc/net/ip_tables_names",
@@ -105,9 +106,8 @@ DEFAULT_RULES["filter"] = [
     "-I INPUT 3 -j INPUT_direct",
     "-I INPUT 4 -j INPUT_ZONES_SOURCE",
     "-I INPUT 5 -j INPUT_ZONES",
-    "-I INPUT 6 -p %%ICMP%% -j ACCEPT",
-    "-I INPUT 7 -m conntrack --ctstate INVALID -j DROP",
-    "-I INPUT 8 -j %%REJECT%%",
+    "-I INPUT 6 -m conntrack --ctstate INVALID -j DROP",
+    "-I INPUT 7 -j %%REJECT%%",
 
     "-N FORWARD_direct",
     "-N FORWARD_IN_ZONES_SOURCE",
@@ -122,9 +122,8 @@ DEFAULT_RULES["filter"] = [
     "-I FORWARD 5 -j FORWARD_IN_ZONES",
     "-I FORWARD 6 -j FORWARD_OUT_ZONES_SOURCE",
     "-I FORWARD 7 -j FORWARD_OUT_ZONES",
-    "-I FORWARD 8 -p %%ICMP%% -j ACCEPT",
-    "-I FORWARD 9 -m conntrack --ctstate INVALID -j DROP",
-    "-I FORWARD 10 -j %%REJECT%%",
+    "-I FORWARD 8 -m conntrack --ctstate INVALID -j DROP",
+    "-I FORWARD 9 -j %%REJECT%%",
 
     "-N OUTPUT_direct",
 
@@ -132,11 +131,11 @@ DEFAULT_RULES["filter"] = [
 ]
 
 LOG_RULES["filter"] = [
-    "-I INPUT 7 -m conntrack --ctstate INVALID %%LOGTYPE%% -j LOG --log-prefix 'STATE_INVALID_DROP: '",
-    "-I INPUT 9 %%LOGTYPE%% -j LOG --log-prefix 'FINAL_REJECT: '",
+    "-I INPUT 6 -m conntrack --ctstate INVALID %%LOGTYPE%% -j LOG --log-prefix 'STATE_INVALID_DROP: '",
+    "-I INPUT 8 %%LOGTYPE%% -j LOG --log-prefix 'FINAL_REJECT: '",
 
-    "-I FORWARD 9 -m conntrack --ctstate INVALID %%LOGTYPE%% -j LOG --log-prefix 'STATE_INVALID_DROP: '",
-    "-I FORWARD 11 %%LOGTYPE%% -j LOG --log-prefix 'FINAL_REJECT: '",
+    "-I FORWARD 8 -m conntrack --ctstate INVALID %%LOGTYPE%% -j LOG --log-prefix 'STATE_INVALID_DROP: '",
+    "-I FORWARD 10 %%LOGTYPE%% -j LOG --log-prefix 'FINAL_REJECT: '",
 ]
 
 OUR_CHAINS["filter"] = set(["INPUT_direct", "INPUT_ZONES_SOURCE", "INPUT_ZONES",
@@ -168,17 +167,28 @@ class ip4tables(object):
     def set_rules(self, rules, flush=False):
         temp_file = tempFile()
 
-        table = "filter"
         table_rules = { }
         for rule in rules:
-            try:
-                i = rule.index("-t")
-            except:
-                pass
-            else:
-                if len(rule) >= i+1:
-                    rule.pop(i)
-                    table = rule.pop(i)
+            table = "filter"
+            # get table form rule
+            for opt in [ "-t", "--table" ]:
+                try:
+                    i = rule.index(opt)
+                except ValueError:
+                    pass
+                else:
+                    if len(rule) >= i+1:
+                        rule.pop(i)
+                        table = rule.pop(i)
+
+            # we can not use joinArgs here, because it would use "'" instead
+            # of '"' for the start and end of the string, this breaks
+            # iptables-restore
+            for i in range(len(rule)):
+                for c in string.whitespace:
+                    if c in rule[i] and not (rule[i].startswith('"') and
+                                             rule[i].endswith('"')):
+                        rule[i] = '"%s"' % rule[i]
 
             table_rules.setdefault(table, []).append(rule)
 
@@ -201,13 +211,10 @@ class ip4tables(object):
                                 stdin=temp_file.name)
 
         if log.getDebugLogLevel() > 2:
-            try:
-                lines = readfile(temp_file.name)
-            except:
-                pass
-            else:
+            lines = readfile(temp_file.name)
+            if lines is not None:
                 i = 1
-                for line in readfile(temp_file.name):
+                for line in lines:
                     log.debug3("%8d: %s" % (i, line), nofmt=1, nl=0)
                     if not line.endswith("\n"):
                         log.debug3("", nofmt=1)
@@ -256,49 +263,43 @@ class ip4tables(object):
 
     def _detect_wait_option(self):
         wait_option = ""
-        (status, ret) = runProg(self._command, ["-w", "-L", "-n"])  # since iptables-1.4.20
-        if status == 0:
+        ret = runProg(self._command, ["-w", "-L", "-n"])  # since iptables-1.4.20
+        if ret[0] == 0:
             wait_option = "-w"  # wait for xtables lock
-            (status, ret) = runProg(self._command, ["-w2", "-L", "-n"])  # since iptables > 1.4.21
-            if status == 0:
+            ret = runProg(self._command, ["-w2", "-L", "-n"])  # since iptables > 1.4.21
+            if ret[0] == 0:
                 wait_option = "-w2"  # wait max 2 seconds
             log.debug2("%s: %s will be using %s option.", self.__class__, self._command, wait_option)
 
         return wait_option
 
-    def flush(self, individual=False):
+    def flush(self, transaction=None):
         tables = self.used_tables()
-        rules = [ ]
         for table in tables:
             # Flush firewall rules: -F
             # Delete firewall chains: -X
             # Set counter to zero: -Z
             for flag in [ "-F", "-X", "-Z" ]:
-                if individual:
-                    self.__run([ "-t", table, flag ])
+                if transaction is not None:
+                    transaction.add_rule(self.ipv, [ "-t", table, flag ])
                 else:
-                    rules.append([ "-t", table, flag ])
-        if len(rules) > 0:
-            self.set_rules(rules)
+                    self.__run([ "-t", table, flag ])
 
-    def set_policy(self, policy, which="used", individual=False):
+    def set_policy(self, policy, which="used", transaction=None):
         if which == "used":
             tables = self.used_tables()
         else:
             tables = list(BUILT_IN_CHAINS.keys())
 
-        if "nat" in tables:
-            tables.remove("nat") # nat can not set policies in nat table
-
-        rules = [ ]
         for table in tables:
+            if table == "nat":
+                continue
             for chain in BUILT_IN_CHAINS[table]:
-                if individual:
-                    self.__run([ "-t", table, "-P", chain, policy ])
+                if transaction is not None:
+                    transaction.add_rule(self.ipv,
+                                         [ "-t", table, "-P", chain, policy ])
                 else:
-                    rules.append([ "-t", table, "-P", chain, policy ])
-        if len(rules) > 0:
-            self.set_rules(rules)
+                    self.__run([ "-t", table, "-P", chain, policy ])
 
 class ip6tables(ip4tables):
     ipv = "ipv6"

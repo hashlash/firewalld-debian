@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.4.1.2
+.\"    Source: firewalld 0.4.2
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.4.1.2" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.4.2" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -205,6 +205,7 @@ Print information about the zone
   forward\-ports:
         \fIforward\-port1\fR
         \&.\&.
+  source\-ports: \fIsource\-port1\fR \&.\&.
   icmp\-blocks: \fIicmp\-type1\fR \&.\&.
   rich rules:
         \fIrich\-rule1\fR
@@ -249,12 +250,22 @@ List everything added for or enabled in all zones\&. The output format is:
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-zone\fR=\fIzone\fR
 .RS 4
-Add a new permanent zone\&.
+Add a new permanent and empty zone\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-new\-zone\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIzone\fR]
+.RS 4
+Add a new permanent zone from a prepared zone file with an optional name override\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-delete\-zone\fR=\fIzone\fR
 .RS 4
 Delete an existing permanent zone\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-load\-zone\-defaults\fR=\fIzone\fR
+.RS 4
+Load zone default settings or report NO_DEFAULTS error\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-set\-description\fR=\fIdescription\fR
@@ -445,6 +456,55 @@ Remove the protocol from
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-protocol\fR=\fIprotocol\fR
 .RS 4
 Return whether the protocol has been added for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-source\-ports\fR
+.RS 4
+List source ports added for
+\fIzone\fR
+as a space separated list\&. A port is of the form
+\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR [\fB\-\-timeout\fR=\fItimeval\fR]
+.RS 4
+Add the source port for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+\fItimeval\fR
+is either a number (of seconds) or number followed by one of characters
+\fIs\fR
+(seconds),
+\fIm\fR
+(minutes),
+\fIh\fR
+(hours), for example
+\fI20m\fR
+or
+\fI1h\fR\&.
+.sp
+The port can either be a single port number or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
+.sp
+The
+\fB\-\-timeout\fR
+option is not combinable with the
+\fB\-\-permanent\fR
+option\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Remove the source port from
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Return whether the source port has been added for
 \fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
@@ -816,12 +876,22 @@ from zone it was previously added to\&.
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-ipset\fR=\fIipset\fR \fB\-\-type\fR=\fIipset type\fR [\fB\-\-option\fR=\fIipset option\fR[=\fIvalue\fR]]
 .RS 4
-Add a new permanent ipset with specifying the type and optional options\&.
+Add a new permanent and empty ipset with specifying the type and optional options\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-new\-ipset\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIipset\fR]
+.RS 4
+Add a new permanent ipset from a prepared ipset file with an optional name override\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-delete\-ipset\fR=\fIipset\fR
 .RS 4
 Delete an existing permanent ipset\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-load\-ipset\-defaults\fR=\fIipset\fR
+.RS 4
+Load ipset default settings or report NO_DEFAULTS error\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] \fB\-\-info\-ipset=\fR\fB\fIipset\fR\fR
@@ -919,6 +989,7 @@ Print information about the service
 \fIservice\fR
   ports: \fIport1\fR \&.\&.
   protocols: \fIprotocol1\fR \&.\&.
+  source\-ports: \fIsource\-port1\fR \&.\&.
   modules: \fImodule1\fR \&.\&.
   destination: \fIipv1\fR:\fIaddress1\fR \&.\&.
               
@@ -933,12 +1004,22 @@ The following options are only usable in the permanent configuration\&.
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-service\fR=\fIservice\fR
 .RS 4
-Add a new permanent service\&.
+Add a new permanent and empty service\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-new\-service\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIservice\fR]
+.RS 4
+Add a new permanent service from a prepared service file with an optional name override\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-delete\-service\fR=\fIservice\fR
 .RS 4
 Delete an existing permanent service\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-load\-service\-defaults\fR=\fIservice\fR
+.RS 4
+Load service default settings or report NO_DEFAULTS error\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-set\-description\fR=\fIdescription\fR
@@ -1001,6 +1082,26 @@ Return wether the protocol has been added to the permanent service\&.
 List protocols added to the permanent service\&.
 .RE
 .PP
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-add\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Add a new source port to the permanent service\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-remove\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Remove a source port from the permanent service\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-query\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Return wether the source port has been added to the permanent service\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-get\-source\-ports\fR
+.RS 4
+List source ports added to the permanent service\&.
+.RE
+.PP
 \fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-add\-module\fR=\fImodule\fR
 .RS 4
 Add a new module to the permanent service\&.
@@ -1021,7 +1122,7 @@ Return wether the module has been added to the permanent service\&.
 List modules added to the permanent service\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-add\-destination\fR=\fIipv\fR:\fIaddress\fR[/\fImask\fR]
+\fB\-\-permanent\fR \fB\-\-service\fR=\fIservice\fR \fB\-\-set\-destination\fR=\fIipv\fR:\fIaddress\fR[/\fImask\fR]
 .RS 4
 Set destination for ipv to address[/mask] in the permanent service\&.
 .RE
@@ -1067,12 +1168,22 @@ The following options are only usable in the permanent configuration\&.
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-icmptype\fR=\fIicmptype\fR
 .RS 4
-Add a new permanent icmptype\&.
+Add a new permanent and empty icmptype\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-new\-icmptype\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIicmptype\fR]
+.RS 4
+Add a new permanent icmptype from a prepared icmptype file with an optional name override\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-delete\-icmptype\fR=\fIicmptype\fR
 .RS 4
 Delete an existing permanent icmptype\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-load\-icmptype\-defaults\fR=\fIicmptype\fR
+.RS 4
+Load icmptype default settings or report NO_DEFAULTS error\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-set\-description\fR=\fIdescription\fR

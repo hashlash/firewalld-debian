@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.4.1.2
+.\"    Source: firewalld 0.4.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.1.2" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.2" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -156,7 +156,19 @@ org.fedoraproject.FirewallD1.config.icmptype.Methods.getSettings\&. Settings are
 Possible errors: INVALID_ICMPTYPE
 .RE
 .PP
-getServiceSettings(s: \fIservice\fR) → (sssa(ss)asa{ss}as)
+getLogDenied() → s
+.RS 4
+Retruns the LogDenied value\&. If LogDenied is enabled, then logging rules are added right before reject and drop rules in the INPUT, FORWARD and OUTPUT chains for the default rules and also final reject and drop rules in zones\&. Possible values are:
+\fIall\fR,
+\fIunicast\fR,
+\fIbroadcast\fR,
+\fImulticast\fR
+and
+\fIoff\fR\&. The default value is
+\fIoff\fR
+.RE
+.PP
+getServiceSettings(s: \fIservice\fR) → (sssa(ss)asa{ss}asa(ss))
 .RS 4
 Return runtime settings of given
 \fIservice\fR\&. For getting permanent settings see
@@ -167,9 +179,11 @@ org.fedoraproject.FirewallD1.config.service.Methods.getSettings\&. Settings are 
 \fIports\fR
 (port, protocol), array of
 \fImodule names\fR, dictionary of
-\fIdestinations\fR
+\fIdestinations\fR, array of
+\fIprotocols\fR
 and array of
-\fIprotocols\fR\&.
+\fIsource\-ports\fR
+(port, protocol)\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -198,11 +212,15 @@ and array of
 \fIprotocols (as)\fR: array of protocols, see \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: INVALID_SERVICE
 .RE
 .PP
-getZoneSettings(s: \fIzone\fR) → (sssbsasa(ss)asba(ssss)asasasas)
+getZoneSettings(s: \fIzone\fR) → (sssbsasa(ss)asba(ssss)asasasasa(ss))
 .RS 4
 Return runtime settings of given
 \fIzone\fR\&. For getting permanent settings see
@@ -221,9 +239,11 @@ org.fedoraproject.FirewallD1.config.zone.Methods.getSettings\&. Settings are in 
 (port, protocol, to\-port, to\-addr), array of
 \fIinterfaces\fR, array of
 \fIsources\fR, array of
-\fIrich rules\fR
+\fIrich rules\fR, array of
+\fIprotocols\fR
 and array of
-\fIprotocols\fR\&.
+\fIsource\-ports\fR
+(port, protocol)\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIzone\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
@@ -280,6 +300,10 @@ and array of
 \fIprotocols (as)\fR: array of protocols, see \fIprotocol\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -320,6 +344,22 @@ Set default zone for connections and interfaces where no zone has been selected 
 .sp
 Possible errors: ZONE_ALREADY_SET, COMMAND_FAILED
 .RE
+.PP
+setLogDenied(s: \fIvalue\fR) → Nothing
+.RS 4
+Set LogDenied value to
+\fIvalue\fR\&. If LogDenied is enabled, then logging rules are added right before reject and drop rules in the INPUT, FORWARD and OUTPUT chains for the default rules and also final reject and drop rules in zones\&. Possible values are:
+\fIall\fR,
+\fIunicast\fR,
+\fIbroadcast\fR,
+\fImulticast\fR
+and
+\fIoff\fR\&. The default value is
+\fIoff\fR
+This is a runtime and permanent change\&.
+.sp
+Possible errors: ALREADY_SET, INVALID_VALUE
+.RE
 .RE
 .sp
 .it 1 an-trap
@@ -334,6 +374,11 @@ DefaultZoneChanged(s: \fIzone\fR)
 .RS 4
 Emitted when default zone has been changed to
 \fIzone\fR\&.
+.RE
+.PP
+LogDeniedChanged(s: \fIvalue\fR)
+.RS 4
+Emitted when LogDenied value has been changed\&.
 .RE
 .PP
 PanicModeDisabled()
@@ -363,6 +408,16 @@ Emitted when firewalld has been reloaded\&. Also emitted for a complete reload\&
 \fIBRIDGE\fR \- b \- (ro)
 .RS 4
 Indicates whether the firewall has ethernet bridge support\&.
+.RE
+.PP
+\fIIPSet\fR \- b \- (ro)
+.RS 4
+Indicates whether the firewall has IPSet support\&.
+.RE
+.PP
+\fIIPSetTypes\fR \- as \- (ro)
+.RS 4
+The supported IPSet types by ipset and firewalld\&.
 .RE
 .PP
 \fIIPv4\fR \- b \- (ro)
@@ -1381,6 +1436,19 @@ Returns name of zone to which the ICMP block was added\&.
 Possible errors: INVALID_ZONE, INVALID_ICMPTYPE, ALREADY_ENABLED, INVALID_COMMAND
 .RE
 .PP
+addIcmpBlockInversion(s: zone) → s
+.RS 4
+Add ICMP block inversion to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For permanent settings see
+org.fedoraproject.FirewallD1.config.zone.Methods.addIcmpBlockInversion\&.
+.sp
+Returns name of zone to which the ICMP block inversion was added\&.
+.sp
+Possible errors: INVALID_ZONE, ALREADY_ENABLED, INVALID_COMMAND
+.RE
+.PP
 addInterface(s: zone, s: interface) → s
 .RS 4
 Bind
@@ -1504,6 +1572,25 @@ Returns name of zone to which the source was bound\&.
 Possible errors: INVALID_ZONE, INVALID_ADDR, ALREADY_ENABLED, INVALID_COMMAND
 .RE
 .PP
+addSourcePort(s: zone, s: port, s: protocol, i: timeout) → s
+.RS 4
+Add source port into
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. The port can either be a single port number or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&. If
+\fItimeout\fR
+is non\-zero, the operation will be active only for the amount of seconds\&. For permanent settings see
+org.fedoraproject.FirewallD1.config.zone.Methods.addSourcePort\&.
+.sp
+Returns name of zone to which the port was added\&.
+.sp
+Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL, ALREADY_ENABLED, INVALID_COMMAND
+.RE
+.PP
 changeZone(s: zone, s: interface) → s
 .RS 4
 This function is deprecated, use
@@ -1578,6 +1665,17 @@ org.fedoraproject.FirewallD1.config.zone.Methods.getIcmpBlocks\&.
 Possible errors: INVALID_ZONE
 .RE
 .PP
+getIcmpBlockInversion(s: zone) → b
+.RS 4
+Return whether ICMP block inversion was previously added to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For getting permanent settings see
+org.fedoraproject.FirewallD1.config.zone.Methods.getIcmpBlockInversion\&.
+.sp
+Possible errors: INVALID_ZONE
+.RE
+.PP
 getInterfaces(s: zone) → as
 .RS 4
 Return array of interfaces (s) previously bound with
@@ -1629,6 +1727,17 @@ Return array of services (s) previously enabled in
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
 org.fedoraproject.FirewallD1.config.zone.Methods.getServices\&.
+.sp
+Possible errors: INVALID_ZONE
+.RE
+.PP
+getSourcePorts(s: zone) → aas
+.RS 4
+Return array of source ports (2\-tuple of port and protocol) previously enabled in
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For getting permanent settings see
+org.fedoraproject.FirewallD1.config.zone.Methods.getSourcePorts\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1694,6 +1803,17 @@ has been added into
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
 org.fedoraproject.FirewallD1.config.zone.Methods.queryIcmpBlock\&.
+.sp
+Possible errors: INVALID_ZONE, INVALID_ICMPTYPE
+.RE
+.PP
+queryIcmpBlockInversion(s: zone) → b
+.RS 4
+Return whether ICMP block inversion has been added to
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.zone.Methods.queryIcmpBlockInversion\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_ICMPTYPE
 .RE
@@ -1787,6 +1907,19 @@ org.fedoraproject.FirewallD1.config.zone.Methods.querySource\&.
 Possible errors: INVALID_ZONE, INVALID_ADDR
 .RE
 .PP
+querySourcePort(s: zone, s: port, s: protocol) → b
+.RS 4
+Return whether
+\fIport\fR/\fIprotocol\fR
+has been added in
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.zone.Methods.querySourcePort\&.
+.sp
+Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL
+.RE
+.PP
 removeForwardPort(s: zone, s: port, s: protocol, s: toport, s: toaddr) → s
 .RS 4
 Remove IPv4 forward port ((\fIport\fR,
@@ -1816,6 +1949,19 @@ org.fedoraproject.FirewallD1.config.zone.Methods.removeIcmpBlock\&.
 Returns name of zone from which the ICMP block was removed\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_ICMPTYPE, NOT_ENABLED, INVALID_COMMAND
+.RE
+.PP
+removeIcmpBlockInversion(s: zone) → s
+.RS 4
+Remove ICMP block inversion from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.zone.Methods.removeIcmpBlockInversion\&.
+.sp
+Returns name of zone from which the ICMP block inversion was removed\&.
+.sp
+Possible errors: INVALID_ZONE, NOT_ENABLED, INVALID_COMMAND
 .RE
 .PP
 removeInterface(s: zone, s: interface) → s
@@ -1922,6 +2068,21 @@ was removed\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_ADDR, NOT_ENABLED, INVALID_COMMAND
 .RE
+.PP
+removeSourcePort(s: zone, s: port, s: protocol) → s
+.RS 4
+Remove
+\fIport\fR/\fIprotocol\fR
+from
+\fIzone\fR\&. If
+\fIzone\fR
+is empty, use default zone\&. For permanent operation see
+org.fedoraproject.FirewallD1.config.zone.Methods.removeSourcePort\&.
+.sp
+Returns name of zone from which the source port was removed\&.
+.sp
+Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL, NOT_ENABLED, INVALID_COMMAND
+.RE
 .RE
 .sp
 .it 1 an-trap
@@ -1954,6 +2115,18 @@ has been added to
 \fIzone\fR
 with
 \fItimeout\fR\&.
+.RE
+.PP
+IcmpBlockInversionAdded(s: zone)
+.RS 4
+Emitted when ICMP block inversion has been added to
+\fIzone\fR\&.
+.RE
+.PP
+IcmpBlockInversionRemoved(s: zone)
+.RS 4
+Emitted when ICMP block inversion has been removed from
+\fIzone\fR\&.
 .RE
 .PP
 IcmpBlockRemoved(s: zone, s: icmp)
@@ -2072,6 +2245,24 @@ has been added to
 \fIzone\fR\&.
 .RE
 .PP
+SourcePortAdded(s: zone, s: port, s: protocol, i: timeout)
+.RS 4
+Emitted when
+\fIsource\-port\fR/\fIprotocol\fR
+has been added to
+\fIzone\fR
+with
+\fItimeout\fR\&.
+.RE
+.PP
+SourcePortRemoved(s: zone, s: port, s: protocol)
+.RS 4
+Emitted when
+\fIsource\-port\fR/\fIprotocol\fR
+has been removed from
+\fIzone\fR\&.
+.RE
+.PP
 SourceRemoved(s: zone, s: source)
 .RS 4
 Emitted when
@@ -2186,7 +2377,7 @@ into permanent configuration\&. Settings are in format:
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .RE
 .PP
-addService(s: service, (sssa(ss)asa{ss}as): settings) → o
+addService(s: service, (sssa(ss)asa{ss}asa(ss)): settings) → o
 .RS 4
 Add
 \fIservice\fR
@@ -2199,9 +2390,11 @@ into permanent configuration\&. Settings are in format:
 \fIports\fR
 (port, protocol), array of
 \fImodule names\fR, dictionary of
-\fIdestinations\fR
+\fIdestinations\fR, array of
+\fIprotocols\fR
 and array of
-\fIprotocols\fR\&. Returns object path of the new icmp type\&.
+\fIsource\-ports\fR
+(port, protocol)\&. Returns object path of the new icmp type\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -2230,11 +2423,15 @@ and array of
 \fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .RE
 .PP
-addZone(s: zone, (sssbsasa(ss)asba(ssss)asasasas): settings) → o
+addZone(s: zone, (sssbsasa(ss)asba(ssss)asasasasa(ss)): settings) → o
 .RS 4
 Add
 \fIzone\fR
@@ -2255,9 +2452,11 @@ into permanent configuration\&. Settings are in format:
 (port, protocol, to\-port, to\-addr), array of
 \fIinterfaces\fR, array of
 \fIsources\fR, array of
-\fIrich rules\fR
+\fIrich rules\fR, array of
+\fIprotocols\fR
 and array of
-\fIprotocols\fR\&.
+\fIsource\-ports\fR
+(port, protocol)\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIzone\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
@@ -2314,6 +2513,10 @@ and array of
 \fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .RE
@@ -2327,6 +2530,13 @@ with given name\&.
 Possible errors: INVALID_IPSET
 .RE
 .PP
+getIPSetNames() → as
+.RS 4
+Return list of
+\fIipset\fR
+names (permanent configuration)\&.
+.RE
+.PP
 getIcmpTypeByName(s: icmptype) → o
 .RS 4
 Return object path (permanent configuration) of
@@ -2334,6 +2544,13 @@ Return object path (permanent configuration) of
 with given name\&.
 .sp
 Possible errors: INVALID_ICMPTYPE
+.RE
+.PP
+getIcmpTypeNames() → as
+.RS 4
+Return list of
+\fIicmptype\fR
+names (permanent configuration)\&.
 .RE
 .PP
 getServiceByName(s: service) → o
@@ -2345,6 +2562,13 @@ with given name\&.
 Possible errors: INVALID_SERVICE
 .RE
 .PP
+getServiceNames() → as
+.RS 4
+Return list of
+\fIservice\fR
+names (permanent configuration)\&.
+.RE
+.PP
 getZoneByName(s: zone) → o
 .RS 4
 Return object path (permanent configuration) of
@@ -2352,6 +2576,13 @@ Return object path (permanent configuration) of
 with given name\&.
 .sp
 Possible errors: INVALID_ZONE
+.RE
+.PP
+getZoneNames() → as
+.RS 4
+Return list of
+\fIzone\fR
+names (permanent configuration) of\&.
 .RE
 .PP
 getZoneOfInterface(s: iface) → s
@@ -2409,6 +2640,13 @@ has been called recently, but firewalld has not been reloaded since then\&.
 \fBSignals\fR
 .RS 4
 .PP
+IPSetAdded(s: ipset)
+.RS 4
+Emitted when
+\fIipset\fR
+has been added\&.
+.RE
+.PP
 IcmpTypeAdded(s: icmptype)
 .RS 4
 Emitted when
@@ -2454,9 +2692,25 @@ Default zone for connections or interfaces if the zone is not selected or specif
 Indicates whether the reverse path filter test on a packet for IPv6 is enabled\&. If a reply to the packet would be sent via the same interface that the packet arrived on, the packet will match and be accepted, otherwise dropped\&.
 .RE
 .PP
+\fIIndividualCalls\fR \- s \- (ro)
+.RS 4
+Indicates whether individual calls combined \-restore calls are used\&. If enabled, this increases the time that is needed to apply changes and to start the daemon, but is good for debugging\&.
+.RE
+.PP
 Lockdown \- s \- (rw)
 .RS 4
 If this property is enabled, firewall changes with the D\-Bus interface will be limited to applications that are listed in the lockdown whitelist\&.
+.RE
+.PP
+LogDenied \- s \- (ro)
+.RS 4
+If LogDenied is enabled, then logging rules are added right before reject and drop rules in the INPUT, FORWARD and OUTPUT chains for the default rules and also final reject and drop rules in zones\&. Possible values are:
+\fIall\fR,
+\fIunicast\fR,
+\fIbroadcast\fR,
+\fImulticast\fR
+and
+\fIoff\fR\&.
 .RE
 .PP
 MinimalMark \- i \- (rw)
@@ -3159,7 +3413,7 @@ org.fedoraproject.FirewallD1.ipset.Methods.addEntry\&.
 Possible errors: ALREADY_ENABLED
 .RE
 .PP
-addEntry(s: key, s:value) → Nothing
+addOption(s: key, s: value) → Nothing
 .RS 4
 Permanently add (\fIkey\fR,
 \fIvalue\fR) to the ipset\&. See
@@ -3189,7 +3443,7 @@ org.fedoraproject.FirewallD1.ipset.Methods.getEntries\&.
 Possible errors: IPSET_WITH_TIMEOUT
 .RE
 .PP
-getEntries() → a{ss}
+getOptions() → a{ss}
 .RS 4
 Get dictionary of
 \fIoptions\fR
@@ -3281,7 +3535,7 @@ has been added to
 org.fedoraproject.FirewallD1.ipset.Methods.queryEntry\&.
 .RE
 .PP
-queryOption(s: key, s:value) → b
+queryOption(s: key, s: value) → b
 .RS 4
 Return whether (\fIkey\fR,
 \fIvalue\fR) has been added to options of the
@@ -3308,10 +3562,11 @@ org.fedoraproject.FirewallD1.ipset.Methods.removeEntry\&.
 Possible errors: NOT_ENABLED
 .RE
 .PP
-removeOption(s: key, s:value) → Nothing
+removeOption(s: key) → Nothing
 .RS 4
-Permanently remove (\fIkey\fR,
-\fIvalue\fR) from the ipset\&. See
+Permanently remove
+\fIkey\fR
+from the ipset\&. See
 \fIoption\fR
 tag in
 \fBfirewalld.ipset\fR(5)\&.
@@ -3363,10 +3618,10 @@ tag in
 \fBfirewalld.ipset\fR(5)\&.
 .RE
 .PP
-setType(s: type) → Nothing
+setType(s: ipset_type) → Nothing
 .RS 4
 Permanently set type of ipset to
-\fItype\fR\&. See
+\fIipset_type\fR\&. See
 \fItype\fR
 attribute of
 \fIipset\fR
@@ -3527,6 +3782,17 @@ org.fedoraproject.FirewallD1.zone.Methods.addIcmpBlock\&.
 Possible errors: ALREADY_ENABLED
 .RE
 .PP
+addIcmpBlock(s: icmptype) → Nothing
+.RS 4
+Permanently add icmp block inversion to zone\&. See
+\fIicmp\-block\-inversion\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addIcmpBlockInversion\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
 addInterface(s: interface) → Nothing
 .RS 4
 Permanently add
@@ -3613,6 +3879,18 @@ org.fedoraproject.FirewallD1.zone.Methods.addSource\&.
 Possible errors: ALREADY_ENABLED
 .RE
 .PP
+addSourcePort(s: port, s: protocol) → Nothing
+.RS 4
+Permanently add (\fIport\fR,
+\fIprotocol\fR) to list of source ports of zone\&. See
+\fIsource\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.addSourcePort\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
 getDescription() → s
 .RS 4
 Get description of zone\&. See
@@ -3631,6 +3909,14 @@ Get list of (\fIport\fR,
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
 org.fedoraproject.FirewallD1.zone.Methods.getForwardPorts\&.
+.RE
+.PP
+getIcmpBlockInversion() → b
+.RS 4
+Get icmp block inversion flag of zone\&. See
+\fIicmp\-block\-inversion\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
 .RE
 .PP
 getIcmpBlocks() → as
@@ -3696,7 +3982,7 @@ tag in
 org.fedoraproject.FirewallD1.zone.Methods.getServices\&.
 .RE
 .PP
-getSettings() → (sssbsasa(ss)asba(ssss)asasasas)
+getSettings() → (sssbsasa(ss)asba(ssss)asasasasa(ss))
 .RS 4
 Return permanent settings of given
 \fIzone\fR\&. For getting runtime settings see
@@ -3715,9 +4001,11 @@ org.fedoraproject.FirewallD1.Methods.getZoneSettings\&. Settings are in format:
 (port, protocol, to\-port, to\-addr), array of
 \fIinterfaces\fR, array of
 \fIsources\fR, array of
-\fIrich rules\fR
+\fIrich rules\fR, array of
+\fIprotocols\fR
 and array of
-\fIprotocols\fR\&.
+\fIsource\-ports\fR
+(port, protocol)\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIzone\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
@@ -3774,6 +4062,10 @@ and array of
 \fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 .RE
 .PP
@@ -3783,6 +4075,16 @@ Get name of zone\&. See
 \fIshort\fR
 tag in
 \fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+getSourcePorts() → a(ss)
+.RS 4
+Get list of (\fIport\fR,
+\fIprotocol\fR) defined in zone\&. See
+\fIsource\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.getSourcePorts\&.
 .RE
 .PP
 getSources() → as
@@ -3842,6 +4144,17 @@ is in list of icmp types blocked in zone\&. See
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
 org.fedoraproject.FirewallD1.zone.Methods.queryIcmpBlock\&.
+.RE
+.PP
+queryIcmpBlockInversion() → b
+.RS 4
+Return whether
+\fIicmp block inversion\fR
+is in enabled in zone\&. See
+\fIicmp\-block\-inversion\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.queryIcmpBlockInversion\&.
 .RE
 .PP
 queryInterface(s: interface) → b
@@ -3920,6 +4233,16 @@ tag in
 org.fedoraproject.FirewallD1.zone.Methods.querySource\&.
 .RE
 .PP
+querySourcePort(s: port, s: protocol) → b
+.RS 4
+Return whether (\fIport\fR,
+\fIprotocol\fR) is in list of source ports of zone\&. See
+\fIsource\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.querySourcePort\&.
+.RE
+.PP
 remove() → Nothing
 .RS 4
 Remove not built\-in zone\&.
@@ -3950,6 +4273,19 @@ from list of icmp types blocked in zone\&. See
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
 org.fedoraproject.FirewallD1.zone.Methods.removeIcmpBlock\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeIcmpBlockInversion() → Nothing
+.RS 4
+Permanently remove
+\fIicmp block inversion\fR
+from the zone\&. See
+\fIicmp\-block\-inversion\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeIcmpBlockInversion\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4038,6 +4374,18 @@ org.fedoraproject.FirewallD1.zone.Methods.removeSource\&.
 Possible errors: NOT_ENABLED
 .RE
 .PP
+removeSourcePort(s: port, s: protocol) → Nothing
+.RS 4
+Permanently remove (\fIport\fR,
+\fIprotocol\fR) from list of source ports of zone\&. See
+\fIsource\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.removeSourcePort\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
 rename(s: name) → Nothing
 .RS 4
 Rename not built\-in zone to
@@ -4062,6 +4410,15 @@ Permanently set forward ports of zone to list of (\fIport\fR,
 \fItoport\fR,
 \fItoaddr\fR)\&. See
 \fIforward\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&.
+.RE
+.PP
+setIcmpBlockInversion(b: flag) → Nothing
+.RS 4
+Permanently set icmp block inversion flag of zone to
+\fIflag\fR\&. See
+\fIicmp\-block\-inversion\fR
 tag in
 \fBfirewalld.zone\fR(5)\&.
 .RE
@@ -4138,6 +4495,16 @@ tag in
 \fBfirewalld.zone\fR(5)\&.
 .RE
 .PP
+setSourcePorts(a(ss): ports) → Nothing
+.RS 4
+Permanently set source\-ports of zone to list of (\fIport\fR,
+\fIprotocol\fR)\&. See
+\fIsource\-port\fR
+tag in
+\fBfirewalld.zone\fR(5)\&. For runtime operation see
+org.fedoraproject.FirewallD1.zone.Methods.setSourcePorts\&.
+.RE
+.PP
 setSources(as: sources) → Nothing
 .RS 4
 Permanently set list of source addresses bound to zone to
@@ -4169,7 +4536,7 @@ tag in
 \fBfirewalld.zone\fR(5)\&.
 .RE
 .PP
-update((sssbsasa(ss)asba(ssss)asasasas): settings) → Nothing
+update((sssbsasa(ss)asba(ssss)asasasasa(ss)): settings) → Nothing
 .RS 4
 Update settings of zone to
 \fIsettings\fR\&. Settings are in format:
@@ -4187,9 +4554,11 @@ Update settings of zone to
 (port, protocol, to\-port, to\-addr), array of
 \fIinterfaces\fR, array of
 \fIsources\fR, array of
-\fIrich rules\fR
+\fIrich rules\fR, array of
+\fIprotocols\fR
 and array of
-\fIprotocols\fR\&.
+\fIsource\-ports\fR
+(port, protocol)\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIzone\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
@@ -4244,6 +4613,10 @@ and array of
 .RE
 .PP
 \fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
 .sp
@@ -4362,6 +4735,17 @@ tag in
 Possible errors: INVALID_PROTOCOL, ALREADY_ENABLED
 .RE
 .PP
+addSourcePort(s: port, s: protocol) → Nothing
+.RS 4
+Permanently add (\fIport\fR,
+\fIprotocol\fR) to list of source ports in service\&. See
+\fIsource\-port\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
 getDescription() → s
 .RS 4
 Get description of service\&. See
@@ -4414,7 +4798,7 @@ tag in
 \fBfirewalld.service\fR(5)\&.
 .RE
 .PP
-getSettings() → (sssa(ss)asa{ss}as)
+getSettings() → (sssa(ss)asa{ss}asa(ss))
 .RS 4
 Return permanent settings of a
 \fIservice\fR\&. For getting runtime settings see
@@ -4425,9 +4809,11 @@ org.fedoraproject.FirewallD1.Methods.getServiceSettings\&. Settings are in forma
 \fIports\fR
 (port, protocol), array of
 \fImodule names\fR, dictionary of
-\fIdestinations\fR
+\fIdestinations\fR, array of
+\fIprotocols\fR
 and array of
-\fIprotocols\fR\&.
+\fIsource\-ports\fR
+(port, protocol)\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -4456,6 +4842,10 @@ and array of
 \fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
 .sp
 .RE
 .PP
@@ -4463,6 +4853,15 @@ getShort() → s
 .RS 4
 Get name of service\&. See
 \fIshort\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
+getSourcePorts() → a(ss)
+.RS 4
+Get list of (\fIport\fR,
+\fIprotocol\fR) defined in service\&. See
+\fIsource\-port\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
 .RE
@@ -4526,6 +4925,15 @@ tag in
 \fBfirewalld.service\fR(5)\&.
 .RE
 .PP
+querySourcePort(s: port, s: protocol) → b
+.RS 4
+Return whether (\fIport\fR,
+\fIprotocol\fR) is in list of source ports in service\&. See
+\fIsource\-port\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
 remove() → Nothing
 .RS 4
 Remove not built\-in service\&.
@@ -4574,6 +4982,17 @@ Permanently remove
 \fIprotocol\fR
 from list of protocols in service\&. See
 \fIprotocol\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+removeSourcePort(s: port, s: protocol) → Nothing
+.RS 4
+Permanently remove (\fIport\fR,
+\fIprotocol\fR) from list of source ports in service\&. See
+\fIsource\-port\fR
 tag in
 \fBfirewalld.service\fR(5)\&.
 .sp
@@ -4655,6 +5074,15 @@ tag in
 \fBfirewalld.service\fR(5)\&.
 .RE
 .PP
+setSourcePorts(a(ss): ports) → Nothing
+.RS 4
+Permanently set source\-ports of service to list of (\fIport\fR,
+\fIprotocol\fR)\&. See
+\fIsource\-port\fR
+tag in
+\fBfirewalld.service\fR(5)\&.
+.RE
+.PP
 setVersion(s: version) → Nothing
 .RS 4
 Permanently set version of service to
@@ -4666,7 +5094,7 @@ tag in
 \fBfirewalld.service\fR(5)\&.
 .RE
 .PP
-update((sssa(ss)asa{ss}as): settings) → Nothing
+update((sssa(ss)asa{ss}asa(ss)): settings) → Nothing
 .RS 4
 Update settings of service to
 \fIsettings\fR\&. Settings are in format:
@@ -4676,9 +5104,11 @@ Update settings of service to
 \fIports\fR
 (port, protocol), array of
 \fImodule names\fR, dictionary of
-\fIdestinations\fR
+\fIdestinations\fR, array of
+\fIprotocols\fR
 and array of
-\fIprotocols\fR\&.
+\fIsource\-ports\fR
+(port, protocol)\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4

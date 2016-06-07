@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 0.4.1.2
+.\"    Source: firewalld 0.4.2
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.1.2" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.2" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -231,6 +231,7 @@ Print information about the zone
   forward\-ports:
         \fIforward\-port1\fR
         \&.\&.
+  source\-ports: \fIsource\-port1\fR \&.\&.
   icmp\-blocks: \fIicmp\-type1\fR \&.\&.
   rich rules:
         \fIrich\-rule1\fR
@@ -260,6 +261,7 @@ List everything added for or enabled in all zones\&. The output format is:
   forward\-ports:
         \fIforward\-port1\fR
         \&.\&.
+  source\-ports: \fIsource\-port1\fR \&.\&.
   icmp\-blocks: \fIicmp\-type1\fR \&.\&.
   rich rules:
         \fIrich\-rule1\fR
@@ -276,6 +278,11 @@ List everything added for or enabled in all zones\&. The output format is:
 \fB\-\-new\-zone\fR=\fIzone\fR
 .RS 4
 Add a new permanent zone\&.
+.RE
+.PP
+\fB\-\-new\-zone\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIzone\fR]
+.RS 4
+Add a new permanent zone from a prepared zone file with an optional name override\&.
 .RE
 .PP
 \fB\-\-delete\-zone\fR=\fIzone\fR
@@ -521,6 +528,38 @@ For
 forward ports, please use the rich language\&.
 .RE
 .PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-source\-ports\fR
+.RS 4
+List source ports added for
+\fIzone\fR
+as a space separated list\&. A port is of the form
+\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR\&. If zone is omitted, default zone will be used\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Add the source port for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+.sp
+The port can either be a single port number or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Remove the source port from
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+.RE
+.PP
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Return whether the source port has been added for
+\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
 [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-masquerade\fR
 .RS 4
 Enable
@@ -710,6 +749,11 @@ from zone
 Add a new permanent ipset with specifying the type and optional options\&.
 .RE
 .PP
+\fB\-\-new\-ipset\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIipset\fR]
+.RS 4
+Add a new permanent ipset from a prepared ipset file with an optional name override\&.
+.RE
+.PP
 \fB\-\-delete\-ipset\fR=\fIipset\fR
 .RS 4
 Delete an existing permanent ipset\&.
@@ -761,6 +805,20 @@ Return whether the entry has been added to an ipset\&. Returns 0 if true, 1 othe
 List all entries of the ipset\&.
 .RE
 .PP
+\fB\-\-ipset\fR=\fIipset\fR \fB\-\-add\-entries\-from\-file\fR=\fIfilename\fR
+.RS 4
+Add a new entries to the ipset from the file\&. For all entries that are listed in the file but already in the ipset, a warning will be printed\&.
+.sp
+The file should contain an entry per line\&. Lines starting with an hash or semicolon are ignored\&. Also empty lines\&.
+.RE
+.PP
+\fB\-\-ipset\fR=\fIipset\fR \fB\-\-remove\-entries\-from\-file\fR=\fIfilename\fR
+.RS 4
+Remove existing entries from the ipset from the file\&. For all entries that are listed in the file but not in the ipset, a warning will be printed\&.
+.sp
+The file should contain an entry per line\&. Lines starting with an hash or semicolon are ignored\&. Also empty lines\&.
+.RE
+.PP
 \fB\-\-ipset\fR=\fIipset\fR \fB\-\-set\-description\fR=\fIdescription\fR
 .RS 4
 Set new description to ipset
@@ -794,6 +852,7 @@ Print information about the service
 \fIservice\fR
   ports: \fIport1\fR \&.\&.
   protocols: \fIprotocol1\fR \&.\&.
+  source\-ports: \fIsource\-port1\fR \&.\&.
   modules: \fImodule1\fR \&.\&.
   destination: \fIipv1\fR:\fIaddress1\fR \&.\&.
               
@@ -807,6 +866,11 @@ Print information about the service
 \fB\-\-new\-service\fR=\fIservice\fR
 .RS 4
 Add a new permanent service\&.
+.RE
+.PP
+\fB\-\-new\-service\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIservice\fR]
+.RS 4
+Add a new permanent service from a prepared service file with an optional name override\&.
 .RE
 .PP
 \fB\-\-delete\-service\fR=\fIservice\fR
@@ -874,6 +938,26 @@ Return wether the protocol has been added to the permanent service\&.
 List protocols added to the permanent service\&.
 .RE
 .PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-add\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Add a new source port to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-remove\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Remove a source port from the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-query\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Return wether the source port has been added to the permanent service\&.
+.RE
+.PP
+\fB\-\-service\fR=\fIservice\fR \fB\-\-get\-source\-ports\fR
+.RS 4
+List source ports added to the permanent service\&.
+.RE
+.PP
 \fB\-\-service\fR=\fIservice\fR \fB\-\-add\-module\fR=\fImodule\fR
 .RS 4
 Add a new module to the permanent service\&.
@@ -894,7 +978,7 @@ Return wether the module has been added to the permanent service\&.
 List modules added to the permanent service\&.
 .RE
 .PP
-\fB\-\-service\fR=\fIservice\fR \fB\-\-add\-destination\fR=\fIipv\fR:\fIaddress\fR[/\fImask\fR]
+\fB\-\-service\fR=\fIservice\fR \fB\-\-set\-destination\fR=\fIipv\fR:\fIaddress\fR[/\fImask\fR]
 .RS 4
 Set destination for ipv to address[/mask] in the permanent service\&.
 .RE
@@ -937,6 +1021,11 @@ Print information about the icmptype
 \fB\-\-new\-icmptype\fR=\fIicmptype\fR
 .RS 4
 Add a new permanent icmptype\&.
+.RE
+.PP
+\fB\-\-new\-icmptype\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIicmptype\fR]
+.RS 4
+Add a new permanent icmptype from a prepared icmptype file with an optional name override\&.
 .RE
 .PP
 \fB\-\-delete\-icmptype\fR=\fIicmptype\fR

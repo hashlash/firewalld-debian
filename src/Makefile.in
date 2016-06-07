@@ -94,7 +94,8 @@ am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
 DIST_COMMON = $(srcdir)/Makefile.am $(dist_bin_SCRIPTS) \
 	$(dist_sbin_SCRIPTS) $(dist_glade_DATA) $(dist_gtkextra_DATA) \
-	$(nobase_dist_python_DATA) $(am__DIST_COMMON)
+	$(dist_tests_DATA) $(nobase_dist_python_DATA) \
+	$(am__DIST_COMMON)
 mkinstalldirs = $(install_sh) -d
 CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
@@ -127,7 +128,7 @@ am__uninstall_files_from_dir = { \
   }
 am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(sbindir)" \
 	"$(DESTDIR)$(gladedir)" "$(DESTDIR)$(gtkextradir)" \
-	"$(DESTDIR)$(pythondir)"
+	"$(DESTDIR)$(testsdir)" "$(DESTDIR)$(pythondir)"
 SCRIPTS = $(dist_bin_SCRIPTS) $(dist_sbin_SCRIPTS)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -156,7 +157,7 @@ am__can_run_installinfo = \
     n|no|NO) false;; \
     *) (install-info --version) >/dev/null 2>&1;; \
   esac
-DATA = $(dist_glade_DATA) $(dist_gtkextra_DATA) \
+DATA = $(dist_glade_DATA) $(dist_gtkextra_DATA) $(dist_tests_DATA) \
 	$(nobase_dist_python_DATA)
 RECURSIVE_CLEAN_TARGETS = mostlyclean-recursive clean-recursive	\
   distclean-recursive maintainer-clean-recursive
@@ -348,7 +349,12 @@ dist_sbin_SCRIPTS = firewalld
 gladedir = $(pkgdatadir)
 dist_glade_DATA = firewall-config.glade
 gtkextradir = $(pkgdatadir)
-dist_gtkextra_DATA = gtk3_chooserbutton.py
+dist_gtkextra_DATA = gtk3_chooserbutton.py gtk3_niceexpander.py
+testsdir = $(pkgdatadir)/tests
+dist_tests_DATA = \
+	tests/firewall-cmd_test.sh \
+	tests/firewall-offline-cmd_test.sh
+
 nobase_dist_python_DATA = \
 	firewall/client.py \
 	firewall/dbus_utils.py \
@@ -363,17 +369,20 @@ nobase_dist_python_DATA = \
 	firewall/core/fw_config.py \
 	firewall/core/fw_direct.py \
 	firewall/core/fw_icmptype.py \
+	firewall/core/fw_ifcfg.py \
 	firewall/core/fw_ipset.py \
 	firewall/core/fw_nm.py \
 	firewall/core/fw_policies.py \
 	firewall/core/fw.py \
 	firewall/core/fw_service.py \
 	firewall/core/fw_test.py \
+	firewall/core/fw_transaction.py \
 	firewall/core/fw_zone.py \
 	firewall/core/__init__.py \
 	firewall/core/io/direct.py \
 	firewall/core/io/firewalld_conf.py \
 	firewall/core/io/icmptype.py \
+	firewall/core/io/ifcfg.py \
 	firewall/core/io/ipset.py \
 	firewall/core/io/__init__.py \
 	firewall/core/io/io_object.py \
@@ -545,6 +554,27 @@ uninstall-dist_gtkextraDATA:
 	@list='$(dist_gtkextra_DATA)'; test -n "$(gtkextradir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(gtkextradir)'; $(am__uninstall_files_from_dir)
+install-dist_testsDATA: $(dist_tests_DATA)
+	@$(NORMAL_INSTALL)
+	@list='$(dist_tests_DATA)'; test -n "$(testsdir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(testsdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(testsdir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; \
+	done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(testsdir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(testsdir)" || exit $$?; \
+	done
+
+uninstall-dist_testsDATA:
+	@$(NORMAL_UNINSTALL)
+	@list='$(dist_tests_DATA)'; test -n "$(testsdir)" || list=; \
+	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	dir='$(DESTDIR)$(testsdir)'; $(am__uninstall_files_from_dir)
 install-nobase_dist_pythonDATA: $(nobase_dist_python_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(nobase_dist_python_DATA)'; test -n "$(pythondir)" || list=; \
@@ -729,7 +759,7 @@ check: check-recursive
 all-am: Makefile $(SCRIPTS) $(DATA)
 installdirs: installdirs-recursive
 installdirs-am:
-	for dir in "$(DESTDIR)$(bindir)" "$(DESTDIR)$(sbindir)" "$(DESTDIR)$(gladedir)" "$(DESTDIR)$(gtkextradir)" "$(DESTDIR)$(pythondir)"; do \
+	for dir in "$(DESTDIR)$(bindir)" "$(DESTDIR)$(sbindir)" "$(DESTDIR)$(gladedir)" "$(DESTDIR)$(gtkextradir)" "$(DESTDIR)$(testsdir)" "$(DESTDIR)$(pythondir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: install-recursive
@@ -784,7 +814,8 @@ info: info-recursive
 info-am:
 
 install-data-am: install-data-local install-dist_gladeDATA \
-	install-dist_gtkextraDATA install-nobase_dist_pythonDATA
+	install-dist_gtkextraDATA install-dist_testsDATA \
+	install-nobase_dist_pythonDATA
 
 install-dvi: install-dvi-recursive
 
@@ -830,7 +861,7 @@ ps-am:
 
 uninstall-am: uninstall-dist_binSCRIPTS uninstall-dist_gladeDATA \
 	uninstall-dist_gtkextraDATA uninstall-dist_sbinSCRIPTS \
-	uninstall-nobase_dist_pythonDATA
+	uninstall-dist_testsDATA uninstall-nobase_dist_pythonDATA
 
 .MAKE: $(am__recursive_targets) install-am install-strip
 
@@ -840,9 +871,9 @@ uninstall-am: uninstall-dist_binSCRIPTS uninstall-dist_gladeDATA \
 	html html-am info info-am install install-am install-data \
 	install-data-am install-data-local install-dist_binSCRIPTS \
 	install-dist_gladeDATA install-dist_gtkextraDATA \
-	install-dist_sbinSCRIPTS install-dvi install-dvi-am \
-	install-exec install-exec-am install-html install-html-am \
-	install-info install-info-am install-man \
+	install-dist_sbinSCRIPTS install-dist_testsDATA install-dvi \
+	install-dvi-am install-exec install-exec-am install-html \
+	install-html-am install-info install-info-am install-man \
 	install-nobase_dist_pythonDATA install-pdf install-pdf-am \
 	install-ps install-ps-am install-strip installcheck \
 	installcheck-am installdirs installdirs-am maintainer-clean \
@@ -850,12 +881,12 @@ uninstall-am: uninstall-dist_binSCRIPTS uninstall-dist_gladeDATA \
 	pdf-am ps ps-am tags tags-am uninstall uninstall-am \
 	uninstall-dist_binSCRIPTS uninstall-dist_gladeDATA \
 	uninstall-dist_gtkextraDATA uninstall-dist_sbinSCRIPTS \
-	uninstall-nobase_dist_pythonDATA
+	uninstall-dist_testsDATA uninstall-nobase_dist_pythonDATA
 
 .PRECIOUS: Makefile
 
 
-install-data-local: install-dist_sbinSCRIPTS install-dist_binSCRIPTS
+install-data-local: install-dist_sbinSCRIPTS install-dist_binSCRIPTS install-dist_testsDATA
 	@echo "Fixing python shebang"
 	@list='$(dist_bin_SCRIPTS)'; \
 	for p in $$list; do \
@@ -866,6 +897,12 @@ install-data-local: install-dist_sbinSCRIPTS install-dist_binSCRIPTS
 	for p in $$list; do \
 	  echo $(top_srcdir)/fix_python_shebang.sh "$(DESTDIR)$(sbindir)/$$p"; \
 	  $(top_srcdir)/fix_python_shebang.sh "$(DESTDIR)$(sbindir)/$$p"; \
+	done
+	@echo "Fixing path for test suite scripts"
+	@list='$(dist_tests_DATA)'; \
+	for p in $$list; do \
+	  echo sed -i -e 's@^readonly path=.*@readonly path=\"$(bindir)\"@' "$(DESTDIR)$(pkgdatadir)/$$p"; \
+	  sed -i -e 's@^readonly path=.*@readonly path=\"$(bindir)\"@' "$(DESTDIR)$(pkgdatadir)/$$p"; \
 	done
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.

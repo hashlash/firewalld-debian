@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.richlanguage
-.\"    Source: firewalld 0.4.1.2
+.\"    Source: firewalld 0.4.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 0.4.1.2" "firewalld.richlanguage"
+.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 0.4.2" "firewalld.richlanguage"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -33,7 +33,7 @@ firewalld.richlanguage \- Rich Language Documentation
 .PP
 With the rich language more complex firewall rules can be created in an easy to understand way\&. The language uses keywords with values and is an abstract representation of ip*tables rules\&.
 .PP
-The rich language extends the current zone elements (service, port, icmp\-block, masquerade and forward\-port) with additional source and destination addresses, logging, actions and limits for logs and actions\&.
+The rich language extends the current zone elements (service, port, icmp\-block, masquerade, forward\-port and source\-port) with additional source and destination addresses, logging, actions and limits for logs and actions\&.
 .PP
 This page describes the rich language used in the command line client and D\-Bus interface\&. For information about the rich language representation used in the zone configuration files, please have a look at
 \fBfirewalld.zone\fR(5)\&.
@@ -49,7 +49,7 @@ A rule is part of a zone\&. One zone can contain several rules\&. If some rules 
 rule
   [source]
   [destination]
-  service|port|protocol|icmp\-block|masquerade|forward\-port
+  service|port|protocol|icmp\-block|masquerade|forward\-port|source\-port
   [log]
   [audit]
   [accept|reject|drop|mark]
@@ -239,6 +239,28 @@ The port value can either be a single port number or a port range
 is an IP address\&.
 .PP
 It is not allowed to specify an action here\&. forward\-port uses the action accept internally\&.
+.SS "Source\-Port"
+.PP
+.if n \{\
+.RS 4
+.\}
+.nf
+source\-port port="port value" protocol="tcp|udp"
+	
+.fi
+.if n \{\
+.RE
+.\}
+.PP
+The source\-port
+\fIport value\fR
+can either be a single port number
+\fIportid\fR
+or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
 .SS "Log"
 .PP
 .if n \{\

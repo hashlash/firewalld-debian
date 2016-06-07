@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zone
-.\"    Source: firewalld 0.4.1.2
+.\"    Source: firewalld 0.4.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.4.1.2" "firewalld.zone"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.4.2" "firewalld.zone"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -60,8 +60,10 @@ This is the structure of a zone configuration file:
   [ <port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> ]
   [ <protcol value="\fIprotocol\fR"/> ]
   [ <icmp\-block name="\fIstring\fR"/> ]
+  [ <icmp\-block\-inversion/> ]
   [ <masquerade/> ]
   [ <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIipv4address\fR"]/> ]
+  [ <source\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> ]
   [
     <rule [family="\fIipv4\fR|\fIipv6\fR"]>
     [ <source address="\fIaddress\fR[/\fImask\fR]"|ipset="\fIipset\fR" [invert="\fITrue\fR"]/> ]
@@ -189,6 +191,9 @@ The name of the Internet Control Message Protocol (ICMP) type to be blocked\&. T
 \fBfirewall\-cmd \-\-list=icmptypes\fR
 can be used\&.
 .RE
+.SS "icmp\-block\-inversion"
+.PP
+Is an optional empty\-element tag and can be used only once in a zone configuration\&. This flag inverts the icmp block handling\&. Only enabled ICMP types are accepted and all others are rejected in the zone\&.
 .SS "masquerade"
 .PP
 Is an optional empty\-element tag\&. It can be used only once in a zone configuration and is not usable for IPv6\&. If it\*(Aqs present masquerading is enabled for the zone\&. If you want to enable masquerading, you should enable it in the zone bound to the external interface\&.
@@ -249,6 +254,25 @@ to\-addr="\fIaddress\fR"
 The destination IPv4 IP address\&.
 .RE
 .RE
+.SS "source\-port"
+.PP
+Is an optional empty\-element tag and can be used several times to have more than one source port entry\&. All attributes of a source port entry are mandatory:
+.PP
+port="\fIportid\fR[\-\fIportid\fR]"
+.RS 4
+The port can either be a single port number
+\fIportid\fR
+or a port range
+\fIportid\fR\-\fIportid\fR\&.
+.RE
+.PP
+protocol="\fItcp\fR|\fIudp\fR"
+.RS 4
+The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
+.RE
 .SS "rule"
 .PP
 Is an optional element tag and can be used several times to have more than one rich language rule entry\&.
@@ -268,7 +292,8 @@ The general rule structure:
     <protocol value="\fIprotocol\fR"/> |
     <icmp\-block name="\fIicmptype\fR"/> |
     <masquerade/> |
-    <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIaddress\fR"]/>
+    <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIaddress\fR"]/> |
+    <source\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> |
   ]
   [ <log [prefix="\fIprefixtext\fR"] [level="\fIemerg\fR|\fIalert\fR|\fIcrit\fR|\fIerr\fR|\fIwarn\fR|\fInotice\fR|\fIinfo\fR|\fIdebug\fR"]/> [<limit value="\fIrate\fR/\fIduration\fR"/>] </log> ]
   [ <audit> [<limit value="\fIrate\fR/\fIduration\fR"/>] </audit> ]
