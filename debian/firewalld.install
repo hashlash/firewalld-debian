@@ -1,6 +1,7 @@
 etc/dbus-1/
 etc/firewalld/
 lib/systemd/
+usr/bin/firewallctl
 usr/bin/firewall-cmd
 usr/bin/firewall-offline-cmd
 usr/lib/firewalld/

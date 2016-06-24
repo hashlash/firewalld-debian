@@ -3,6 +3,7 @@ firewalld (0.4.3-1) UNRELEASED; urgency=medium
   * New upstream release.
   * Drop 00git-firewall-core-fw_ifcfg-Quickly-return-if-ifcfg-direc.patch,
     merged upstream.
+  * Install new firewallctl utility.
 
  -- Michael Biebl <biebl@debian.org>  Fri, 24 Jun 2016 02:44:17 +0200
 
