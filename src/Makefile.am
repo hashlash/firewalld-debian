@@ -1,6 +1,6 @@
 SUBDIRS = icons
 
-dist_bin_SCRIPTS = firewall-applet firewall-cmd firewall-offline-cmd firewall-config
+dist_bin_SCRIPTS = firewall-applet firewall-cmd firewall-offline-cmd firewall-config firewallctl
 dist_sbin_SCRIPTS = firewalld
 
 gladedir = $(pkgdatadir)
@@ -16,6 +16,7 @@ dist_tests_DATA = \
 
 nobase_dist_python_DATA = \
 	firewall/client.py \
+	firewall/command.py \
 	firewall/dbus_utils.py \
 	firewall/errors.py \
 	firewall/functions.py \

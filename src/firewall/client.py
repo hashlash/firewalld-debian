@@ -955,8 +955,11 @@ class FirewallClientServiceSettings(object):
             raise FirewallError(errors.ALREADY_ENABLED, "'%s:%s'" % \
                                 (dest_type, address))
     @handle_exceptions
-    def removeDestination(self, dest_type):
+    def removeDestination(self, dest_type, address=None):
         if dest_type in self.settings[5]:
+            if address is not None and self.settings[5][dest_type] != address:
+                raise FirewallError(errors.NOT_ENABLED, "'%s:%s'" % \
+                                    (dest_type, address))
             del self.settings[5][dest_type]
         else:
             raise FirewallError(errors.NOT_ENABLED, "'%s'" % dest_type)
@@ -1399,7 +1402,10 @@ class FirewallClientConfigService(object):
 
     @slip.dbus.polkit.enable_proxy
     @handle_exceptions
-    def removeDestination(self, destination):
+    def removeDestination(self, destination, address=None):
+        if address is not None and self.getDestination(destination) != address:
+            raise FirewallError(errors.NOT_ENABLED, "'%s:%s'" % \
+                                (destination, address))
         self.fw_service.removeDestination(destination)
 
     @slip.dbus.polkit.enable_proxy
