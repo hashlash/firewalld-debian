@@ -1,6 +1,8 @@
 firewalld (0.4.3.1-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Drop 00git-doc-man1-Install-the-firewallctl-manpage.patch, merged
+    upstream.
 
  -- Michael Biebl <biebl@debian.org>  Tue, 28 Jun 2016 23:18:49 +0200
 
