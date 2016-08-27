@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zone
-.\"    Source: firewalld 0.4.3.2
+.\"    Source: firewalld 0.4.3.3
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.4.3.2" "firewalld.zone"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.4.3.3" "firewalld.zone"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -55,7 +55,7 @@ This is the structure of a zone configuration file:
   [ <short>\fIshort description\fR</short> ]
   [ <description>\fIdescription\fR</description> ]
   [ <interface name="\fIstring\fR"/> ]
-  [ <source address="\fIaddress\fR[/\fImask\fR]"|ipset="\fIipset\fR"/> ]
+  [ <source address="\fIaddress\fR[/\fImask\fR]"|mac="\fIMAC\fR"|ipset="\fIipset\fR"/> ]
   [ <service name="\fIstring\fR"/> ]
   [ <port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> ]
   [ <protcol value="\fIprotocol\fR"/> ]
@@ -66,7 +66,7 @@ This is the structure of a zone configuration file:
   [ <source\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> ]
   [
     <rule [family="\fIipv4\fR|\fIipv6\fR"]>
-    [ <source address="\fIaddress\fR[/\fImask\fR]"|ipset="\fIipset\fR" [invert="\fITrue\fR"]/> ]
+    [ <source address="\fIaddress\fR[/\fImask\fR]"|mac="\fIMAC\fR"|ipset="\fIipset\fR" [invert="\fITrue\fR"]/> ]
     [ <destination address="\fIaddress\fR[/\fImask\fR]" [invert="\fITrue\fR"]/> ]
     [
       <service name="\fIstring\fR"/> |
@@ -136,11 +136,21 @@ The name of the interface to be bound to the zone\&.
 .RE
 .SS "source"
 .PP
-Is an optional empty\-element tag and can be used several times\&. It can be used to bind a source address or source address range to a zone\&. This can also be a MAC address\&. A source entry has exactly one attribute:
+Is an optional empty\-element tag and can be used several times\&. It can be used to bind a source address, address range, a MAC address or an ipset to a zone\&. A source entry has exactly one of these attributes:
 .PP
 address="\fIaddress\fR[/\fImask\fR]"
 .RS 4
-The source to be bound to the zone\&. The source is either an IP address or a network IP address with a mask for IPv4 or IPv6 or a MAC address (no mask)\&. The network family (IPv4/IPv6) will be automatically discovered\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
+The source is either an IP address or a network IP address with a mask for IPv4 or IPv6\&. The network family (IPv4/IPv6) will be automatically discovered\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
+.RE
+.PP
+mac="\fIMAC\fR"
+.RS 4
+The source is a MAC address\&. It must be of the form XX:XX:XX:XX:XX:XX\&.
+.RE
+.PP
+ipset="\fIipset\fR"
+.RS 4
+The source is an ipset\&.
 .RE
 .SS "service"
 .PP
@@ -278,7 +288,7 @@ or
 Is an optional element tag and can be used several times to have more than one rich language rule entry\&.
 .PP
 The general rule structure:
-.sp
+.PP
 .if n \{\
 .RS 4
 .\}
@@ -305,14 +315,14 @@ The general rule structure:
   ]
 
 </rule>
-      
+	
 .fi
 .if n \{\
 .RE
 .\}
 .PP
 Rule structure for source black or white listing:
-.sp
+.PP
 .if n \{\
 .RS 4
 .\}
@@ -325,7 +335,7 @@ Rule structure for source black or white listing:
   <reject [type="\fIrejecttype\fR"]> [<limit value="\fIrate\fR/\fIduration\fR"/>] </reject> |
   <drop> [<limit value="\fIrate\fR/\fIduration\fR"/>] </drop>
 </rule>
-      
+	
 .fi
 .if n \{\
 .RE

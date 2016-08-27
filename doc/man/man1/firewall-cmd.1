@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.4.3.2
+.\"    Source: firewalld 0.4.3.3
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.4.3.2" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.4.3.3" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -179,11 +179,9 @@ is bound to or
 \fIno zone\fR\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] \fB\-\-get\-zone\-of\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-permanent\fR] \fB\-\-get\-zone\-of\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Print the name of the zone the
-\fIsource\fR[/\fImask\fR]
-is bound to or
+Print the name of the zone the source is bound to or
 \fIno zone\fR\&.
 .RE
 .PP
@@ -826,7 +824,7 @@ from zone it was previously added to\&.
 .PP
 Binding a source to a zone means that this zone settings will be used to restrict traffic from this source\&.
 .PP
-A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6 or a MAC address (no mask)\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
+A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6 or a MAC address or an ipset with the ipset: prefix\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
 .PP
 Options in this section affect only one particular zone\&. If used with
 \fB\-\-zone\fR=\fIzone\fR
@@ -844,19 +842,15 @@ List sources that are bound to zone
 as a space separated list\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Bind source
-\fIsource\fR[/\fImask\fR]
-to zone
+Bind the source to zone
 \fIzone\fR\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-change\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-change\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Change zone the source
-\fIsource\fR[/\fImask\fR]
-is bound to to zone
+Change zone the source is bound to to zone
 \fIzone\fR\&. It\*(Aqs basically
 \fB\-\-remove\-source\fR
 followed by
@@ -864,19 +858,15 @@ followed by
 \fB\-\-add\-source\fR\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Query whether the source
-\fIsource\fR[/\fImask\fR]
-is bound to the zone
+Query whether the source is bound to the zone
 \fIzone\fR\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] \fB\-\-remove\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-permanent\fR] \fB\-\-remove\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Remove binding of source
-\fIsource\fR[/\fImask\fR]
-from zone it was previously added to\&.
+Remove binding of the source from zone it was previously added to\&.
 .RE
 .SS "IPSet Options"
 .PP
@@ -1738,6 +1728,7 @@ l r
 l r
 l r
 l r
+l r
 l r.
 T{
 ALREADY_ENABLED
@@ -1863,6 +1854,11 @@ T{
 MISSING_IMPORT
 T}:T{
 35
+T}
+T{
+DBUS_ERROR
+T}:T{
+36
 T}
 T{
 INVALID_ACTION

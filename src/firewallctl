@@ -1713,10 +1713,15 @@ cmd = FirewallCommand(args.quiet, args.verbose)
 
 # use firewalld
 
-fw = FirewallClient()
+try:
+    fw = FirewallClient()
+except FirewallError as msg:
+    code = FirewallError.get_code(str(msg))
+    cmd.print_and_exit("Error: %s" % msg, code)
+
 fw.setExceptionHandler(cmd.exception_handler)
 if fw.connected == False:
-    if args.state:
+    if args.parser == "state":
         cmd.print_and_exit("not running", errors.NOT_RUNNING)
     else:
         cmd.print_and_exit("FirewallD is not running", errors.NOT_RUNNING)
@@ -3365,7 +3370,7 @@ elif args.parser == "direct":
         msg = fw.passthrough(cmd.check_ipv(args.passthrough[0]),
                              splitArgs(args.passthrough[1]))
         if msg:
-            print(msg)
+            sys.stdout.write(msg + "\n")
 
     elif args.action == "get":
 

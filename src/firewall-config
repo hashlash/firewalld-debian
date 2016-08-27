@@ -23,8 +23,6 @@
 import sys
 import string
 import gi
-import gettext
-_ = gettext.gettext
 
 try:
     gi.require_version('Gtk', '3.0')
@@ -56,6 +54,10 @@ from firewall.core.io.icmptype import IcmpType
 from firewall.core.io.ipset import IPSet
 from firewall.core import rich
 from firewall.core.fw_nm import *
+
+import gettext
+gettext.textdomain(config.DOMAIN)
+_ = gettext.gettext
 
 if not datadir:
     datadir = config.DATADIR
@@ -3099,6 +3101,7 @@ class FirewallConfig(object):
         else:
             family = None
 
+        value = None
         if combolabel == _("service"):
             value = self.service_select_dialog(old_value)
         elif combolabel == _("port"):
