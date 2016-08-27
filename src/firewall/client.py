@@ -1458,8 +1458,13 @@ class FirewallClientIcmpTypeSettings(object):
         self.settings[3] = destinations
     @handle_exceptions
     def addDestination(self, destination):
-        if destination not in self.settings[3]:
+        # empty means all
+        if not self.settings[3]:
+            raise FirewallError(errors.ALREADY_ENABLED, destination)
+        elif destination not in self.settings[3]:
             self.settings[3].append(destination)
+        else:
+            raise FirewallError(errors.ALREADY_ENABLED, destination)
     @handle_exceptions
     def removeDestination(self, destination):
         if destination in self.settings[3]:
@@ -1468,6 +1473,8 @@ class FirewallClientIcmpTypeSettings(object):
         elif not self.settings[3]:
             self.setDestinations(list(set(['ipv4','ipv6']) - \
                                       set([destination])))
+        else:
+            raise FirewallError(errors.NOT_ENABLED, destination)
 
     @handle_exceptions
     def queryDestination(self, destination):
@@ -2200,8 +2207,13 @@ class FirewallClient(object):
                 self.bus = slip.dbus.SystemBus()
                 self.bus.default_timeout = None
             except Exception:
-                print("Not using slip")
-                self.bus = dbus.SystemBus()
+                try:
+                    self.bus = dbus.SystemBus()
+                except dbus.exceptions.DBusException as e:
+                    raise FirewallError(errors.DBUS_ERROR,
+                                        e.get_dbus_message())
+                else:
+                    print("Not using slip.dbus")
         else:
             self.bus = bus
 

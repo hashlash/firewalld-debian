@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 0.4.3.2
+.\"    Source: firewalld 0.4.3.3
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.3.2" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.3.3" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -205,11 +205,9 @@ is bound to or
 \fIno zone\fR\&.
 .RE
 .PP
-\fB\-\-get\-zone\-of\-source\fR=\fIsource\fR[/\fImask\fR]
+\fB\-\-get\-zone\-of\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Print the name of the zone the
-\fIsource\fR[/\fImask\fR]
-is bound to or
+Print the name of the zone the source is bound to or
 \fIno zone\fR\&.
 .RE
 .PP
@@ -692,7 +690,7 @@ from zone
 .PP
 Binding a source to a zone means that this zone settings will be used to restrict traffic from this source\&.
 .PP
-A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6 or a MAC address (no mask)\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
+A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6 or a MAC address or an ipset with the ipset: prefix\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
 .PP
 Options in this section affect only one particular zone\&. If used with
 \fB\-\-zone\fR=\fIzone\fR
@@ -710,36 +708,28 @@ List sources that are bound to zone
 as a space separated list\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Bind source
-\fIsource\fR[/\fImask\fR]
-to zone
+Bind the source to zone
 \fIzone\fR\&. If zone is omitted, default zone will be used\&.
 .RE
 .PP
-[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-change\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-change\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Change zone the source
-\fIsource\fR[/\fImask\fR]
-is bound to to zone
+Change zone the source is bound to to zone
 \fIzone\fR\&. If zone is omitted, default zone will be used\&. If old and new zone are the same, the call will be ignored without an error\&. If the source has not been bound to a zone before, it will behave like
 \fB\-\-add\-source\fR\&.
 .RE
 .PP
-[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Query whether the source
-\fIsource\fR[/\fImask\fR]
-is bound to the zone
+Query whether the source is bound to the zone
 \fIzone\fR\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-source\fR=\fIsource\fR[/\fImask\fR]
+[\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-source\fR=\fIsource\fR[/\fImask\fR]|\fIMAC\fR|ipset:\fIipset\fR
 .RS 4
-Remove binding of source
-\fIsource\fR[/\fImask\fR]
-from zone
+Remove binding of the source from zone
 \fIzone\fR\&. If zone is omitted, default zone will be used\&.
 .RE
 .SS "IPSet Options"

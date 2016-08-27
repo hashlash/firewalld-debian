@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.4.3.2
+.\"    Source: firewalld 0.4.3.3
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.3.2" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.3.3" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -33,7 +33,7 @@ firewalld.dbus \- firewalld D\-Bus interface description
 .PP
 This is the basic firewalld object path structure\&. The used interfaces are explained below in
 the section called \(lqINTERFACES\(rq\&.
-.sp
+.PP
 .if n \{\
 .RS 4
 .\}
@@ -79,11 +79,12 @@ the section called \(lqINTERFACES\(rq\&.
     org.fedoraproject.FirewallD1.config.icmptype
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
-    
+      
 .fi
 .if n \{\
 .RE
 .\}
+.sp
 .SH "INTERFACES"
 .PP
 .SS "org\&.fedoraproject\&.FirewallD1"
@@ -4501,8 +4502,7 @@ Permanently set source\-ports of zone to list of (\fIport\fR,
 \fIprotocol\fR)\&. See
 \fIsource\-port\fR
 tag in
-\fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.setSourcePorts\&.
+\fBfirewalld.zone\fR(5)\&.
 .RE
 .PP
 setSources(as: sources) → Nothing

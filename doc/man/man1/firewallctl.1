@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewallctl
-.\"    Source: firewalld 0.4.3.2
+.\"    Source: firewalld 0.4.3.3
 .\"  Language: English
 .\"
-.TH "FIREWALLCTL" "1" "" "firewalld 0.4.3.2" "firewallctl"
+.TH "FIREWALLCTL" "1" "" "firewalld 0.4.3.3" "firewallctl"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -509,9 +509,9 @@ section\&. For permanent association of interface with a zone, see also \*(AqHow
 \fBfirewalld.zones\fR(5)\&.
 .RE
 .PP
-\fBsource\fR { \fIaddress\fR[/\fImask\fR] | ipset:\fIipset\fR }
+\fBsource\fR { \fIaddress\fR[/\fImask\fR] | MAC | ipset:\fIipset\fR }
 .RS 4
-A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6 or a MAC address (no mask) or also an ipset\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
+A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6 or a MAC address or also an ipset\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. The use of host names is not supported\&.
 .RE
 .PP
 \fBservice\fR \fIservice\fR
@@ -1417,6 +1417,7 @@ l r
 l r
 l r
 l r
+l r
 l r.
 T{
 ALREADY_ENABLED
@@ -1542,6 +1543,11 @@ T{
 MISSING_IMPORT
 T}:T{
 35
+T}
+T{
+DBUS_ERROR
+T}:T{
+36
 T}
 T{
 INVALID_ACTION
