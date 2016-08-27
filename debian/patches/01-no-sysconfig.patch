@@ -2,7 +2,7 @@ Index: b/config/firewalld.service.in
 ===================================================================
 --- a/config/firewalld.service.in
 +++ b/config/firewalld.service.in
-@@ -9,8 +9,7 @@
+@@ -8,8 +8,7 @@
  Documentation=man:firewalld(1)
  
  [Service]
