@@ -1,3 +1,11 @@
+firewalld (0.4.3.3-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+    - Fixes CVE-2016-5410: Firewall configuration can be modified by any
+      logged in user. (Closes: #834529)
+
+ -- Michael Biebl <biebl@debian.org>  Sat, 27 Aug 2016 15:50:13 +0200
+
 firewalld (0.4.3.2-1) unstable; urgency=medium
 
   * New upstream release.
