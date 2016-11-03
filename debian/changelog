@@ -1,10 +1,10 @@
-firewalld (0.4.4-1) UNRELEASED; urgency=medium
+firewalld (0.4.4-1) unstable; urgency=medium
 
   * New upstream release.
   * Switch from PyQt4 to PyQt5.
   * Bump debhelper compat level to 10.
 
- -- Michael Biebl <biebl@debian.org>  Thu, 03 Nov 2016 19:43:29 +0100
+ -- Michael Biebl <biebl@debian.org>  Thu, 03 Nov 2016 20:14:25 +0100
 
 firewalld (0.4.3.3-1) unstable; urgency=medium
 
