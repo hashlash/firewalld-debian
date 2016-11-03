@@ -1,6 +1,7 @@
 firewalld (0.4.4-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Switch from PyQt4 to PyQt5.
 
  -- Michael Biebl <biebl@debian.org>  Thu, 03 Nov 2016 19:43:29 +0100
 
