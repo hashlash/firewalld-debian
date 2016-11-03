@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewallctl
-.\"    Source: firewalld 0.4.3.3
+.\"    Source: firewalld 0.4.4
 .\"  Language: English
 .\"
-.TH "FIREWALLCTL" "1" "" "firewalld 0.4.3.3" "firewallctl"
+.TH "FIREWALLCTL" "1" "" "firewalld 0.4.4" "firewallctl"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -38,6 +38,16 @@ firewallctl is an alternate command line client of the firewalld daemon\&. It pr
 .PP
 The runtime configuration in firewalld is separated from the permanent configuration\&. This means that things can get changed in the runtime or permanent configuration\&.
 .SH "OPTIONS"
+.PP
+For sequence options, this are the options that can be specified multiple times, the exit code is 0 if there is at least one item that succeded\&. The
+\fIALREADY_ENABLED\fR
+(11),
+\fINOT_ENABLED\fR
+(12) and also
+\fIZONE_ALREADY_SET\fR
+(16) errors are treated as succeeded\&. If there are issues while parsing the items, then these are treated as warnings and will not change the result as long as there is a succeeded one\&. Without any succeeded item, the exit code will depend on the error codes\&. If there is exactly one error code, then this is used\&. If there are more than one then
+\fIUNKNOWN_ERROR\fR
+(254) will be used\&.
 .PP
 The following options are supported:
 .SS "General Options"
@@ -1418,6 +1428,8 @@ l r
 l r
 l r
 l r
+l r
+l r
 l r.
 T{
 ALREADY_ENABLED
@@ -1548,6 +1560,11 @@ T{
 DBUS_ERROR
 T}:T{
 36
+T}
+T{
+BUILTIN_HELPER
+T}:T{
+37
 T}
 T{
 INVALID_ACTION
@@ -1740,6 +1757,11 @@ T}:T{
 137
 T}
 T{
+INVALID_HELPER
+T}:T{
+138
+T}
+T{
 MISSING_TABLE
 T}:T{
 200
@@ -1797,7 +1819,7 @@ T}
 .TE
 .sp 1
 .SH "SEE ALSO"
-\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewallctl\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewallctl\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5), \fBfirewalld.ipset\fR(5), \fBfirewalld.helper\fR(5)
 .SH "NOTES"
 .PP
 firewalld home page:

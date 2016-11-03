@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 0.4.3.3
+.\"    Source: firewalld 0.4.4
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.3.3" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.4" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -44,6 +44,16 @@ Check the firewall configuration after using this tool\&.
 If no options are given, configuration from
 \fB/etc/sysconfig/system\-config\-firewall\fR
 will be migrated\&.
+.PP
+For sequence options, this are the options that can be specified multiple times, the exit code is 0 if there is at least one item that succeded\&. The
+\fIALREADY_ENABLED\fR
+(11),
+\fINOT_ENABLED\fR
+(12) and also
+\fIZONE_ALREADY_SET\fR
+(16) errors are treated as succeeded\&. If there are issues while parsing the items, then these are treated as warnings and will not change the result as long as there is a succeeded one\&. Without any succeeded item, the exit code will depend on the error codes\&. If there is exactly one error code, then this is used\&. If there are more than one then
+\fIUNKNOWN_ERROR\fR
+(254) will be used\&.
 .PP
 The following options are supported:
 .SS "Help Options"
@@ -170,6 +180,46 @@ The
 is the one of the icmp types firewalld supports\&. To get a listing of supported icmp types:
 \fBfirewall\-cmd \-\-get\-icmptypes\fR
 .RE
+.SS "Log Denied Options"
+.PP
+\fB\-\-get\-log\-denied\fR
+.RS 4
+Print the log denied setting\&.
+.RE
+.PP
+\fB\-\-set\-log\-denied\fR=\fIvalue\fR
+.RS 4
+Add logging rules right before reject and drop rules in the INPUT, FORWARD and OUTPUT chains for the default rules and also final reject and drop rules in zones for the configured link\-layer packet type\&. The possible values are:
+\fIall\fR,
+\fIunicast\fR,
+\fIbroadcast\fR,
+\fImulticast\fR
+and
+\fIoff\fR\&. The default setting is
+\fIoff\fR, which disables the logging\&.
+.sp
+This is a runtime and permanent change and will also reload the firewall to be able to add the logging rules\&.
+.RE
+.SS "Automatic Helpers Options"
+.PP
+\fB\-\-get\-automatic\-helpers\fR
+.RS 4
+Print the automatic helpers setting\&.
+.RE
+.PP
+\fB\-\-set\-automatic\-helpers\fR=\fIvalue\fR
+.RS 4
+For the secure use of iptables and connection tracking helpers it is recommended to turn AutomaticHelpers off\&. But this might have side effects on other services using the netfilter helpers as the sysctl setting in
+\fI/proc/sys/net/netfilter/nf_conntrack_helper\fR
+will be changed\&. With the system setting, the default value set in the kernel or with sysctl will be used\&. Possible values are:
+\fIyes\fR,
+\fIno\fR
+and
+\fIsystem\fR\&. The default value is
+\fIsystem\fR\&.
+.sp
+This is a runtime and permanent change and will also reload the firewall to be able to make the helpers usable\&.
+.RE
 .SS "Zone Options"
 .PP
 \fB\-\-get\-default\-zone\fR
@@ -281,6 +331,11 @@ Add a new permanent zone\&.
 \fB\-\-new\-zone\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIzone\fR]
 .RS 4
 Add a new permanent zone from a prepared zone file with an optional name override\&.
+.RE
+.PP
+\fB\-\-path\-zone=\fR\fB\fIzone\fR\fR
+.RS 4
+Print path of the zone configuration file\&.
 .RE
 .PP
 \fB\-\-delete\-zone\fR=\fIzone\fR
@@ -828,6 +883,11 @@ Set new short description to ipset
 .RS 4
 Print short description for ipset
 .RE
+.PP
+\fB\-\-path\-ipset=\fR\fB\fIipset\fR\fR
+.RS 4
+Print path of the ipset configuration file\&.
+.RE
 .SS "Service Options"
 .PP
 \fB\-\-info\-service=\fR\fB\fIservice\fR\fR
@@ -866,6 +926,11 @@ Add a new permanent service from a prepared service file with an optional name o
 \fB\-\-delete\-service\fR=\fIservice\fR
 .RS 4
 Delete an existing permanent service\&.
+.RE
+.PP
+\fB\-\-path\-service=\fR\fB\fIservice\fR\fR
+.RS 4
+Print path of the service configuration file\&.
 .RE
 .PP
 \fB\-\-service\fR=\fIservice\fR \fB\-\-set\-description\fR=\fIdescription\fR
@@ -987,6 +1052,122 @@ Return wether the destination ipv to address[/mask] has been set in the permanen
 .RS 4
 List destinations added to the permanent service\&.
 .RE
+.SS "Helper Options"
+.PP
+Options in this section affect only one particular helper\&.
+.PP
+\fB\-\-info\-helper=\fR\fB\fIhelper\fR\fR
+.RS 4
+Print information about the helper
+\fIhelper\fR\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIhelper\fR
+  family: \fIfamily\fR
+  module: \fImodule\fR
+  ports: \fIport1\fR \&.\&.
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+.RE
+.PP
+The following options are only usable in the permanent configuration\&.
+.PP
+\fB\-\-new\-helper\fR=\fIhelper\fR \fB\-\-module\fR=\fInf_conntrack_module\fR [\fB\-\-family\fR=\fIipv4\fR|\fIipv6\fR]
+.RS 4
+Add a new permanent helper with module and optionally family defined\&.
+.RE
+.PP
+\fB\-\-new\-helper\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIhelper\fR]
+.RS 4
+Add a new permanent helper from a prepared helper file with an optional name override\&.
+.RE
+.PP
+\fB\-\-delete\-helper\fR=\fIhelper\fR
+.RS 4
+Delete an existing permanent helper\&.
+.RE
+.PP
+\fB\-\-load\-helper\-defaults\fR=\fIhelper\fR
+.RS 4
+Load helper default settings or report NO_DEFAULTS error\&.
+.RE
+.PP
+\fB\-\-path\-helper=\fR\fB\fIhelper\fR\fR
+.RS 4
+Print path of the helper configuration file\&.
+.RE
+.PP
+\fB\-\-get\-helpers\fR
+.RS 4
+Print predefined helpers as a space separated list\&.
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-set\-description\fR=\fIdescription\fR
+.RS 4
+Set new description to helper
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-get\-description\fR
+.RS 4
+Print description for helper
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-set\-short\fR=\fIdescription\fR
+.RS 4
+Set short description to helper
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-get\-short\fR
+.RS 4
+Print short description for helper
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-add\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Add a new port to the permanent helper\&.
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-remove\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Remove a port from the permanent helper\&.
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-query\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Return wether the port has been added to the permanent helper\&.
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-get\-ports\fR
+.RS 4
+List ports added to the permanent helper\&.
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-set\-module\fR=\fIdescription\fR
+.RS 4
+Set module description for helper
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-get\-module\fR
+.RS 4
+Print module description for helper
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-set\-family\fR=\fIdescription\fR
+.RS 4
+Set family description for helper
+.RE
+.PP
+\fB\-\-helper\fR=\fIhelper\fR \fB\-\-get\-family\fR
+.RS 4
+Print family description of helper
+.RE
 .SS "Internet Control Message Protocol (ICMP) type Options"
 .PP
 \fB\-\-info\-icmptype=\fR\fB\fIicmptype\fR\fR
@@ -1070,6 +1251,11 @@ or
 \fB\-\-icmptype\fR=\fIicmptype\fR \fB\-\-get\-destinations\fR
 .RS 4
 List destinations in permanent icmptype\&.
+.RE
+.PP
+\fB\-\-path\-icmptype=\fR\fB\fIicmptype\fR\fR
+.RS 4
+Print path of the icmptype configuration file\&.
 .RE
 .SS "Direct Options"
 .PP
@@ -1426,7 +1612,7 @@ Change Polkit actions to \*(Aqserver\*(Aq (more restricted)
 Change Polkit actions to \*(Aqdesktop\*(Aq (less restricted)
 .RE
 .SH "SEE ALSO"
-\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewallctl\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewallctl\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5), \fBfirewalld.ipset\fR(5), \fBfirewalld.helper\fR(5)
 .SH "NOTES"
 .PP
 firewalld home page:

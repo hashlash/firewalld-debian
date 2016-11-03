@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.4.3.3
+.\"    Source: firewalld 0.4.4
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.3.3" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.4" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -123,9 +123,67 @@ Enable panic mode\&. All incoming and outgoing packets are dropped, active conne
 Possible errors: ALREADY_ENABLED, COMMAND_FAILED
 .RE
 .PP
+getAutomaticHelpers() → s
+.RS 4
+Return the AutomaticHelpers value\&. For the secure use of iptables and connection tracking helpers it is recommended to turn AutomaticHelpers off\&. But this might have side effects on other services using the netfilter helpers as the sysctl setting in
+\fI/proc/sys/net/netfilter/nf_conntrack_helper\fR
+will be changed\&. With the system setting, the default value set in the kernel or with sysctl will be used\&. Possible values are:
+\fIyes\fR,
+\fIno\fR
+and
+\fIsystem\fR\&. The default value is
+\fIsystem\fR\&.
+.RE
+.PP
 getDefaultZone() → s
 .RS 4
 Return default zone\&.
+.RE
+.PP
+getHelperSettings(s: \fIhelper\fR) → (sssssa(ss))
+.RS 4
+Return runtime settings of given
+\fIhelper\fR\&. For getting permanent settings see
+org.fedoraproject.FirewallD1.config.helper.Methods.getSettings\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR,
+\fIfamily\fR,
+\fImodule\fR
+and array of
+\fIports\fR\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIhelper\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIfamily (s)\fR: see \fIfamily\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fImodule (s)\fR: see \fImodule\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIports (a(ss))\fR: array of port and protocol pairs\&. See \fIport\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.sp
+Possible errors: INVALID_HELPER
+.RE
+.PP
+getHelpers() → as
+.RS 4
+Return array of helper names (s) in runtime configuration\&. For permanent configuration see
+org.fedoraproject.FirewallD1.config.Methods.listHelpers\&.
 .RE
 .PP
 getIcmpTypeSettings(s: \fIicmptype\fR) → (sssas)
@@ -2522,6 +2580,22 @@ and array of
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .RE
 .PP
+getHelperByName(s: helper) → o
+.RS 4
+Return object path (permanent configuration) of
+\fIhelper\fR
+with given name\&.
+.sp
+Possible errors: INVALID_HELPER
+.RE
+.PP
+getHelperNames() → as
+.RS 4
+Return list of
+\fIhelper\fR
+names (permanent configuration)\&.
+.RE
+.PP
 getIPSetByName(s: ipset) → o
 .RS 4
 Return object path (permanent configuration) of
@@ -2600,6 +2674,14 @@ Return name of zone the
 is bound to or empty string\&.
 .RE
 .PP
+listHelpers() → ao
+.RS 4
+Return array of object paths (o) of
+helper
+in permanent configuration\&. For runtime configuration see
+org.fedoraproject.FirewallD1.Methods.getHelpers\&.
+.RE
+.PP
 listIPSets() → ao
 .RS 4
 Return array of object paths (o) of
@@ -2641,6 +2723,13 @@ has been called recently, but firewalld has not been reloaded since then\&.
 \fBSignals\fR
 .RS 4
 .PP
+HelperAdded(s: helper)
+.RS 4
+Emitted when
+\fIhelper\fR
+has been added\&.
+.RE
+.PP
 IPSetAdded(s: ipset)
 .RS 4
 Emitted when
@@ -2678,6 +2767,11 @@ has been added\&.
 \fBProperties\fR
 .RS 4
 .PP
+AutomaticHelpers \- s \- (rw)
+.RS 4
+Indicates whether automatic helper assignment in kernel should be used or not\&. With the system setting this is left to the kernel or system default\&.
+.RE
+.PP
 CleanupOnExit \- s \- (rw)
 .RS 4
 If firewalld stops, it cleans up all firewall rules\&. Setting this option to no or false leaves the current firewall rules untouched\&.
@@ -2703,7 +2797,7 @@ Lockdown \- s \- (rw)
 If this property is enabled, firewall changes with the D\-Bus interface will be limited to applications that are listed in the lockdown whitelist\&.
 .RE
 .PP
-LogDenied \- s \- (ro)
+LogDenied \- s \- (rw)
 .RS 4
 If LogDenied is enabled, then logging rules are added right before reject and drop rules in the INPUT, FORWARD and OUTPUT chains for the default rules and also final reject and drop rules in zones\&. Possible values are:
 \fIall\fR,
@@ -5204,6 +5298,340 @@ path \- s \- (ro)
 Path to directory where the configuration is stored\&. Should be either /usr/lib/firewalld/services or /etc/firewalld/services\&.
 .RE
 .RE
+.SS "org\&.fedoraproject\&.FirewallD1\&.config\&.helper"
+.PP
+Interface for permanent helper configuration, see also
+\fBfirewalld.helper\fR(5)\&.
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBMethods\fR
+.RS 4
+.PP
+addPort(s: port, s: protocol) → Nothing
+.RS 4
+Permanently add (\fIport\fR,
+\fIprotocol\fR) to list of ports in helper\&. See
+\fIport\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.sp
+Possible errors: ALREADY_ENABLED
+.RE
+.PP
+getDescription() → s
+.RS 4
+Get description of helper\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+getFamily() → s
+.RS 4
+Get family being \*(Aqipv4\*(Aq, \*(Aqipv6\*(Aq or empty for both\&. See
+\fIfamily\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+getModule() → s
+.RS 4
+Get modules (netfilter kernel helpers) used in helper\&. See
+\fImodule\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+getPorts() → a(ss)
+.RS 4
+Get list of (\fIport\fR,
+\fIprotocol\fR) defined in helper\&. See
+\fIport\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+getSettings() → (sssssa(ss))
+.RS 4
+Return permanent settings of a
+\fIhelper\fR\&. For getting runtime settings see
+org.fedoraproject.FirewallD1.Methods.getHelperSettings\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR,
+\fIfamily\fR,
+\fImodule\fR, array of
+\fIports\fR
+(port, protocol)\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIhelper\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIfamily (s)\fR: see \fIfamily\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fImodule (s)\fR: see \fImodule\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIports (a(ss))\fR: array of port and protocol pairs\&. See \fIport\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.sp
+.RE
+.PP
+getShort() → s
+.RS 4
+Get name of helper\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+getVersion() → s
+.RS 4
+Get version of helper\&. See
+\fIversion\fR
+attribute of
+\fIhelper\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+loadDefaults() → Nothing
+.RS 4
+Load default settings for built\-in helper\&.
+.sp
+Possible errors: NO_DEFAULTS
+.RE
+.PP
+queryFamily(s: module) → b
+.RS 4
+Return whether
+\fIfamily\fR
+is set for helper\&. See
+\fIfamily\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+queryModule(s: module) → b
+.RS 4
+Return whether
+\fImodule\fR
+(netfilter kernel helpers) is used in helper\&. See
+\fImodule\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+queryPort(s: port, s: protocol) → b
+.RS 4
+Return whether (\fIport\fR,
+\fIprotocol\fR) is in list of ports in helper\&. See
+\fIport\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+remove() → Nothing
+.RS 4
+Remove not built\-in helper\&.
+.sp
+Possible errors: BUILTIN_HELPER
+.RE
+.PP
+removePort(s: port, s: protocol) → Nothing
+.RS 4
+Permanently remove (\fIport\fR,
+\fIprotocol\fR) from list of ports in helper\&. See
+\fIport\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.sp
+Possible errors: NOT_ENABLED
+.RE
+.PP
+rename(s: name) → Nothing
+.RS 4
+Rename not built\-in helper to
+\fIname\fR\&.
+.sp
+Possible errors: BUILTIN_HELPER
+.RE
+.PP
+setDescription(s: description) → Nothing
+.RS 4
+Permanently set description of helper to
+\fIdescription\fR\&. See
+\fIdescription\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+setFamily(s: family) → Nothing
+.RS 4
+Permanently set family of helper to
+\fIfamily\fR\&. See
+\fIfamily\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+setModule(s: module) → Nothing
+.RS 4
+Permanently set module of helper to
+\fIdescription\fR\&. See
+\fImodule\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+setPorts(a(ss): ports) → Nothing
+.RS 4
+Permanently set ports of helper to list of (\fIport\fR,
+\fIprotocol\fR)\&. See
+\fIport\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+setShort(s: short) → Nothing
+.RS 4
+Permanently set name of helper to
+\fIshort\fR\&. See
+\fIshort\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+setVersion(s: version) → Nothing
+.RS 4
+Permanently set version of helper to
+\fIversion\fR\&. See
+\fIversion\fR
+attribute of
+\fIhelper\fR
+tag in
+\fBfirewalld.helper\fR(5)\&.
+.RE
+.PP
+update((sssssa(ss)): settings) → Nothing
+.RS 4
+Update settings of helper to
+\fIsettings\fR\&. Settings are in format:
+\fIversion\fR,
+\fIname\fR,
+\fIdescription\fR,
+\fIfamily\fR,
+\fImodule\fR
+and array of
+\fIports\fR\&.
+.PP
+\fIversion (s)\fR: see \fIversion\fR attribute of \fIhelper\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIname (s)\fR: see \fIshort\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIdescription (s)\fR: see \fIdescription\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIfamily (s)\fR: see \fIfamily\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fImodule (s)\fR: see \fImodule\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIports (a(ss))\fR: array of port and protocol pairs\&. See \fIport\fR tag in \fBfirewalld.helper\fR(5)\&.
+.RS 4
+.RE
+.sp
+Possible errors: INVALID_HELPER
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSignals\fR
+.RS 4
+.PP
+Removed(s: name)
+.RS 4
+Emitted when helper with
+\fIname\fR
+has been removed\&.
+.RE
+.PP
+Renamed(s: name)
+.RS 4
+Emitted when helper has been renamed to
+\fIname\fR\&.
+.RE
+.PP
+Updated(s: name)
+.RS 4
+Emitted when helper with
+\fIname\fR
+has been updated\&.
+.RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBProperties\fR
+.RS 4
+.PP
+builtin \- b \- (ro)
+.RS 4
+True if helper is build\-in, false else\&.
+.RE
+.PP
+default \- b \- (ro)
+.RS 4
+True if build\-in helper has default settings\&. False if it has been modified\&. Always False for not build\-in helpers\&.
+.RE
+.PP
+filename \- s \- (ro)
+.RS 4
+Name (including \&.xml extension) of file where the configuration is stored\&.
+.RE
+.PP
+name \- s \- (ro)
+.RS 4
+Name of helper\&.
+.RE
+.PP
+path \- s \- (ro)
+.RS 4
+Path to directory where the configuration is stored\&. Should be either /usr/lib/firewalld/helpers or /etc/firewalld/helpers\&.
+.RE
+.RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.config\&.icmptype"
 .PP
 Interface for permanent icmp type configuration, see also
@@ -5464,7 +5892,7 @@ Path to directory where the icmp type configuration is stored\&. Should be eithe
 .RE
 .RE
 .SH "SEE ALSO"
-\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewallctl\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5)
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewallctl\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5), \fBfirewalld.ipset\fR(5), \fBfirewalld.helper\fR(5)
 .SH "NOTES"
 .PP
 firewalld home page:

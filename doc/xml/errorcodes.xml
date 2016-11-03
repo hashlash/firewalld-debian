@@ -24,6 +24,7 @@
 <row><entry>ALREADY_SET</entry><entry>34</entry></row>
 <row><entry>MISSING_IMPORT</entry><entry>35</entry></row>
 <row><entry>DBUS_ERROR</entry><entry>36</entry></row>
+<row><entry>BUILTIN_HELPER</entry><entry>37</entry></row>
 <row><entry>INVALID_ACTION</entry><entry>100</entry></row>
 <row><entry>INVALID_SERVICE</entry><entry>101</entry></row>
 <row><entry>INVALID_PORT</entry><entry>102</entry></row>
@@ -62,6 +63,7 @@
 <row><entry>INVALID_IPSET</entry><entry>135</entry></row>
 <row><entry>INVALID_ENTRY</entry><entry>136</entry></row>
 <row><entry>INVALID_OPTION</entry><entry>137</entry></row>
+<row><entry>INVALID_HELPER</entry><entry>138</entry></row>
 <row><entry>MISSING_TABLE</entry><entry>200</entry></row>
 <row><entry>MISSING_CHAIN</entry><entry>201</entry></row>
 <row><entry>MISSING_PORT</entry><entry>202</entry></row>
