@@ -15,7 +15,7 @@ Build-Depends: debhelper (>= 10),
 Standards-Version: 3.9.8
 Vcs-Git: git://anonscm.debian.org/pkg-utopia/firewalld.git
 Vcs-Browser: https://anonscm.debian.org/cgit/pkg-utopia/firewalld.git
-Homepage: https://fedorahosted.org/firewalld/
+Homepage: http://www.firewalld.org/
 X-Python3-Version: >= 3.2
 
 Package: firewalld

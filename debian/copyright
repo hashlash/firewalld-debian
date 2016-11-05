@@ -1,7 +1,7 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: FirewallD
 Upstream-Contact: Thomas Woerner <twoerner@redhat.com>
-Source: https://fedorahosted.org/released/firewalld/
+Source: http://www.firewalld.org/download/all.html
 
 Files: *
 Copyright: 2009 - 2014 Red Hat, Inc.
