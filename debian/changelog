@@ -1,6 +1,8 @@
 firewalld (0.4.4-2) UNRELEASED; urgency=medium
 
   * Update Homepage URL, use http://www.firewalld.org/. (Closes: #843236)
+  * Fix dependencies of firewall-applet. Change Depends on
+    python3-dbus.mainloop.qt to python3-dbus.mainloop.pyqt5. (Closes: #843564)
 
  -- Michael Biebl <biebl@debian.org>  Sat, 05 Nov 2016 13:01:18 +0100
 
