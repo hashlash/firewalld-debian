@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewallctl
-.\"    Source: firewalld 0.4.4
+.\"    Source: firewalld 0.4.4.1
 .\"  Language: English
 .\"
-.TH "FIREWALLCTL" "1" "" "firewalld 0.4.4" "firewallctl"
+.TH "FIREWALLCTL" "1" "" "firewalld 0.4.4.1" "firewallctl"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -141,6 +141,17 @@ With the
 |
 \fB\-\-permanent\fR
 option, ipsets in the permanent environment are listed\&.
+.RE
+.PP
+\fBlist\fR \fBhelpers\fR [ \fB\-p\fR | \fB\-\-permanent\fR ]
+.RS 4
+Print predefined helpers as a space separated list\&.
+.sp
+With the
+\fB\-p\fR
+|
+\fB\-\-permanent\fR
+option, helpers in the permanent environment are listed\&.
 .RE
 .PP
 \fBlist\fR \fBicmptypes\fR [ \fB\-p\fR | \fB\-\-permanent\fR ]
@@ -336,6 +347,57 @@ With the
 |
 \fB\-\-permanent\fR
 option, ipsets in the permanent environment are listed\&.
+.RE
+.PP
+\fBinfo\fR \fBhelper\fR \fIhelper\fR [ \fB\-p\fR | \fB\-\-permanent\fR ]
+.RS 4
+Print information about the helper
+\fIhelper\fR\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIhelper\fR
+  family: \fIfamily\fR
+  module: \fImodule\fR
+  ports: \fIport1\fR \&.\&.
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+With the
+\fB\-p\fR
+|
+\fB\-\-permanent\fR
+option, helpers in the permanent environment are listed\&.
+.RE
+.PP
+\fBinfo\fR \fBhelpers\fR [ \fB\-p\fR | \fB\-\-permanent\fR ]
+.RS 4
+Print information about the helpers\&. The output format is:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+\fIhelper\fR
+  family: \fIfamily\fR
+  module: \fImodule\fR
+  ports: \fIport1\fR \&.\&.
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+With the
+\fB\-p\fR
+|
+\fB\-\-permanent\fR
+option, helpers in the permanent environment are listed\&.
 .RE
 .PP
 \fBinfo\fR \fBicmptype\fR \fIicmptype\fR [ \fB\-p\fR | \fB\-\-permanent\fR ]
@@ -840,6 +902,93 @@ For ipset type
 \fBmac\fR
 .RS 4
 An entry is a mac address\&.
+.RE
+.SS "Helper Options"
+.PP
+\fBhelper\fR \fIhelper\fR \fB\-p\fR | \fB\-\-permanent\fR { \fBadd\fR | \fBremove\fR } \fIport\fR \fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Add the port to the helper or remove the port from the helper\&. A port can either be a single port number or a port range
+\fIportid\fR\-\fIportid\fR\&. The protocol can either be
+\fItcp\fR
+or
+\fIudp\fR\&.
+.sp
+With the
+\fB\-p\fR
+or
+\fB\-\-permanent\fR
+option, elements are added in the permanent environment\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR [ \fB\-p\fR | \fB\-\-permanent\fR ] \fBquery\fR \fIport\fR \fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+.RS 4
+Return whether the port is set in the helper\&.
+.sp
+With the
+\fB\-p\fR
+or
+\fB\-\-permanent\fR
+option, elements are added in the permanent environment\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR [ \fB\-p\fR | \fB\-\-permanent\fR ] \fBget\fR { \fBshort\fR | \fBdescription\fR }
+.RS 4
+Return short or long description from helper\&.
+.sp
+With the
+\fB\-p\fR
+or
+\fB\-\-permanent\fR
+option, elements are added in the permanent environment\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR [ \fB\-p\fR | \fB\-\-permanent\fR ] \fBget\fR \fBfamily\fR
+.RS 4
+Get the family from helper where it is usable\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR [ \fB\-p\fR | \fB\-\-permanent\fR ] \fBget\fR \fBmodule\fR
+.RS 4
+Get the netfilter helper module from helper\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR \fB\-p\fR | \fB\-\-permanent\fR \fBset\fR { \fBshort\fR | \fBdescription\fR } \fItext\fR
+.RS 4
+Set short or long description for a helper to
+\fItext\fR\&.
+.sp
+With the
+\fB\-p\fR
+or
+\fB\-\-permanent\fR
+option, elements are added in the permanent environment\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR \fB\-p\fR | \fB\-\-permanent\fR \fBset\fR \fBfamily\fR
+.RS 4
+Set the family for the helper where it is usable\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR \fB\-p\fR | \fB\-\-permanent\fR \fBset\fR \fBmodule\fR
+.RS 4
+Set the netfilter helper module for the helper\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR [ \fB\-p\fR | \fB\-\-permanent\fR ] \fBlist\fR \fBports\fR
+.RS 4
+Return list of ports added for
+\fIhelper\fR\&.
+.sp
+With the
+\fB\-p\fR
+or
+\fB\-\-permanent\fR
+option, elements are added in the permanent environment\&.
+.RE
+.PP
+\fBhelper\fR \fIhelper\fR { \fB\-p\fR | \fB\-\-permanent\fR } \fBload\-defaults\fR
+.RS 4
+Load helper default settings or report NO_DEFAULTS error\&.
 .RE
 .SS "Icmptype Options"
 .PP
