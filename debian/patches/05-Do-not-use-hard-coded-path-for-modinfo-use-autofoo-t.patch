@@ -1,0 +1,97 @@
+From df717e88c9646ee87daefd8756d822a63e27623f Mon Sep 17 00:00:00 2001
+From: Thomas Woerner <twoerner@redhat.com>
+Date: Thu, 24 Nov 2016 16:56:27 +0100
+Subject: [PATCH 1/2] Do not use hard-coded path for modinfo, use autofoo to
+ detect it
+
+The modinfo path has been hard-coded, which is leading into issues on debian
+for example as the path has been different. A new A_PATH_PROG call for
+modinfo has been added to configure.ac and modinfo has been added to COMMANDS
+in firewall.config.
+
+Fixes: #168
+---
+ configure.ac                       |  2 ++
+ src/firewall/config/__init__.py.in |  1 +
+ src/firewall/core/fw.py            | 16 ++++++++++------
+ src/firewall/functions.py          |  4 ++--
+ 4 files changed, 15 insertions(+), 8 deletions(-)
+
+diff --git a/configure.ac b/configure.ac
+index 10780dd..d4eb401 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -30,6 +30,8 @@ AM_PATH_PYTHON
+ AC_PATH_PROG([XSLTPROC], [xsltproc])
+ AC_PATH_PROG([KILL], [kill], [/usr/bin/kill])
+ 
++AC_PATH_PROG([MODINFO], [modinfo], [/sbin/modinfo])
++
+ GLIB_GSETTINGS
+ 
+ #############################################################
+diff --git a/src/firewall/config/__init__.py.in b/src/firewall/config/__init__.py.in
+index 98d51ec..7c298e2 100644
+--- a/src/firewall/config/__init__.py.in
++++ b/src/firewall/config/__init__.py.in
+@@ -101,6 +101,7 @@ COMMANDS = {
+     "eb":           "@EBTABLES@",
+     "eb-restore":   "@EBTABLES_RESTORE@",
+     "ipset":        "@IPSET@",
++    "modinfo":      "@MODINFO@",
+ }
+ 
+ LOG_DENIED_VALUES = [ "all", "unicast", "broadcast", "multicast", "off" ]
+diff --git a/src/firewall/core/fw.py b/src/firewall/core/fw.py
+index b5a2dc4..7b9091f 100644
+--- a/src/firewall/core/fw.py
++++ b/src/firewall/core/fw.py
+@@ -185,13 +185,17 @@ class Firewall(object):
+             log.debug1("ebtables-restore is not supporting the --noflush "
+                        "option, will therefore not be used")
+ 
+-        self.nf_conntrack_helpers = functions.get_nf_conntrack_helpers()
+-        if len(self.nf_conntrack_helpers) > 0:
+-            log.debug1("Conntrack helpers supported by the kernel:")
+-            for key,values in self.nf_conntrack_helpers.items():
+-                log.debug1("  %s: %s", key, ", ".join(values))
++        if os.path.exists(config.COMMANDS["modinfo"]):
++            self.nf_conntrack_helpers = functions.get_nf_conntrack_helpers()
++            if len(self.nf_conntrack_helpers) > 0:
++                log.debug1("Conntrack helpers supported by the kernel:")
++                for key,values in self.nf_conntrack_helpers.items():
++                    log.debug1("  %s: %s", key, ", ".join(values))
++            else:
++                log.debug1("No conntrack helpers supported by the kernel.")
+         else:
+-            log.debug1("No conntrack helpers supported by the kernel.")
++            self.nf_conntrack_helpers = { }
++            log.warning("modinfo command is missing, not able to detect conntrack helpers.")
+ 
+     def _start(self, reload=False, complete_reload=False):
+         # initialize firewall
+diff --git a/src/firewall/functions.py b/src/firewall/functions.py
+index 7db3cbe..08e8fc1 100644
+--- a/src/firewall/functions.py
++++ b/src/firewall/functions.py
+@@ -39,7 +39,7 @@ import sys
+ import tempfile
+ from firewall.core.logger import log
+ from firewall.core.prog import runProg
+-from firewall.config import FIREWALLD_TEMPDIR, FIREWALLD_PIDFILE
++from firewall.config import FIREWALLD_TEMPDIR, FIREWALLD_PIDFILE, COMMANDS
+ 
+ PY2 = sys.version < '3'
+ 
+@@ -336,7 +336,7 @@ def get_nf_conntrack_helpers():
+             if not filename.startswith("nf_conntrack_"):
+                 continue
+             module = filename.split(".")[0]
+-            (status, ret) = runProg("/usr/sbin/modinfo", [ module, ])
++            (status, ret) = runProg(COMMANDS["modinfo"], [ module, ])
+             if status != 0:
+                 continue
+             for line in ret.split("\n"):
+-- 
+2.10.2
+
