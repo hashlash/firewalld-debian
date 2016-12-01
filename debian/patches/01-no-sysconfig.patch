@@ -1,3 +1,9 @@
+From: Michael Biebl <biebl@debian.org>
+Date: Sat Feb 9 07:28:08 2013 +0100
+Subject: Remove /etc/sysconfig/firewalld EnvironmentFile
+
+This is a Redhatism. If users want to override how firewalld is started, they
+can use the standard systemd mechanisms for that, like drop-ins.
 Index: b/config/firewalld.service.in
 ===================================================================
 --- a/config/firewalld.service.in
