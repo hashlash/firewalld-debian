@@ -1,13 +1,13 @@
 '\" t
 .\"     Title: firewalld.dbus
 .\"    Author: Thomas Woerner <twoerner@redhat.com>
-.\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
+.\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.4.4.1
+.\"    Source: firewalld 0.4.4.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.4.1" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.4.4.2" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -40,43 +40,43 @@ the section called \(lqINTERFACES\(rq\&.
 .nf
 /org/fedoraproject/FirewallD1
   Interfaces
-    org.fedoraproject.FirewallD1
-    org.fedoraproject.FirewallD1.direct
-    org.fedoraproject.FirewallD1.ipset
-    org.fedoraproject.FirewallD1.policies
-    org.fedoraproject.FirewallD1.zone
+    org\&.fedoraproject\&.FirewallD1
+    org\&.fedoraproject\&.FirewallD1\&.direct
+    org\&.fedoraproject\&.FirewallD1\&.ipset
+    org\&.fedoraproject\&.FirewallD1\&.policies
+    org\&.fedoraproject\&.FirewallD1\&.zone
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
 
 /org/fedoraproject/FirewallD1/config
   Interfaces
-    org.fedoraproject.FirewallD1.config
-    org.fedoraproject.FirewallD1.config.direct
-    org.fedoraproject.FirewallD1.config.policies
+    org\&.fedoraproject\&.FirewallD1\&.config
+    org\&.fedoraproject\&.FirewallD1\&.config\&.direct
+    org\&.fedoraproject\&.FirewallD1\&.config\&.policies
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
 
 /org/fedoraproject/FirewallD1/config/zone/i
   Interfaces
-    org.fedoraproject.FirewallD1.config.zone
+    org\&.fedoraproject\&.FirewallD1\&.config\&.zone
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
 
 /org/fedoraproject/FirewallD1/config/service/i
   Interfaces:
-    org.fedoraproject.FirewallD1.config.service
+    org\&.fedoraproject\&.FirewallD1\&.config\&.service
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
 
 /org/fedoraproject/FirewallD1/config/ipset/i
   Interfaces
-    org.fedoraproject.FirewallD1.config.ipset
+    org\&.fedoraproject\&.FirewallD1\&.config\&.ipset
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
 
 /org/fedoraproject/FirewallD1/config/icmptype/i
   Interfaces
-    org.fedoraproject.FirewallD1.config.icmptype
+    org\&.fedoraproject\&.FirewallD1\&.config\&.icmptype
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
       
@@ -144,7 +144,7 @@ getHelperSettings(s: \fIhelper\fR) → (sssssa(ss))
 .RS 4
 Return runtime settings of given
 \fIhelper\fR\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.helper.Methods.getSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.config\&.helper\&.Methods\&.getSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR,
@@ -183,14 +183,14 @@ Possible errors: INVALID_HELPER
 getHelpers() → as
 .RS 4
 Return array of helper names (s) in runtime configuration\&. For permanent configuration see
-org.fedoraproject.FirewallD1.config.Methods.listHelpers\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.Methods\&.listHelpers\&.
 .RE
 .PP
 getIcmpTypeSettings(s: \fIicmptype\fR) → (sssas)
 .RS 4
 Return runtime settings of given
 \fIicmptype\fR\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.icmptype.Methods.getSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.config\&.icmptype\&.Methods\&.getSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR, array of
@@ -231,7 +231,7 @@ getServiceSettings(s: \fIservice\fR) → (sssa(ss)asa{ss}asa(ss))
 .RS 4
 Return runtime settings of given
 \fIservice\fR\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.service.Methods.getSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.config\&.service\&.Methods\&.getSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR, array of
@@ -283,7 +283,7 @@ getZoneSettings(s: \fIzone\fR) → (sssbsasa(ss)asba(ssss)asasasasa(ss))
 .RS 4
 Return runtime settings of given
 \fIzone\fR\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR,
@@ -370,13 +370,13 @@ Possible errors: INVALID_ZONE
 listIcmpTypes() → as
 .RS 4
 Return array of names (s) of icmp types in runtime configuration\&. For permanent configuration see
-org.fedoraproject.FirewallD1.config.Methods.listIcmpTypes\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.Methods\&.listIcmpTypes\&.
 .RE
 .PP
 listServices() → as
 .RS 4
 Return array of service names (s) in runtime configuration\&. For permanent configuration see
-org.fedoraproject.FirewallD1.config.Methods.listServices\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.Methods\&.listServices\&.
 .RE
 .PP
 queryPanicMode() → b
@@ -517,7 +517,7 @@ firewalld version string\&.
 .SS "org\&.fedoraproject\&.FirewallD1\&.ipset"
 .PP
 Operations in this interface allows to get, add, remove and query runtime ipset settings\&. For permanent configuration see
-org.fedoraproject.FirewallD1.config.ipset
+org\&.fedoraproject\&.FirewallD1\&.config\&.ipset
 interface\&.
 .sp
 .it 1 an-trap
@@ -534,7 +534,7 @@ Add a new
 \fIentry\fR
 to
 \fIipset\fR\&. The entry must match the type of the ipset\&. If the ipset is using the timeout option, it is not possible to see the entries, as they are timing out automatically in the kernel\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.ipset.Methods.addEntry\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.ipset\&.Methods\&.addEntry\&.
 .sp
 Possible errors: INVALID_IPSET, IPSET_WITH_TIMEOUT
 .RE
@@ -544,7 +544,7 @@ getEntries(s: ipset) → Nothing
 Get all entries added to the
 \fIipset\fR\&. If the ipset is using the timeout option, it is not possible to see the entries, as they are timing out automatically in the kernel\&. Return value is a array of
 \fIentry\fR\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.ipset.Methods.getEntries\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.ipset\&.Methods\&.getEntries\&.
 .sp
 Possible errors: INVALID_IPSET, IPSET_WITH_TIMEOUT
 .RE
@@ -553,7 +553,7 @@ getSettings(s: ipset) → (ssssa{ss}as)
 .RS 4
 Return runtime settings of given
 \fIipset\fR\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.ipset.Methods.getSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.config\&.ipset\&.Methods\&.getSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR,
@@ -592,7 +592,7 @@ Possible errors: INVALID_IPSET
 getIPSets() → as
 .RS 4
 Return array of ipset names (s) in runtime configuration\&. For permanent configuration see
-org.fedoraproject.FirewallD1.config.Methods.listIPSets\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.Methods\&.listIPSets\&.
 .RE
 .PP
 queryService(s: ipset, s: entry) → b
@@ -601,7 +601,7 @@ Return whether
 \fIentry\fR
 has been added to
 \fIipset\fR\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.ipset.Methods.queryEntry\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.ipset\&.Methods\&.queryEntry\&.
 .sp
 Possible errors: INVALID_IPSET
 .RE
@@ -619,7 +619,7 @@ Removes an
 \fIentry\fR
 from
 \fIipset\fR\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.ipset.Methods.removeEntry\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.ipset\&.Methods\&.removeEntry\&.
 .sp
 Possible errors: INVALID_IPSET, IPSET_WITH_TIMEOUT
 .RE
@@ -628,7 +628,7 @@ setEntries(as: entries) → Nothing
 .RS 4
 Permanently set list of entries to
 \fIentries\fR\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.ipset.Methods.setEntries\&. See
+org\&.fedoraproject\&.FirewallD1\&.config\&.ipset\&.Methods\&.setEntries\&. See
 \fIentry\fR
 tag in
 \fBfirewalld.ipset\fR(5)\&.
@@ -662,7 +662,7 @@ has been removed from
 .SS "org\&.fedoraproject\&.FirewallD1\&.direct"
 .PP
 This interface enables more direct access to the firewall\&. It enables runtime manipulation with chains and rules\&. For permanent configuration see
-org.fedoraproject.FirewallD1.config.direct
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct
 interface\&.
 .sp
 .it 1 an-trap
@@ -692,7 +692,7 @@ being either
 chain\&. These chains are jumped into before chains for zones, i\&.e\&. every rule put into
 \fIINPUT_direct\fR
 will be checked before rules in zones\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.addChain\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.addChain\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, ALREADY_ENABLED, COMMAND_FAILED
 .RE
@@ -714,9 +714,9 @@ being either
 \fI\-I/\-\-insert\fR
 and
 \fI\-N/\-\-new\-chain\fR\&. This method is (unlike passthrough method) tracked, i\&.e\&. firewalld remembers it\&. It\*(Aqs useful with
-org.fedoraproject.FirewallD1.Methods.runtimeToPermanent
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.runtimeToPermanent
 For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.addPassthrough\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.addPassthrough\&.
 .sp
 Possible errors: INVALID_IPV, ALREADY_ENABLED, COMMAND_FAILED
 .RE
@@ -740,7 +740,7 @@ being either
 (ip6tables) or
 \fIeb\fR
 (ebtables)\&. The priority is used to order rules\&. Priority 0 means add rule on top of the chain, with a higher priority the rule will be added further down\&. Rules with the same priority are on the same level and the order of these rules is not fixed and may change\&. If you want to make sure that a rule will be added after another one, use a low priority for the first and a higher for the following\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.addRule\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.addRule\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, ALREADY_ENABLED, COMMAND_FAILED
 .RE
@@ -751,7 +751,7 @@ Get all chains added to all tables in format: ipv, table, chain\&. This concerns
 addChain\&. Return value is a array of (\fIipv\fR,
 \fItable\fR,
 \fIchain\fR)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.getAllChains\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.getAllChains\&.
 .PP
 \fIipv (s)\fR: either \fIipv4\fR (iptables) or \fIipv6\fR (ip6tables) or \fIeb\fR (ebtables)\&.
 .RS 4
@@ -772,7 +772,7 @@ getAllPassthroughs() → a(sas)
 Get all tracked passthrough rules added in all ipv types in format: ipv, rule\&. This concerns only rules previously added with
 addPassthrough\&. Return value is a array of (\fIipv\fR, array of
 \fIarguments\fR)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.getAllPassthroughs\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.getAllPassthroughs\&.
 .PP
 \fIipv (s)\fR: either \fIipv4\fR (iptables) or \fIipv6\fR (ip6tables) or \fIeb\fR (ebtables)\&.
 .RS 4
@@ -792,7 +792,7 @@ addRule\&. Return value is a array of (\fIipv\fR,
 \fIchain\fR,
 \fIpriority\fR, array of
 \fIarguments\fR)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.getAllRules\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.getAllRules\&.
 .PP
 \fIipv (s)\fR: either \fIipv4\fR (iptables) or \fIipv6\fR (ip6tables) or \fIeb\fR (ebtables)\&.
 .RS 4
@@ -830,7 +830,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only chains previously added with
 addChain\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.getChains\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.getChains\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
@@ -846,7 +846,7 @@ Get tracked passthrough rules added in either
 (ebtables)\&. This concerns only rules previously added with
 addPassthrough\&. Return value is a array of (array of
 \fIarguments\fR)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.getPassthroughs\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.getPassthroughs\&.
 .PP
 \fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
 .RS 4
@@ -871,7 +871,7 @@ being either
 (ebtables)\&. This concerns only rules previously added with
 addRule\&. Return value is a array of (\fIpriority\fR, array of
 \fIarguments\fR)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.getRules\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.getRules\&.
 .PP
 \fIpriority (i)\fR: used to order rules\&.
 .RS 4
@@ -924,7 +924,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only chains previously added with
 addChain\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.queryChain\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.queryChain\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
@@ -943,7 +943,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only rules previously added with
 addPassthrough\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.queryPassthrough\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.queryPassthrough\&.
 .sp
 Possible errors: INVALID_IPV
 .RE
@@ -968,7 +968,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only rules previously added with
 addRule\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.queryRule\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.queryRule\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
@@ -996,7 +996,7 @@ being either
 (ebtables)\&. Only chains previously added with
 addChain
 can be removed this way\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.removeChain\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.removeChain\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, NOT_ENABLED, COMMAND_FAILED
 .RE
@@ -1016,7 +1016,7 @@ being either
 (ebtables)\&. Only rules previously added with
 addPassthrough
 can be removed this way\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.removePassthrough\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.removePassthrough\&.
 .sp
 Possible errors: INVALID_IPV, NOT_ENABLED, COMMAND_FAILED
 .RE
@@ -1042,7 +1042,7 @@ being either
 (ebtables)\&. Only rules previously added with
 addRule
 can be removed this way\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.removeRule\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.removeRule\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, NOT_ENABLED, COMMAND_FAILED
 .RE
@@ -1063,7 +1063,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only rules previously added with
 addRule\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.direct.Methods.removeRules\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.direct\&.Methods\&.removeRules\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
@@ -1186,7 +1186,7 @@ being either
 .SS "org\&.fedoraproject\&.FirewallD1\&.policies"
 .PP
 Enables firewalld to be able to lock down configuration changes from local applications\&. Local applications or services are able to change the firewall configuration if they are running as root (example: libvirt)\&. With these operations administrator can lock the firewall configuration so that either none or only applications that are in the whitelist are able to request firewall changes\&. For permanent configuration see
-org.fedoraproject.FirewallD1.config.policies
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies
 interface\&.
 .sp
 .it 1 an-trap
@@ -1205,7 +1205,7 @@ to whitelist\&. See
 \fIcommand\fR
 option in
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.addLockdownWhitelistCommand\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.addLockdownWhitelistCommand\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_COMMAND
 .RE
@@ -1218,7 +1218,7 @@ to whitelist\&. See
 \fIselinux\fR
 option in
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.addLockdownWhitelistContext\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.addLockdownWhitelistContext\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_COMMAND
 .RE
@@ -1231,7 +1231,7 @@ to whitelist\&. See
 \fIuser\fR
 option in
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.addLockdownWhitelistUid\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.addLockdownWhitelistUid\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_COMMAND
 .RE
@@ -1244,7 +1244,7 @@ name to whitelist\&. See
 \fIuser\fR
 option in
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.addLockdownWhitelistUser\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.addLockdownWhitelistUser\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_COMMAND
 .RE
@@ -1266,25 +1266,25 @@ Possible errors: ALREADY_ENABLED
 getLockdownWhitelistCommands() → as
 .RS 4
 List all command lines (s) that are on whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.getLockdownWhitelistCommands\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.getLockdownWhitelistCommands\&.
 .RE
 .PP
 getLockdownWhitelistContexts() → as
 .RS 4
 List all contexts (s) that are on whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.getLockdownWhitelistContexts\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.getLockdownWhitelistContexts\&.
 .RE
 .PP
 getLockdownWhitelistUids() → ai
 .RS 4
 List all user ids (i) that are on whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.getLockdownWhitelistUids\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.getLockdownWhitelistUids\&.
 .RE
 .PP
 getLockdownWhitelistUsers() → as
 .RS 4
 List all users (s) that are on whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.getLockdownWhitelistUsers\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.getLockdownWhitelistUsers\&.
 .RE
 .PP
 queryLockdown() → b
@@ -1297,7 +1297,7 @@ queryLockdownWhitelistCommand(s: command) → b
 Query whether
 \fIcommand\fR
 is on whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.queryLockdownWhitelistCommand\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.queryLockdownWhitelistCommand\&.
 .RE
 .PP
 queryLockdownWhitelistContext(s: context) → b
@@ -1305,7 +1305,7 @@ queryLockdownWhitelistContext(s: context) → b
 Query whether
 \fIcontext\fR
 is on whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.queryLockdownWhitelistContext\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.queryLockdownWhitelistContext\&.
 .RE
 .PP
 queryLockdownWhitelistUid(i: uid) → b
@@ -1313,7 +1313,7 @@ queryLockdownWhitelistUid(i: uid) → b
 Query whether user id
 \fIuid\fR
 is on whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.queryLockdownWhitelistUid\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.queryLockdownWhitelistUid\&.
 .RE
 .PP
 queryLockdownWhitelistUser(s: user) → b
@@ -1321,7 +1321,7 @@ queryLockdownWhitelistUser(s: user) → b
 Query whether
 \fIuser\fR
 is on whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.queryLockdownWhitelistUser\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.queryLockdownWhitelistUser\&.
 .RE
 .PP
 removeLockdownWhitelistCommand(s: command) → Nothing
@@ -1329,7 +1329,7 @@ removeLockdownWhitelistCommand(s: command) → Nothing
 Remove
 \fIcommand\fR
 from whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.removeLockdownWhitelistCommand\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.removeLockdownWhitelistCommand\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -1339,7 +1339,7 @@ removeLockdownWhitelistContext(s: context) → Nothing
 Remove
 \fIcontext\fR
 from whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.removeLockdownWhitelistContext\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.removeLockdownWhitelistContext\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -1349,7 +1349,7 @@ removeLockdownWhitelistUid(i: uid) → Nothing
 Remove user id
 \fIuid\fR
 from whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.removeLockdownWhitelistUid\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.removeLockdownWhitelistUid\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -1359,7 +1359,7 @@ removeLockdownWhitelistUser(s: user) → Nothing
 Remove
 \fIuser\fR
 from whitelist\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.policies.Methods.removeLockdownWhitelistUser\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.removeLockdownWhitelistUser\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -1442,7 +1442,7 @@ has been removed from whitelist\&.
 .SS "org\&.fedoraproject\&.FirewallD1\&.zone"
 .PP
 Operations in this interface allows to get, add, remove and query runtime zone\*(Aqs settings\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone
 interface\&.
 .sp
 .it 1 an-trap
@@ -1467,7 +1467,7 @@ or
 \fIudp\fR\&. The destination address is a simple IP address\&. If
 \fItimeout\fR
 is non\-zero, the operation will be active only for the amount of seconds\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addForwardPort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addForwardPort\&.
 .sp
 Returns name of zone to which the forward port was added\&.
 .sp
@@ -1482,13 +1482,13 @@ into
 \fIzone\fR\&. The
 \fIicmp\fR
 is the one of the icmp types firewalld supports\&. To get a listing of supported icmp types use
-org.fedoraproject.FirewallD1.Methods.listIcmpTypes
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.listIcmpTypes
 If
 \fIzone\fR
 is empty, use default zone\&. If
 \fItimeout\fR
 is non\-zero, the operation will be active only for the amount of seconds\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addIcmpBlock\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addIcmpBlock\&.
 .sp
 Returns name of zone to which the ICMP block was added\&.
 .sp
@@ -1501,7 +1501,7 @@ Add ICMP block inversion to
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addIcmpBlockInversion\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addIcmpBlockInversion\&.
 .sp
 Returns name of zone to which the ICMP block inversion was added\&.
 .sp
@@ -1519,7 +1519,7 @@ will respect the
 \fIzone\fR\*(Aqs settings\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addInterface\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addInterface\&.
 .sp
 Returns name of zone to which the interface was bound\&.
 .sp
@@ -1534,7 +1534,7 @@ Enable IPv4 masquerade in
 is empty, use default zone\&. If
 \fItimeout\fR
 is non\-zero, masquerading will be active for the amount of seconds\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addMasquerade\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addMasquerade\&.
 .sp
 Returns name of zone in which the masquerade was enabled\&.
 .sp
@@ -1553,7 +1553,7 @@ or
 \fIudp\fR\&. If
 \fItimeout\fR
 is non\-zero, the operation will be active only for the amount of seconds\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addPort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addPort\&.
 .sp
 Returns name of zone to which the port was added\&.
 .sp
@@ -1570,7 +1570,7 @@ is empty, use default zone\&. The protocol can be any protocol supported by the 
 for supported protocols\&. If
 \fItimeout\fR
 is non\-zero, the operation will be active only for the amount of seconds\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addProtocol\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addProtocol\&.
 .sp
 Returns name of zone to which the protocol was added\&.
 .sp
@@ -1588,7 +1588,7 @@ into
 is empty, use default zone\&. If
 \fItimeout\fR
 is non\-zero, the operation will be active only for the amount of seconds\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addRichRule\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addRichRule\&.
 .sp
 Returns name of zone to which the rich language rule was added\&.
 .sp
@@ -1605,8 +1605,8 @@ into
 is empty, use default zone\&. If
 \fItimeout\fR
 is non\-zero, the operation will be active only for the amount of seconds\&. To get a list of supported services, use
-org.fedoraproject.FirewallD1.Methods.listServices\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addService\&.
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.listServices\&. For permanent settings see
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addService\&.
 .sp
 Returns name of zone to which the service was added\&.
 .sp
@@ -1624,7 +1624,7 @@ will respect the
 \fIzone\fR\*(Aqs settings\&. A source address or address range is either an IP address or a network IP address with a mask for IPv4 or IPv6\&. For IPv4, the mask can be a network mask or a plain number\&. For IPv6 the mask is a plain number\&. Use of host names is not supported\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addSource\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addSource\&.
 .sp
 Returns name of zone to which the source was bound\&.
 .sp
@@ -1643,7 +1643,7 @@ or
 \fIudp\fR\&. If
 \fItimeout\fR
 is non\-zero, the operation will be active only for the amount of seconds\&. For permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.addSourcePort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.addSourcePort\&.
 .sp
 Returns name of zone to which the port was added\&.
 .sp
@@ -1653,7 +1653,7 @@ Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL,
 changeZone(s: zone, s: interface) → s
 .RS 4
 This function is deprecated, use
-org.fedoraproject.FirewallD1.zone.Methods.changeZoneOfInterface
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.changeZoneOfInterface
 instead\&.
 .RE
 .PP
@@ -1706,7 +1706,7 @@ Return array of IPv4 forward ports previously added into
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getForwardPorts\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getForwardPorts\&.
 .sp
 Return value is array of 4\-tuples, where each 4\-tuple consists of (port, protocol, to\-port, to\-addr)\&. to\-addr might be empty in case of local forwarding\&.
 .sp
@@ -1719,7 +1719,7 @@ Return array of ICMP type (s) blocks previously added into
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getIcmpBlocks\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getIcmpBlocks\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1730,7 +1730,7 @@ Return whether ICMP block inversion was previously added to
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getIcmpBlockInversion\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getIcmpBlockInversion\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1741,7 +1741,7 @@ Return array of interfaces (s) previously bound with
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getInterfaces\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getInterfaces\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1752,7 +1752,7 @@ Return array of ports (2\-tuple of port and protocol) previously enabled in
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getPorts\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getPorts\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1763,7 +1763,7 @@ Return array of protocols (s) previously enabled in
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getProtocols\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getProtocols\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1774,7 +1774,7 @@ Return array of rich language rules (s) previously added into
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getRichRules\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getRichRules\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1785,7 +1785,7 @@ Return array of services (s) previously enabled in
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getServices\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getServices\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1796,7 +1796,7 @@ Return array of source ports (2\-tuple of port and protocol) previously enabled 
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getSourcePorts\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getSourcePorts\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1807,7 +1807,7 @@ Return array of sources (s) previously bound with
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.zone.Methods.getSources\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getSources\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1829,8 +1829,8 @@ is bound to or empty string\&.
 getZones() → as
 .RS 4
 Return array of names (s) of predefined zones known to current runtime environment\&. For list of zones known to permanent environment see
-org.fedoraproject.FirewallD1.config.Methods.listZones\&. The lists (of zones known to runtime and permanent environment) will contain same zones in most cases, but might differ for example if
-org.fedoraproject.FirewallD1.config.Methods.addZone
+org\&.fedoraproject\&.FirewallD1\&.config\&.Methods\&.listZones\&. The lists (of zones known to runtime and permanent environment) will contain same zones in most cases, but might differ for example if
+org\&.fedoraproject\&.FirewallD1\&.config\&.Methods\&.addZone
 has been called recently, but firewalld has not been reloaded since then\&.
 .RE
 .PP
@@ -1848,7 +1848,7 @@ Return whether the IPv4 forward port (\fIport\fR,
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryForwardPort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryForwardPort\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL, INVALID_ADDR, INVALID_FORWARD
 .RE
@@ -1861,7 +1861,7 @@ has been added into
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryIcmpBlock\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryIcmpBlock\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_ICMPTYPE
 .RE
@@ -1872,7 +1872,7 @@ Return whether ICMP block inversion has been added to
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryIcmpBlockInversion\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryIcmpBlockInversion\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_ICMPTYPE
 .RE
@@ -1885,7 +1885,7 @@ has been bound to
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryInterface\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryInterface\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_INTERFACE
 .RE
@@ -1897,7 +1897,7 @@ Return whether IPv4 masquerading has been enabled in
 If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryMasquerade\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryMasquerade\&.
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -1910,7 +1910,7 @@ has been added in
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryPort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryPort\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL
 .RE
@@ -1923,7 +1923,7 @@ has been added in
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryProtocol\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryProtocol\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_PROTOCOL
 .RE
@@ -1936,7 +1936,7 @@ has been added in
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryRichRule\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryRichRule\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_RULE
 .RE
@@ -1949,7 +1949,7 @@ has been added for
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.queryService\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.queryService\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_SERVICE
 .RE
@@ -1961,7 +1961,7 @@ Query whether
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.querySource\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.querySource\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_ADDR
 .RE
@@ -1974,7 +1974,7 @@ has been added in
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.querySourcePort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.querySourcePort\&.
 .sp
 Possible errors: INVALID_ZONE, INVALID_PORT, MISSING_PROTOCOL, INVALID_PROTOCOL
 .RE
@@ -1988,7 +1988,7 @@ Remove IPv4 forward port ((\fIport\fR,
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeForwardPort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeForwardPort\&.
 .sp
 Returns name of zone from which the forward port was removed\&.
 .sp
@@ -2003,7 +2003,7 @@ from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeIcmpBlock\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeIcmpBlock\&.
 .sp
 Returns name of zone from which the ICMP block was removed\&.
 .sp
@@ -2016,7 +2016,7 @@ Remove ICMP block inversion from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeIcmpBlockInversion\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeIcmpBlockInversion\&.
 .sp
 Returns name of zone from which the ICMP block inversion was removed\&.
 .sp
@@ -2031,7 +2031,7 @@ from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, the interface will be removed from zone it belongs to\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeInterface\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeInterface\&.
 .sp
 Returns name of zone from which the
 \fIinterface\fR
@@ -2046,7 +2046,7 @@ Disable IPv4 masquerade for
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeMasquerade\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeMasquerade\&.
 .sp
 Returns name of zone for which the masquerade was disabled\&.
 .sp
@@ -2061,7 +2061,7 @@ from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removePort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removePort\&.
 .sp
 Returns name of zone from which the port was removed\&.
 .sp
@@ -2074,7 +2074,7 @@ Remove protocol from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeProtocol\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeProtocol\&.
 .sp
 Returns name of zone from which the protocol was removed\&.
 .sp
@@ -2089,7 +2089,7 @@ from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeRichRule\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeRichRule\&.
 .sp
 Returns name of zone from which the rich language rule was removed\&.
 .sp
@@ -2104,7 +2104,7 @@ from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeService\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeService\&.
 .sp
 Returns name of zone from which the service was removed\&.
 .sp
@@ -2119,7 +2119,7 @@ from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, the source will be removed from zone it belongs to\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeSource\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeSource\&.
 .sp
 Returns name of zone from which the
 \fIsource\fR
@@ -2136,7 +2136,7 @@ from
 \fIzone\fR\&. If
 \fIzone\fR
 is empty, use default zone\&. For permanent operation see
-org.fedoraproject.FirewallD1.config.zone.Methods.removeSourcePort\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.removeSourcePort\&.
 .sp
 Returns name of zone from which the source port was removed\&.
 .sp
@@ -2679,7 +2679,7 @@ listHelpers() → ao
 Return array of object paths (o) of
 helper
 in permanent configuration\&. For runtime configuration see
-org.fedoraproject.FirewallD1.Methods.getHelpers\&.
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.getHelpers\&.
 .RE
 .PP
 listIPSets() → ao
@@ -2687,7 +2687,7 @@ listIPSets() → ao
 Return array of object paths (o) of
 ipset
 in permanent configuration\&. For runtime configuration see
-org.fedoraproject.FirewallD1.ipset.Methods.getIPSets\&.
+org\&.fedoraproject\&.FirewallD1\&.ipset\&.Methods\&.getIPSets\&.
 .RE
 .PP
 listIcmpTypes() → ao
@@ -2695,7 +2695,7 @@ listIcmpTypes() → ao
 Return array of object paths (o) of
 icmp types
 in permanent configuration\&. For runtime configuration see
-org.fedoraproject.FirewallD1.Methods.listIcmpTypes\&.
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.listIcmpTypes\&.
 .RE
 .PP
 listServices() → ao
@@ -2703,14 +2703,14 @@ listServices() → ao
 Return array of objects paths (o) of
 services
 in permanent configuration\&. For runtime configuration see
-org.fedoraproject.FirewallD1.Methods.listServices\&.
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.listServices\&.
 .RE
 .PP
 listZones() → ao
 .RS 4
 List object paths of zones known to permanent environment\&. For list of zones known to runtime environment see
-org.fedoraproject.FirewallD1.zone.Methods.getZones\&. The lists (of zones known to runtime and permanent environment) will contain same zones in most cases, but might differ for example if
-org.fedoraproject.FirewallD1.config.Methods.addZone
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getZones\&. The lists (of zones known to runtime and permanent environment) will contain same zones in most cases, but might differ for example if
+org\&.fedoraproject\&.FirewallD1\&.config\&.Methods\&.addZone
 has been called recently, but firewalld has not been reloaded since then\&.
 .RE
 .RE
@@ -2817,7 +2817,7 @@ For some firewall settings several rules are needed in different tables to be ab
 .PP
 Interface for permanent direct configuration, see also
 \fBfirewalld.direct\fR(5)\&. For runtime direct configuration see
-org.fedoraproject.FirewallD1.direct
+org\&.fedoraproject\&.FirewallD1\&.direct
 interface\&.
 .sp
 .it 1 an-trap
@@ -2847,7 +2847,7 @@ being either
 chain\&. These chains are jumped into before chains for zones, i\&.e\&. every rule put into
 \fIINPUT_direct\fR
 will be checked before rules in zones\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.addChain\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.addChain\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, ALREADY_ENABLED
 .RE
@@ -2865,7 +2865,7 @@ being either
 (ip6tables) or
 \fIeb\fR
 (ebtables)\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.addPassthrough\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.addPassthrough\&.
 .sp
 Possible errors: INVALID_IPV, ALREADY_ENABLED
 .RE
@@ -2889,7 +2889,7 @@ being either
 (ip6tables) or
 \fIeb\fR
 (ebtables)\&. The priority is used to order rules\&. Priority 0 means add rule on top of the chain, with a higher priority the rule will be added further down\&. Rules with the same priority are on the same level and the order of these rules is not fixed and may change\&. If you want to make sure that a rule will be added after another one, use a low priority for the first and a higher for the following\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.addRule\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.addRule\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, ALREADY_ENABLED
 .RE
@@ -2900,7 +2900,7 @@ Get all chains added to all tables in format: ipv, table, chain\&. This concerns
 addChain\&. Return value is a array of (\fIipv\fR,
 \fItable\fR,
 \fIchain\fR)\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.getAllChains\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.getAllChains\&.
 .PP
 \fIipv (s)\fR: either \fIipv4\fR (iptables) or \fIipv6\fR (ip6tables) or \fIeb\fR (ebtables)\&.
 .RS 4
@@ -2921,7 +2921,7 @@ getAllPassthroughs() → a(sas)
 Get all passthrough rules added in all ipv types in format: ipv, rule\&. This concerns only rules previously added with
 addPassthrough\&. Return value is a array of (\fIipv\fR, array of
 \fIarguments\fR)\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.getAllPassthroughs\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.getAllPassthroughs\&.
 .PP
 \fIipv (s)\fR: either \fIipv4\fR (iptables) or \fIipv6\fR (ip6tables) or \fIeb\fR (ebtables)\&.
 .RS 4
@@ -2941,7 +2941,7 @@ addRule\&. Return value is a array of (\fIipv\fR,
 \fIchain\fR,
 \fIpriority\fR, array of
 \fIarguments\fR)\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.getAllRules\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.getAllRules\&.
 .PP
 \fIipv (s)\fR: either \fIipv4\fR (iptables) or \fIipv6\fR (ip6tables) or \fIeb\fR (ebtables)\&.
 .RS 4
@@ -2979,7 +2979,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only chains previously added with
 addChain\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.getChains\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.getChains\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
@@ -2995,7 +2995,7 @@ Get tracked passthrough rules added in either
 (ebtables)\&. This concerns only rules previously added with
 addPassthrough\&. Return value is a array of (array of
 \fIarguments\fR)\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.getPassthroughs\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.getPassthroughs\&.
 .PP
 \fIarguments (as)\fR: array of commands, parameters and other iptables/ip6tables/ebtables command line options\&.
 .RS 4
@@ -3020,7 +3020,7 @@ being either
 (ebtables)\&. This concerns only rules previously added with
 addRule\&. Return value is a array of (\fIpriority\fR, array of
 \fIarguments\fR)\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.getRules\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.getRules\&.
 .PP
 \fIpriority (i)\fR: used to order rules\&.
 .RS 4
@@ -3073,7 +3073,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only chains previously added with
 addChain\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.queryChain\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.queryChain\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
@@ -3092,7 +3092,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only rules previously added with
 addPassthrough\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.queryPassthrough\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.queryPassthrough\&.
 .sp
 Possible errors: INVALID_IPV
 .RE
@@ -3117,7 +3117,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only rules previously added with
 addRule\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.queryRule\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.queryRule\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
@@ -3139,7 +3139,7 @@ being either
 (ebtables)\&. Only chains previously added with
 addChain
 can be removed this way\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.removeChain\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.removeChain\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, NOT_ENABLED
 .RE
@@ -3159,7 +3159,7 @@ being either
 (ebtables)\&. Only rules previously added with
 addPassthrough
 can be removed this way\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.removePassthrough\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.removePassthrough\&.
 .sp
 Possible errors: INVALID_IPV, NOT_ENABLED
 .RE
@@ -3185,7 +3185,7 @@ being either
 (ebtables)\&. Only rules previously added with
 addRule
 can be removed this way\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.removeRule\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.removeRule\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE, NOT_ENABLED
 .RE
@@ -3206,7 +3206,7 @@ being either
 \fIeb\fR
 (ebtables)\&. This concerns only rules previously added with
 addRule\&. For runtime operation see
-org.fedoraproject.FirewallD1.direct.Methods.removeRules\&.
+org\&.fedoraproject\&.FirewallD1\&.direct\&.Methods\&.removeRules\&.
 .sp
 Possible errors: INVALID_IPV, INVALID_TABLE
 .RE
@@ -3255,7 +3255,7 @@ Emitted when configuration has been updated\&.
 .PP
 Interface for permanent lockdown\-whitelist configuration, see also
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime configuration see
-org.fedoraproject.FirewallD1.policies
+org\&.fedoraproject\&.FirewallD1\&.policies
 interface\&.
 .sp
 .it 1 an-trap
@@ -3274,7 +3274,7 @@ to whitelist\&. See
 \fIcommand\fR
 option in
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.addLockdownWhitelistCommand\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.addLockdownWhitelistCommand\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_TYPE
 .RE
@@ -3287,7 +3287,7 @@ to whitelist\&. See
 \fIselinux\fR
 option in
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.addLockdownWhitelistContext\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.addLockdownWhitelistContext\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_TYPE
 .RE
@@ -3300,7 +3300,7 @@ to whitelist\&. See
 \fIuser\fR
 option in
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.addLockdownWhitelistUid\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.addLockdownWhitelistUid\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_TYPE
 .RE
@@ -3313,7 +3313,7 @@ name to whitelist\&. See
 \fIuser\fR
 option in
 \fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.addLockdownWhitelistUser\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.addLockdownWhitelistUser\&.
 .sp
 Possible errors: ALREADY_ENABLED, INVALID_TYPE
 .RE
@@ -3347,25 +3347,25 @@ Get settings of permanent lockdown\-whitelist configuration in format:
 getLockdownWhitelistCommands() → as
 .RS 4
 List all command lines (s) that are on whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.getLockdownWhitelistCommands\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.getLockdownWhitelistCommands\&.
 .RE
 .PP
 getLockdownWhitelistContexts() → as
 .RS 4
 List all contexts (s) that are on whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.getLockdownWhitelistContexts\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.getLockdownWhitelistContexts\&.
 .RE
 .PP
 getLockdownWhitelistUids() → ai
 .RS 4
 List all user ids (i) that are on whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.getLockdownWhitelistUids\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.getLockdownWhitelistUids\&.
 .RE
 .PP
 getLockdownWhitelistUsers() → as
 .RS 4
 List all users (s) that are on whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.getLockdownWhitelistUsers\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.getLockdownWhitelistUsers\&.
 .RE
 .PP
 queryLockdownWhitelistCommand(s: command) → b
@@ -3373,7 +3373,7 @@ queryLockdownWhitelistCommand(s: command) → b
 Query whether
 \fIcommand\fR
 is on whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.queryLockdownWhitelistCommand\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.queryLockdownWhitelistCommand\&.
 .RE
 .PP
 queryLockdownWhitelistContext(s: context) → b
@@ -3381,7 +3381,7 @@ queryLockdownWhitelistContext(s: context) → b
 Query whether
 \fIcontext\fR
 is on whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.queryLockdownWhitelistContext\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.queryLockdownWhitelistContext\&.
 .RE
 .PP
 queryLockdownWhitelistUid(i: uid) → b
@@ -3389,7 +3389,7 @@ queryLockdownWhitelistUid(i: uid) → b
 Query whether user id
 \fIuid\fR
 is on whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.queryLockdownWhitelistUid\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.queryLockdownWhitelistUid\&.
 .RE
 .PP
 queryLockdownWhitelistUser(s: user) → b
@@ -3397,7 +3397,7 @@ queryLockdownWhitelistUser(s: user) → b
 Query whether
 \fIuser\fR
 is on whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.queryLockdownWhitelistUser\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.queryLockdownWhitelistUser\&.
 .RE
 .PP
 removeLockdownWhitelistCommand(s: command) → Nothing
@@ -3405,7 +3405,7 @@ removeLockdownWhitelistCommand(s: command) → Nothing
 Remove
 \fIcommand\fR
 from whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.removeLockdownWhitelistCommand\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.removeLockdownWhitelistCommand\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -3415,7 +3415,7 @@ removeLockdownWhitelistContext(s: context) → Nothing
 Remove
 \fIcontext\fR
 from whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.removeLockdownWhitelistContext\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.removeLockdownWhitelistContext\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -3425,7 +3425,7 @@ removeLockdownWhitelistUid(i: uid) → Nothing
 Remove user id
 \fIuid\fR
 from whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.removeLockdownWhitelistUid\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.removeLockdownWhitelistUid\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -3435,7 +3435,7 @@ removeLockdownWhitelistUser(s: user) → Nothing
 Remove
 \fIuser\fR
 from whitelist\&. For runtime operation see
-org.fedoraproject.FirewallD1.policies.Methods.removeLockdownWhitelistUser\&.
+org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.removeLockdownWhitelistUser\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -3503,7 +3503,7 @@ to list of entries of ipset\&. See
 \fIentry\fR
 tag in
 \fBfirewalld.ipset\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.ipset.Methods.addEntry\&.
+org\&.fedoraproject\&.FirewallD1\&.ipset\&.Methods\&.addEntry\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3533,7 +3533,7 @@ Get list of entries added to ipset\&. See
 \fIentry\fR
 tag in
 \fBfirewalld.ipset\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.ipset.Methods.getEntries\&.
+org\&.fedoraproject\&.FirewallD1\&.ipset\&.Methods\&.getEntries\&.
 .sp
 Possible errors: IPSET_WITH_TIMEOUT
 .RE
@@ -3551,7 +3551,7 @@ tag in
 getSettings() → (ssssa{ss}as)
 .RS 4
 Return permament settings of the ipset\&. For getting runtime settings see
-org.fedoraproject.FirewallD1.ipset.Methods.getIPSetSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.ipset\&.Methods\&.getIPSetSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR,
@@ -3627,7 +3627,7 @@ Return whether
 \fIentry\fR
 has been added to
 \fIipset\fR\&. For runtime operation see
-org.fedoraproject.FirewallD1.ipset.Methods.queryEntry\&.
+org\&.fedoraproject\&.FirewallD1\&.ipset\&.Methods\&.queryEntry\&.
 .RE
 .PP
 queryOption(s: key, s: value) → b
@@ -3652,7 +3652,7 @@ from ipset\&. See
 \fIentry\fR
 tag in
 \fBfirewalld.ipset\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.ipset.Methods.removeEntry\&.
+org\&.fedoraproject\&.FirewallD1\&.ipset\&.Methods\&.removeEntry\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -3859,7 +3859,7 @@ Permanently add (\fIport\fR,
 \fIforward\-port\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addForwardPort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addForwardPort\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3872,7 +3872,7 @@ to list of icmp types blocked in zone\&. See
 \fIicmp\-block\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addIcmpBlock\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addIcmpBlock\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3883,7 +3883,7 @@ Permanently add icmp block inversion to zone\&. See
 \fIicmp\-block\-inversion\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addIcmpBlockInversion\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addIcmpBlockInversion\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3896,7 +3896,7 @@ to list of interfaces bound to zone\&. See
 \fIinterface\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addInterface\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addInterface\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3907,7 +3907,7 @@ Permanently enable masquerading in zone\&. See
 \fImasquerade\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addMasquerade\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addMasquerade\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3919,7 +3919,7 @@ Permanently add (\fIport\fR,
 \fIport\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addPort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addPort\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3930,7 +3930,7 @@ Permanently add protocol into
 \fIzone\fR\&. The protocol can be any protocol supported by the system\&. Please have a look at
 \fI/etc/protocols\fR
 for supported protocols\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addProtocol\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addProtocol\&.
 .sp
 Possible errors: INVALID_PROTOCOL, ALREADY_ENABLED
 .RE
@@ -3943,7 +3943,7 @@ to list of rich\-language rules in zone\&. See
 \fIrule\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addRichRule\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addRichRule\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3956,7 +3956,7 @@ to list of services used in zone\&. See
 \fIservice\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addService\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addService\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3969,7 +3969,7 @@ to list of source addresses bound to zone\&. See
 \fIsource\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addSource\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addSource\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -3981,7 +3981,7 @@ Permanently add (\fIport\fR,
 \fIsource\-port\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.addSourcePort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.addSourcePort\&.
 .sp
 Possible errors: ALREADY_ENABLED
 .RE
@@ -4003,7 +4003,7 @@ Get list of (\fIport\fR,
 \fIforward\-port\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getForwardPorts\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getForwardPorts\&.
 .RE
 .PP
 getIcmpBlockInversion() → b
@@ -4020,7 +4020,7 @@ Get list of icmp type names blocked in zone\&. See
 \fIicmp\-block\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getIcmpBlocks\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getIcmpBlocks\&.
 .RE
 .PP
 getInterfaces() → as
@@ -4029,7 +4029,7 @@ Get list of interfaces bound to zone\&. See
 \fIinterface\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getInterfaces\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getInterfaces\&.
 .RE
 .PP
 getMasquerade() → b
@@ -4049,14 +4049,14 @@ Get list of (\fIport\fR,
 \fIport\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getPorts\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getPorts\&.
 .RE
 .PP
 getProtocols() → as
 .RS 4
 Return array of protocols (s) previously enabled in
 \fIzone\fR\&. For getting runtime settings see
-org.fedoraproject.FirewallD1.zone.Methods.getProtocols\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getProtocols\&.
 .RE
 .PP
 getRichRules() → as
@@ -4065,7 +4065,7 @@ Get list of rich\-language rules in zone\&. See
 \fIrule\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getRichRules\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getRichRules\&.
 .RE
 .PP
 getServices() → as
@@ -4074,14 +4074,14 @@ Get list of service names used in zone\&. See
 \fIservice\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getServices\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getServices\&.
 .RE
 .PP
 getSettings() → (sssbsasa(ss)asba(ssss)asasasasa(ss))
 .RS 4
 Return permanent settings of given
 \fIzone\fR\&. For getting runtime settings see
-org.fedoraproject.FirewallD1.Methods.getZoneSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.getZoneSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR,
@@ -4179,7 +4179,7 @@ Get list of (\fIport\fR,
 \fIsource\-port\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getSourcePorts\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getSourcePorts\&.
 .RE
 .PP
 getSources() → as
@@ -4188,7 +4188,7 @@ Get list of source addresses bound to zone\&. See
 \fIsource\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.getSources\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getSources\&.
 .RE
 .PP
 getTarget() → s
@@ -4227,7 +4227,7 @@ Return whether (\fIport\fR,
 \fIforward\-port\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryForwardPort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryForwardPort\&.
 .RE
 .PP
 queryIcmpBlock(s: icmptype) → b
@@ -4238,7 +4238,7 @@ is in list of icmp types blocked in zone\&. See
 \fIicmp\-block\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryIcmpBlock\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryIcmpBlock\&.
 .RE
 .PP
 queryIcmpBlockInversion() → b
@@ -4249,7 +4249,7 @@ is in enabled in zone\&. See
 \fIicmp\-block\-inversion\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryIcmpBlockInversion\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryIcmpBlockInversion\&.
 .RE
 .PP
 queryInterface(s: interface) → b
@@ -4260,7 +4260,7 @@ is in list of interfaces bound to zone\&. See
 \fIinterface\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryInterface\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryInterface\&.
 .RE
 .PP
 queryMasquerade() → b
@@ -4271,7 +4271,7 @@ is enabled in zone\&. This is the same as getMasquerade() method\&. See
 \fImasquerade\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryMasquerade\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryMasquerade\&.
 .RE
 .PP
 queryPort(s: port, s: protocol) → b
@@ -4281,7 +4281,7 @@ Return whether (\fIport\fR,
 \fIport\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryPort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryPort\&.
 .RE
 .PP
 queryProtocol(s: protocol) → b
@@ -4290,7 +4290,7 @@ Return whether
 \fIprotocol\fR
 has been added in
 \fIzone\fR\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryProtocol\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryProtocol\&.
 .sp
 Possible errors: INVALID_PROTOCOL
 .RE
@@ -4303,7 +4303,7 @@ is in list of rich\-language rules in zone\&. See
 \fIrule\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryRichRule\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryRichRule\&.
 .RE
 .PP
 queryService(s: service) → b
@@ -4314,7 +4314,7 @@ is in list of services used in zone\&. See
 \fIservice\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.queryService\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.queryService\&.
 .RE
 .PP
 querySource(s: source) → b
@@ -4325,7 +4325,7 @@ is in list of source addresses bound to zone\&. See
 \fIsource\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.querySource\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.querySource\&.
 .RE
 .PP
 querySourcePort(s: port, s: protocol) → b
@@ -4335,7 +4335,7 @@ Return whether (\fIport\fR,
 \fIsource\-port\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.querySourcePort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.querySourcePort\&.
 .RE
 .PP
 remove() → Nothing
@@ -4354,7 +4354,7 @@ Permanently remove (\fIport\fR,
 \fIforward\-port\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeForwardPort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeForwardPort\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4367,7 +4367,7 @@ from list of icmp types blocked in zone\&. See
 \fIicmp\-block\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeIcmpBlock\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeIcmpBlock\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4380,7 +4380,7 @@ from the zone\&. See
 \fIicmp\-block\-inversion\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeIcmpBlockInversion\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeIcmpBlockInversion\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4393,7 +4393,7 @@ from list of interfaces bound to zone\&. See
 \fIinterface\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeInterface\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeInterface\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4404,7 +4404,7 @@ Permanently disable masquerading in zone\&. See
 \fImasquerade\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeMasquerade\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeMasquerade\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4416,7 +4416,7 @@ Permanently remove (\fIport\fR,
 \fIport\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removePort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removePort\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4425,7 +4425,7 @@ removeProtocol(s: protocol) → Nothing
 .RS 4
 Permanently remove protocol from
 \fIzone\fR\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeProtocol\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeProtocol\&.
 .sp
 Possible errors: INVALID_PROTOCOL, NOT_ENABLED
 .RE
@@ -4438,7 +4438,7 @@ from list of rich\-language rules in zone\&. See
 \fIrule\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeRichRule\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeRichRule\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4451,7 +4451,7 @@ from list of services used in zone\&. See
 \fIservice\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeService\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeService\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4464,7 +4464,7 @@ from list of source addresses bound to zone\&. See
 \fIsource\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeSource\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeSource\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4476,7 +4476,7 @@ Permanently remove (\fIport\fR,
 \fIsource\-port\fR
 tag in
 \fBfirewalld.zone\fR(5)\&. For runtime operation see
-org.fedoraproject.FirewallD1.zone.Methods.removeSourcePort\&.
+org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.removeSourcePort\&.
 .sp
 Possible errors: NOT_ENABLED
 .RE
@@ -4896,7 +4896,7 @@ getSettings() → (sssa(ss)asa{ss}asa(ss))
 .RS 4
 Return permanent settings of a
 \fIservice\fR\&. For getting runtime settings see
-org.fedoraproject.FirewallD1.Methods.getServiceSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.getServiceSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR, array of
@@ -5359,7 +5359,7 @@ getSettings() → (sssssa(ss))
 .RS 4
 Return permanent settings of a
 \fIhelper\fR\&. For getting runtime settings see
-org.fedoraproject.FirewallD1.Methods.getHelperSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.getHelperSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR,
@@ -5677,7 +5677,7 @@ getSettings() → (sssas)
 .RS 4
 Return permanent settings of
 \fIicmp type\fR\&. For getting runtime settings see
-org.fedoraproject.FirewallD1.Methods.getIcmpTypeSettings\&. Settings are in format:
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.getIcmpTypeSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
 \fIdescription\fR, array of

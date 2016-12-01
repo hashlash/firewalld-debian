@@ -1,13 +1,13 @@
 '\" t
 .\"     Title: firewallctl
 .\"    Author: Thomas Woerner <twoerner@redhat.com>
-.\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
+.\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewallctl
-.\"    Source: firewalld 0.4.4.1
+.\"    Source: firewalld 0.4.4.2
 .\"  Language: English
 .\"
-.TH "FIREWALLCTL" "1" "" "firewalld 0.4.4.1" "firewallctl"
+.TH "FIREWALLCTL" "1" "" "firewalld 0.4.4.2" "firewallctl"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -563,7 +563,7 @@ An interface name is a string up to 16 characters long, that may not contain
 and
 \fB\*(Aq*\*(Aq\fR\&.
 .sp
-If the interface is under control of NetworkManager, it is at first connected to change the zone for the connection that is using the interface for new or changed interface bindings\&. If the setting in NetworkManager fails, the zone binding is created or changed in firewalld and the limitations below apply\&. For interfaces that are not under control of NetworkManager, firewalld tries to change the ZONE setting in the ifcfg file, if the file exists\&.
+If the interface is under control of NetworkManager, it is at first connected to change the zone for the connection that is using the interface for new or changed interface bindings\&. If the setting in NetworkManager fails, the zone binding is created or changed in firewalld and the limitations below apply\&.
 .sp
 As a end user you don\*(Aqt need to create or change zone bindings of interfaces in most cases, because NetworkManager (or legacy network service) adds interfaces into zones automatically (according to
 \fBZONE=\fR
@@ -579,6 +579,10 @@ man page in the
 \fIConcepts\fR
 section\&. For permanent association of interface with a zone, see also \*(AqHow to set or change a zone for a connection?\*(Aq in
 \fBfirewalld.zones\fR(5)\&.
+.sp
+For the addion or change of interfaces that are not under control of NetworkManager: firewalld tries to change the ZONE setting in the ifcfg file, if an ifcfg file exists that is using the interface\&.
+.sp
+Only for the removal of interfaces that are not under control of NetworkManager: firewalld is not trying to change the ZONE setting in the ifcfg file\&. This is needed to make sure that an ifdown of the interface will not result in a reset of the zone setting to the default zone\&. Only the zone binding is then removed in firewalld then\&.
 .RE
 .PP
 \fBsource\fR { \fIaddress\fR[/\fImask\fR] | MAC | ipset:\fIipset\fR }
