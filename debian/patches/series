@@ -1,2 +1,2 @@
-01-no-sysconfig.patch
-04-python3.patch
+Remove-etc-sysconfig-firewalld-support.patch
+Switch-to-python3.patch

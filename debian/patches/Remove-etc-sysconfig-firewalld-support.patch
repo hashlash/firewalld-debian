@@ -1,14 +1,18 @@
 From: Michael Biebl <biebl@debian.org>
-Date: Sat Feb 9 07:28:08 2013 +0100
-Subject: Remove /etc/sysconfig/firewalld EnvironmentFile
+Date: Sat, 9 Feb 2013 07:28:08 +0100
+Subject: Remove /etc/sysconfig/firewalld support
 
 This is a Redhatism. If users want to override how firewalld is started, they
 can use the standard systemd mechanisms for that, like drop-ins.
-Index: b/config/firewalld.service.in
-===================================================================
+---
+ config/firewalld.service.in | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/config/firewalld.service.in b/config/firewalld.service.in
+index b757a08..9404453 100644
 --- a/config/firewalld.service.in
 +++ b/config/firewalld.service.in
-@@ -8,8 +8,7 @@
+@@ -8,8 +8,7 @@ Conflicts=iptables.service ip6tables.service ebtables.service ipset.service
  Documentation=man:firewalld(1)
  
  [Service]
