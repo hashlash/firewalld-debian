@@ -1,4 +1,2 @@
 01-no-sysconfig.patch
 04-python3.patch
-05-Do-not-use-hard-coded-path-for-modinfo-use-autofoo-t.patch
-06-Do-not-use-hard-coded-paths-for-modprobe-and-rmmod-u.patch

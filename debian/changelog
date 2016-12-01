@@ -1,6 +1,7 @@
 firewalld (0.4.4.2-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Drop patches which have been merged upstream.
 
  -- Michael Biebl <biebl@debian.org>  Thu, 01 Dec 2016 22:47:13 +0100
 
