@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.ipset
-.\"    Source: firewalld 0.4.4.2
+.\"    Source: firewalld 0.4.4.3
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.IPSET" "5" "" "firewalld 0.4.4.2" "firewalld.ipset"
+.TH "FIREWALLD\&.IPSET" "5" "" "firewalld 0.4.4.3" "firewalld.ipset"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -70,10 +70,8 @@ The mandatory ipset start and end tag defines the ipset\&. This tag can only be 
 .PP
 type="\fIstring\fR"
 .RS 4
-The mandatory type of the ipset\&. This can be one of these types:
-\fIhash:ip\fR,
-\fIhash:net\fR,
-\fIhash:mac\fR\&.
+The mandatory type of the ipset\&. To get the list of supported types, use
+\fBfirewall\-cmd \-\-get\-ipset\-types\fR\&.
 .RE
 .PP
 version="\fIstring\fR"

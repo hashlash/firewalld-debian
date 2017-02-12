@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.4.4.2
+.\"    Source: firewalld 0.4.4.3
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.4.4.2" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.4.4.3" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -910,9 +910,20 @@ Remove binding of the source from zone it was previously added to\&.
 .RE
 .SS "IPSet Options"
 .PP
-\fB\-\-permanent\fR \fB\-\-new\-ipset\fR=\fIipset\fR \fB\-\-type\fR=\fIipset type\fR [\fB\-\-option\fR=\fIipset option\fR[=\fIvalue\fR]]
+\fB\-\-get\-ipset\-types\fR
 .RS 4
-Add a new permanent and empty ipset with specifying the type and optional options\&.
+Print the supported ipset types\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-new\-ipset\fR=\fIipset\fR \fB\-\-type\fR=\fItype\fR [\fB\-\-family\fR=\fIinet\fR|\fIinet6\fR] [\fB\-\-option\fR=\fIkey\fR[=\fIvalue\fR]]
+.RS 4
+Add a new permanent and empty ipset with specifying the type and optional the family and options like
+\fItimeout\fR,
+\fIhashsize\fR
+and
+\fImaxelem\fR\&. For more information please have a look at
+\fBipset\fR(8)
+man page\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-ipset\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIipset\fR]
@@ -1902,6 +1913,7 @@ l r
 l r
 l r
 l r
+l r
 l r.
 T{
 ALREADY_ENABLED
@@ -2037,6 +2049,11 @@ T{
 BUILTIN_HELPER
 T}:T{
 37
+T}
+T{
+NOT_APPLIED
+T}:T{
+38
 T}
 T{
 INVALID_ACTION

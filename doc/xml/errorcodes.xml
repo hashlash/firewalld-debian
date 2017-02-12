@@ -25,6 +25,7 @@
 <row><entry>MISSING_IMPORT</entry><entry>35</entry></row>
 <row><entry>DBUS_ERROR</entry><entry>36</entry></row>
 <row><entry>BUILTIN_HELPER</entry><entry>37</entry></row>
+<row><entry>NOT_APPLIED</entry><entry>38</entry></row>
 <row><entry>INVALID_ACTION</entry><entry>100</entry></row>
 <row><entry>INVALID_SERVICE</entry><entry>101</entry></row>
 <row><entry>INVALID_PORT</entry><entry>102</entry></row>
