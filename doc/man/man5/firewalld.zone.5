@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zone
-.\"    Source: firewalld 0.4.4.2
+.\"    Source: firewalld 0.4.4.3
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.4.4.2" "firewalld.zone"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 0.4.4.3" "firewalld.zone"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -73,6 +73,7 @@ This is the structure of a zone configuration file:
       <port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> |
       <protocol value="\fIprotocol\fR"/> |
       <icmp\-block name="\fIicmptype\fR"/> |
+      <icmp\-type name="\fIicmptype\fR"/> |
       <masquerade/> |
       <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIaddress\fR"]/>
     ]
@@ -301,6 +302,7 @@ The general rule structure:
     <port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> |
     <protocol value="\fIprotocol\fR"/> |
     <icmp\-block name="\fIicmptype\fR"/> |
+    <icmp\-type name="\fIicmptype\fR"/> |
     <masquerade/> |
     <forward\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR" [to\-port="\fIportid\fR[\-\fIportid\fR]"] [to\-addr="\fIaddress\fR"]/> |
     <source\-port port="\fIportid\fR[\-\fIportid\fR]" protocol="\fItcp\fR|\fIudp\fR"/> |

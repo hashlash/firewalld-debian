@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 0.4.4.2
+.\"    Source: firewalld 0.4.4.3
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.4.2" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.4.4.3" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -56,11 +56,21 @@ For sequence options, this are the options that can be specified multiple times,
 (254) will be used\&.
 .PP
 The following options are supported:
-.SS "Help Options"
+.SS "General Options"
 .PP
 \fB\-h\fR, \fB\-\-help\fR
 .RS 4
 Prints a short help text and exists\&.
+.RE
+.PP
+\fB\-V\fR, \fB\-\-version\fR
+.RS 4
+Prints the version string of firewalld and exits\&.
+.RE
+.PP
+\fB\-q\fR, \fB\-\-quiet\fR
+.RS 4
+Do not print status messages\&.
 .RE
 .SS "Status Options"
 .PP
@@ -79,6 +89,11 @@ Disable the firewall by disabling the firewalld service\&.
 .PP
 These options are nearly identical to the options of
 \fBlokkit\fR\&.
+.PP
+\fB\-\-migrate\-system\-config\-firewall=\fR\fB\fIfile\fR\fR
+.RS 4
+Migrate system\-config\-firewall configuration from the given file\&. No further
+.RE
 .PP
 \fB\-\-addmodule\fR=\fImodule\fR
 .RS 4
