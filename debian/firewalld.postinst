@@ -12,6 +12,12 @@ case "$1" in
                 chmod 0750 /etc/firewalld
             fi
 	fi
+        update-alternatives --install /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy \
+            org.fedoraproject.FirewallD1.policy \
+            /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.server.policy.choice 20
+        update-alternatives --install /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy \
+	    org.fedoraproject.FirewallD1.policy \
+            /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.desktop.policy.choice 10
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

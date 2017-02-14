@@ -25,6 +25,8 @@ override_dh_auto_configure:
 		--with-ipset=/sbin/ipset
 
 override_dh_install:
+	# Delete the symlink and let update-alternatives handle it
+	rm -f debian/tmp/usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy
 	dh_install --list-missing
 
 override_dh_fixperms:
