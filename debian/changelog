@@ -1,3 +1,9 @@
+firewalld (0.4.4.5-1) experimental; urgency=medium
+
+  * New upstream version 0.4.4.5
+
+ -- Michael Biebl <biebl@debian.org>  Fri, 16 Jun 2017 22:23:19 +0200
+
 firewalld (0.4.4.4-1) experimental; urgency=medium
 
   * New upstream version 0.4.4.4
