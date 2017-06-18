@@ -1,3 +1,9 @@
+firewalld (0.4.4.5-2) unstable; urgency=medium
+
+  * Upload to unstable
+
+ -- Michael Biebl <biebl@debian.org>  Sun, 18 Jun 2017 16:27:36 +0200
+
 firewalld (0.4.4.5-1) experimental; urgency=medium
 
   * New upstream version 0.4.4.5
