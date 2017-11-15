@@ -1,3 +1,14 @@
+firewalld (0.4.4.6-1) UNRELEASED; urgency=medium
+
+  [ Laurent Bigonville ]
+  * Handle /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy
+    symlink using alternatives (Closes: #802283)
+
+  [ Michael Biebl ]
+  * New upstream version 0.4.4.6
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 15 Nov 2017 15:53:30 +0100
+
 firewalld (0.4.4.5-2) unstable; urgency=medium
 
   * Upload to unstable
