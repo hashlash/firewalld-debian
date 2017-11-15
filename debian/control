@@ -13,7 +13,7 @@ Build-Depends: debhelper (>= 10),
                pkg-config,
                python3 (>= 3.2),
                xsltproc
-Standards-Version: 3.9.8
+Standards-Version: 4.1.1
 Vcs-Git: https://anonscm.debian.org/git/pkg-utopia/firewalld.git
 Vcs-Browser: https://anonscm.debian.org/git/pkg-utopia/firewalld.git
 Homepage: http://www.firewalld.org/
