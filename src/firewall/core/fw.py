@@ -502,7 +502,7 @@ class Firewall(object):
                     try:
                         self.icmptype.add_icmptype(obj)
                     except FirewallError as error:
-                        log.warning("%s: %s, ignoring for run-time." % \
+                        log.info1("%s: %s, ignoring for run-time." % \
                                     (obj.name, str(error)))
                     # add a deep copy to the configuration interface
                     self.config.add_icmptype(copy.deepcopy(obj))
@@ -1054,7 +1054,7 @@ class Firewall(object):
         _new_dz = self.get_default_zone()
         if _new_dz != _old_dz:
             # if_new_dz has been introduced with the reload, we need to add it
-            # https://github.com/t-woerner/firewalld/issues/53
+            # https://github.com/firewalld/firewalld/issues/53
             if _new_dz not in _zone_interfaces:
                 _zone_interfaces[_new_dz] = { }
             # default zone changed. Move interfaces from old default zone to
@@ -1077,7 +1077,8 @@ class Firewall(object):
             else:
                 log.info1("New zone '%s'.", zone)
         if len(_zone_interfaces) > 0:
-            for zone in _zone_interfaces.keys():
+            keys = _zone_interfaces.keys()
+            for zone in keys:
                 log.info1("Lost zone '%s', zone interfaces dropped.", zone)
                 del _zone_interfaces[zone]
         del _zone_interfaces
