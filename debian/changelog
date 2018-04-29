@@ -3,6 +3,7 @@ firewalld (0.4.4.6-2) UNRELEASED; urgency=medium
   * Use preferred https URL for d/copyright Format
   * Update Vcs-* for move to salsa.debian.org
   * Move AppStream metadata from /usr/share/appdata to /usr/share/metainfo
+  * Bump Standards-Version to 4.1.4 (no further changes required)
 
  -- Simon McVittie <smcv@debian.org>  Mon, 30 Apr 2018 00:00:35 +0100
 
