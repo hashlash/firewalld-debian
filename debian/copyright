@@ -1,4 +1,4 @@
-Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: FirewallD
 Upstream-Contact: Thomas Woerner <twoerner@redhat.com>
 Source: http://www.firewalld.org/download/all.html
