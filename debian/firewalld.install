@@ -1,7 +1,6 @@
 etc/dbus-1/
 etc/firewalld/
 lib/systemd/
-usr/bin/firewallctl
 usr/bin/firewall-cmd
 usr/bin/firewall-offline-cmd
 usr/lib/firewalld/
@@ -9,7 +8,6 @@ usr/lib/python*/
 usr/sbin/firewalld
 usr/share/bash-completion/
 usr/share/locale/
-usr/share/man/man1/firewallctl.1
 usr/share/man/man1/firewall-cmd.1
 usr/share/man/man1/firewall-offline-cmd.1
 usr/share/man/man1/firewalld.1
