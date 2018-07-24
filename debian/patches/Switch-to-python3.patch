@@ -3,32 +3,10 @@ Date: Fri, 20 Nov 2015 01:18:04 +0100
 Subject: Switch to python3
 
 ---
- config/lockdown-whitelist.xml | 2 +-
- fix_python_shebang.sh         | 2 +-
- src/gtk3_chooserbutton.py     | 2 +-
- 3 files changed, 3 insertions(+), 3 deletions(-)
+ src/gtk3_chooserbutton.py | 2 +-
+ src/gtk3_niceexpander.py  | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
 
-diff --git a/config/lockdown-whitelist.xml b/config/lockdown-whitelist.xml
-index 631ca72..65c03c5 100644
---- a/config/lockdown-whitelist.xml
-+++ b/config/lockdown-whitelist.xml
-@@ -1,6 +1,6 @@
- <?xml version="1.0" encoding="utf-8"?>
- <whitelist>
--  <command name="/usr/bin/python -Es /usr/bin/firewall-config"/>
-+  <command name="/usr/bin/python3 -Es /usr/bin/firewall-config"/>
-   <selinux context="system_u:system_r:NetworkManager_t:s0"/>
-   <selinux context="system_u:system_r:virtd_t:s0-s0:c0.c1023"/>
-   <user id="0"/>
-diff --git a/fix_python_shebang.sh b/fix_python_shebang.sh
-index 8a0430c..acb6da2 100755
---- a/fix_python_shebang.sh
-+++ b/fix_python_shebang.sh
-@@ -1,3 +1,3 @@
- #!/bin/bash
- 
--sed -e "s@^#\!/usr/bin/python\$@#\!/usr/bin/python -Es@" -i $@
-+sed -e "s@^#\!/usr/bin/python\$@#\!/usr/bin/python3 -Es@" -i $@
 diff --git a/src/gtk3_chooserbutton.py b/src/gtk3_chooserbutton.py
 index 85cab68..74d973a 100755
 --- a/src/gtk3_chooserbutton.py
@@ -39,3 +17,13 @@ index 85cab68..74d973a 100755
  # -*- coding: utf-8 -*-
  #
  # Copyright (C) 2008,2012 Red Hat, Inc.
+diff --git a/src/gtk3_niceexpander.py b/src/gtk3_niceexpander.py
+index 84e0dd3..f099e53 100644
+--- a/src/gtk3_niceexpander.py
++++ b/src/gtk3_niceexpander.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/python -Es
++#!/usr/bin/python3 -Es
+ # -*- coding: utf-8 -*-
+ #
+ # Copyright (C) 2016 Red Hat, Inc.
