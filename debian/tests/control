@@ -1,0 +1,11 @@
+Tests: root-unittests
+Depends: python3,
+         python3-slip-dbus,
+         python3-dbus,
+         python3-gi,
+         automake,
+         nftables,
+         ipset,
+         iptables,
+         ebtables
+Restrictions: build-needed, needs-root, isolation-machine
