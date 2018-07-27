@@ -17,7 +17,6 @@ Standards-Version: 4.1.4
 Vcs-Git: https://salsa.debian.org/utopia-team/firewalld.git
 Vcs-Browser: https://salsa.debian.org/utopia-team/firewalld
 Homepage: http://www.firewalld.org/
-X-Python3-Version: >= 3.2
 
 Package: firewalld
 Architecture: all
