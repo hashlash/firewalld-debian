@@ -20,7 +20,6 @@ override_dh_auto_configure:
 		--with-ipset=/sbin/ipset
 
 override_dh_install:
-	mv debian/tmp/usr/share/appdata debian/tmp/usr/share/metainfo
 	# Delete the symlink and let update-alternatives handle it
 	rm -f debian/tmp/usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy
 	dh_install
