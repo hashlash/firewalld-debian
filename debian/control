@@ -32,6 +32,8 @@ Depends: dbus,
          ${python3:Depends}
 Recommends: ebtables (>= 2.0.10.4-3.1~),
             ipset
+Breaks: cockpit-ws (<< 176)
+Replaces: cockpit-ws (<< 176)
 Description: dynamically managed firewall with support for network zones
  firewalld is a dynamically managed firewall daemon with support for
  network/firewall zones to define the trust level of network connections
