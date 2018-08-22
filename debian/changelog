@@ -1,8 +1,25 @@
-firewalld (0.6.1-1) UNRELEASED; urgency=medium
+firewalld (0.6.1-1) unstable; urgency=medium
 
-  * New upstream version 0.6.1
+  * New upstream version 0.6.1 (Closes: #904244)
+  * Rebase patches
+  * Drop ancient X-Python3-Version
+  * Stop installing firewallctl.
+    This tool has been deprecated since 0.5.0 and removed completely in 0.6.0.
+  * Take over cockpit.xml service definition file from cockpit-ws.
+    Add Breaks/Replaces accordingly.
+  * Don't run test-suite during build.
+    It requires root privileges to run successfully so we will eventually
+    use autopkgtest instead.
+  * Drop our workaround to move AppData files to /usr/share/metainfo/.
+    This has been fixed upstream.
+  * Specificy path to nft (nftables) executable via configure switch
+  * Switch firewall backend from nftables back to iptables.
+    The nftables backend requires Linux >= 4.18 which is not yet available
+    in the Debian archive. Once the new kernel is more widely used, the
+    backend will be switched back to nftables as default.
+  * Bump Standards-Version to 4.2.0
 
- -- Michael Biebl <biebl@debian.org>  Wed, 22 Aug 2018 21:40:34 +0200
+ -- Michael Biebl <biebl@debian.org>  Wed, 22 Aug 2018 22:08:51 +0200
 
 firewalld (0.4.4.6-2) unstable; urgency=medium
 
