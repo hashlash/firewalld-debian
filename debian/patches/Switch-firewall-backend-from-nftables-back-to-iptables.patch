@@ -1,0 +1,21 @@
+From: Michael Biebl <biebl@debian.org>
+Date: Wed, 22 Aug 2018 22:02:51 +0200
+Subject: Switch firewall backend from nftables back to iptables
+
+The nftables backend requires Linux >= 4.18 which is not yet available
+in the Debian archive. Once the new kernel is more widely used, the
+backend will be switched back to nftables as default.
+---
+ config/firewalld.conf | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config/firewalld.conf b/config/firewalld.conf
+index b53c0aa..7d2c787 100644
+--- a/config/firewalld.conf
++++ b/config/firewalld.conf
+@@ -61,4 +61,4 @@ AutomaticHelpers=system
+ # Choices are:
+ #	- nftables (default)
+ #	- iptables (iptables, ip6tables, ebtables and ipset)
+-FirewallBackend=nftables
++FirewallBackend=iptables
