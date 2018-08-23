@@ -1,3 +1,10 @@
+firewalld (0.6.1-2) unstable; urgency=medium
+
+  * firewall/core/fw_nm: nm_get_zone_of_connection should return None or empty
+    string instead of False
+
+ -- Michael Biebl <biebl@debian.org>  Thu, 23 Aug 2018 17:26:58 +0200
+
 firewalld (0.6.1-1) unstable; urgency=medium
 
   * New upstream version 0.6.1 (Closes: #904244)
