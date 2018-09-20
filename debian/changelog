@@ -1,8 +1,23 @@
-firewalld (0.6.2-1) UNRELEASED; urgency=medium
+firewalld (0.6.2-1) unstable; urgency=medium
 
   * New upstream version 0.6.2
+  * Rebase patches
+  * Revert "Switch firewall backend from nftables back to iptables"
+    Follow upstream and use nftables as default backend. This requires a
+    kernel >= 4.18 to work properly.
+    This also requires the corresponding userspace utility nft, so add
+    Depends on the nftables package.
+    If for some reason you need to revert to the old iptables backend, you
+    can easily do so by setting FirewallBackend in
+    /etc/firewalld/firewalld.conf to iptables, then restart firewalld.
+  * tests/functions: fix macro to dump ipset
+  * Run upstream unit tests using autopkgtest.
+  * Test successful start of firewalld via autopkgtests.
+    Add two basic autopkgtests which simply check if the firewalld daemon
+    starts without errors (and warnings) if all Depends (and Recommends) are
+    installed.
 
- -- Michael Biebl <biebl@debian.org>  Thu, 20 Sep 2018 09:06:07 +0200
+ -- Michael Biebl <biebl@debian.org>  Thu, 20 Sep 2018 11:35:33 +0200
 
 firewalld (0.6.1-2) unstable; urgency=medium
 
