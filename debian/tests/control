@@ -9,3 +9,11 @@ Depends: python3,
          iptables,
          ebtables
 Restrictions: build-needed, needs-root, isolation-machine
+
+Tests: smoke
+Depends: firewalld
+Restrictions: needs-root, isolation-machine
+
+Tests: smoke-with-recommends
+Depends: firewalld
+Restrictions: needs-root, needs-recommends, isolation-machine
