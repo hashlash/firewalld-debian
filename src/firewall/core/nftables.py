@@ -619,7 +619,8 @@ class nftables(object):
            target in ["ACCEPT", "REJECT", "%%REJECT%%", "DROP"] and \
            chain in ["INPUT", "FORWARD_IN", "FORWARD_OUT", "OUTPUT"]:
             rules.append(["add", "rule", family, "%s" % TABLE_NAME,
-                          "%s_%s" % (table, _zone), target.lower()])
+                          "%s_%s" % (table, _zone),
+                          target.lower() if target != "%%REJECT%%" else "%%REJECT%%"])
 
         return rules
 
@@ -681,7 +682,7 @@ class nftables(object):
         add_del = { True: "add", False: "delete" }[enable]
 
         rule = [add_del, "rule", "inet", "%s" % TABLE_NAME,
-                "%s_%s_allow" % (table, target)]
+                "%s_%s_log" % (table, target)]
         rule += rule_fragment + ["log"]
         if rich_rule.log.prefix:
             rule += ["prefix", "\"%s\"" % rich_rule.log.prefix]
@@ -698,7 +699,7 @@ class nftables(object):
         add_del = { True: "add", False: "delete" }[enable]
 
         rule = [add_del, "rule", "inet", "%s" % TABLE_NAME,
-                "%s_%s_allow" % (table, target)]
+                "%s_%s_log" % (table, target)]
         rule += rule_fragment + ["log", "level", "audit"]
         rule += self._rich_rule_limit_fragment(rich_rule.audit.limit)
 
@@ -753,7 +754,7 @@ class nftables(object):
             return []
 
         rule_fragment = []
-        if check_single_address("ipv4", rich_dest.addr):
+        if check_address("ipv4", rich_dest.addr):
             rule_fragment += ["ip"]
         else:
             rule_fragment += ["ip6"]
@@ -803,7 +804,7 @@ class nftables(object):
         if rich_rule:
             rule_fragment += self._rich_rule_family_fragment(rich_rule.family)
         if destination:
-            if check_single_address("ipv4", destination):
+            if check_address("ipv4", destination):
                 rule_fragment += ["ip"]
             else:
                 rule_fragment += ["ip6"]
@@ -835,7 +836,7 @@ class nftables(object):
         if rich_rule:
             rule_fragment += self._rich_rule_family_fragment(rich_rule.family)
         if destination:
-            if check_single_address("ipv4", destination):
+            if check_address("ipv4", destination):
                 rule_fragment += ["ip"]
             else:
                 rule_fragment += ["ip6"]
@@ -869,7 +870,7 @@ class nftables(object):
         if rich_rule:
             rule_fragment += self._rich_rule_family_fragment(rich_rule.family)
         if destination:
-            if check_single_address("ipv4", destination):
+            if check_address("ipv4", destination):
                 rule_fragment += ["ip"]
             else:
                 rule_fragment += ["ip6"]
@@ -900,7 +901,7 @@ class nftables(object):
         rule = [add_del, "rule", "inet", "%s" % TABLE_NAME,
                 "raw_%s_allow" % (target), proto]
         if destination:
-            if check_single_address("ipv4", destination):
+            if check_address("ipv4", destination):
                 rule += ["ip"]
             else:
                 rule += ["ip6"]
