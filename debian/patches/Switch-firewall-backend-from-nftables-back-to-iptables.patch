@@ -1,0 +1,24 @@
+From: Michael Biebl <biebl@debian.org>
+Date: Wed, 22 Aug 2018 22:02:51 +0200
+Subject: Switch firewall backend from nftables back to iptables
+
+When both firewalld and libvirt are installed, libvirt guests using NAT
+do not have internet access. The problem is that libvirt is not
+compatible (yet) with firewalld's new nftables backend.
+
+https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=909574
+https://github.com/firewalld/firewalld/issues/397
+---
+ config/firewalld.conf | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config/firewalld.conf b/config/firewalld.conf
+index b53c0aa..7d2c787 100644
+--- a/config/firewalld.conf
++++ b/config/firewalld.conf
+@@ -61,4 +61,4 @@ AutomaticHelpers=system
+ # Choices are:
+ #	- nftables (default)
+ #	- iptables (iptables, ip6tables, ebtables and ipset)
+-FirewallBackend=nftables
++FirewallBackend=iptables
