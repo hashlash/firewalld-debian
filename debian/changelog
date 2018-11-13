@@ -1,3 +1,13 @@
+firewalld (0.6.3-2) unstable; urgency=medium
+
+  * Switch firewall backend from nftables back to iptables (again)
+    When both firewalld and libvirt are installed, libvirt guests using NAT do
+    not have internet access. The problem is that libvirt is not compatible
+    (yet) with firewalld's new nftables backend. (Closes: #909574)
+  * Switch to compat level 12 and dh_installsystemd
+
+ -- Michael Biebl <biebl@debian.org>  Tue, 13 Nov 2018 20:20:40 +0100
+
 firewalld (0.6.3-1) unstable; urgency=medium
 
   * New upstream version 0.6.3
