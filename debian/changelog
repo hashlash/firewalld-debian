@@ -1,3 +1,12 @@
+firewalld (0.6.3-3) unstable; urgency=medium
+
+  * Specify canonical paths for modinfo, modprobe, rmmod and sysctl during
+    configure.
+    This ensures that if the package is built in a merged-/usr environment it
+    continues to work on non-merged-/usr systems. (Closes: #913729)
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 14 Nov 2018 16:57:55 +0100
+
 firewalld (0.6.3-2) unstable; urgency=medium
 
   * Switch firewall backend from nftables back to iptables (again)
