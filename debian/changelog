@@ -1,3 +1,10 @@
+firewalld (0.6.3-4) unstable; urgency=medium
+
+  * Move D-Bus policy file to /usr/share/dbus-1/system.d/
+  * Remove obsolete conffile /etc/dbus-1/system.d/FirewallD.conf on upgrades
+
+ -- Michael Biebl <biebl@debian.org>  Tue, 27 Nov 2018 15:10:52 +0100
+
 firewalld (0.6.3-3) unstable; urgency=medium
 
   * Specify canonical paths for modinfo, modprobe, rmmod and sysctl during
