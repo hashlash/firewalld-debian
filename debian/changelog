@@ -6,8 +6,10 @@ firewalld (0.6.3-5) UNRELEASED; urgency=medium
     '_log_denied'"" (Closes: #916791)
   * debian/control: Bump build-dependency against debhelper to 12, compat
     version was already set to 12
+  * debian/rules: Use the iptables binaries that are now installed in
+    /usr/sbin and avoid the compatibility symlinks installed in /sbin
 
- -- Laurent Bigonville <bigon@debian.org>  Sun, 27 Jan 2019 09:28:52 +0100
+ -- Laurent Bigonville <bigon@debian.org>  Sun, 27 Jan 2019 10:23:05 +0100
 
 firewalld (0.6.3-4) unstable; urgency=medium
 

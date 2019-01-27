@@ -12,12 +12,12 @@ override_dh_auto_configure:
 	dh_auto_configure -- \
 		--with-systemd-unitdir=/lib/systemd/system \
 		--with-nft=/usr/sbin/nft \
-		--with-iptables=/sbin/iptables \
-		--with-iptables-restore=/sbin/iptables-restore \
-		--with-ip6tables=/sbin/ip6tables \
-		--with-ip6tables-restore=/sbin/ip6tables-restore \
-		--with-ebtables=/sbin/ebtables \
-		--with-ebtables-restore=/sbin/ebtables-restore \
+		--with-iptables=/usr/sbin/iptables \
+		--with-iptables-restore=/usr/sbin/iptables-restore \
+		--with-ip6tables=/usr/sbin/ip6tables \
+		--with-ip6tables-restore=/usr/sbin/ip6tables-restore \
+		--with-ebtables=/usr/sbin/ebtables \
+		--with-ebtables-restore=/usr/sbin/ebtables-restore \
 		--with-ipset=/sbin/ipset \
 		MODINFO=/sbin/modinfo \
 		MODPROBE=/sbin/modprobe \
