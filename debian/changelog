@@ -1,3 +1,10 @@
+firewalld (0.6.3-5) UNRELEASED; urgency=medium
+
+  * Drop Recommends against ebtables and bump iptables version to 1.8.1-1 to
+    be certain the ebtables executables are present (Closes: #918470)
+
+ -- Laurent Bigonville <bigon@debian.org>  Sun, 27 Jan 2019 09:18:42 +0100
+
 firewalld (0.6.3-4) unstable; urgency=medium
 
   * Move D-Bus policy file to /usr/share/dbus-1/system.d/
