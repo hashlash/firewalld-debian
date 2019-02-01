@@ -9,6 +9,7 @@ firewalld (0.6.3-5) unstable; urgency=medium
     version was already set to 12
   * debian/rules: Use the iptables binaries that are now installed in
     /usr/sbin and avoid the compatibility symlinks installed in /sbin
+  * debian/control: Bump Standards-Version to 4.3.0 (no further changes)
 
  -- Laurent Bigonville <bigon@debian.org>  Fri, 01 Feb 2019 13:41:47 +0100
 
