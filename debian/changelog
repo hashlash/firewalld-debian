@@ -1,5 +1,6 @@
-firewalld (0.6.3-5) UNRELEASED; urgency=medium
+firewalld (0.6.3-5) unstable; urgency=medium
 
+  * Team upload.
   * Drop Recommends against ebtables and bump iptables version to 1.8.1-1 to
     be certain the ebtables executables are present (Closes: #918470)
   * Cherry-pick "ipXtables/nftables: Fix "object has no attribute
@@ -9,7 +10,7 @@ firewalld (0.6.3-5) UNRELEASED; urgency=medium
   * debian/rules: Use the iptables binaries that are now installed in
     /usr/sbin and avoid the compatibility symlinks installed in /sbin
 
- -- Laurent Bigonville <bigon@debian.org>  Sun, 27 Jan 2019 10:23:05 +0100
+ -- Laurent Bigonville <bigon@debian.org>  Fri, 01 Feb 2019 13:41:47 +0100
 
 firewalld (0.6.3-4) unstable; urgency=medium
 
