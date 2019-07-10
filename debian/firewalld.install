@@ -7,6 +7,7 @@ usr/lib/python*/
 usr/sbin/firewalld
 usr/share/dbus-1/
 usr/share/bash-completion/
+usr/share/zsh/vendor-completions/
 usr/share/locale/
 usr/share/man/man1/firewall-cmd.1
 usr/share/man/man1/firewall-offline-cmd.1

@@ -11,6 +11,8 @@ override_dh_autoreconf:
 override_dh_auto_configure:
 	dh_auto_configure -- \
 		--with-systemd-unitdir=/lib/systemd/system \
+		--with-bashcompletiondir=/usr/share/bash-completion/completions/ \
+		--with-zshcompletiondir=/usr/share/zsh/vendor-completions/ \
 		--with-nft=/usr/sbin/nft \
 		--with-iptables=/usr/sbin/iptables \
 		--with-iptables-restore=/usr/sbin/iptables-restore \
