@@ -1,4 +1,6 @@
 FWD_START_TEST([--set-log-denied does not zero config])
+AT_KEYWORDS(log_denied rhbz1514043)
+
 FWD_CHECK([-q --set-log-denied=all])
 FWD_CHECK([-q --permanent --zone=public --add-service=samba])
 FWD_RELOAD
@@ -7,7 +9,7 @@ services: dhcpv6-client samba ssh
 ])
 dnl check that log denied actually took effect
 m4_if(iptables, FIREWALL_BACKEND, [
-	NS_CHECK([iptables -t filter -L | grep "FINAL_REJECT:"], 0, ignore)
+	NS_CHECK([IPTABLES -t filter -L | grep "FINAL_REJECT:"], 0, ignore)
 ], [
 	NS_CHECK([nft list chain inet firewalld filter_INPUT | grep "FINAL_REJECT"], 0, ignore)
 	NS_CHECK([nft list chain inet firewalld filter_FORWARD | grep "FINAL_REJECT"], 0, ignore)

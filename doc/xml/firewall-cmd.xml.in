@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE refentry PUBLIC "-//OASIS//DTD DocBook XML V4.2//EN" "http://www.oasis-open.org/docbook/xml/4.2/docbookx.dtd"
 [
-<!ENTITY authors SYSTEM "authors.xml">
-<!ENTITY seealso SYSTEM "seealso.xml">
-<!ENTITY notes SYSTEM "notes.xml">
+<!ENTITY authors SYSTEM "@SRCDIR@/authors.xml">
+<!ENTITY seealso SYSTEM "@SRCDIR@/seealso.xml">
+<!ENTITY notes SYSTEM "@SRCDIR@/notes.xml">
 <!ENTITY errorcodes SYSTEM "errorcodes.xml">
 ]>
 
@@ -67,7 +67,7 @@
   <refsect1 id="options">
     <title>Options</title>
     <para>
-      For sequence options, this are the options that can be specified multiple times, the exit code is 0 if there is at least one item that succeded. The <literal>ALREADY_ENABLED</literal> (11), <literal>NOT_ENABLED</literal> (12) and also <literal>ZONE_ALREADY_SET</literal> (16) errors are treated as succeeded.
+      Sequence options are the options that can be specified multiple times, the exit code is 0 if there is at least one item that succeeded. The <literal>ALREADY_ENABLED</literal> (11), <literal>NOT_ENABLED</literal> (12) and also <literal>ZONE_ALREADY_SET</literal> (16) errors are treated as succeeded.
       If there are issues while parsing the items, then these are treated as warnings and will not change the result as long as there is a succeeded one.
       Without any succeeded item, the exit code will depend on the error codes. If there is exactly one error code, then this is used. If there are more than one then <literal>UNKNOWN_ERROR</literal> (254) will be used.
     </para>
@@ -165,6 +165,16 @@
 	    </para>
 	  </listitem>
 	</varlistentry>
+
+    <varlistentry>
+      <term><option>--check-config</option></term>
+      <listitem>
+        <para>
+          Run checks on the permanent configuration. This includes XML validity
+          and semantics.
+        </para>
+      </listitem>
+    </varlistentry>
       </variablelist>
     </refsect2>
 
@@ -750,6 +760,9 @@
 	    <para>
 	      For <emphasis>IPv6</emphasis> forward ports, please use the rich language.
 	    </para>
+	    <para>
+	      <emphasis>Note:</emphasis> IP forwarding will be implicitly enabled if <option>toaddr</option> is specified.
+	    </para>
 	  </listitem>
 	</varlistentry>
 
@@ -792,6 +805,9 @@
 	    </para>
 	    <para>
 	      For <emphasis>IPv6</emphasis> masquerading, please use the rich language.
+	    </para>
+	    <para>
+	      <emphasis>Note:</emphasis> IP forwarding will be implicitly enabled.
 	    </para>
 	  </listitem>
 	</varlistentry>
@@ -919,7 +935,7 @@ For interfaces that are not under control of NetworkManager, firewalld tries to 
 	</varlistentry>
 
 	<varlistentry>
-	  <term><optional><option>--zone</option>=<replaceable>zone</replaceable></optional> <option>--change-interface</option>=<replaceable>interface</replaceable></term>
+	  <term><optional><option>--permanent</option></optional> <optional><option>--zone</option>=<replaceable>zone</replaceable></optional> <option>--change-interface</option>=<replaceable>interface</replaceable></term>
 	  <listitem>
 	    <para>
 	      If the interface is under control of NetworkManager, it is at first connected to change the zone for the connection that is using the interface. If this fails, the zone binding is created in firewalld and the limitations below apply.
@@ -1464,6 +1480,39 @@ For interfaces that are not under control of NetworkManager, firewalld tries to 
          <listitem>
            <para>
              List destinations added to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+
+       <varlistentry>
+         <term><option>--permanent</option> <option>--service</option>=<replaceable>service</replaceable> <option>--add-include</option>=<replaceable>service</replaceable></term>
+         <listitem>
+           <para>
+             Add a new include to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--permanent</option> <option>--service</option>=<replaceable>service</replaceable> <option>--remove-include</option>=<replaceable>service</replaceable></term>
+         <listitem>
+           <para>
+             Remove a include from the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--permanent</option> <option>--service</option>=<replaceable>service</replaceable> <option>--query-include</option>=<replaceable>service</replaceable></term>
+         <listitem>
+           <para>
+             Return wether the include has been added to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--permanent</option> <option>--service</option>=<replaceable>service</replaceable> <option>--get-includes</option></term>
+         <listitem>
+           <para>
+             List includes added to the permanent service.
            </para>
          </listitem>
        </varlistentry>

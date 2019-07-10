@@ -71,7 +71,7 @@
     </para>
 
     <para>
-      For sequence options, this are the options that can be specified multiple times, the exit code is 0 if there is at least one item that succeded. The <literal>ALREADY_ENABLED</literal> (11), <literal>NOT_ENABLED</literal> (12) and also <literal>ZONE_ALREADY_SET</literal> (16) errors are treated as succeeded.
+      Sequence options are the options that can be specified multiple times, the exit code is 0 if there is at least one item that succeeded. The <literal>ALREADY_ENABLED</literal> (11), <literal>NOT_ENABLED</literal> (12) and also <literal>ZONE_ALREADY_SET</literal> (16) errors are treated as succeeded.
       If there are issues while parsing the items, then these are treated as warnings and will not change the result as long as there is a succeeded one.
       Without any succeeded item, the exit code will depend on the error codes. If there is exactly one error code, then this is used. If there are more than one then <literal>UNKNOWN_ERROR</literal> (254) will be used.
     </para>
@@ -133,6 +133,16 @@
 	    </para>
 	  </listitem>
 	</varlistentry>
+
+    <varlistentry>
+      <term><option>--check-config</option></term>
+      <listitem>
+        <para>
+          Run checks on the permanent configuration. This includes XML validity
+          and semantics.
+        </para>
+      </listitem>
+    </varlistentry>
       </variablelist>
     </refsect2>
 
@@ -752,6 +762,9 @@
 	    <para>
 	      For <emphasis>IPv6</emphasis> forward ports, please use the rich language.
 	    </para>
+	    <para>
+	      <emphasis>Note:</emphasis> IP forwarding will be implicitly enabled if <option>toaddr</option> is specified.
+	    </para>
 	  </listitem>
 	</varlistentry>
 
@@ -830,6 +843,9 @@
 	    </para>
 	    <para>
 	      For <emphasis>IPv6</emphasis> masquerading, please use the rich language.
+	    </para>
+	    <para>
+	      <emphasis>Note:</emphasis> IP forwarding will be implicitly enabled.
 	    </para>
 	  </listitem>
 	</varlistentry>
@@ -1430,6 +1446,39 @@
          <listitem>
            <para>
              List destinations added to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+
+       <varlistentry>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--add-include</option>=<replaceable>service</replaceable></term>
+         <listitem>
+           <para>
+             Add a new include to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--remove-include</option>=<replaceable>service</replaceable></term>
+         <listitem>
+           <para>
+             Remove a include from the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--query-include</option>=<replaceable>service</replaceable></term>
+         <listitem>
+           <para>
+             Return wether the include has been added to the permanent service.
+           </para>
+         </listitem>
+       </varlistentry>
+       <varlistentry>
+         <term><option>--service</option>=<replaceable>service</replaceable> <option>--get-includes</option></term>
+         <listitem>
+           <para>
+             List includes added to the permanent service.
            </para>
          </listitem>
        </varlistentry>
