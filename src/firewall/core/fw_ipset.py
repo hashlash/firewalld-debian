@@ -62,14 +62,6 @@ class FirewallIPSet(object):
             self.check_applied_obj(obj)
         return obj
 
-    def _error2warning(self, f, name, *args):
-        # transform errors into warnings
-        try:
-            f(name, *args)
-        except FirewallError as error:
-            msg = str(error)
-            log.warning("%s: %s" % (name, msg))
-
     def backends(self):
         backends = []
         if self._fw.nftables_enabled:
@@ -125,7 +117,7 @@ class FirewallIPSet(object):
                         raise FirewallError(errors.COMMAND_FAILED, msg)
                     else:
                         obj.applied = True
-                        if "timeout" not in obj.options or \
+                        if "timeout" in obj.options and \
                            obj.options["timeout"] != "0":
                             # no entries visible for ipsets with timeout
                             continue
@@ -173,12 +165,6 @@ class FirewallIPSet(object):
         return "ipv4"
 
     # ENTRIES
-
-    def __entry_id(self, entry):
-        return entry
-
-    def __entry(self, enable, name, entry):
-        pass
 
     def add_entry(self, name, entry):
         obj = self.get_ipset(name, applied=True)

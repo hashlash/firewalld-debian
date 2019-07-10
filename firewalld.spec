@@ -7,7 +7,7 @@
 
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 0.6.3
+Version: 0.7.0
 Release: 1%{?dist}
 URL:     http://firewalld.org
 License: GPLv2+
@@ -25,12 +25,12 @@ BuildRequires: docbook-style-xsl
 BuildRequires: libxslt
 BuildRequires: python2-devel
 BuildRequires: iptables, ebtables, ipset
-BuildRequires: nftables
+BuildRequires: nftables >= 0.9.0
 %if 0%{?with_python3}
 BuildRequires:  python3-devel
 %endif #0%{?with_python3}
 Requires: iptables, ebtables, ipset
-Requires: nftables
+Requires: nftables >= 0.9.0
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
@@ -127,17 +127,16 @@ cp -a . %{py3dir}
 %endif #0%{?with_python3}
 
 %build
+%configure --enable-sysconfig --enable-rpmmacros
 %if 0%{?use_python3}
-%configure --enable-sysconfig --enable-rpmmacros PYTHON="%{__python3} %{py3_shbang_opts}"
 make -C src %{?_smp_mflags}
 %else
-%configure --enable-sysconfig --enable-rpmmacros PYTHON="%{__python2} %{py2_shbang_opts}"
 make %{?_smp_mflags}
 %endif
 
 %if 0%{?with_python3}
 pushd %{py3dir}
-%configure --enable-sysconfig --enable-rpmmacros PYTHON="%{__python3} %{py3_shbang_opts}"
+%configure --enable-sysconfig --enable-rpmmacros PYTHON=%{__python3}
 %if 0%{?use_python3}
 make %{?_smp_mflags}
 %else
@@ -218,6 +217,8 @@ fi
 %{_bindir}/firewall-offline-cmd
 %dir %{_datadir}/bash-completion/completions
 %{_datadir}/bash-completion/completions/firewall-cmd
+%dir %{_datadir}/zsh/site-functions
+%{_datadir}/zsh/site-functions/_firewalld
 %{_prefix}/lib/firewalld/icmptypes/*.xml
 %{_prefix}/lib/firewalld/ipsets/README
 %{_prefix}/lib/firewalld/services/*.xml
@@ -235,7 +236,7 @@ fi
 %config(noreplace) %{_sysconfdir}/sysconfig/firewalld
 #%attr(0755,root,root) %{_initrddir}/firewalld
 %{_unitdir}/firewalld.service
-%config(noreplace) %{_sysconfdir}/dbus-1/system.d/FirewallD.conf
+%config(noreplace) %{_datadir}/dbus-1/system.d/FirewallD.conf
 %{_datadir}/polkit-1/actions/org.fedoraproject.FirewallD1.desktop.policy.choice
 %{_datadir}/polkit-1/actions/org.fedoraproject.FirewallD1.server.policy.choice
 %{_datadir}/polkit-1/actions/org.fedoraproject.FirewallD1.policy
@@ -290,10 +291,10 @@ fi
 %{_rpmconfigdir}/macros.d/macros.firewalld
 
 %files -n firewall-applet
+%attr(0755,root,root) %dir %{_sysconfdir}/firewall
 %{_bindir}/firewall-applet
 %defattr(0644,root,root)
 %{_sysconfdir}/xdg/autostart/firewall-applet.desktop
-%dir %{_sysconfdir}/firewall
 %{_sysconfdir}/firewall/applet.conf
 %{_datadir}/icons/hicolor/*/apps/firewall-applet*.*
 %{_mandir}/man1/firewall-applet*.1*
@@ -305,21 +306,14 @@ fi
 %{_datadir}/firewalld/gtk3_chooserbutton.py*
 %{_datadir}/firewalld/gtk3_niceexpander.py*
 %{_datadir}/applications/firewall-config.desktop
-%{_datadir}/appdata/firewall-config.appdata.xml
+%{_datadir}/metainfo/firewall-config.appdata.xml
 %{_datadir}/icons/hicolor/*/apps/firewall-config*.*
 %{_datadir}/glib-2.0/schemas/org.fedoraproject.FirewallConfig.gschema.xml
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
-* Thu Oct 11 2018 Eric Garver <e@erig.me> - 0.6.3-1
-- bump package to v0.6.3
-- use py{2,3}_shbang_opts for python interpreter
-
-* Wed Sep 19 2018 Eric Garver <e@erig.me> - 0.6.2-1
-- bump package to v0.6.2
-
-* Thu Aug 09 2018 Eric Garver <e@erig.me> - 0.6.1-1
-- bump package to v0.6.1
+* Tue Jun 11 2019 Eric Garver <eric@garver.life> - 0.7.0-1
+- bump package to v0.7.0
 
 * Fri Apr 20 2018 Eric Garver <e@erig.me> - 0.6.0-1
 - bump package to v0.6.0

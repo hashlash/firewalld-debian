@@ -22,7 +22,7 @@ polkit1_action_FILES = org.fedoraproject.FirewallD1.server.policy.in \
 polkit1_actiondir = $(datadir)/polkit-1/actions
 polkit1_action_DATA = $(polkit1_action_FILES:.in=)
 
-dbus_policydir = $(sysconfdir)/dbus-1/system.d
+dbus_policydir = $(datadir)/dbus-1/system.d
 dist_dbus_policy_DATA = FirewallD.conf
 
 gsettings_in_file = org.fedoraproject.FirewallConfig.gschema.xml.in
@@ -121,11 +121,13 @@ CONFIG_FILES = \
 	services/audit.xml \
 	services/bacula-client.xml \
 	services/bacula.xml \
+	services/bb.xml \
 	services/bgp.xml \
 	services/bitcoin-rpc.xml \
 	services/bitcoin-testnet-rpc.xml \
 	services/bitcoin-testnet.xml \
 	services/bitcoin.xml \
+	services/bittorrent-lsd.xml \
 	services/lightning-network.xml \
 	services/ceph-mon.xml \
 	services/ceph.xml \
@@ -137,6 +139,7 @@ CONFIG_FILES = \
 	services/dhcpv6.xml \
 	services/dhcp.xml \
 	services/distcc.xml \
+	services/dns-over-tls.xml \
 	services/dns.xml \
 	services/docker-registry.xml \
 	services/docker-swarm.xml \
@@ -145,6 +148,7 @@ CONFIG_FILES = \
 	services/etcd-client.xml \
 	services/etcd-server.xml \
 	services/finger.xml \
+	services/freeipa-4.xml \
 	services/freeipa-ldaps.xml \
 	services/freeipa-ldap.xml \
 	services/freeipa-replication.xml \
@@ -153,6 +157,7 @@ CONFIG_FILES = \
 	services/ganglia-client.xml \
 	services/ganglia-master.xml \
 	services/git.xml \
+	services/grafana.xml \
 	services/gre.xml \
 	services/high-availability.xml \
 	services/https.xml \
@@ -168,6 +173,7 @@ CONFIG_FILES = \
 	services/isns.xml \
 	services/jenkins.xml \
 	services/kadmin.xml \
+	services/kdeconnect.xml \
 	services/kerberos.xml \
 	services/kibana.xml \
 	services/klogin.xml \
@@ -182,6 +188,7 @@ CONFIG_FILES = \
 	services/managesieve.xml \
 	services/matrix.xml \
 	services/mdns.xml \
+	services/memcache.xml \
 	services/minidlna.xml \
 	services/mongodb.xml \
 	services/mosh.xml \
@@ -211,12 +218,15 @@ CONFIG_FILES = \
 	services/pop3.xml \
 	services/postgresql.xml \
 	services/privoxy.xml \
+	services/prometheus.xml \
 	services/proxy-dhcp.xml \
 	services/ptp.xml \
 	services/pulseaudio.xml \
 	services/puppetmaster.xml \
 	services/quassel.xml \
 	services/radius.xml \
+	services/rdp.xml \
+	services/redis-sentinel.xml \
 	services/redis.xml \
 	services/RH-Satellite-6.xml \
 	services/rpc-bind.xml \
@@ -237,7 +247,9 @@ CONFIG_FILES = \
 	services/snmptrap.xml \
 	services/snmp.xml \
 	services/spideroak-lansync.xml \
+	services/spotify-sync.xml \
 	services/squid.xml \
+	services/ssdp.xml \
 	services/ssh.xml \
 	services/steam-streaming.xml \
 	services/svdrp.xml \
@@ -248,8 +260,10 @@ CONFIG_FILES = \
 	services/syslog-tls.xml \
 	services/syslog.xml \
 	services/telnet.xml \
+	services/tentacle.xml \
 	services/tftp-client.xml \
 	services/tftp.xml \
+	services/tile38.xml \
 	services/tinc.xml \
 	services/tor-socks.xml \
 	services/transmission-client.xml \
@@ -377,11 +391,11 @@ install-config:
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)/zones
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)/helpers
 	$(MKDIR_P) $(DESTDIR)$(prefixlibdir)
-	cp -r icmptypes $(DESTDIR)$(prefixlibdir)
-	cp -r ipsets $(DESTDIR)$(prefixlibdir)
-	cp -r services $(DESTDIR)$(prefixlibdir)
-	cp -r zones $(DESTDIR)$(prefixlibdir)
-	cp -r helpers $(DESTDIR)$(prefixlibdir)
+	cp -r $(srcdir)/icmptypes $(DESTDIR)$(prefixlibdir)
+	cp -r $(srcdir)/ipsets $(DESTDIR)$(prefixlibdir)
+	cp -r $(srcdir)/services $(DESTDIR)$(prefixlibdir)
+	cp -r $(srcdir)/zones $(DESTDIR)$(prefixlibdir)
+	cp -r $(srcdir)/helpers $(DESTDIR)$(prefixlibdir)
 
 uninstall-config:
 	rmdir $(DESTDIR)$(sconfdir)/icmptypes
@@ -411,7 +425,6 @@ install-data-hook:
 		$(LN_S) org.fedoraproject.FirewallD1.server.policy.choice org.fedoraproject.FirewallD1.policy
 
 # make sure CONFIG_FILES are also in POTFILES
-# xml schema check
 check-local:
 	@for file in $(filter-out helpers/% %/README,$(CONFIG_FILES)); do \
 		if ! grep "$${file}" ${top_srcdir}/po/POTFILES.in > /dev/null; then \

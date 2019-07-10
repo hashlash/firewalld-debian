@@ -12,7 +12,7 @@ m4_define([FWD_START_FIREWALLD], [
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
     dnl if testsuite ran with debug flag, add debug output
     case "${TESTSUITEFLAGS}" in
-        *-d*|*--debug*) FIREWALLD_ARGS="--debug=2 ${FIREWALLD_ARGS}";;
+        *-d*|*--debug*) FIREWALLD_ARGS="--debug=3 ${FIREWALLD_ARGS}";;
         *) :;;
     esac
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -64,8 +64,12 @@ m4_define([FWD_START_TEST], [
         AT_CHECK([if ! cp /etc/firewalld/firewalld.conf ./firewalld.conf; then exit 77; fi])
     fi
 
-    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [
+        AT_KEYWORDS(offline)
+    ], [
         m4_define_default([FIREWALL_BACKEND], [nftables])
+
+        AT_KEYWORDS(FIREWALL_BACKEND)
 
         dnl don't unload modules or bother cleaning up, the namespace will be deleted
         AT_CHECK([sed -i 's/^CleanupOnExit.*/CleanupOnExit=no/' ./firewalld.conf])
@@ -142,6 +146,9 @@ m4_define([FWD_START_TEST], [
 
 m4_define([FWD_END_TEST], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+        IF_IPV6_SUPPORTED([], [
+            sed -i "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" ./firewalld.log
+        ])
         if test x"$1" != x"ignore"; then
             if test -n "$1"; then
                 sed -i $1 ./firewalld.log
@@ -153,6 +160,15 @@ m4_define([FWD_END_TEST], [
         m4_undefine([CURRENT_TEST_NS])
     ])
     AT_CLEANUP
+])
+
+m4_define([FWD_OFFLINE_CHECK], [
+    FIREWALL_OFFLINE_CMD_ARGS="--system-config ./"
+    if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
+        FIREWALL_OFFLINE_CMD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+    fi
+
+    AT_CHECK([firewall-offline-cmd $FIREWALL_OFFLINE_CMD_ARGS $1], [$2], [$3], [$4], [$5], [$6])
 ])
 
 m4_define([FWD_CHECK], [
@@ -190,12 +206,7 @@ m4_define([FWD_CHECK], [
         m4_ifdef([FWD_CHECK_RUN_FIREWALL_OFFLINE_CMD], [
             m4_undefine([FWD_CHECK_RUN_FIREWALL_OFFLINE_CMD])
 
-            FIREWALL_OFFLINE_CMD_ARGS="--system-config ./"
-            if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-                FIREWALL_OFFLINE_CMD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
-            fi
-
-            AT_CHECK([firewall-offline-cmd $FIREWALL_OFFLINE_CMD_ARGS dnl
+            FWD_OFFLINE_CHECK([dnl
                 dnl This m4 mess is all about stripping --permanent
                 dnl flag if it exists, otherwise we pass arg 1 verbatim.
                 m4_if(-1, m4_index([$1], [--permanent]), [$1], [ dnl
@@ -217,6 +228,12 @@ m4_define([TRIMV], [[sed -e '/^[ \t]*$/d']])
 m4_define([TRIM_INTERNAL], [[sed -e 's/[ \t]\+/ /g']])
 m4_define([TRIM_WHITESPACE], [TRIM | TRIMV | TRIM_INTERNAL])
 
+dnl m4sugar's m4_strip has a bug that causes it to print a space after
+dnl newlines. So implement our own suck-less version.
+m4_define([m4_strip],
+[m4_bpatsubsts([$1], [[	 ]+], [ ],
+                     [^ ?\(.*\) ?$], [\1])])
+
 m4_define([NS_CMD], [dnl
     env DBUS_SYSTEM_BUS_ADDRESS="CURRENT_DBUS_ADDRESS" ip netns exec CURRENT_TEST_NS $1 dnl
 ])
@@ -226,30 +243,81 @@ m4_define([NS_CHECK], [
 ])
 
 m4_define([EBTABLES_LIST_RULES], [
-    NS_CHECK([ebtables --concurrent -t $1 -L $2 | TRIM_WHITESPACE | grep -v "^Bridge"], [$3], [$4], [$5], [$6], [$7])
+    dnl ebtables commit 5f508b76a0ce change list output for inversion.
+    m4_define([EBTABLES_LIST_RULES_NORMALIZE], [[sed -e 's/\([-][-][-a-zA-Z0-9]\+\)[ ]\+[!]/! \1/g']])
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+        NS_CHECK([ebtables --concurrent -t $1 -L $2 | TRIM_WHITESPACE | grep -v "^Bridge" | EBTABLES_LIST_RULES_NORMALIZE], [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
+    ])
+    m4_undefine([EBTABLES_LIST_RULES_NORMALIZE])
+])
+
+m4_define([IPTABLES_LIST_RULES_ALWAYS], [
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+        NS_CHECK([IPTABLES -w -n -t $1 -L $2 | TRIM_WHITESPACE | tail -n +3], [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
+    ])
 ])
 
 m4_define([IPTABLES_LIST_RULES], [
-    NS_CHECK([iptables -w -n -t $1 -L $2 | TRIM_WHITESPACE | tail -n +3], [$3], [$4], [$5], [$6], [$7])
+    m4_if(iptables, FIREWALL_BACKEND, [
+        IPTABLES_LIST_RULES_ALWAYS([$1], [$2], [$3], [$4], [$5], [$6], [$7])
+    ])
+])
+
+m4_define([IP6TABLES_LIST_RULES_ALWAYS], [
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+    m4_if(yes, HOST_SUPPORTS_IP6TABLES, [
+        NS_CHECK([IP6TABLES -w -n -t $1 -L $2 | TRIM_WHITESPACE | tail -n +3], [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
+    ])
+    ])
 ])
 
 m4_define([IP6TABLES_LIST_RULES], [
-    NS_CHECK([ip6tables -w -n -t $1 -L $2 | TRIM_WHITESPACE | tail -n +3], [$3], [$4], [$5], [$6], [$7])
+    m4_if(iptables, FIREWALL_BACKEND, [
+        IP6TABLES_LIST_RULES_ALWAYS([$1], [$2], [$3], [$4], [$5], [$6], [$7])
+    ])
+])
+
+m4_define([NFT_LIST_RULES_ALWAYS], [
+    dnl nftables commit 6dd848339444 change list output to show "meta mark"
+    dnl instead of just "mark".
+    m4_define([NFT_LIST_RULES_NORMALIZE], [dnl
+        sed -e 's/meta mark/mark/g'dnl
+            -e '/type.*hook.*priority.*policy.*/d'dnl
+            dnl tranform ct state { established,related } to ct state established,related
+            -e '/ct \(state\|status\)/{s/\(ct \(state\|status\)\) {/\1/g; s/ }//; s/\(@<:@a-z@:>@*\), /\1,/g;}' dnl
+    ])
+
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+        NS_CHECK([nft NFT_NUMERIC_ARGS list chain $1 firewalld $2 | TRIM_WHITESPACE | NFT_LIST_RULES_NORMALIZE], [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
+    ])
+    m4_undefine([NFT_LIST_RULES_NORMALIZE])
 ])
 
 m4_define([NFT_LIST_RULES], [
-    NS_CHECK([nft -nn list chain $1 firewalld $2 | TRIM_WHITESPACE], [$3], [$4], [$5], [$6], [$7])
+    m4_if(nftables, FIREWALL_BACKEND, [
+        NFT_LIST_RULES_ALWAYS([$1], [$2], [$3], [$4], [$5], [$6], [$7])
+    ])
 ])
 
 m4_define([IPSET_LIST_SET], [
-    NS_CHECK([ipset list $1 | TRIM_WHITESPACE |dnl
-              grep -v "^\(Revision\|Header\|Size\|References\|Number\)" |dnl
-              awk 'NR <= 3; NR > 3 {print | "sort"}'],
-             [$2], [$3], [$4], [$5], [$6])
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+        NS_CHECK([ipset list $1 | TRIM_WHITESPACE |dnl
+                  grep -v "^\(Revision\|Header\|Size\|References\|Number\)" |dnl
+                  awk 'NR <= 3; NR > 3 {print | "sort"}'],
+                 [$2], [m4_strip([$3])], [m4_strip([$4])], [$5], [$6])
+    ])
+])
+
+m4_define([NFT_LIST_SET_ALWAYS], [
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+        NS_CHECK([nft NFT_NUMERIC_ARGS list set inet firewalld $1 | TRIM_WHITESPACE], [$2], [m4_strip([$3])], [m4_strip([$4])], [$5], [$6])
+    ])
 ])
 
 m4_define([NFT_LIST_SET], [
-    NS_CHECK([nft -nn list set inet firewalld $1 | TRIM_WHITESPACE], [$2], [$3], [$4], [$5], [$6])
+    m4_if(nftables, FIREWALL_BACKEND, [
+        NFT_LIST_SET_ALWAYS([$1], [$2], [$3], [$4], [$5], [$6])
+    ])
 ])
 
 m4_define([DBUS_CHECK], [
@@ -267,7 +335,7 @@ m4_define([DBUS_GETALL], [
               /org/fedoraproject/FirewallD1/$1 dnl
               org.freedesktop.DBus.Properties.GetAll string:"org.fedoraproject.FirewallD1.$2" dnl
               | TRIM_WHITESPACE | DBUS_GETALL_NORMALIZE],
-             [$3], [$4], [$5], [$6], [$7])
+             [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
 ])
 
 m4_define([DBUS_GET], [
@@ -275,7 +343,7 @@ m4_define([DBUS_GET], [
               /org/fedoraproject/FirewallD1/$1 dnl
               org.freedesktop.DBus.Properties.Get string:"org.fedoraproject.FirewallD1.$2" $3 dnl
               | tail -n +2 | TRIM_WHITESPACE],
-             [$4], [$5], [$6], [$7], [$8])
+             [$4], [m4_strip([$5])], [m4_strip([$6])], [$7], [$8])
 ])
 
 m4_define([DBUS_SET], [
@@ -317,7 +385,7 @@ m4_define([CHECK_NAT_COEXISTENCE], [
             AT_SKIP_IF([! modprobe iptable_nat])
             AT_SKIP_IF([! NS_CMD([nft add table ip foobar])])
             AT_SKIP_IF([! NS_CMD([nft add chain ip foobar foobar_chain { type nat hook postrouting priority 100 \; }])])
-            NS_CHECK([nft flush ruleset])
+            NS_CHECK([nft delete table ip foobar])
         else
             AT_SKIP_IF([true])
         fi
@@ -333,14 +401,37 @@ m4_define([CHECK_LOG_AUDIT], [
     ])
 ])
 
-m4_ifnblank(
-    m4_esyscmd([
-        KERNEL_MAJOR=`uname -r | cut -d. -f1`
-        KERNEL_MINOR=`uname -r | cut -d. -f2`
-        if test ${KERNEL_MAJOR} -eq 4 && test ${KERNEL_MINOR} -ge 10 || test ${KERNEL_MAJOR} -gt 4; then
-            echo -n "yes"
-        fi
-    ]),
-    [m4_define([HOST_SUPPORTS_NFT_FIB], [yes])],
-    [m4_define([HOST_SUPPORTS_NFT_FIB], [no])]
-)
+m4_define([CHECK_NFT_CT_HELPER], [
+    m4_if(nftables, FIREWALL_BACKEND, [
+        NS_CHECK([nft add table inet firewalld_check_ct_helper])
+        AT_SKIP_IF([! NS_CMD([nft add ct helper inet firewalld helper-ftp-tcp { type \"ftp\" protocol tcp \; } >/dev/null 2>&1])])
+        NS_CHECK([nft delete table inet firewalld_check_ct_helper])
+    ])
+])
+
+m4_define([HOST_SUPPORTS_NFT_FIB], m4_esyscmd([
+    KERNEL_MAJOR=`uname -r | cut -d. -f1`
+    KERNEL_MINOR=`uname -r | cut -d. -f2`
+    if test ${KERNEL_MAJOR} -eq 4 && test ${KERNEL_MINOR} -ge 10 || test ${KERNEL_MAJOR} -gt 4; then
+        echo -n "yes"
+    else
+        echo -n "no"
+    fi
+]))
+
+m4_define([NFT_NUMERIC_ARGS], m4_esyscmd([nft -h |grep "numeric-protocol" >/dev/null && echo -n "" || { echo -n "-" && echo -n "nn"; } ]))
+
+m4_define([HOST_SUPPORTS_IP6TABLES], m4_esyscmd(
+    if IP6TABLES -L >/dev/null 2>&1; then
+        echo -n "yes"
+    else
+        echo -n "no"
+    fi
+))
+
+m4_define([IF_IPV6_SUPPORTED], [
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [$1], [
+    m4_if(nftables, FIREWALL_BACKEND, [$1], [
+    m4_if(yes, HOST_SUPPORTS_IP6TABLES, [$1], [$2])
+    ])])
+])
