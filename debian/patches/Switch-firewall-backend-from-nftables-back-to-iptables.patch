@@ -13,12 +13,15 @@ https://github.com/firewalld/firewalld/issues/397
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/config/firewalld.conf b/config/firewalld.conf
-index b53c0aa..7d2c787 100644
+index 423b7ea..2eb2753 100644
 --- a/config/firewalld.conf
 +++ b/config/firewalld.conf
-@@ -61,4 +61,4 @@ AutomaticHelpers=system
+@@ -55,7 +55,7 @@ AutomaticHelpers=system
  # Choices are:
  #	- nftables (default)
  #	- iptables (iptables, ip6tables, ebtables and ipset)
 -FirewallBackend=nftables
 +FirewallBackend=iptables
+ 
+ # FlushAllOnReload
+ # Flush all runtime rules on a reload. In previous releases some runtime
