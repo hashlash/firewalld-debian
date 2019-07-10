@@ -1,9 +1,14 @@
-firewalld (0.7.0-1) UNRELEASED; urgency=medium
+firewalld (0.7.0-1) unstable; urgency=medium
 
   * New upstream version 0.7.0
   * Use debhelper-compat (= 12) Build-Depends and drop debian/compat
+  * Rebase patches
+  * Install zsh completion file
+  * Add Build-Depends on libxml2-utils.
+    Required for /usr/bin/xmlcatalog.
+  * Bump Standards-Version to 4.4.0
 
- -- Michael Biebl <biebl@debian.org>  Wed, 10 Jul 2019 20:58:17 +0200
+ -- Michael Biebl <biebl@debian.org>  Wed, 10 Jul 2019 21:43:28 +0200
 
 firewalld (0.6.3-5) unstable; urgency=medium
 
