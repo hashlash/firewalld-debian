@@ -1,2 +1,2 @@
 version=3
-https://github.com/firewalld/firewalld/releases/ .*/v?(\d\S*)\.tar\.gz
+https://github.com/firewalld/firewalld/releases/ .*/firewalld-(\d\S*)\.tar\.gz
