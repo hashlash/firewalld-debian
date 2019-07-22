@@ -255,7 +255,7 @@ TESTSUITE_FILES = \
 EXTRA_DIST = \
 	$(TESTSUITE) \
 	$(TESTSUITE_FILES) \
-	$(srcdir)/python/*.py \
+	$(wildcard $(srcdir)/python/*.py) \
 	$(srcdir)/package.m4
 
 AUTOM4TE = $(SHELL) $(top_srcdir)/missing --run autom4te
