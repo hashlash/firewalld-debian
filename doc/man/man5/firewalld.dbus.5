@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.7.0
+.\"    Source: firewalld 0.7.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.7.0" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.7.1" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -227,22 +227,18 @@ and
 \fIoff\fR
 .RE
 .PP
-getServiceSettings(s: \fIservice\fR) → (sssa(ss)asa{ss}asa(ss)as)
+getServiceSettings(s: \fIservice\fR) → (sssa(ss)asa{ss}asa(ss))
+.RS 4
+This function is deprecated, use
+org.fedoraproject.FirewallD1.Methods.getServiceSettings2
+instead\&.
+.RE
+.PP
+getServiceSettings2(s: \fIservice\fR) → s{sv}
 .RS 4
 Return runtime settings of given
 \fIservice\fR\&. For getting permanent settings see
-org.fedoraproject.FirewallD1.config.service.Methods.getSettings\&. Settings are in format:
-\fIversion\fR,
-\fIname\fR,
-\fIdescription\fR, array of
-\fIports\fR
-(port, protocol), array of
-\fImodule names\fR, dictionary of
-\fIdestinations\fR, array of
-\fIprotocols\fR, array of
-\fIsource\-ports\fR
-(port, protocol) and array of service
-\fIincludes\fR\&.
+org.fedoraproject.FirewallD1.config.service.Methods.getSettings2\&. Settings are a dictionary indexed by keywords\&. For the type of each value see below\&. If the value is empty it may be ommitted\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -272,7 +268,7 @@ org.fedoraproject.FirewallD1.config.service.Methods.getSettings\&. Settings are 
 .RS 4
 .RE
 .PP
-\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+\fIsource_ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
 .PP
@@ -2476,22 +2472,18 @@ Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .PP
 addService(s: service, (sssa(ss)asa{ss}asa(ss)): settings) → o
 .RS 4
+This function is deprecated, use
+org.fedoraproject.FirewallD1.config.Methods.addService2
+instead\&.
+.RE
+.PP
+addService2s: service, a{sv}: settings) → o
+.RS 4
 Add
 \fIservice\fR
 with given
 \fIsettings\fR
-into permanent configuration\&. Settings are in format:
-\fIversion\fR,
-\fIname\fR,
-\fIdescription\fR, array of
-\fIports\fR
-(port, protocol), array of
-\fImodule names\fR, dictionary of
-\fIdestinations\fR, array of
-\fIprotocols\fR
-and array of
-\fIsource\-ports\fR
-(port, protocol)\&. Returns object path of the new icmp type\&.
+into permanent configuration\&. Settings are a dictionary indexed by keywords\&. For the type of each value see below\&. To zero a value pass an empty string or list\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -2517,11 +2509,15 @@ and array of
 .RS 4
 .RE
 .PP
-\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
+\fIprotocols (as)\fR: array of protocols, see \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
 .PP
-\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+\fIsource_ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIincludes (as)\fR: array of service includes, see \fIinclude\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
 .sp
@@ -4947,20 +4943,16 @@ tag in
 .PP
 getSettings() → (sssa(ss)asa{ss}asa(ss))
 .RS 4
-Return permanent settings of a
+This function is deprecated, use
+org.fedoraproject.FirewallD1.config.service.Methods.getSettings2
+instead\&.
+.RE
+.PP
+getSettings2(s: \fIservice\fR) → s{sv}
+.RS 4
+Return runtime settings of given
 \fIservice\fR\&. For getting runtime settings see
-org.fedoraproject.FirewallD1.Methods.getServiceSettings\&. Settings are in format:
-\fIversion\fR,
-\fIname\fR,
-\fIdescription\fR, array of
-\fIports\fR
-(port, protocol), array of
-\fImodule names\fR, dictionary of
-\fIdestinations\fR, array of
-\fIprotocols\fR
-and array of
-\fIsource\-ports\fR
-(port, protocol)\&.
+org.fedoraproject.FirewallD1.Methods.getServiceSettings2\&. Settings are a dictionary indexed by keywords\&. For the type of each value see below\&. If the value is empty it may be ommitted\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -4986,11 +4978,15 @@ and array of
 .RS 4
 .RE
 .PP
-\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
+\fIprotocols (as)\fR: array of protocols, see \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
 .PP
-\fIsource\-ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+\fIsource_ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIincludes (as)\fR: array of service includes, see \fIinclude\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
 .sp
@@ -5243,19 +5239,15 @@ tag in
 .PP
 update((sssa(ss)asa{ss}asa(ss)): settings) → Nothing
 .RS 4
+This function is deprecated, use
+org.fedoraproject.FirewallD1.config.service.Methods.update2
+instead\&.
+.RE
+.PP
+update2a{sv}: settings) → Nothing
+.RS 4
 Update settings of service to
-\fIsettings\fR\&. Settings are in format:
-\fIversion\fR,
-\fIname\fR,
-\fIdescription\fR, array of
-\fIports\fR
-(port, protocol), array of
-\fImodule names\fR, dictionary of
-\fIdestinations\fR, array of
-\fIprotocols\fR
-and array of
-\fIsource\-ports\fR
-(port, protocol)\&.
+\fIsettings\fR\&. Settings are a dictionary indexed by keywords\&. For the type of each value see below\&. To zero a value pass an empty string or list\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -5281,7 +5273,15 @@ and array of
 .RS 4
 .RE
 .PP
-\fIprotocols (as)\fR: array of protocols\&. See \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
+\fIprotocols (as)\fR: array of protocols, see \fIprotocol\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIsource_ports (a(ss))\fR: array of port and protocol pairs\&. See \fIsource\-port\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIincludes (as)\fR: array of service includes, see \fIinclude\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
 .sp
