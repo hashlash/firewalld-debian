@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld
-.\"    Source: firewalld 0.7.1
+.\"    Source: firewalld 0.7.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD" "1" "" "firewalld 0.7.1" "firewalld"
+.TH "FIREWALLD" "1" "" "firewalld 0.7.2" "firewalld"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -44,6 +44,12 @@ These are the command line options of firewalld:
 Prints a short help text and exists\&.
 .RE
 .PP
+\fB\-\-default\-config\fR
+.RS 4
+Path to firewalld default configuration\&. This usually defaults to
+\fI/usr/lib/firewalld\fR\&.
+.RE
+.PP
 \fB\-\-debug\fR[=\fIlevel\fR]
 .RS 4
 Set the debug level for firewalld to
@@ -65,6 +71,12 @@ Turn off daemon forking\&. Force firewalld to run as a foreground process instea
 .RS 4
 Disable writing pid file\&. By default the program will write a pid file\&. If the program is invoked with this option it will not check for an existing server process\&.
 .RE
+.PP
+\fB\-\-system\-config\fR
+.RS 4
+Path to firewalld system (user) configuration\&. This usually defaults to
+\fI/etc/firewalld\fR\&.
+.RE
 .SH "CONCEPTS"
 .PP
 firewalld has a D\-Bus interface for firewall configuration of services and applications\&. It also has a command line client for the user\&. Services or applications already using D\-Bus can request changes to the firewall with the D\-Bus interface directly\&. For more information on the firewalld D\-Bus interface, please have a look at
@@ -72,9 +84,9 @@ firewalld has a D\-Bus interface for firewall configuration of services and appl
 .PP
 firewalld provides support for zones, predefined services and ICMP types and has a separation of runtime and permanent configuration options\&. Permanent configuration is loaded from XML files in
 \fI/usr/lib/firewalld\fR
-or
+(\fB\-\-default\-config\fR) or
 \fI/etc/firewalld\fR
-(see
+(\fB\-\-system\-config\fR) (see
 the section called \(lqDIRECTORIES\(rq)\&.
 .PP
 If NetworkManager is not in use and firewalld gets started after the network is already up, the connections and manually created interfaces are not bound to the zone specified in the ifcfg file\&. The interfaces will automatically be handled by the default zone\&. firewalld will also not get notified about network device renames\&. All this also applies to interfaces that are not controlled by NetworkManager if
@@ -113,7 +125,7 @@ The direct interface is mainly used by services or applications to add specific 
 .SH "DIRECTORIES"
 .PP
 firewalld supports two configuration directories:
-.SS "Default/Fallback configuration in \fI/usr/lib/firewalld\fR"
+.SS "Default/Fallback configuration in \fI/usr/lib/firewalld\fR (\-\-default\-config)"
 .PP
 This directory contains the default and fallback configuration provided by firewalld for icmptypes, services and zones\&. The files provided with the firewalld package should not get changed and the changes are gone with an update of the firewalld package\&. Additional
 \fBicmptypes\fR,
@@ -121,7 +133,7 @@ This directory contains the default and fallback configuration provided by firew
 and
 \fBzones\fR
 can be provided with packages or by creating files\&.
-.SS "System configuration settings in \fI/etc/firewalld\fR"
+.SS "System configuration settings in \fI/etc/firewalld\fR (\-\-system\-config)"
 .PP
 The system or user configuration stored here is either created by the system administrator or by customization with the configuration interface of firewalld or by hand\&. The files will overload the default configuration files\&.
 .PP

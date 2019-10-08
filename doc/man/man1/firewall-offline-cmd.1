@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 0.7.1
+.\"    Source: firewalld 0.7.2
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.7.1" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.7.2" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -72,6 +72,18 @@ Prints the version string of firewalld and exits\&.
 .RS 4
 Do not print status messages\&.
 .RE
+.PP
+\fB\-\-default\-config\fR
+.RS 4
+Path to firewalld default configuration\&. This usually defaults to
+\fI/usr/lib/firewalld\fR\&.
+.RE
+.PP
+\fB\-\-system\-config\fR
+.RS 4
+Path to firewalld system (user) configuration\&. This usually defaults to
+\fI/etc/firewalld\fR\&.
+.RE
 .SS "Status Options"
 .PP
 \fB\-\-enabled\fR
@@ -88,7 +100,11 @@ Disable the firewall by disabling the firewalld service\&.
 .PP
 \fB\-\-check\-config\fR
 .RS 4
-Run checks on the permanent configuration\&. This includes XML validity and semantics\&.
+Run checks on the permanent (default and system) configuration\&. This includes XML validity and semantics\&.
+.sp
+This is may be used with
+\fB\-\-system\-config\fR
+to check the validity of handwritten configuration files before copying them to the standard location\&.
 .RE
 .SS "Lokkit Compatibility Options"
 .PP
