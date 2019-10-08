@@ -1,0 +1,48 @@
+FWD_START_TEST([customer helpers])
+AT_KEYWORDS(helpers rhbz1733066)
+
+FWD_CHECK([-q --permanent --new-helper="ftptest" --module="nf_conntrack_ftp"])
+FWD_CHECK([-q --permanent --helper=ftptest --add-port="2121/tcp"])
+
+FWD_CHECK([-q --permanent --new-service="ftptest"])
+FWD_CHECK([-q --permanent --service=ftptest --add-module="nf_conntrack_ftptest"])
+FWD_CHECK([-q --permanent --service=ftptest --add-port="2121/tcp"])
+FWD_RELOAD
+
+FWD_CHECK([-q --add-service=ftptest])
+
+dnl The expected rule output is different if automatic helpers is in use. It's
+dnl tricky for autotest to know what to do because the testsuite is generated
+dnl outside of the testsuite netns and the value of nf_conntrack_helper may be
+dnl different inside the netns. As such, skip the rest of the test if automatic
+dnl helpers is 1 inside the netns. Our output assumes it's 0, which is the
+dnl default now-a-days.
+AT_SKIP_IF([NS_CMD([sh -c 'test "$(sysctl -n net.netfilter.nf_conntrack_helper)" -eq "1"'])])
+
+NFT_LIST_RULES([inet], [filter_IN_public_allow], 0, [dnl
+	table inet firewalld {
+		chain filter_IN_public_allow {
+			tcp dport 22 ct state new,untracked accept
+			ip6 daddr fe80::/64 udp dport 546 ct state new,untracked accept
+			tcp dport 2121 ct helper set "helper-ftptest-tcp"
+			tcp dport 2121 ct state new,untracked accept
+		}
+	}
+])
+IPTABLES_LIST_RULES([raw], [PRE_public_allow], 0, [dnl
+	CT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:2121 CT helper ftp
+])
+IPTABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
+	ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 ctstate NEW,UNTRACKED
+	ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:2121 ctstate NEW,UNTRACKED
+])
+IP6TABLES_LIST_RULES([raw], [PRE_public_allow], 0, [dnl
+	CT tcp ::/0 ::/0 tcp dpt:2121 CT helper ftp
+])
+IP6TABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
+	ACCEPT tcp ::/0 ::/0 tcp dpt:22 ctstate NEW,UNTRACKED
+	ACCEPT udp ::/0 fe80::/64 udp dpt:546 ctstate NEW,UNTRACKED
+	ACCEPT tcp ::/0 ::/0 tcp dpt:2121 ctstate NEW,UNTRACKED
+])
+
+FWD_END_TEST
