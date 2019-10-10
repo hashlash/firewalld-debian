@@ -1,8 +1,11 @@
-firewalld (0.7.2-1) UNRELEASED; urgency=medium
+firewalld (0.7.2-1) unstable; urgency=medium
 
   * New upstream version 0.7.2
+  * Add intltools to root-unittests autopkgtest dependencies.
+    In some environments "automake --refresh" is triggered before tests are
+    executed and fails if intltool is missing. (Closes: #936047)
 
- -- Michael Biebl <biebl@debian.org>  Tue, 08 Oct 2019 19:17:53 +0200
+ -- Michael Biebl <biebl@debian.org>  Thu, 10 Oct 2019 13:06:21 +0200
 
 firewalld (0.7.1-1) unstable; urgency=medium
 
