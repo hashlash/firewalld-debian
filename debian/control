@@ -24,12 +24,13 @@ Architecture: all
 Pre-Depends: ${misc:Pre-Depends}
 Depends: dbus,
          gir1.2-glib-2.0,
+         gir1.2-nm-1.0,
          iptables (>= 1.8.1-1),
          policykit-1,
          python3-dbus,
          python3-gi,
-         python3-slip-dbus,
          python3-nftables (>= 0.9.3-2~),
+         python3-firewall (= ${source:Version}),
          ${misc:Depends},
          ${python3:Depends}
 Recommends: ipset
@@ -54,6 +55,7 @@ Depends: firewall-config (= ${source:Version}),
          python3-pyqt5,
          python3-dbus.mainloop.pyqt5,
          python3-slip-dbus,
+         python3-firewall (= ${source:Version}),
          ${misc:Depends},
          ${python3:Depends}
 Description: panel applet providing status information of firewalld
@@ -78,6 +80,7 @@ Depends: firewalld (= ${source:Version}),
          gir1.2-pango-1.0,
          python3-dbus,
          python3-gi,
+         python3-firewall (= ${source:Version}),
          ${misc:Depends},
          ${python3:Depends}
 Description: graphical configuration tool to change the firewall settings
@@ -91,3 +94,25 @@ Description: graphical configuration tool to change the firewall settings
  .
  This package provides a graphical configuration tool to change the
  firewall settings.
+
+Package: python3-firewall
+Architecture: all
+Section: python
+Depends: gir1.2-glib-2.0,
+         python3-gi,
+         python3-dbus,
+         python3-slip-dbus,
+         ${misc:Depends},
+         ${python3:Depends}
+Breaks: firewalld (<< 0.8.0-2~)
+Replaces: firewalld (<< 0.8.0-2~)
+Description: Python3 bindings for firewalld
+ firewalld is a dynamically managed firewall daemon with support for
+ network/firewall zones to define the trust level of network connections
+ or interfaces. It has support for IPv4, IPv6 firewall settings and for
+ ethernet bridges and has a separation of runtime and persistent
+ configuration options.
+ It also provides a D-Bus interface for services or applications to add
+ and apply firewall rules on-the-fly.
+ .
+ This package provides Python3 bindings for firewalld.

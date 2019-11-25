@@ -3,7 +3,6 @@ lib/systemd/
 usr/bin/firewall-cmd
 usr/bin/firewall-offline-cmd
 usr/lib/firewalld/
-usr/lib/python*/
 usr/sbin/firewalld
 usr/share/dbus-1/
 usr/share/bash-completion/
