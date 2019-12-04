@@ -31,7 +31,6 @@ AM_PATH_PYTHON
 AC_PATH_PROG([XSLTPROC], [xsltproc])
 AC_PATH_PROG([KILL], [kill], [/usr/bin/kill])
 
-AC_PATH_PROG([MODINFO], [modinfo], [/sbin/modinfo])
 AC_PATH_PROG([MODPROBE], [modprobe], [/sbin/modprobe])
 AC_PATH_PROG([RMMOD], [rmmod], [/sbin/rmmod])
 AC_PATH_PROG([SYSCTL], [sysctl], [/sbin/sysctl])
@@ -157,16 +156,6 @@ if test "x$IPSET" = "x"; then
 fi
 AC_SUBST(IPSET)
 
-AC_ARG_WITH([nft],
-       AS_HELP_STRING([--with-nft], [Path to nft (nftables) executable]),
-       [NFT=$withval
-       AC_MSG_NOTICE([Using for nft: $NFT])],
-       [AC_PATH_PROG([NFT], [nft], [], [$FW_TOOLS_PATH])])
-if test "x$NFT" = "x"; then
-    AC_MSG_ERROR([nft was not found in $FW_TOOLS_PATH])
-fi
-AC_SUBST(NFT)
-
 #############################################################
 
 AC_SUBST([GETTEXT_PACKAGE], '[PKG_NAME]')
@@ -191,6 +180,7 @@ AC_CONFIG_FILES([Makefile
 		 src/firewall/config/__init__.py
 		 src/Makefile
 		 src/tests/Makefile
+		 src/tests/atlocal
 		 src/icons/Makefile])
 
 m4_foreach([FILE], [[src/firewall-applet],

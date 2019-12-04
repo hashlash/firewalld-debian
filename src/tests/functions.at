@@ -11,10 +11,7 @@ m4_define([FWD_STOP_FIREWALLD], [
 m4_define([FWD_START_FIREWALLD], [
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
     dnl if testsuite ran with debug flag, add debug output
-    case "${TESTSUITEFLAGS}" in
-        *-d*|*--debug*) FIREWALLD_ARGS="--debug=3 ${FIREWALLD_ARGS}";;
-        *) :;;
-    esac
+    ${at_debug_p} && FIREWALLD_ARGS="--debug=3 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
@@ -80,7 +77,7 @@ m4_define([FWD_START_TEST], [
         dnl fib matching is pretty new in nftables. Don't use rpfilter on older
         dnl kernels.
         m4_if(nftables, FIREWALL_BACKEND, [
-            m4_if(no, HOST_SUPPORTS_NFT_FIB, [
+            IF_HOST_SUPPORTS_NFT_FIB([], [
                 sed -i 's/^IPv6_rpfilter.*/IPv6_rpfilter=no/' ./firewalld.conf
             ])
         ])
@@ -95,8 +92,8 @@ m4_define([FWD_START_TEST], [
         trap ". ./cleanup; kill_firewalld" EXIT
 
         dnl create a namespace and dbus-daemon
-        m4_define([CURRENT_DBUS_ADDRESS], [unix:abstract=firewalld-testsuite-dbus-system-socket-]RANDOM_NUMBER)
-        m4_define([CURRENT_TEST_NS], [fwd-test-]RANDOM_NUMBER)
+        m4_define([CURRENT_DBUS_ADDRESS], [unix:abstract=firewalld-testsuite-dbus-system-socket-${at_group_normalized}])
+        m4_define([CURRENT_TEST_NS], [fwd-test-${at_group_normalized}])
         echo "ip netns delete CURRENT_TEST_NS" >> ./cleanup
         AT_CHECK([ip netns add CURRENT_TEST_NS])
         AT_DATA([./dbus.conf], [
@@ -146,7 +143,7 @@ m4_define([FWD_START_TEST], [
 
 m4_define([FWD_END_TEST], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
-        IF_IPV6_SUPPORTED([], [
+        IF_HOST_SUPPORTS_IP6TABLES([], [
             sed -i "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" ./firewalld.log
         ])
         if test x"$1" != x"ignore"; then
@@ -272,7 +269,7 @@ m4_define([IPTABLES_LIST_RULES_NORMALIZE], [dnl
 
 m4_define([IPTABLES_LIST_RULES_ALWAYS], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
-        NS_CHECK([PIPESTATUS0([IPTABLES -w -n -t $1 -L $2], [IPTABLES_LIST_RULES_NORMALIZE])],
+        NS_CHECK([PIPESTATUS0([$IPTABLES -w -n -t $1 -L $2], [IPTABLES_LIST_RULES_NORMALIZE])],
                  [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
     ])
 ])
@@ -290,8 +287,8 @@ m4_define([IP6TABLES_LIST_RULES_NORMALIZE], [dnl
 
 m4_define([IP6TABLES_LIST_RULES_ALWAYS], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
-        m4_if(yes, HOST_SUPPORTS_IP6TABLES, [
-            NS_CHECK([PIPESTATUS0([IP6TABLES -w -n -t $1 -L $2], [IP6TABLES_LIST_RULES_NORMALIZE])],
+        IF_HOST_SUPPORTS_IP6TABLES([
+            NS_CHECK([PIPESTATUS0([$IP6TABLES -w -n -t $1 -L $2], [IP6TABLES_LIST_RULES_NORMALIZE])],
                      [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
         ])
     ])
@@ -315,7 +312,7 @@ m4_define([NFT_LIST_RULES_NORMALIZE], [dnl
 
 m4_define([NFT_LIST_RULES_ALWAYS], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
-        NS_CHECK([PIPESTATUS0([nft NFT_NUMERIC_ARGS list chain $1 firewalld $2], [NFT_LIST_RULES_NORMALIZE])],
+        NS_CHECK([PIPESTATUS0([nft $NFT_NUMERIC_ARGS list chain $1 firewalld $2], [NFT_LIST_RULES_NORMALIZE])],
                  [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
     ])
 ])
@@ -345,7 +342,7 @@ m4_define([NFT_LIST_SET_NORMALIZE], [dnl
 
 m4_define([NFT_LIST_SET_ALWAYS], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
-        NS_CHECK([PIPESTATUS0([nft NFT_NUMERIC_ARGS list set inet firewalld $1], [NFT_LIST_SET_NORMALIZE])],
+        NS_CHECK([PIPESTATUS0([nft $NFT_NUMERIC_ARGS list set inet firewalld $1], [NFT_LIST_SET_NORMALIZE])],
                  [$2], [m4_strip([$3])], [m4_strip([$4])], [$5], [$6])
     ])
 ])
@@ -362,7 +359,7 @@ m4_define([DBUS_INTROSPECT], [
     NS_CHECK([PIPESTATUS0([gdbus introspect --xml --system --dest=org.fedoraproject.FirewallD1 dnl
                            m4_ifblank([$1], [--object-path /org/fedoraproject/FirewallD1],
                                             [--object-path /org/fedoraproject/FirewallD1/$1])], dnl
-                          [m4_ifnblank([$2], [xmllint --xpath '$2' - |]) TRIM_WHITESPACE])],
+                          [m4_ifnblank([$2], [xmllint --xpath '$2' - |]) xmllint --c14n - | TRIM_WHITESPACE])],
              [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
 ])
 
@@ -408,8 +405,6 @@ m4_define([DBUS_SET], [
               org.freedesktop.DBus.Properties.Set string:"org.fedoraproject.FirewallD1.$2" $3],
              [$4], [$5], [$6], [$7], [$8])
 ])
-
-m4_define([RANDOM_NUMBER], [m4_eval(m4_esyscmd([bash -c 'echo $RANDOM']))])
 
 m4_define([CHECK_IPSET], [
     m4_if(nftables, FIREWALL_BACKEND, [
@@ -475,37 +470,41 @@ m4_define([CHECK_MODULE_PROTO_GRE], [
     AT_SKIP_IF([! NS_CMD([modinfo nf_conntrack_proto_gre])])
 ])
 
-m4_define([HOST_SUPPORTS_NFT_FIB], m4_esyscmd([
+m4_define([IF_HOST_SUPPORTS_NFT_FIB], [
     KERNEL_MAJOR=`uname -r | cut -d. -f1`
     KERNEL_MINOR=`uname -r | cut -d. -f2`
     if test ${KERNEL_MAJOR} -eq 4 && test ${KERNEL_MINOR} -ge 10 || test ${KERNEL_MAJOR} -gt 4; then
-        echo -n "yes"
+        :
+        $1
     else
-        echo -n "no"
+        :
+        $2
     fi
-]))
+])
 
-m4_define([NFT_NUMERIC_ARGS], m4_esyscmd([nft -h |grep "numeric-protocol" >/dev/null && echo -n "" || { echo -n "-" && echo -n "nn"; } ]))
-
-m4_define([HOST_SUPPORTS_IP6TABLES], m4_esyscmd(
-    if IP6TABLES -L >/dev/null 2>&1; then
-        echo -n "yes"
+m4_define([IF_HOST_SUPPORTS_IP6TABLES], [
+    if $IP6TABLES -L >/dev/null 2>&1; then
+        :
+        $1
     else
-        echo -n "no"
+        :
+        $2
     fi
-))
+])
 
-m4_define([HOST_SUPPORTS_IPV6], m4_esyscmd(
+m4_define([IF_HOST_SUPPORTS_IPV6], [
     if sysctl -a |grep -F "net.ipv6" >/dev/null 2>&1; then
-        echo -n "yes"
+        :
+        $1
     else
-        echo -n "no"
+        :
+        $2
     fi
-))
+])
 
-m4_define([IF_IPV6_SUPPORTED], [
+m4_define([IF_HOST_SUPPORTS_IPV6_RULES], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [$1], [
     m4_if(nftables, FIREWALL_BACKEND, [$1], [
-    m4_if(yes, HOST_SUPPORTS_IP6TABLES, [$1], [$2])
+    IF_HOST_SUPPORTS_IP6TABLES([$1], [$2])
     ])])
 ])

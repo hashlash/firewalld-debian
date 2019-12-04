@@ -7,7 +7,7 @@
 
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 0.7.2
+Version: 0.8.0
 Release: 1%{?dist}
 URL:     http://firewalld.org
 License: GPLv2+
@@ -25,12 +25,10 @@ BuildRequires: docbook-style-xsl
 BuildRequires: libxslt
 BuildRequires: python2-devel
 BuildRequires: iptables, ebtables, ipset
-BuildRequires: nftables >= 0.9.0
 %if 0%{?with_python3}
 BuildRequires:  python3-devel
 %endif #0%{?with_python3}
 Requires: iptables, ebtables, ipset
-Requires: nftables >= 0.9.0
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
@@ -53,6 +51,7 @@ Requires: dbus-python
 Requires: python-slip-dbus
 Requires: python-decorator
 Requires: pygobject3-base
+Requires: python-nftables
 
 %description -n python-firewall
 Python2 bindings for firewalld.
@@ -63,6 +62,7 @@ Summary: Python3 bindings for firewalld
 Requires: python3-dbus
 Requires: python3-slip-dbus
 Requires: python3-decorator
+Requires: python3-nftables
 %if (0%{?fedora} >= 23 || 0%{?rhel} >= 8)
 Requires: python3-gobject-base
 %else
@@ -312,14 +312,8 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
-* Tue Oct 01 2019 Eric Garver <eric@garver.life> - 0.7.2-1
-- bump package to v0.7.2
-
-* Mon Jul 22 2019 Eric Garver <eric@garver.life> - 0.7.1-1
-- bump package to v0.7.1
-
-* Tue Jun 11 2019 Eric Garver <eric@garver.life> - 0.7.0-1
-- bump package to v0.7.0
+* Tue Nov 05 2019 Eric Garver <eric@garver.life> - 0.8.0-1
+- bump package to v0.8.0
 
 * Fri Apr 20 2018 Eric Garver <e@erig.me> - 0.6.0-1
 - bump package to v0.6.0

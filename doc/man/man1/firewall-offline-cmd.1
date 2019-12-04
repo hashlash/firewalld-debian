@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 0.7.2
+.\"    Source: firewalld 0.8.0
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.7.2" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.8.0" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -239,26 +239,6 @@ and
 \fIoff\fR, which disables the logging\&.
 .sp
 This is a runtime and permanent change and will also reload the firewall to be able to add the logging rules\&.
-.RE
-.SS "Automatic Helpers Options"
-.PP
-\fB\-\-get\-automatic\-helpers\fR
-.RS 4
-Print the automatic helpers setting\&.
-.RE
-.PP
-\fB\-\-set\-automatic\-helpers\fR=\fIvalue\fR
-.RS 4
-For the secure use of iptables and connection tracking helpers it is recommended to turn AutomaticHelpers off\&. But this might have side effects on other services using the netfilter helpers as the sysctl setting in
-\fI/proc/sys/net/netfilter/nf_conntrack_helper\fR
-will be changed\&. With the system setting, the default value set in the kernel or with sysctl will be used\&. Possible values are:
-\fIyes\fR,
-\fIno\fR
-and
-\fIsystem\fR\&. The default value is
-\fIsystem\fR\&.
-.sp
-This is a runtime and permanent change and will also reload the firewall to be able to make the helpers usable\&.
 .RE
 .SS "Zone Options"
 .PP
@@ -957,7 +937,7 @@ Print information about the service
   ports: \fIport1\fR \&.\&.
   protocols: \fIprotocol1\fR \&.\&.
   source\-ports: \fIsource\-port1\fR \&.\&.
-  modules: \fImodule1\fR \&.\&.
+  helpers: \fIhelper1\fR \&.\&.
   destination: \fIipv1\fR:\fIaddress1\fR \&.\&.
               
 .fi
@@ -1067,24 +1047,24 @@ Return wether the source port has been added to the permanent service\&.
 List source ports added to the permanent service\&.
 .RE
 .PP
-\fB\-\-service\fR=\fIservice\fR \fB\-\-add\-module\fR=\fImodule\fR
+\fB\-\-service\fR=\fIservice\fR \fB\-\-add\-helper\fR=\fIhelper\fR
 .RS 4
-Add a new module to the permanent service\&.
+Add a new helper to the permanent service\&.
 .RE
 .PP
-\fB\-\-service\fR=\fIservice\fR \fB\-\-remove\-module\fR=\fImodule\fR
+\fB\-\-service\fR=\fIservice\fR \fB\-\-remove\-helper\fR=\fIhelper\fR
 .RS 4
-Remove a module from the permanent service\&.
+Remove a helper from the permanent service\&.
 .RE
 .PP
-\fB\-\-service\fR=\fIservice\fR \fB\-\-query\-module\fR=\fImodule\fR
+\fB\-\-service\fR=\fIservice\fR \fB\-\-query\-helper\fR=\fIhelper\fR
 .RS 4
-Return wether the module has been added to the permanent service\&.
+Return wether the helper has been added to the permanent service\&.
 .RE
 .PP
-\fB\-\-service\fR=\fIservice\fR \fB\-\-get\-modules\fR
+\fB\-\-service\fR=\fIservice\fR \fB\-\-get\-service\-helpers\fR
 .RS 4
-List modules added to the permanent service\&.
+List helpers added to the permanent service\&.
 .RE
 .PP
 \fB\-\-service\fR=\fIservice\fR \fB\-\-set\-destination\fR=\fIipv\fR:\fIaddress\fR[/\fImask\fR]
@@ -1706,6 +1686,11 @@ Developer
 .RE
 .PP
 \fBJiri Popelka\fR <\&jpopelka@redhat\&.com\&>
+.RS 4
+Developer
+.RE
+.PP
+\fBEric Garver\fR <\&eric@garver\&.life\&>
 .RS 4
 Developer
 .RE
