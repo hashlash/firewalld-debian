@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.7.2
+.\"    Source: firewalld 0.8.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.7.2" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.8.0" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -125,14 +125,7 @@ Possible errors: ALREADY_ENABLED, COMMAND_FAILED
 .PP
 getAutomaticHelpers() → s
 .RS 4
-Return the AutomaticHelpers value\&. For the secure use of iptables and connection tracking helpers it is recommended to turn AutomaticHelpers off\&. But this might have side effects on other services using the netfilter helpers as the sysctl setting in
-\fI/proc/sys/net/netfilter/nf_conntrack_helper\fR
-will be changed\&. With the system setting, the default value set in the kernel or with sysctl will be used\&. Possible values are:
-\fIyes\fR,
-\fIno\fR
-and
-\fIsystem\fR\&. The default value is
-\fIsystem\fR\&.
+Deprecated\&. This always returns "no"\&.
 .RE
 .PP
 getDefaultZone() → s
@@ -273,6 +266,10 @@ org.fedoraproject.FirewallD1.config.service.Methods.getSettings2\&. Settings are
 .RE
 .PP
 \fIincludes (as)\fR: array of service includes, see \fIinclude\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIhelpers (as)\fR: array of service helpers, see \fIhelper\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
 .sp
@@ -513,17 +510,17 @@ The list of supported IPv6 ICMP types\&.
 .PP
 \fInf_conntrach_helper_setting\fR \- b \- (ro)
 .RS 4
-Kernel nf_conntrack_helper setting\&.
+Deprecated\&. Always False\&.
 .RE
 .PP
 \fInf_conntrack_helpers\fR \- a{sas} \- (ro)
 .RS 4
-The list of conntrack helpers supported by the kernel\&.
+Deprecated\&. Always returns an empty dictionary\&.
 .RE
 .PP
 \fInf_nat_helpers\fR \- a{sas} \- (ro)
 .RS 4
-The list of nat helpers supported by the kernel\&.
+Deprecated\&. Always returns an empty dictionary\&.
 .RE
 .PP
 \fIinterface_version\fR \- s \- (ro)
@@ -2520,6 +2517,10 @@ into permanent configuration\&. Settings are a dictionary indexed by keywords\&.
 \fIincludes (as)\fR: array of service includes, see \fIinclude\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIhelpers (as)\fR: array of service helpers, see \fIhelper\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .RE
@@ -2803,7 +2804,7 @@ has been added\&.
 .PP
 AutomaticHelpers \- s \- (rw)
 .RS 4
-Indicates whether automatic helper assignment in kernel should be used or not\&. With the system setting this is left to the kernel or system default\&.
+Deprecated\&. Getting this value always returns "no"\&. Setting this value is ignored\&.
 .RE
 .PP
 CleanupOnExit \- s \- (rw)
@@ -4844,14 +4845,7 @@ Interface for permanent service configuration, see also
 .PP
 addModule(s: module) → Nothing
 .RS 4
-Permanently add
-\fImodule\fR
-to list of modules (netfilter kernel helpers) used in service\&. See
-\fImodule\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.sp
-Possible errors: ALREADY_ENABLED
+This method is deprecated\&. Please use "helpers" in the update2() method\&.
 .RE
 .PP
 addPort(s: port, s: protocol) → Nothing
@@ -4917,10 +4911,7 @@ tag in
 .PP
 getModules() → as
 .RS 4
-Get list of modules (netfilter kernel helpers) used in service\&. See
-\fImodule\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
+This method is deprecated\&. Please use "helpers" in the getSettings2() method\&.
 .RE
 .PP
 getPorts() → a(ss)
@@ -4989,6 +4980,10 @@ org.fedoraproject.FirewallD1.Methods.getServiceSettings2\&. Settings are a dicti
 \fIincludes (as)\fR: array of service includes, see \fIinclude\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIhelpers (as)\fR: array of service helpers, see \fIhelper\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
 .sp
 .RE
 .PP
@@ -5041,12 +5036,7 @@ tag in
 .PP
 queryModule(s: module) → b
 .RS 4
-Return whether
-\fImodule\fR
-is in list of modules (netfilter kernel helpers) used in service\&. See
-\fImodule\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
+This method is deprecated\&. Please use "helpers" in the getSettings2() method\&.
 .RE
 .PP
 queryPort(s: port, s: protocol) → b
@@ -5098,14 +5088,7 @@ Possible errors: NOT_ENABLED
 .PP
 removeModule(s: module) → Nothing
 .RS 4
-Permanently remove
-\fImodule\fR
-from list of modules (netfilter kernel helpers) used in service\&. See
-\fImodule\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
-.sp
-Possible errors: NOT_ENABLED
+This method is deprecated\&. Please use "helpers" in the update2() method\&.
 .RE
 .PP
 removePort(s: port, s: protocol) → Nothing
@@ -5183,11 +5166,7 @@ tag in
 .PP
 setModules(as: modules) → Nothing
 .RS 4
-Permanently set list of modules (netfilter kernel helpers) used in service to
-\fImodules\fR\&. See
-\fImodule\fR
-tag in
-\fBfirewalld.service\fR(5)\&.
+This method is deprecated\&. Please use "helpers" in the update2() method\&.
 .RE
 .PP
 setPorts(a(ss): ports) → Nothing
@@ -5282,6 +5261,10 @@ Update settings of service to
 .RE
 .PP
 \fIincludes (as)\fR: array of service includes, see \fIinclude\fR tag in \fBfirewalld.service\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIhelpers (as)\fR: array of service helpers, see \fIhelper\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
 .RE
 .sp
@@ -5965,6 +5948,11 @@ Developer
 .RE
 .PP
 \fBJiri Popelka\fR <\&jpopelka@redhat\&.com\&>
+.RS 4
+Developer
+.RE
+.PP
+\fBEric Garver\fR <\&eric@garver\&.life\&>
 .RS 4
 Developer
 .RE

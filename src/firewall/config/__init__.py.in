@@ -110,10 +110,8 @@ COMMANDS = {
     "eb":           "@EBTABLES@",
     "eb-restore":   "@EBTABLES_RESTORE@",
     "ipset":        "@IPSET@",
-    "modinfo":      "@MODINFO@",
     "modprobe":     "@MODPROBE@",
     "rmmod":        "@RMMOD@",
-    "nft":          "@NFT@",
 }
 
 LOG_DENIED_VALUES = [ "all", "unicast", "broadcast", "multicast", "off" ]
@@ -128,7 +126,7 @@ FALLBACK_LOCKDOWN = False
 FALLBACK_IPV6_RPFILTER = True
 FALLBACK_INDIVIDUAL_CALLS = False
 FALLBACK_LOG_DENIED = "off"
-FALLBACK_AUTOMATIC_HELPERS = "system"
+FALLBACK_AUTOMATIC_HELPERS = "no"
 FALLBACK_FIREWALL_BACKEND = "nftables"
 FALLBACK_FLUSH_ALL_ON_RELOAD = True
 FALLBACK_RFC3964_IPV4 = True
