@@ -1,3 +1,10 @@
+firewalld (0.8.0-1) UNRELEASED; urgency=medium
+
+  * New upstream version 0.8.0
+  * Use DEP-14 branch naming
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 04 Dec 2019 22:48:02 +0100
+
 firewalld (0.7.2-1) unstable; urgency=medium
 
   * New upstream version 0.7.2
