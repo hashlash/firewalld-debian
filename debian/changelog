@@ -1,9 +1,16 @@
-firewalld (0.8.0-1) UNRELEASED; urgency=medium
+firewalld (0.8.0-1) unstable; urgency=medium
 
   * New upstream version 0.8.0
+    - Make failures to load kernel modules non-fatal. (Closes: #945459)
   * Use DEP-14 branch naming
+  * Drop obsolete Breaks/Replaces
+  * Bump Standards-Version to 4.4.1
+  * Drop obsolete configure flags
+  * Add dependency on python3-nftables.
+    The nftables backend is now using the JSON interface of libnftables
+    instead of calling the nft binary.
 
- -- Michael Biebl <biebl@debian.org>  Wed, 04 Dec 2019 22:48:02 +0100
+ -- Michael Biebl <biebl@debian.org>  Wed, 18 Dec 2019 17:43:19 +0100
 
 firewalld (0.7.2-1) unstable; urgency=medium
 
