@@ -13,7 +13,6 @@ override_dh_auto_configure:
 		--with-systemd-unitdir=/lib/systemd/system \
 		--with-bashcompletiondir=/usr/share/bash-completion/completions/ \
 		--with-zshcompletiondir=/usr/share/zsh/vendor-completions/ \
-		--with-nft=/usr/sbin/nft \
 		--with-iptables=/usr/sbin/iptables \
 		--with-iptables-restore=/usr/sbin/iptables-restore \
 		--with-ip6tables=/usr/sbin/ip6tables \
@@ -21,7 +20,6 @@ override_dh_auto_configure:
 		--with-ebtables=/usr/sbin/ebtables \
 		--with-ebtables-restore=/usr/sbin/ebtables-restore \
 		--with-ipset=/sbin/ipset \
-		MODINFO=/sbin/modinfo \
 		MODPROBE=/sbin/modprobe \
 		RMMOD=/sbin/rmmod \
 		SYSCTL=/sbin/sysctl
