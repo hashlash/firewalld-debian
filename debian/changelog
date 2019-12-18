@@ -1,3 +1,10 @@
+firewalld (0.8.0-2) unstable; urgency=medium
+
+  * Split Python3 bindings into a separate package python3-firewall
+    (Closes: #939094)
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 18 Dec 2019 17:55:02 +0100
+
 firewalld (0.8.0-1) unstable; urgency=medium
 
   * New upstream version 0.8.0
