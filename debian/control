@@ -29,6 +29,7 @@ Depends: dbus,
          python3-dbus,
          python3-gi,
          python3-slip-dbus,
+         python3-nftables (>= 0.9.3-2~),
          ${misc:Depends},
          ${python3:Depends}
 Recommends: ipset
