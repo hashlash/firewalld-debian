@@ -1,8 +1,9 @@
-firewalld (0.8.1-1) UNRELEASED; urgency=medium
+firewalld (0.8.1-1) unstable; urgency=medium
 
   * New upstream version 0.8.1
+  * Rebase patches
 
- -- Michael Biebl <biebl@debian.org>  Sat, 11 Jan 2020 23:09:23 +0100
+ -- Michael Biebl <biebl@debian.org>  Sun, 12 Jan 2020 00:20:30 +0100
 
 firewalld (0.8.0-2) unstable; urgency=medium
 
