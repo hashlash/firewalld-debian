@@ -1,3 +1,9 @@
+firewalld (0.8.1-1) UNRELEASED; urgency=medium
+
+  * New upstream version 0.8.1
+
+ -- Michael Biebl <biebl@debian.org>  Sat, 11 Jan 2020 23:09:23 +0100
+
 firewalld (0.8.0-2) unstable; urgency=medium
 
   * Split Python3 bindings into a separate package python3-firewall
