@@ -257,6 +257,7 @@ PATH_SEPARATOR = @PATH_SEPARATOR@
 PKG_CONFIG = @PKG_CONFIG@
 PKG_CONFIG_LIBDIR = @PKG_CONFIG_LIBDIR@
 PKG_CONFIG_PATH = @PKG_CONFIG_PATH@
+PODMAN = @PODMAN@
 PYTHON = @PYTHON@
 PYTHON_EXEC_PREFIX = @PYTHON_EXEC_PREFIX@
 PYTHON_PLATFORM = @PYTHON_PLATFORM@
@@ -854,6 +855,11 @@ dist-check:
 		rm -f _dist_check_failed; \
 		exit 1; \
 	fi
+
+check-container check-integration installcheck-integration:
+	$(MAKE) -C src/tests $@
+
+.PHONY: check-container check-integration installcheck-integration
 
 update-docs:
 	$(MAKE) -C doc/xml
