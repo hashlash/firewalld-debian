@@ -13,10 +13,10 @@ https://github.com/firewalld/firewalld/issues/397
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/config/firewalld.conf b/config/firewalld.conf
-index 423b7ea..2eb2753 100644
+index 82ad062..7c6d6cf 100644
 --- a/config/firewalld.conf
 +++ b/config/firewalld.conf
-@@ -55,7 +55,7 @@ AutomaticHelpers=system
+@@ -45,7 +45,7 @@ LogDenied=off
  # Choices are:
  #	- nftables (default)
  #	- iptables (iptables, ip6tables, ebtables and ipset)
