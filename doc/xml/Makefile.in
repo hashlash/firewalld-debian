@@ -276,32 +276,32 @@ target_alias = @target_alias@
 top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
-EXTRA_DIST = $(HTMLS:../html/%.html=%.xml) \
-	authors.xml notes.xml seealso.xml errorcodes.xml \
-	transform-man.xsl.in transform-html.xsl.in \
-	firewalld.xml.in firewall-cmd.xml.in
+@ENABLE_DOCS_TRUE@EXTRA_DIST = $(HTMLS:../html/%.html=%.xml) \
+@ENABLE_DOCS_TRUE@	authors.xml notes.xml seealso.xml errorcodes.xml \
+@ENABLE_DOCS_TRUE@	transform-man.xsl.in transform-html.xsl.in \
+@ENABLE_DOCS_TRUE@	firewalld.xml.in firewall-cmd.xml.in
 
-man_MANS = $(man1_MANS) $(man5_MANS)
-HTMLS = $(man1_MANS:../man/man1/%.1=../html/%.html) $(man5_MANS:../man/man5/%.5=../html/%.html)
-man1_MANS = \
-	../man/man1/firewall-applet.1 \
-	../man/man1/firewall-cmd.1 \
-	../man/man1/firewall-config.1 \
-	../man/man1/firewalld.1 \
-	../man/man1/firewall-offline-cmd.1
+@ENABLE_DOCS_TRUE@man_MANS = $(man1_MANS) $(man5_MANS)
+@ENABLE_DOCS_TRUE@HTMLS = $(man1_MANS:../man/man1/%.1=../html/%.html) $(man5_MANS:../man/man5/%.5=../html/%.html)
+@ENABLE_DOCS_TRUE@man1_MANS = \
+@ENABLE_DOCS_TRUE@	../man/man1/firewall-applet.1 \
+@ENABLE_DOCS_TRUE@	../man/man1/firewall-cmd.1 \
+@ENABLE_DOCS_TRUE@	../man/man1/firewall-config.1 \
+@ENABLE_DOCS_TRUE@	../man/man1/firewalld.1 \
+@ENABLE_DOCS_TRUE@	../man/man1/firewall-offline-cmd.1
 
-man5_MANS = \
-	../man/man5/firewalld.conf.5 \
-	../man/man5/firewalld.dbus.5 \
-	../man/man5/firewalld.direct.5 \
-	../man/man5/firewalld.helper.5 \
-	../man/man5/firewalld.icmptype.5 \
-	../man/man5/firewalld.ipset.5 \
-	../man/man5/firewalld.lockdown-whitelist.5 \
-	../man/man5/firewalld.richlanguage.5 \
-	../man/man5/firewalld.service.5 \
-	../man/man5/firewalld.zone.5 \
-	../man/man5/firewalld.zones.5
+@ENABLE_DOCS_TRUE@man5_MANS = \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.conf.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.dbus.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.direct.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.helper.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.icmptype.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.ipset.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.lockdown-whitelist.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.richlanguage.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.service.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.zone.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.zones.5
 
 CLEAN_FILES = *~ errorcodes.xml
 DISTCLEANFILES = $(man_MANS) $(HTMLS) transform-*.xsl \
