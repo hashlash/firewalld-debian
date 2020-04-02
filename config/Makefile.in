@@ -319,9 +319,10 @@ BUILT_SOURCES = \
 	$(polkit1_action_DATA) \
 	$(gsettings_SCHEMAS) \
 	firewalld-sysctls.conf \
+	firewalld.logrotate \
 	firewalld.service
 
-CLEANFILES = *~ *\# .\#* firewalld.service firewalld-sysctls.conf
+CLEANFILES = *~ *\# .\#* firewalld.service firewalld-sysctls.conf firewalld.logrotate
 DISTCLEANFILES = \
 	$(desktop_DATA) \
 	$(appdata_DATA) \
@@ -577,16 +578,18 @@ EXTRA_DIST = \
 	$(CONFIG_FILES) \
 	lockdown-whitelist.xml.in \
 	firewalld.init \
+	firewalld.logrotate.in \
 	firewalld-sysctls.conf.in \
 	firewalld.service.in \
 	firewalld.sysconfig \
 	macros.firewalld
 
-INSTALL_TARGETS = install-config install-modprobe.d $(am__append_1) \
-	$(am__append_3) $(am__append_5) $(am__append_7)
+INSTALL_TARGETS = install-config install-modprobe.d \
+	install-logrotate.d $(am__append_1) $(am__append_3) \
+	$(am__append_5) $(am__append_7)
 UNINSTALL_TARGETS = uninstall-config uninstall-modprobe.d \
-	$(am__append_2) $(am__append_4) $(am__append_6) \
-	$(am__append_8)
+	uninstall-logrotate.d $(am__append_2) $(am__append_4) \
+	$(am__append_6) $(am__append_8)
 edit = sed \
 	-e 's|@bindir[@]|$(bindir)|g' \
 	-e 's|@sbindir[@]|$(sbindir)|g' \
@@ -968,6 +971,9 @@ firewalld.service: firewalld.service.in
 firewalld-sysctls.conf: firewalld-sysctls.conf.in
 	$(edit) $< >$@
 
+firewalld.logrotate: firewalld.logrotate.in
+	$(edit) $< >$@
+
 install-sysconfig:
 	$(MKDIR_P) $(DESTDIR)$(sysconfdir)/sysconfig
 	$(INSTALL_DATA) $(srcdir)/firewalld.sysconfig $(DESTDIR)$(sysconfdir)/sysconfig/firewalld
@@ -1007,6 +1013,14 @@ install-modprobe.d:
 uninstall-modprobe.d:
 	rm -f $(DESTDIR)$(sysconfdir)/modprobe.d/firewalld-sysctls.conf
 	rmdir $(DESTDIR)$(sysconfdir)/modprobe.d || :
+
+install-logrotate.d:
+	$(MKDIR_P) $(DESTDIR)$(sysconfdir)/logrotate.d
+	$(INSTALL_DATA) firewalld.logrotate $(DESTDIR)$(sysconfdir)/logrotate.d/firewalld
+
+uninstall-logrotate.d:
+	rm -f $(DESTDIR)$(sysconfdir)/logrotate.d/firewalld
+	rmdir $(DESTDIR)$(sysconfdir)/logrotate.d || :
 
 install-config:
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)

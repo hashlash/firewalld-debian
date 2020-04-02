@@ -471,6 +471,9 @@
             <para>
               Add a new permanent zone.
             </para>
+            <para>
+              Zone names must be alphanumeric and may additionally include characters: '_' and '-'.
+            </para>
           </listitem>
 	</varlistentry>
 
@@ -544,7 +547,43 @@
           <term><option>--zone</option>=<replaceable>zone</replaceable> <option>--set-target</option>=<replaceable>zone</replaceable></term>
           <listitem>
             <para>
-              Set the target of a permanent zone.
+              Set the target of a permanent zone. <replaceable>target</replaceable> is one of: <literal>default</literal>, <literal>ACCEPT</literal>, <literal>DROP</literal>, <literal>REJECT</literal>
+            </para>
+            <para>
+              <literal>default</literal> is similar to <literal>REJECT</literal>, but has special meaning in the following scenarios:
+              <orderedlist>
+                <listitem><para>ICMP explicitly allowed</para>
+                <para>
+                  At the end of the zone's ruleset ICMP packets are explicitly allowed.
+                </para>
+                </listitem>
+
+                <listitem><para>forwarded packets follow the <replaceable>target</replaceable> of the egress zone</para>
+                <para>
+                  In the case of forwarded packets, if the ingress zone uses <literal>default</literal> then whether or not the packet will be allowed is determined by the egress zone.
+                </para>
+                <para>
+                  For a forwarded packet that ingresses zoneA and egresses zoneB:
+                </para>
+                <itemizedlist>
+                <listitem>
+                <para>if zoneA's <replaceable>target</replaceable> is <literal>ACCEPT</literal>, <literal>DROP</literal>, or <literal>REJECT</literal> then the packet is accepted, dropped, or rejected respectively.</para>
+                </listitem>
+                <listitem>
+                <para>if zoneA's <replaceable>target</replaceable> is <literal>default</literal>, then the packet is accepted, dropped, or rejected based on zoneB's <replaceable>target</replaceable>. If zoneB's <replaceable>target</replaceable> is also <literal>default</literal>, then the packet will be rejected by firewalld's catchall reject.</para>
+                </listitem>
+                </itemizedlist>
+                </listitem>
+
+                <listitem><para>Zone drifting from source-based zone to interface-based zone</para>
+                <para>
+                  This only applies if <option>AllowZoneDrifting</option> is enabled. See <citerefentry><refentrytitle>firewalld.conf</refentrytitle><manvolnum>5</manvolnum></citerefentry>.
+                </para>
+                <para>
+                  If a packet ingresses a source-based zone with a <replaceable>target</replaceable> of <literal>default</literal>, it may still enter an interface-based zone (including the default zone).
+                </para>
+                </listitem>
+              </orderedlist>
             </para>
           </listitem>
 	</varlistentry>
@@ -1054,6 +1093,9 @@
             <para>
               Add a new permanent ipset with specifying the type and optional options.
             </para>
+            <para>
+              ipset names must be alphanumeric and may additionally include characters: '_' and '-'.
+            </para>
           </listitem>
 	</varlistentry>
 	<varlistentry>
@@ -1222,6 +1264,9 @@
          <listitem>
            <para>
              Add a new permanent service.
+           </para>
+           <para>
+             Service names must be alphanumeric and may additionally include characters: '_' and '-'.
            </para>
          </listitem>
        </varlistentry>
@@ -1514,6 +1559,9 @@
            <para>
              Add a new permanent helper with module and optionally family defined.
            </para>
+           <para>
+             Helper names must be alphanumeric and may additionally include characters: '-'.
+           </para>
          </listitem>
        </varlistentry>
        <varlistentry>
@@ -1681,6 +1729,9 @@
            <para>
              Add a new permanent icmptype.
            </para>
+           <para>
+             ICMP type names must be alphanumeric and may additionally include characters: '_' and '-'.
+           </para>
          </listitem>
        </varlistentry>
        <varlistentry>
@@ -1783,6 +1834,9 @@
       </para>
       <para>
 	Direct options should be used only as a last resort when it's not possible to use for example <option>--add-service</option>=<replaceable>service</replaceable> or <option>--add-rich-rule</option>='<replaceable>rule</replaceable>'.
+      </para>
+      <para>
+        <emphasis role="bold">Warning</emphasis>: Direct rules behavior is different depending on the value of <literal>FirewallBackend</literal>. See <literal>CAVEATS</literal> in <citerefentry><refentrytitle>firewalld.direct</refentrytitle><manvolnum>5</manvolnum></citerefentry>.
       </para>
       <para>
 	The first argument of each option has to be <literal>ipv4</literal> or <literal>ipv6</literal> or <literal>eb</literal>. With <literal>ipv4</literal> it will be for IPv4 (<citerefentry><refentrytitle>iptables</refentrytitle><manvolnum>8</manvolnum></citerefentry>), with <literal>ipv6</literal> for IPv6 (<citerefentry><refentrytitle>ip6tables</refentrytitle><manvolnum>8</manvolnum></citerefentry>) and with <literal>eb</literal> for ethernet bridges (<citerefentry><refentrytitle>ebtables</refentrytitle><manvolnum>8</manvolnum></citerefentry>).

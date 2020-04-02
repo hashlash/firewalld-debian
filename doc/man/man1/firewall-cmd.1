@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.78.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.8.1
+.\"    Source: firewalld 0.8.2
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.8.1" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.8.2" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -271,6 +271,8 @@ List everything added for or enabled in all zones\&. The output format is:
 \fB\-\-permanent\fR \fB\-\-new\-zone\fR=\fIzone\fR
 .RS 4
 Add a new permanent and empty zone\&.
+.sp
+Zone names must be alphanumeric and may additionally include characters: \*(Aq_\*(Aq and \*(Aq\-\*(Aq\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-zone\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIzone\fR]
@@ -327,6 +329,99 @@ is one of:
 \fIACCEPT\fR,
 \fIDROP\fR,
 \fIREJECT\fR
+.sp
+\fIdefault\fR
+is similar to
+\fIREJECT\fR, but has special meaning in the following scenarios:
+.sp
+.RS 4
+.ie n \{\
+\h'-04' 1.\h'+01'\c
+.\}
+.el \{\
+.sp -1
+.IP "  1." 4.2
+.\}
+ICMP explicitly allowed
+.sp
+At the end of the zone\*(Aqs ruleset ICMP packets are explicitly allowed\&.
+.RE
+.sp
+.RS 4
+.ie n \{\
+\h'-04' 2.\h'+01'\c
+.\}
+.el \{\
+.sp -1
+.IP "  2." 4.2
+.\}
+forwarded packets follow the
+\fItarget\fR
+of the egress zone
+.sp
+In the case of forwarded packets, if the ingress zone uses
+\fIdefault\fR
+then whether or not the packet will be allowed is determined by the egress zone\&.
+.sp
+For a forwarded packet that ingresses zoneA and egresses zoneB:
+.sp
+.RS 4
+.ie n \{\
+\h'-04'\(bu\h'+03'\c
+.\}
+.el \{\
+.sp -1
+.IP \(bu 2.3
+.\}
+if zoneA\*(Aqs
+\fItarget\fR
+is
+\fIACCEPT\fR,
+\fIDROP\fR, or
+\fIREJECT\fR
+then the packet is accepted, dropped, or rejected respectively\&.
+.RE
+.sp
+.RS 4
+.ie n \{\
+\h'-04'\(bu\h'+03'\c
+.\}
+.el \{\
+.sp -1
+.IP \(bu 2.3
+.\}
+if zoneA\*(Aqs
+\fItarget\fR
+is
+\fIdefault\fR, then the packet is accepted, dropped, or rejected based on zoneB\*(Aqs
+\fItarget\fR\&. If zoneB\*(Aqs
+\fItarget\fR
+is also
+\fIdefault\fR, then the packet will be rejected by firewalld\*(Aqs catchall reject\&.
+.RE
+.RE
+.sp
+.RS 4
+.ie n \{\
+\h'-04' 3.\h'+01'\c
+.\}
+.el \{\
+.sp -1
+.IP "  3." 4.2
+.\}
+Zone drifting from source\-based zone to interface\-based zone
+.sp
+This only applies if
+\fBAllowZoneDrifting\fR
+is enabled\&. See
+\fBfirewalld.conf\fR(5)\&.
+.sp
+If a packet ingresses a source\-based zone with a
+\fItarget\fR
+of
+\fIdefault\fR, it may still enter an interface\-based zone (including the default zone)\&.
+.RE
+.sp
 .RE
 .SS "Options to Adapt and Query Zones"
 .PP
@@ -929,6 +1024,8 @@ and
 \fImaxelem\fR\&. For more information please have a look at
 \fBipset\fR(8)
 man page\&.
+.sp
+ipset names must be alphanumeric and may additionally include characters: \*(Aq_\*(Aq and \*(Aq\-\*(Aq\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-ipset\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIipset\fR]
@@ -1068,6 +1165,8 @@ The following options are only usable in the permanent configuration\&.
 \fB\-\-permanent\fR \fB\-\-new\-service\fR=\fIservice\fR
 .RS 4
 Add a new permanent and empty service\&.
+.sp
+Service names must be alphanumeric and may additionally include characters: \*(Aq_\*(Aq and \*(Aq\-\*(Aq\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-service\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIservice\fR]
@@ -1259,6 +1358,8 @@ The following options are only usable in the permanent configuration\&.
 \fB\-\-permanent\fR \fB\-\-new\-helper\fR=\fIhelper\fR \fB\-\-module\fR=\fInf_conntrack_module\fR [\fB\-\-family\fR=\fIipv4\fR|\fIipv6\fR]
 .RS 4
 Add a new permanent helper with module and optionally family defined\&.
+.sp
+Helper names must be alphanumeric and may additionally include characters: \*(Aq\-\*(Aq\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-helper\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIhelper\fR]
@@ -1373,6 +1474,8 @@ The following options are only usable in the permanent configuration\&.
 \fB\-\-permanent\fR \fB\-\-new\-icmptype\fR=\fIicmptype\fR
 .RS 4
 Add a new permanent and empty icmptype\&.
+.sp
+ICMP type names must be alphanumeric and may additionally include characters: \*(Aq_\*(Aq and \*(Aq\-\*(Aq\&.
 .RE
 .PP
 \fB\-\-permanent\fR \fB\-\-new\-icmptype\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIicmptype\fR]
@@ -1461,6 +1564,12 @@ Direct options should be used only as a last resort when it\*(Aqs not possible t
 \fB\-\-add\-service\fR=\fIservice\fR
 or
 \fB\-\-add\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq\&.
+.PP
+\fBWarning\fR: Direct rules behavior is different depending on the value of
+\fIFirewallBackend\fR\&. See
+\fICAVEATS\fR
+in
+\fBfirewalld.direct\fR(5)\&.
 .PP
 The first argument of each option has to be
 \fIipv4\fR
