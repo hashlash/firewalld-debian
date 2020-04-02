@@ -13,7 +13,7 @@ https://github.com/firewalld/firewalld/issues/397
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/config/firewalld.conf b/config/firewalld.conf
-index 82ad062..7c6d6cf 100644
+index 532f045..8dd9e8e 100644
 --- a/config/firewalld.conf
 +++ b/config/firewalld.conf
 @@ -45,7 +45,7 @@ LogDenied=off
