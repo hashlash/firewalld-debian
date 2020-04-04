@@ -1,4 +1,5 @@
 etc/firewalld/
+etc/logrotate.d/firewalld
 lib/systemd/
 usr/bin/firewall-cmd
 usr/bin/firewall-offline-cmd
