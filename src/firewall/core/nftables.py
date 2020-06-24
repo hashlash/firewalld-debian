@@ -25,7 +25,7 @@ import json
 
 from firewall.core.base import SHORTCUTS, DEFAULT_ZONE_TARGET
 from firewall.core.logger import log
-from firewall.functions import check_mac, getPortRange, \
+from firewall.functions import check_mac, getPortRange, normalizeIP6, \
                                check_single_address, check_address
 from firewall.errors import FirewallError, UNKNOWN_ERROR, INVALID_RULE, \
                             INVALID_ICMPTYPE, INVALID_TYPE, INVALID_ENTRY, \
@@ -208,8 +208,11 @@ class nftables(object):
 
                 index = zone_source_index_cache[family].index(zone_source)
             else:
-                index = len(zone_source_index_cache[family])
-                
+                if self._fw._allow_zone_drifting:
+                    index = 0
+                else:
+                    index = len(zone_source_index_cache[family])
+
             _verb_snippet = rule[verb]
             del rule[verb]
             if index == 0:
@@ -506,13 +509,14 @@ class nftables(object):
                                                     "prio": IPTABLES_TO_NFT_HOOK["raw"][chain][1]}}})
 
         for chain in ["PREROUTING"]:
-            default_rules.append({"add": {"chain": {"family": "inet",
-                                                    "table": TABLE_NAME,
-                                                    "name": "raw_%s_ZONES" % chain}}})
-            default_rules.append({"add": {"rule":  {"family": "inet",
-                                                    "table": TABLE_NAME,
-                                                    "chain": "raw_%s" % chain,
-                                                    "expr": [{"jump": {"target": "raw_%s_ZONES" % chain}}]}}})
+            for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+                default_rules.append({"add": {"chain": {"family": "inet",
+                                                        "table": TABLE_NAME,
+                                                        "name": "raw_%s_%s" % (chain, dispatch_suffix)}}})
+                default_rules.append({"add": {"rule":  {"family": "inet",
+                                                        "table": TABLE_NAME,
+                                                        "chain": "raw_%s" % chain,
+                                                        "expr": [{"jump": {"target": "raw_%s_%s" % (chain, dispatch_suffix)}}]}}})
 
         for chain in IPTABLES_TO_NFT_HOOK["mangle"].keys():
             default_rules.append({"add": {"chain": {"family": "inet",
@@ -521,13 +525,14 @@ class nftables(object):
                                                     "type": "filter",
                                                     "hook": "%s" % IPTABLES_TO_NFT_HOOK["mangle"][chain][0],
                                                     "prio": IPTABLES_TO_NFT_HOOK["mangle"][chain][1]}}})
-            default_rules.append({"add": {"chain": {"family": "inet",
-                                                    "table": TABLE_NAME,
-                                                    "name": "mangle_%s_ZONES" % chain}}})
-            default_rules.append({"add": {"rule":  {"family": "inet",
-                                                    "table": TABLE_NAME,
-                                                    "chain": "mangle_%s" % chain,
-                                                    "expr": [{"jump": {"target": "mangle_%s_ZONES" % chain}}]}}})
+            for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+                default_rules.append({"add": {"chain": {"family": "inet",
+                                                        "table": TABLE_NAME,
+                                                        "name": "mangle_%s_%s" % (chain, dispatch_suffix)}}})
+                default_rules.append({"add": {"rule":  {"family": "inet",
+                                                        "table": TABLE_NAME,
+                                                        "chain": "mangle_%s" % chain,
+                                                        "expr": [{"jump": {"target": "mangle_%s_%s" % (chain, dispatch_suffix)}}]}}})
 
         for family in ["ip", "ip6"]:
             for chain in IPTABLES_TO_NFT_HOOK["nat"].keys():
@@ -537,13 +542,15 @@ class nftables(object):
                                                         "type": "nat",
                                                         "hook": "%s" % IPTABLES_TO_NFT_HOOK["nat"][chain][0],
                                                         "prio": IPTABLES_TO_NFT_HOOK["nat"][chain][1]}}})
-                default_rules.append({"add": {"chain": {"family": family,
-                                                        "table": TABLE_NAME,
-                                                        "name": "nat_%s_ZONES" % chain}}})
-                default_rules.append({"add": {"rule":  {"family": family,
-                                                        "table": TABLE_NAME,
-                                                        "chain": "nat_%s" % chain,
-                                                        "expr": [{"jump": {"target": "nat_%s_ZONES" % chain}}]}}})
+
+                for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+                    default_rules.append({"add": {"chain": {"family": family,
+                                                            "table": TABLE_NAME,
+                                                            "name": "nat_%s_%s" % (chain, dispatch_suffix)}}})
+                    default_rules.append({"add": {"rule":  {"family": family,
+                                                            "table": TABLE_NAME,
+                                                            "chain": "nat_%s" % chain,
+                                                            "expr": [{"jump": {"target": "nat_%s_%s" % (chain, dispatch_suffix)}}]}}})
 
         for chain in IPTABLES_TO_NFT_HOOK["filter"].keys():
             default_rules.append({"add": {"chain": {"family": "inet",
@@ -554,9 +561,6 @@ class nftables(object):
                                                     "prio": IPTABLES_TO_NFT_HOOK["filter"][chain][1]}}})
 
         # filter, INPUT
-        default_rules.append({"add": {"chain": {"family": "inet",
-                                                "table": TABLE_NAME,
-                                                "name": "filter_%s_ZONES" % "INPUT"}}})
         default_rules.append({"add": {"rule":  {"family": "inet",
                                                 "table": TABLE_NAME,
                                                 "chain": "filter_%s" % "INPUT",
@@ -578,10 +582,14 @@ class nftables(object):
                                                                     "op": "==",
                                                                     "right": "lo"}},
                                                          {"accept": None}]}}})
-        default_rules.append({"add": {"rule":  {"family": "inet",
-                                                "table": TABLE_NAME,
-                                                "chain": "filter_%s" % "INPUT",
-                                                "expr": [{"jump": {"target": "filter_%s_ZONES" % "INPUT"}}]}}})
+        for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+            default_rules.append({"add": {"chain": {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "name": "filter_%s_%s" % ("INPUT", dispatch_suffix)}}})
+            default_rules.append({"add": {"rule":  {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "chain": "filter_%s" % "INPUT",
+                                                    "expr": [{"jump": {"target": "filter_%s_%s" % ("INPUT", dispatch_suffix)}}]}}})
         if log_denied != "off":
             default_rules.append({"add": {"rule":  {"family": "inet",
                                                     "table": TABLE_NAME,
@@ -610,10 +618,6 @@ class nftables(object):
                                                 "expr": [{"reject": {"type": "icmpx", "expr": "admin-prohibited"}}]}}})
 
         # filter, FORWARD
-        for direction in ["IN", "OUT"]:
-            default_rules.append({"add": {"chain": {"family": "inet",
-                                                    "table": TABLE_NAME,
-                                                    "name": "filter_%s_%s_ZONES" % ("FORWARD", direction)}}})
         default_rules.append({"add": {"rule":  {"family": "inet",
                                                 "table": TABLE_NAME,
                                                 "chain": "filter_%s" % "FORWARD",
@@ -636,10 +640,14 @@ class nftables(object):
                                                                     "right": "lo"}},
                                                          {"accept": None}]}}})
         for direction in ["IN", "OUT"]:
-            default_rules.append({"add": {"rule":  {"family": "inet",
-                                                    "table": TABLE_NAME,
-                                                    "chain": "filter_%s" % "FORWARD",
-                                                    "expr": [{"jump": {"target": "filter_%s_%s_ZONES" % ("FORWARD", direction)}}]}}})
+            for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+                default_rules.append({"add": {"chain": {"family": "inet",
+                                                        "table": TABLE_NAME,
+                                                        "name": "filter_%s_%s_%s" % ("FORWARD", direction, dispatch_suffix)}}})
+                default_rules.append({"add": {"rule":  {"family": "inet",
+                                                        "table": TABLE_NAME,
+                                                        "chain": "filter_%s" % "FORWARD",
+                                                        "expr": [{"jump": {"target": "filter_%s_%s_%s" % ("FORWARD", direction, dispatch_suffix)}}]}}})
         if log_denied != "off":
             default_rules.append({"add": {"rule":  {"family": "inet",
                                                     "table": TABLE_NAME,
@@ -778,12 +786,17 @@ class nftables(object):
             "OUTPUT": "daddr",
         }[chain]
 
+        if self._fw._allow_zone_drifting:
+            zone_dispatch_chain = "%s_%s_ZONES_SOURCE" % (table, chain)
+        else:
+            zone_dispatch_chain = "%s_%s_ZONES" % (table, chain)
+
         target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
         action = "goto"
 
         rule = {"family": family,
                 "table": TABLE_NAME,
-                "chain": "%s_%s_ZONES" % (table, chain),
+                "chain": zone_dispatch_chain,
                 "expr": [self._rule_addr_fragment(opt, address),
                          {action: {"target": "%s_%s" % (table, target)}}]}
         rule.update(self._zone_source_fragment(zone, address))
@@ -956,6 +969,11 @@ class nftables(object):
         return {"%%ZONE_INTERFACE%%": None}
 
     def _zone_source_fragment(self, zone, address):
+        if check_single_address("ipv6", address):
+            address = normalizeIP6(address)
+        elif check_address("ipv6", address):
+            addr_split = address.split("/")
+            address = normalizeIP6(addr_split[0]) + "/" + addr_split[1]
         return {"%%ZONE_SOURCE%%": {"zone": zone, "address": address}}
 
     def _rich_rule_priority_fragment(self, rich_rule):
@@ -1040,9 +1058,7 @@ class nftables(object):
 
     def _rule_addr_fragment(self, addr_field, address, invert=False):
         if address.startswith("ipset:"):
-            ipset = address[len("ipset:"):]
-            family = self._set_get_family(ipset)
-            address = "@" + ipset
+            return self._set_match_fragment(address[len("ipset:"):], True if "daddr" == addr_field else False, invert)
         else:
             if check_mac(address):
                 if addr_field == "daddr":
@@ -1056,15 +1072,16 @@ class nftables(object):
                 address = {"prefix": {"addr": addr_len[0], "len": int(addr_len[1])}}
             elif check_single_address("ipv6", address):
                 family = "ip6"
+                address = normalizeIP6(address)
             else:
                 family = "ip6"
                 addr_len = address.split("/")
-                address = {"prefix": {"addr": addr_len[0], "len": int(addr_len[1])}}
+                address = {"prefix": {"addr": normalizeIP6(addr_len[0]), "len": int(addr_len[1])}}
 
-        return {"match": {"left": {"payload": {"protocol": family,
-                                               "field": addr_field}},
-                          "op": "!=" if invert else "==",
-                          "right": address}}
+            return {"match": {"left": {"payload": {"protocol": family,
+                                                   "field": addr_field}},
+                              "op": "!=" if invert else "==",
+                              "right": address}}
 
     def _rich_rule_family_fragment(self, rich_family):
         if not rich_family:
@@ -1323,6 +1340,8 @@ class nftables(object):
                                          "right": self._port_fragment(port)}})
 
         if toaddr:
+            if check_single_address("ipv6", toaddr):
+                toaddr = normalizeIP6(toaddr)
             if toport and toport != "":
                 expr_fragments.append({"dnat": {"addr": toaddr, "port": self._port_fragment(toport)}})
             else:
@@ -1554,14 +1573,14 @@ class nftables(object):
         types = {
             "hash:ip" : ipv_addr[ipv],
             "hash:ip,port" : [ipv_addr[ipv], "inet_proto", "inet_service"],
-            "hash:ip,port,ip" : [ipv_addr[ipv], "inet_proto", "inet_service .", ipv_addr[ipv]],
-            "hash:ip,port,net" : [ipv_addr[ipv], "inet_proto", "inet_service .", ipv_addr[ipv]],
+            "hash:ip,port,ip" : [ipv_addr[ipv], "inet_proto", "inet_service", ipv_addr[ipv]],
+            "hash:ip,port,net" : [ipv_addr[ipv], "inet_proto", "inet_service", ipv_addr[ipv]],
             "hash:ip,mark" : [ipv_addr[ipv], "mark"],
 
             "hash:net" : ipv_addr[ipv],
             "hash:net,port" : [ipv_addr[ipv], "inet_proto", "inet_service"],
-            "hash:net,port,ip" : [ipv_addr[ipv], "inet_proto", "inet_service .", ipv_addr[ipv]],
-            "hash:net,port,net" : [ipv_addr[ipv], "inet_proto", "inet_service .", ipv_addr[ipv]],
+            "hash:net,port,ip" : [ipv_addr[ipv], "inet_proto", "inet_service", ipv_addr[ipv]],
+            "hash:net,port,net" : [ipv_addr[ipv], "inet_proto", "inet_service", ipv_addr[ipv]],
             "hash:net,iface" : [ipv_addr[ipv], "ifname"],
 
             "hash:mac" : "ether_addr",
@@ -1581,15 +1600,18 @@ class nftables(object):
         set_dict = {"table": TABLE_NAME,
                     "name": name,
                     "type": self._set_type_list(ipv, type)}
+
+        # Some types need the interval flag
+        for t in type.split(":")[1].split(","):
+            if t in ["net", "port"]:
+                set_dict["flags"] = ["interval"]
+                break
+
         if options:
             if "timeout" in options:
                 set_dict["timeout"] = options["timeout"]
             if "maxelem" in options:
                 set_dict["size"] = options["maxelem"]
-        # flag "interval" currently does not work with concatenations.
-        # See rhbz 1576426.
-        if "," not in type: # e.g. hash:net,port
-            set_dict["flags"] = ["interval"]
 
         rules = []
         for family in ["inet", "ip", "ip6"]:
@@ -1610,12 +1632,36 @@ class nftables(object):
                                        "name": name}}}
             self.set_rule(rule, self._fw.get_log_denied())
 
+    def _set_match_fragment(self, name, match_dest, invert=False):
+        type_format = self._fw.ipset.get_ipset(name).type.split(":")[1].split(",")
+
+        fragments = []
+        for i in range(len(type_format)):
+            if type_format[i] == "port":
+                fragments.append({"meta": {"key": "l4proto"}})
+                fragments.append({"payload": {"protocol": "th",
+                                              "field": "dport" if match_dest else "sport"}})
+            elif type_format[i] in ["ip", "net", "mac"]:
+                fragments.append({"payload": {"protocol": self._set_get_family(name),
+                                              "field": "daddr" if match_dest else "saddr"}})
+            elif type_format[i] == "iface":
+                fragments.append({"meta": {"key": "iifname" if match_dest else "oifname"}})
+            elif type_format[i] == "mark":
+                fragments.append({"meta": {"key": "mark"}})
+            else:
+                raise FirewallError("Unsupported ipset type for match fragment: %s" % (type_format[i]))
+
+        return {"match": {"left": {"concat": fragments} if len(type_format) > 1 else fragments[0],
+                          "op": "!=" if invert else "==",
+                          "right": "@" + name}}
+
     def _set_entry_fragment(self, name, entry):
         # convert something like
         #    1.2.3.4,sctp:8080 (type hash:ip,port)
         # to
         #    ["1.2.3.4", "sctp", "8080"]
-        type_format = self._fw.ipset.get_ipset(name).type.split(":")[1].split(",")
+        obj = self._fw.ipset.get_ipset(name)
+        type_format = obj.type.split(":")[1].split(",")
         entry_tokens = entry.split(",")
         if len(type_format) != len(entry_tokens):
             raise FirewallError(INVALID_ENTRY,
@@ -1628,17 +1674,31 @@ class nftables(object):
                 except ValueError:
                     # no protocol means default tcp
                     fragment.append("tcp")
-                    fragment.append(entry_tokens[i])
+                    port_str = entry_tokens[i]
                 else:
                     fragment.append(entry_tokens[i][:index])
-                    fragment.append(entry_tokens[i][index+1:])
+                    port_str = entry_tokens[i][index+1:]
+
+                try:
+                    index = entry_tokens[i].index("-")
+                except ValueError:
+                    fragment.append(port_str)
+                else:
+                    fragment.append({"range": [port_str[:index], port_str[index+1:]]})
+
             elif type_format[i] in ["ip", "net"]:
                 try:
                     index = entry_tokens[i].index("/")
                 except ValueError:
-                    fragment.append(entry_tokens[i])
+                    addr = entry_tokens[i]
+                    if "family" in obj.options and obj.options["family"] == "inet6":
+                        addr = normalizeIP6(addr)
+                    fragment.append(addr)
                 else:
-                    fragment.append({"prefix": {"addr": entry_tokens[i][:index],
+                    addr = entry_tokens[i][:index]
+                    if "family" in obj.options and obj.options["family"] == "inet6":
+                        addr = normalizeIP6(addr)
+                    fragment.append({"prefix": {"addr": addr,
                                                 "len": int(entry_tokens[i][index+1:])}})
             else:
                 fragment.append(entry_tokens[i])

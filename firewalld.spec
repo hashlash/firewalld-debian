@@ -7,7 +7,7 @@
 
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 0.8.1
+Version: 0.8.2
 Release: 1%{?dist}
 URL:     http://firewalld.org
 License: GPLv2+
@@ -244,6 +244,7 @@ fi
 %{_mandir}/man1/firewalld*.1*
 %{_mandir}/man5/firewall*.5*
 %{_sysconfdir}/modprobe.d/firewalld-sysctls.conf
+%{_sysconfdir}/logrotate.d/firewalld
 
 %files -n python-firewall
 %attr(0755,root,root) %dir %{python2_sitelib}/firewall
@@ -312,6 +313,9 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
+* Wed Apr 01 2020 Eric Garver <eric@garver.life> - 0.8.2-1
+- bump package to v0.8.2
+
 * Tue Jan 07 2020 Eric Garver <eric@garver.life> - 0.8.1-1
 - bump package to v0.8.1
 
