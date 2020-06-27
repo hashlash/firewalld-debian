@@ -1,3 +1,2 @@
 Remove-etc-sysconfig-firewalld-support.patch
 Switch-to-python3.patch
-Switch-firewall-backend-from-nftables-back-to-iptables.patch
