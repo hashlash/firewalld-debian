@@ -7,16 +7,16 @@ set -e
 
 case "$1" in
     configure)
-	if dpkg --compare-versions "$2" lt-nl "0.3.14.2-2~"; then
+        if dpkg --compare-versions "$2" lt-nl "0.3.14.2-2~"; then
             if ! dpkg-statoverride --list /etc/firewalld >/dev/null 2>&1; then
                 chmod 0750 /etc/firewalld
             fi
-	fi
+        fi
         update-alternatives --install /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy \
             org.fedoraproject.FirewallD1.policy \
             /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.server.policy.choice 20
         update-alternatives --install /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy \
-	    org.fedoraproject.FirewallD1.policy \
+            org.fedoraproject.FirewallD1.policy \
             /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.desktop.policy.choice 10
     ;;
 
