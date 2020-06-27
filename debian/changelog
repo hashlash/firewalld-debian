@@ -1,3 +1,11 @@
+firewalld (0.8.2-2) unstable; urgency=medium
+
+  * Drop SysV init script
+  * Remove migration code from oldstable
+  * Switch FirewallBackend to nftables
+
+ -- Michael Biebl <biebl@debian.org>  Sat, 27 Jun 2020 21:25:02 +0200
+
 firewalld (0.8.2-1) unstable; urgency=medium
 
   * New upstream version 0.8.2
