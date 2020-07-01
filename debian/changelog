@@ -1,3 +1,9 @@
+firewalld (0.8.3-1) UNRELEASED; urgency=medium
+
+  * New upstream version 0.8.3
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 01 Jul 2020 23:08:25 +0200
+
 firewalld (0.8.2-2) unstable; urgency=medium
 
   * Drop SysV init script
