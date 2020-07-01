@@ -13,6 +13,10 @@ case "$1" in
         update-alternatives --install /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy \
             org.fedoraproject.FirewallD1.policy \
             /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.desktop.policy.choice 10
+
+        if dpkg --compare-versions "$2" lt-nl "0.8.3-1"; then
+            update-rc.d firewalld remove || true
+        fi
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)
