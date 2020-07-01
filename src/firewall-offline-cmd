@@ -168,9 +168,9 @@ IPSet Options
   --ipset=<ipset> --get-entries
                        List entries of an ipset
   --ipset=<ipset> --add-entries-from-file=<entry>
-                       Add a new entries to an ipset [P]
+                       Add a new entries to an ipset
   --ipset=<ipset> --remove-entries-from-file=<entry>
-                       Remove entries from an ipset [P]
+                       Remove entries from an ipset
 
 IcmpType Options
   --new-icmptype=<icmptype>
@@ -1577,6 +1577,9 @@ try:
         if not a.type:
             cmd.fail(parser.format_usage() + "No type specified.")
 
+        if a.type=='hash:mac' and a.family:
+            cmd.fail(parser.format_usage() + "--family is not compatible with the hash:mac type")
+        
         settings = FirewallClientIPSetSettings()
         settings.setType(a.type)
         if a.option:
