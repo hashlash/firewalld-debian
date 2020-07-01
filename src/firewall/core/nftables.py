@@ -1064,7 +1064,7 @@ class nftables(object):
                 if addr_field == "daddr":
                     raise FirewallError(INVALID_RULE, "%s._rule_addr_fragment()", (self.__class__))
                 family = "ether"
-            if check_single_address("ipv4", address):
+            elif check_single_address("ipv4", address):
                 family = "ip"
             elif check_address("ipv4", address):
                 family = "ip"
@@ -1680,7 +1680,7 @@ class nftables(object):
                     port_str = entry_tokens[i][index+1:]
 
                 try:
-                    index = entry_tokens[i].index("-")
+                    index = port_str.index("-")
                 except ValueError:
                     fragment.append(port_str)
                 else:
