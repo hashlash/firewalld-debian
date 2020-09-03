@@ -9,7 +9,10 @@ Depends: python3,
          nftables,
          ipset,
          iptables,
-         ebtables
+         ebtables,
+         dbus,
+         libglib2.0-bin,
+         libxml2-utils
 Restrictions: build-needed, needs-root, isolation-machine
 
 Tests: smoke
