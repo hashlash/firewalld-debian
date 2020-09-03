@@ -1,8 +1,10 @@
-firewalld (0.9.0-1) UNRELEASED; urgency=medium
+firewalld (0.9.0-1) unstable; urgency=medium
 
   * New upstream version 0.9.0
+  * Bump debhelper-compat to 13
+  * autopkgtest: Add dependencies for dbus api unit tests
 
- -- Michael Biebl <biebl@debian.org>  Thu, 03 Sep 2020 13:27:50 +0200
+ -- Michael Biebl <biebl@debian.org>  Thu, 03 Sep 2020 15:53:45 +0200
 
 firewalld (0.8.3-1) unstable; urgency=medium
 
