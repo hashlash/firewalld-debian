@@ -1,3 +1,9 @@
+firewalld (0.9.0-1) UNRELEASED; urgency=medium
+
+  * New upstream version 0.9.0
+
+ -- Michael Biebl <biebl@debian.org>  Thu, 03 Sep 2020 13:27:50 +0200
+
 firewalld (0.8.3-1) unstable; urgency=medium
 
   * New upstream version 0.8.3
