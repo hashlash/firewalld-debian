@@ -22,16 +22,17 @@
 import os.path
 import copy
 
-from firewall.core.base import SHORTCUTS, DEFAULT_ZONE_TARGET
 from firewall.core.prog import runProg
 from firewall.core.logger import log
 from firewall.functions import tempFile, readfile, splitArgs, check_mac, portStr, \
                                check_single_address, check_address, normalizeIP6
 from firewall import config
-from firewall.errors import FirewallError, INVALID_PASSTHROUGH, INVALID_RULE, UNKNOWN_ERROR
+from firewall.errors import FirewallError, INVALID_PASSTHROUGH, INVALID_RULE, UNKNOWN_ERROR, INVALID_ADDR
 from firewall.core.rich import Rich_Accept, Rich_Reject, Rich_Drop, Rich_Mark, \
                                Rich_Masquerade, Rich_ForwardPort, Rich_IcmpBlock
 import string
+
+POLICY_CHAIN_PREFIX = ""
 
 BUILT_IN_CHAINS = {
     "security": [ "INPUT", "OUTPUT", "FORWARD" ],
@@ -167,7 +168,7 @@ def common_check_passthrough(args):
 class ip4tables(object):
     ipv = "ipv4"
     name = "ip4tables"
-    zones_supported = True
+    policies_supported = True
 
     def __init__(self, fw):
         self._fw = fw
@@ -178,6 +179,7 @@ class ip4tables(object):
         self.fill_exists()
         self.available_tables = []
         self.rich_rule_priority_counts = {}
+        self.policy_priority_counts = {}
         self.zone_source_index_cache = []
         self.our_chains = {} # chains created by firewalld
 
@@ -331,7 +333,7 @@ class ip4tables(object):
             rule[0] = "-I"
             rule.insert(2, "%d" % (index + 1))
 
-    def _set_rule_replace_rich_rule_priority(self, rule, rich_rule_priority_counts):
+    def _set_rule_replace_priority(self, rule, priority_counts, token):
         """
         Change something like
           -t filter -I public_IN %%RICH_RULE_PRIORITY%% 123
@@ -343,7 +345,7 @@ class ip4tables(object):
           -t filter -I public_IN
         """
         try:
-            i = rule.index("%%RICH_RULE_PRIORITY%%")
+            i = rule.index(token)
         except ValueError:
             pass
         else:
@@ -353,7 +355,7 @@ class ip4tables(object):
             rule.pop(i)
             priority = rule.pop(i)
             if type(priority) != int:
-                raise FirewallError(INVALID_RULE, "rich rule priority must be followed by a number")
+                raise FirewallError(INVALID_RULE, "priority must be followed by a number")
 
             table = "filter"
             for opt in [ "-t", "--table" ]:
@@ -385,28 +387,28 @@ class ip4tables(object):
             # Add the rule to the priority counts. We don't need to store the
             # rule, just bump the ref count for the priority value.
             if not rule_add:
-                if chain not in rich_rule_priority_counts or \
-                   priority not in rich_rule_priority_counts[chain] or \
-                   rich_rule_priority_counts[chain][priority] <= 0:
-                    raise FirewallError(UNKNOWN_ERROR, "nonexistent or underflow of rich rule priority count")
+                if chain not in priority_counts or \
+                   priority not in priority_counts[chain] or \
+                   priority_counts[chain][priority] <= 0:
+                    raise FirewallError(UNKNOWN_ERROR, "nonexistent or underflow of priority count")
 
-                rich_rule_priority_counts[chain][priority] -= 1
+                priority_counts[chain][priority] -= 1
             else:
-                if chain not in rich_rule_priority_counts:
-                    rich_rule_priority_counts[chain] = {}
-                if priority not in rich_rule_priority_counts[chain]:
-                    rich_rule_priority_counts[chain][priority] = 0
+                if chain not in priority_counts:
+                    priority_counts[chain] = {}
+                if priority not in priority_counts[chain]:
+                    priority_counts[chain][priority] = 0
 
                 # calculate index of new rule
                 index = 1
-                for p in sorted(rich_rule_priority_counts[chain].keys()):
+                for p in sorted(priority_counts[chain].keys()):
                     if p == priority and insert:
                         break
-                    index += rich_rule_priority_counts[chain][p]
+                    index += priority_counts[chain][p]
                     if p == priority:
                         break
 
-                rich_rule_priority_counts[chain][priority] += 1
+                priority_counts[chain][priority] += 1
 
                 rule[insert_add_index] = "-I"
                 rule.insert(insert_add_index+2, "%d" % index)
@@ -416,6 +418,7 @@ class ip4tables(object):
 
         table_rules = { }
         rich_rule_priority_counts = copy.deepcopy(self.rich_rule_priority_counts)
+        policy_priority_counts = copy.deepcopy(self.policy_priority_counts)
         zone_source_index_cache = copy.deepcopy(self.zone_source_index_cache)
         for _rule in rules:
             rule = _rule[:]
@@ -440,7 +443,8 @@ class ip4tables(object):
                 else:
                     rule.pop(i)
 
-            self._set_rule_replace_rich_rule_priority(rule, rich_rule_priority_counts)
+            self._set_rule_replace_priority(rule, rich_rule_priority_counts, "%%RICH_RULE_PRIORITY%%")
+            self._set_rule_replace_priority(rule, policy_priority_counts, "%%POLICY_PRIORITY%%")
             self._run_replace_zone_source(rule, zone_source_index_cache)
 
             table = "filter"
@@ -505,6 +509,7 @@ class ip4tables(object):
             raise ValueError("'%s %s' failed: %s" % (self._restore_command,
                                                      " ".join(args), ret))
         self.rich_rule_priority_counts = rich_rule_priority_counts
+        self.policy_priority_counts = policy_priority_counts
         self.zone_source_index_cache = zone_source_index_cache
 
     def set_rule(self, rule, log_denied):
@@ -529,13 +534,16 @@ class ip4tables(object):
                 rule.pop(i)
 
         rich_rule_priority_counts = copy.deepcopy(self.rich_rule_priority_counts)
+        policy_priority_counts = copy.deepcopy(self.policy_priority_counts)
         zone_source_index_cache = copy.deepcopy(self.zone_source_index_cache)
-        self._set_rule_replace_rich_rule_priority(rule, rich_rule_priority_counts)
+        self._set_rule_replace_priority(rule, rich_rule_priority_counts, "%%RICH_RULE_PRIORITY%%")
+        self._set_rule_replace_priority(rule, policy_priority_counts, "%%POLICY_PRIORITY%%")
         self._run_replace_zone_source(rule, zone_source_index_cache)
 
         output = self.__run(rule)
 
         self.rich_rule_priority_counts = rich_rule_priority_counts
+        self.policy_priority_counts = policy_priority_counts
         self.zone_source_index_cache = zone_source_index_cache
         return output
 
@@ -588,6 +596,7 @@ class ip4tables(object):
 
     def build_flush_rules(self):
         self.rich_rule_priority_counts = {}
+        self.policy_priority_counts = {}
         self.zone_source_index_cache = []
         rules = []
         for table in BUILT_IN_CHAINS.keys():
@@ -612,7 +621,7 @@ class ip4tables(object):
                 rules.append(["-t", table, "-P", chain, _policy])
         return rules
 
-    def supported_icmp_types(self):
+    def supported_icmp_types(self, ipv=None):
         """Return ICMP types that are supported by the iptables/ip6tables command and kernel"""
         ret = [ ]
         output = ""
@@ -669,7 +678,7 @@ class ip4tables(object):
                 self.our_chains["raw"].add("%s_direct" % chain)
 
                 if chain == "PREROUTING":
-                    for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+                    for dispatch_suffix in ["POLICIES_pre", "ZONES_SOURCE", "ZONES", "POLICIES_post"] if self._fw._allow_zone_drifting else ["POLICIES_pre", "ZONES", "POLICIES_post"]:
                         default_rules["raw"].append("-N %s_%s" % (chain, dispatch_suffix))
                         default_rules["raw"].append("-A %s -j %s_%s" % (chain, chain, dispatch_suffix))
                         self.our_chains["raw"].update(set(["%s_%s" % (chain, dispatch_suffix)]))
@@ -683,7 +692,7 @@ class ip4tables(object):
                 self.our_chains["mangle"].add("%s_direct" % chain)
 
                 if chain == "PREROUTING":
-                    for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+                    for dispatch_suffix in ["POLICIES_pre", "ZONES_SOURCE", "ZONES", "POLICIES_post"] if self._fw._allow_zone_drifting else ["POLICIES_pre", "ZONES", "POLICIES_post"]:
                         default_rules["mangle"].append("-N %s_%s" % (chain, dispatch_suffix))
                         default_rules["mangle"].append("-A %s -j %s_%s" % (chain, chain, dispatch_suffix))
                         self.our_chains["mangle"].update(set(["%s_%s" % (chain, dispatch_suffix)]))
@@ -697,7 +706,7 @@ class ip4tables(object):
                 self.our_chains["nat"].add("%s_direct" % chain)
 
                 if chain in [ "PREROUTING", "POSTROUTING" ]:
-                    for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+                    for dispatch_suffix in ["POLICIES_pre", "ZONES_SOURCE", "ZONES", "POLICIES_post"] if self._fw._allow_zone_drifting else ["POLICIES_pre", "ZONES", "POLICIES_post"]:
                         default_rules["nat"].append("-N %s_%s" % (chain, dispatch_suffix))
                         default_rules["nat"].append("-A %s -j %s_%s" % (chain, chain, dispatch_suffix))
                         self.our_chains["nat"].update(set(["%s_%s" % (chain, dispatch_suffix)]))
@@ -709,7 +718,7 @@ class ip4tables(object):
         default_rules["filter"].append("-N INPUT_direct")
         default_rules["filter"].append("-A INPUT -j INPUT_direct")
         self.our_chains["filter"].update(set("INPUT_direct"))
-        for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+        for dispatch_suffix in ["POLICIES_pre", "ZONES_SOURCE", "ZONES", "POLICIES_post"] if self._fw._allow_zone_drifting else ["POLICIES_pre", "ZONES", "POLICIES_post"]:
             default_rules["filter"].append("-N INPUT_%s" % (dispatch_suffix))
             default_rules["filter"].append("-A INPUT -j INPUT_%s" % (dispatch_suffix))
             self.our_chains["filter"].update(set("INPUT_%s" % (dispatch_suffix)))
@@ -725,11 +734,19 @@ class ip4tables(object):
         default_rules["filter"].append("-N FORWARD_direct")
         default_rules["filter"].append("-A FORWARD -j FORWARD_direct")
         self.our_chains["filter"].update(set("FORWARD_direct"))
+        for dispatch_suffix in ["POLICIES_pre"]:
+            default_rules["filter"].append("-N FORWARD_%s" % (dispatch_suffix))
+            default_rules["filter"].append("-A FORWARD -j FORWARD_%s" % (dispatch_suffix))
+            self.our_chains["filter"].update(set("FORWARD_%s" % (dispatch_suffix)))
         for direction in ["IN", "OUT"]:
             for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
                 default_rules["filter"].append("-N FORWARD_%s_%s" % (direction, dispatch_suffix))
                 default_rules["filter"].append("-A FORWARD -j FORWARD_%s_%s" % (direction, dispatch_suffix))
                 self.our_chains["filter"].update(set("FORWARD_%s_%s" % (direction, dispatch_suffix)))
+        for dispatch_suffix in ["POLICIES_post"]:
+            default_rules["filter"].append("-N FORWARD_%s" % (dispatch_suffix))
+            default_rules["filter"].append("-A FORWARD -j FORWARD_%s" % (dispatch_suffix))
+            self.our_chains["filter"].update(set("FORWARD_%s" % (dispatch_suffix)))
         if log_denied != "off":
             default_rules["filter"].append("-A FORWARD -m conntrack --ctstate INVALID %%LOGTYPE%% -j LOG --log-prefix 'STATE_INVALID_DROP: '")
         default_rules["filter"].append("-A FORWARD -m conntrack --ctstate INVALID -j DROP")
@@ -744,6 +761,14 @@ class ip4tables(object):
             "-A OUTPUT -j OUTPUT_direct",
         ]
         self.our_chains["filter"].update(set("OUTPUT_direct"))
+        for dispatch_suffix in ["POLICIES_pre"]:
+            default_rules["filter"].append("-N OUTPUT_%s" % (dispatch_suffix))
+            default_rules["filter"].append("-A OUTPUT -j OUTPUT_%s" % (dispatch_suffix))
+            self.our_chains["filter"].update(set("OUTPUT_%s" % (dispatch_suffix)))
+        for dispatch_suffix in ["POLICIES_post"]:
+            default_rules["filter"].append("-N OUTPUT_%s" % (dispatch_suffix))
+            default_rules["filter"].append("-A OUTPUT -j OUTPUT_%s" % (dispatch_suffix))
+            self.our_chains["filter"].update(set("OUTPUT_%s" % (dispatch_suffix)))
 
         final_default_rules = []
         for table in default_rules:
@@ -769,10 +794,83 @@ class ip4tables(object):
 
         return {}
 
-    def build_zone_source_interface_rules(self, enable, zone, interface,
+    def build_policy_ingress_egress_rules(self, enable, policy, table, chain,
+                                          ingress_interfaces, egress_interfaces,
+                                          ingress_sources, egress_sources):
+        p_obj = self._fw.policy.get_policy(policy)
+        chain_suffix = "pre" if p_obj.priority < 0 else "post"
+        isSNAT = True if (table == "nat" and chain == "POSTROUTING") else False
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT)
+
+        ingress_fragments = []
+        egress_fragments = []
+        for interface in ingress_interfaces:
+            ingress_fragments.append(["-i", interface])
+        for interface in egress_interfaces:
+            egress_fragments.append(["-o", interface])
+        for addr in ingress_sources:
+            ipv = self._fw.zone.check_source(addr)
+            if ipv in ["ipv4", "ipv6"] and not self.is_ipv_supported(ipv):
+                continue
+            ingress_fragments.append(self._rule_addr_fragment("-s", addr))
+        for addr in egress_sources:
+            ipv = self._fw.zone.check_source(addr)
+            if ipv in ["ipv4", "ipv6"] and not self.is_ipv_supported(ipv):
+                continue
+            egress_fragments.append(self._rule_addr_fragment("-d", addr))
+
+        def _generate_policy_dispatch_rule(ingress_fragment, egress_fragment):
+            add_del = {True: "-A", False: "-D" }[enable]
+            rule = ["-t", table, add_del, "%s_POLICIES_%s" % (chain, chain_suffix),
+                    "%%POLICY_PRIORITY%%", p_obj.priority]
+            if ingress_fragment:
+                rule.extend(ingress_fragment)
+            if egress_fragment:
+                rule.extend(egress_fragment)
+            rule.extend(["-j", _policy])
+
+            return rule
+
+        rules = []
+        if ingress_fragments:
+            # zone --> [zone, ANY, HOST]
+            for ingress_fragment in ingress_fragments:
+                # zone --> zone
+                if egress_fragments:
+                    for egress_fragment in egress_fragments:
+                        rules.append(_generate_policy_dispatch_rule(ingress_fragment, egress_fragment))
+                elif egress_sources:
+                    # if the egress source is not for the current family (there
+                    # are no egress fragments), then avoid creating an invalid
+                    # catch all rule.
+                    pass
+                else:
+                    rules.append(_generate_policy_dispatch_rule(ingress_fragment, None))
+        elif ingress_sources:
+            # if the ingress source is not for the current family (there are no
+            # ingress fragments), then avoid creating an invalid catch all
+            # rule.
+            pass
+        else: # [ANY, HOST] --> [zone, ANY, HOST]
+            # [ANY, HOST] --> zone
+            if egress_fragments:
+                for egress_fragment in egress_fragments:
+                    rules.append(_generate_policy_dispatch_rule(None, egress_fragment))
+            elif egress_sources:
+                # if the egress source is not for the current family (there
+                # are no egress fragments), then avoid creating an invalid
+                # catch all rule.
+                pass
+            else:
+                # [ANY, HOST] --> [ANY, HOST]
+                rules.append(_generate_policy_dispatch_rule(None, None))
+
+        return rules
+
+    def build_zone_source_interface_rules(self, enable, zone, policy, interface,
                                           table, chain, append=False):
-        # handle all zones in the same way here, now
-        # trust and block zone targets are handled now in __chain
+        isSNAT = True if (table == "nat" and chain == "POSTROUTING") else False
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT=isSNAT)
         opt = {
             "PREROUTING": "-i",
             "POSTROUTING": "-o",
@@ -782,7 +880,6 @@ class ip4tables(object):
             "OUTPUT": "-o",
         }[chain]
 
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
         action = "-g"
 
         if enable and not append:
@@ -793,13 +890,37 @@ class ip4tables(object):
             rule = [ "-D", "%s_ZONES" % chain ]
             if not append:
                 rule += ["%%ZONE_INTERFACE%%"]
-        rule += [ "-t", table, opt, interface, action, target ]
+        rule += [ "-t", table, opt, interface, action, _policy ]
         return [rule]
 
-    def build_zone_source_address_rules(self, enable, zone,
+    def _rule_addr_fragment(self, opt, address, invert=False):
+        if address.startswith("ipset:"):
+            name = address[6:]
+            if opt == "-d":
+                opt = "dst"
+            else:
+                opt = "src"
+            flags = ",".join([opt] * self._fw.ipset.get_dimension(name))
+            return ["-m", "set", "--match-set", name, flags]
+        elif check_mac(address):
+            # outgoing can not be set
+            if opt == "-d":
+                raise FirewallError(INVALID_ADDR, "Can't match a destination MAC.")
+            return ["-m", "mac", "--mac-source", address.upper()]
+        else:
+            if check_single_address("ipv6", address):
+                address = normalizeIP6(address)
+            elif check_address("ipv6", address):
+                addr_split = address.split("/")
+                address = normalizeIP6(addr_split[0]) + "/" + addr_split[1]
+            return [opt, address]
+
+    def build_zone_source_address_rules(self, enable, zone, policy,
                                         address, table, chain):
         add_del = { True: "-I", False: "-D" }[enable]
 
+        isSNAT = True if (table == "nat" and chain == "POSTROUTING") else False
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT=isSNAT)
         opt = {
             "PREROUTING": "-s",
             "POSTROUTING": "-d",
@@ -814,90 +935,57 @@ class ip4tables(object):
         else:
             zone_dispatch_chain = "%s_ZONES" % (chain)
 
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
-        action = "-g"
+        rule = [add_del, zone_dispatch_chain, "%%ZONE_SOURCE%%", zone, "-t", table]
+        rule.extend(self._rule_addr_fragment(opt, address))
+        rule.extend(["-g", _policy])
 
-        if address.startswith("ipset:"):
-            name = address[6:]
-            if opt == "-d":
-                opt = "dst"
-            else:
-                opt = "src"
-            flags = ",".join([opt] * self._fw.ipset.get_dimension(name))
-            rule = [ add_del, zone_dispatch_chain,
-                     "%%ZONE_SOURCE%%", zone,
-                     "-t", table,
-                     "-m", "set", "--match-set", name,
-                     flags, action, target ]
-        else:
-            if check_mac(address):
-                # outgoing can not be set
-                if opt == "-d":
-                    return ""
-                rule = [ add_del, zone_dispatch_chain,
-                         "%%ZONE_SOURCE%%", zone,
-                         "-t", table,
-                         "-m", "mac", "--mac-source", address.upper(),
-                         action, target ]
-            else:
-                if check_single_address("ipv6", address):
-                    address = normalizeIP6(address)
-                elif check_address("ipv6", address):
-                    addr_split = address.split("/")
-                    address = normalizeIP6(addr_split[0]) + "/" + addr_split[1]
-                rule = [ add_del, zone_dispatch_chain,
-                         "%%ZONE_SOURCE%%", zone,
-                         "-t", table,
-                         opt, address, action, target ]
         return [rule]
 
-    def build_zone_chain_rules(self, zone, table, chain):
-        _zone = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
+    def build_policy_chain_rules(self, enable, policy, table, chain):
+        add_del_chain = { True: "-N", False: "-X" }[enable]
+        add_del_rule = { True: "-A", False: "-D" }[enable]
+        isSNAT = True if (table == "nat" and chain == "POSTROUTING") else False
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT=isSNAT)
 
-        self.our_chains[table].update(set([_zone,
-                                      "%s_log" % _zone,
-                                      "%s_deny" % _zone,
-                                      "%s_pre" % _zone,
-                                      "%s_post" % _zone,
-                                      "%s_allow" % _zone]))
+        self.our_chains[table].update(set([_policy,
+                                      "%s_log" % _policy,
+                                      "%s_deny" % _policy,
+                                      "%s_pre" % _policy,
+                                      "%s_post" % _policy,
+                                      "%s_allow" % _policy]))
 
         rules = []
-        rules.append([ "-N", _zone, "-t", table ])
-        rules.append([ "-N", "%s_pre" % _zone, "-t", table ])
-        rules.append([ "-N", "%s_log" % _zone, "-t", table ])
-        rules.append([ "-N", "%s_deny" % _zone, "-t", table ])
-        rules.append([ "-N", "%s_allow" % _zone, "-t", table ])
-        rules.append([ "-N", "%s_post" % _zone, "-t", table ])
-        rules.append([ "-A", _zone, "-t", table, "-j", "%s_pre" % _zone ])
-        rules.append([ "-A", _zone, "-t", table, "-j", "%s_log" % _zone ])
-        rules.append([ "-A", _zone, "-t", table, "-j", "%s_deny" % _zone ])
-        rules.append([ "-A", _zone, "-t", table, "-j", "%s_allow" % _zone ])
-        rules.append([ "-A", _zone, "-t", table, "-j", "%s_post" % _zone ])
+        rules.append([ add_del_chain, _policy, "-t", table ])
+        rules.append([ add_del_chain, "%s_pre" % _policy, "-t", table ])
+        rules.append([ add_del_chain, "%s_log" % _policy, "-t", table ])
+        rules.append([ add_del_chain, "%s_deny" % _policy, "-t", table ])
+        rules.append([ add_del_chain, "%s_allow" % _policy, "-t", table ])
+        rules.append([ add_del_chain, "%s_post" % _policy, "-t", table ])
+        rules.append([ add_del_rule, _policy, "-t", table, "-j", "%s_pre" % _policy ])
+        rules.append([ add_del_rule, _policy, "-t", table, "-j", "%s_log" % _policy ])
+        rules.append([ add_del_rule, _policy, "-t", table, "-j", "%s_deny" % _policy ])
+        rules.append([ add_del_rule, _policy, "-t", table, "-j", "%s_allow" % _policy ])
+        rules.append([ add_del_rule, _policy, "-t", table, "-j", "%s_post" % _policy ])
 
-        target = self._fw.zone._zones[zone].target
+        target = self._fw.policy._policies[policy].target
 
         if self._fw.get_log_denied() != "off":
-            if table == "filter" and \
-               chain in [ "INPUT", "FORWARD_IN", "FORWARD_OUT", "OUTPUT" ]:
+            if table == "filter":
                 if target in [ "REJECT", "%%REJECT%%" ]:
-                    rules.append([ "-A", _zone, "-t", table, "%%LOGTYPE%%",
+                    rules.append([ add_del_rule, _policy, "-t", table, "%%LOGTYPE%%",
                                    "-j", "LOG", "--log-prefix",
-                                   "\"%s_REJECT: \"" % _zone ])
+                                   "\"%s_REJECT: \"" % _policy ])
                 if target == "DROP":
-                    rules.append([ "-A", _zone, "-t", table, "%%LOGTYPE%%",
+                    rules.append([ add_del_rule, _policy, "-t", table, "%%LOGTYPE%%",
                                    "-j", "LOG", "--log-prefix",
-                                   "\"%s_DROP: \"" % _zone ])
+                                   "\"%s_DROP: \"" % _policy ])
 
-        # Handle trust, block and drop zones:
-        # Add an additional rule with the zone target (accept, reject
-        # or drop) to the base zone only in the filter table.
-        # Otherwise it is not be possible to have a zone with drop
-        # target, that is allowing traffic that is locally initiated
-        # or that adds additional rules. (RHBZ#1055190)
         if table == "filter" and \
-           target in [ "ACCEPT", "REJECT", "%%REJECT%%", "DROP" ] and \
-           chain in [ "INPUT", "FORWARD_IN", "FORWARD_OUT", "OUTPUT" ]:
-            rules.append([ "-A", _zone, "-t", table, "-j", target ])
+           target in [ "ACCEPT", "REJECT", "%%REJECT%%", "DROP" ]:
+            rules.append([ add_del_rule, _policy, "-t", table, "-j", target ])
+
+        if not enable:
+            rules.reverse()
 
         return rules
 
@@ -944,14 +1032,16 @@ class ip4tables(object):
             return []
         return ["%%RICH_RULE_PRIORITY%%", rich_rule.priority]
 
-    def _rich_rule_log(self, rich_rule, enable, table, target, rule_fragment):
+    def _rich_rule_log(self, policy, rich_rule, enable, table, rule_fragment):
         if not rich_rule.log:
             return []
+
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         add_del = { True: "-A", False: "-D" }[enable]
 
         chain_suffix = self._rich_rule_chain_suffix_from_log(rich_rule)
-        rule = ["-t", table, add_del, "%s_%s" % (target, chain_suffix)]
+        rule = ["-t", table, add_del, "%s_%s" % (_policy, chain_suffix)]
         rule += self._rich_rule_priority_fragment(rich_rule)
         rule += rule_fragment + [ "-j", "LOG" ]
         if rich_rule.log.prefix:
@@ -962,14 +1052,16 @@ class ip4tables(object):
 
         return rule
 
-    def _rich_rule_audit(self, rich_rule, enable, table, target, rule_fragment):
+    def _rich_rule_audit(self, policy, rich_rule, enable, table, rule_fragment):
         if not rich_rule.audit:
             return []
 
         add_del = { True: "-A", False: "-D" }[enable]
 
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
+
         chain_suffix = self._rich_rule_chain_suffix_from_log(rich_rule)
-        rule = ["-t", table, add_del, "%s_%s" % (target, chain_suffix)]
+        rule = ["-t", table, add_del, "%s_%s" % (_policy, chain_suffix)]
         rule += self._rich_rule_priority_fragment(rich_rule)
         rule += rule_fragment
         if type(rich_rule.action) == Rich_Accept:
@@ -985,14 +1077,16 @@ class ip4tables(object):
 
         return rule
 
-    def _rich_rule_action(self, zone, rich_rule, enable, table, target, rule_fragment):
+    def _rich_rule_action(self, policy, rich_rule, enable, table, rule_fragment):
         if not rich_rule.action:
             return []
 
         add_del = { True: "-A", False: "-D" }[enable]
 
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
+
         chain_suffix = self._rich_rule_chain_suffix(rich_rule)
-        chain = "%s_%s" % (target, chain_suffix)
+        chain = "%s_%s" % (_policy, chain_suffix)
         if type(rich_rule.action) == Rich_Accept:
             rule_action = [ "-j", "ACCEPT" ]
         elif type(rich_rule.action) == Rich_Reject:
@@ -1002,10 +1096,9 @@ class ip4tables(object):
         elif type(rich_rule.action) ==  Rich_Drop:
             rule_action = [ "-j", "DROP" ]
         elif type(rich_rule.action) == Rich_Mark:
-            target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["PREROUTING"],
-                                                zone=zone)
             table = "mangle"
-            chain = "%s_%s" % (target, chain_suffix)
+            _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
+            chain = "%s_%s" % (_policy, chain_suffix)
             rule_action = [ "-j", "MARK", "--set-xmark", rich_rule.action.set ]
         else:
             raise FirewallError(INVALID_RULE,
@@ -1064,11 +1157,10 @@ class ip4tables(object):
 
         return rule_fragment
 
-    def build_zone_ports_rules(self, enable, zone, proto, port, destination=None, rich_rule=None):
+    def build_policy_ports_rules(self, enable, policy, proto, port, destination=None, rich_rule=None):
         add_del = { True: "-A", False: "-D" }[enable]
         table = "filter"
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"],
-                                            zone=zone)
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         rule_fragment = [ "-p", proto ]
         if port:
@@ -1083,19 +1175,19 @@ class ip4tables(object):
 
         rules = []
         if rich_rule:
-            rules.append(self._rich_rule_log(rich_rule, enable, table, target, rule_fragment))
-            rules.append(self._rich_rule_audit(rich_rule, enable, table, target, rule_fragment))
-            rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, rule_fragment))
+            rules.append(self._rich_rule_log(policy, rich_rule, enable, table, rule_fragment))
+            rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, rule_fragment))
+            rules.append(self._rich_rule_action(policy, rich_rule, enable, table, rule_fragment))
         else:
-            rules.append([add_del, "%s_allow" % (target), "-t", table] +
+            rules.append([add_del, "%s_allow" % (_policy), "-t", table] +
                          rule_fragment + [ "-j", "ACCEPT" ])
 
         return rules
 
-    def build_zone_protocol_rules(self, enable, zone, protocol, destination=None, rich_rule=None):
+    def build_policy_protocol_rules(self, enable, policy, protocol, destination=None, rich_rule=None):
         add_del = { True: "-A", False: "-D" }[enable]
         table = "filter"
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"], zone=zone)
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         rule_fragment = [ "-p", protocol ]
         if destination:
@@ -1108,20 +1200,20 @@ class ip4tables(object):
 
         rules = []
         if rich_rule:
-            rules.append(self._rich_rule_log(rich_rule, enable, table, target, rule_fragment))
-            rules.append(self._rich_rule_audit(rich_rule, enable, table, target, rule_fragment))
-            rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, rule_fragment))
+            rules.append(self._rich_rule_log(policy, rich_rule, enable, table, rule_fragment))
+            rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, rule_fragment))
+            rules.append(self._rich_rule_action(policy, rich_rule, enable, table, rule_fragment))
         else:
-            rules.append([add_del, "%s_allow" % (target), "-t", table] +
+            rules.append([add_del, "%s_allow" % (_policy), "-t", table] +
                          rule_fragment + [ "-j", "ACCEPT" ])
 
         return rules
 
-    def build_zone_source_ports_rules(self, enable, zone, proto, port,
+    def build_policy_source_ports_rules(self, enable, policy, proto, port,
                                      destination=None, rich_rule=None):
         add_del = { True: "-A", False: "-D" }[enable]
         table = "filter"
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"], zone=zone)
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         rule_fragment = [ "-p", proto ]
         if port:
@@ -1136,21 +1228,22 @@ class ip4tables(object):
 
         rules = []
         if rich_rule:
-            rules.append(self._rich_rule_log(rich_rule, enable, table, target, rule_fragment))
-            rules.append(self._rich_rule_audit(rich_rule, enable, table, target, rule_fragment))
-            rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, rule_fragment))
+            rules.append(self._rich_rule_log(policy, rich_rule, enable, table, rule_fragment))
+            rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, rule_fragment))
+            rules.append(self._rich_rule_action(policy, rich_rule, enable, table, rule_fragment))
         else:
-            rules.append([add_del, "%s_allow" % (target), "-t", table] +
+            rules.append([add_del, "%s_allow" % (_policy), "-t", table] +
                          rule_fragment + [ "-j", "ACCEPT" ])
 
         return rules
 
-    def build_zone_helper_ports_rules(self, enable, zone, proto, port,
+    def build_policy_helper_ports_rules(self, enable, policy, proto, port,
                                       destination, helper_name, module_short_name):
+        table = "raw"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
         add_del = { True: "-A", False: "-D" }[enable]
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["PREROUTING"],
-                                            zone=zone)
-        rule = [ add_del, "%s_allow" % (target), "-t", "raw", "-p", proto ]
+
+        rule = [ add_del, "%s_allow" % (_policy), "-t", "raw", "-p", proto ]
         if port:
             rule += [ "--dport", "%s" % portStr(port) ]
         if destination:
@@ -1159,10 +1252,25 @@ class ip4tables(object):
 
         return [rule]
 
-    def build_zone_masquerade_rules(self, enable, zone, rich_rule=None):
+    def build_zone_forward_rules(self, enable, zone, policy, table, interface=None, source=None):
         add_del = { True: "-A", False: "-D" }[enable]
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["POSTROUTING"],
-                                            zone=zone)
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
+
+        rules = []
+        if interface:
+            rules.append(["-t", "filter", add_del, "%s_allow" % _policy,
+                          "-o", interface, "-j", "ACCEPT"])
+        else: # source
+            rules.append(["-t", "filter", add_del, "%s_allow" % _policy,
+                          "-d", source, "-j", "ACCEPT"])
+        return rules
+
+    def build_policy_masquerade_rules(self, enable, policy, rich_rule=None):
+        table = "nat"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT=True)
+
+        add_del = { True: "-A", False: "-D" }[enable]
+
         rule_fragment = []
         if rich_rule:
             chain_suffix = self._rich_rule_chain_suffix(rich_rule)
@@ -1173,12 +1281,10 @@ class ip4tables(object):
             chain_suffix = "allow"
 
         rules = []
-        rules.append(["-t", "nat", add_del, "%s_%s" % (target, chain_suffix)]
+        rules.append(["-t", "nat", add_del, "%s_%s" % (_policy, chain_suffix)]
                      + rule_fragment +
                      [ "!", "-o", "lo", "-j", "MASQUERADE" ])
-        # FORWARD_OUT
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["FORWARD_OUT"],
-                                            zone=zone)
+
         rule_fragment = []
         if rich_rule:
             chain_suffix = self._rich_rule_chain_suffix(rich_rule)
@@ -1188,14 +1294,18 @@ class ip4tables(object):
         else:
             chain_suffix = "allow"
 
-        rules.append(["-t", "filter", add_del, "%s_%s" % (target, chain_suffix)]
+        table = "filter"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
+        rules.append(["-t", "filter", add_del, "%s_%s" % (_policy, chain_suffix)]
                      + rule_fragment +
                      ["-m", "conntrack", "--ctstate", "NEW,UNTRACKED", "-j", "ACCEPT" ])
 
         return rules
 
-    def build_zone_forward_port_rules(self, enable, zone, port,
+    def build_policy_forward_port_rules(self, enable, policy, port,
                                       protocol, toport, toaddr, rich_rule=None):
+        table = "nat"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
         add_del = { True: "-A", False: "-D" }[enable]
 
         to = ""
@@ -1206,9 +1316,6 @@ class ip4tables(object):
                 to += toaddr
         if toport and toport != "":
             to += ":%s" % portStr(toport, "-")
-
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["PREROUTING"],
-                                            zone=zone)
 
         rule_fragment = []
         if rich_rule:
@@ -1221,16 +1328,17 @@ class ip4tables(object):
 
         rules = []
         if rich_rule:
-            rules.append(self._rich_rule_log(rich_rule, enable, "nat", target, rule_fragment))
-        rules.append(["-t", "nat", add_del, "%s_%s" % (target, chain_suffix)]
+            rules.append(self._rich_rule_log(policy, rich_rule, enable, "nat", rule_fragment))
+        rules.append(["-t", "nat", add_del, "%s_%s" % (_policy, chain_suffix)]
                      + rule_fragment +
                      ["-p", protocol, "--dport", portStr(port),
                       "-j", "DNAT", "--to-destination", to])
 
         return rules
 
-    def build_zone_icmp_block_rules(self, enable, zone, ict, rich_rule=None):
+    def build_policy_icmp_block_rules(self, enable, policy, ict, rich_rule=None):
         table = "filter"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
         add_del = { True: "-A", False: "-D" }[enable]
 
         if self.ipv == "ipv4":
@@ -1241,93 +1349,87 @@ class ip4tables(object):
             match = [ "-m", "icmp6", "--icmpv6-type", ict.name ]
 
         rules = []
-        for chain in ["INPUT", "FORWARD_IN"]:
-            target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain],
-                                                zone=zone)
-            if self._fw.zone.query_icmp_block_inversion(zone):
-                final_chain = "%s_allow" % target
-                final_target = "ACCEPT"
-            else:
-                final_chain = "%s_deny" % target
-                final_target = "%%REJECT%%"
+        if self._fw.policy.query_icmp_block_inversion(policy):
+            final_chain = "%s_allow" % (_policy)
+            final_target = "ACCEPT"
+        else:
+            final_chain = "%s_deny" % (_policy)
+            final_target = "%%REJECT%%"
 
-            rule_fragment = []
-            if rich_rule:
-                rule_fragment += self._rich_rule_destination_fragment(rich_rule.destination)
-                rule_fragment += self._rich_rule_source_fragment(rich_rule.source)
-            rule_fragment += proto + match
+        rule_fragment = []
+        if rich_rule:
+            rule_fragment += self._rich_rule_destination_fragment(rich_rule.destination)
+            rule_fragment += self._rich_rule_source_fragment(rich_rule.source)
+        rule_fragment += proto + match
 
-            if rich_rule:
-                rules.append(self._rich_rule_log(rich_rule, enable, table, target, rule_fragment))
-                rules.append(self._rich_rule_audit(rich_rule, enable, table, target, rule_fragment))
-                if rich_rule.action:
-                    rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, rule_fragment))
-                else:
-                    chain_suffix = self._rich_rule_chain_suffix(rich_rule)
-                    rules.append(["-t", table, add_del, "%s_%s" % (target, chain_suffix)]
-                                 + self._rich_rule_priority_fragment(rich_rule)
-                                 + rule_fragment +
-                                 [ "-j", "%%REJECT%%" ])
+        if rich_rule:
+            rules.append(self._rich_rule_log(policy, rich_rule, enable, table, rule_fragment))
+            rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, rule_fragment))
+            if rich_rule.action:
+                rules.append(self._rich_rule_action(policy, rich_rule, enable, table, rule_fragment))
             else:
-                if self._fw.get_log_denied() != "off" and final_target != "ACCEPT":
-                    rules.append([ add_del, final_chain, "-t", table ]
-                                 + rule_fragment +
-                                 [ "%%LOGTYPE%%", "-j", "LOG",
-                                   "--log-prefix", "\"%s_ICMP_BLOCK: \"" % zone ])
+                chain_suffix = self._rich_rule_chain_suffix(rich_rule)
+                rules.append(["-t", table, add_del, "%s_%s" % (_policy, chain_suffix)]
+                             + self._rich_rule_priority_fragment(rich_rule)
+                             + rule_fragment +
+                             [ "-j", "%%REJECT%%" ])
+        else:
+            if self._fw.get_log_denied() != "off" and final_target != "ACCEPT":
                 rules.append([ add_del, final_chain, "-t", table ]
                              + rule_fragment +
-                             [ "-j", final_target ])
+                             [ "%%LOGTYPE%%", "-j", "LOG",
+                               "--log-prefix", "\"%s_ICMP_BLOCK: \"" % policy ])
+            rules.append([ add_del, final_chain, "-t", table ]
+                         + rule_fragment +
+                         [ "-j", final_target ])
 
         return rules
 
-    def build_zone_icmp_block_inversion_rules(self, enable, zone):
+    def build_policy_icmp_block_inversion_rules(self, enable, policy):
         table = "filter"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
+
         rules = []
-        for chain in [ "INPUT", "FORWARD_IN" ]:
-            rule_idx = 6
-            _zone = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain],
-                                               zone=zone)
+        rule_idx = 6
 
-            if self._fw.zone.query_icmp_block_inversion(zone):
-                ibi_target = "%%REJECT%%"
+        if self._fw.policy.query_icmp_block_inversion(policy):
+            ibi_target = "%%REJECT%%"
 
-                if self._fw.get_log_denied() != "off":
-                    if enable:
-                        rule = [ "-I", _zone, str(rule_idx) ]
-                    else:
-                        rule = [ "-D", _zone ]
+            if self._fw.get_log_denied() != "off":
+                if enable:
+                    rule = [ "-I", _policy, str(rule_idx) ]
+                else:
+                    rule = [ "-D", _policy ]
 
-                    rule = rule + [ "-t", table, "-p", "%%ICMP%%",
-                                  "%%LOGTYPE%%",
-                                  "-j", "LOG", "--log-prefix",
-                                  "\"%s_ICMP_BLOCK: \"" % _zone ]
-                    rules.append(rule)
-                    rule_idx += 1
-            else:
-                ibi_target = "ACCEPT"
+                rule = rule + [ "-t", table, "-p", "%%ICMP%%",
+                              "%%LOGTYPE%%",
+                              "-j", "LOG", "--log-prefix",
+                              "\"%s_ICMP_BLOCK: \"" % _policy ]
+                rules.append(rule)
+                rule_idx += 1
+        else:
+            ibi_target = "ACCEPT"
 
-            if enable:
-                rule = [ "-I", _zone, str(rule_idx) ]
-            else:
-                rule = [ "-D", _zone ]
-            rule = rule + [ "-t", table, "-p", "%%ICMP%%", "-j", ibi_target ]
-            rules.append(rule)
+        if enable:
+            rule = [ "-I", _policy, str(rule_idx) ]
+        else:
+            rule = [ "-D", _policy ]
+        rule = rule + [ "-t", table, "-p", "%%ICMP%%", "-j", ibi_target ]
+        rules.append(rule)
 
         return rules
 
-    def build_zone_rich_source_destination_rules(self, enable, zone, rich_rule):
+    def build_policy_rich_source_destination_rules(self, enable, policy, rich_rule):
         table = "filter"
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"],
-                                            zone=zone)
 
         rule_fragment = []
         rule_fragment += self._rich_rule_destination_fragment(rich_rule.destination)
         rule_fragment += self._rich_rule_source_fragment(rich_rule.source)
 
         rules = []
-        rules.append(self._rich_rule_log(rich_rule, enable, table, target, rule_fragment))
-        rules.append(self._rich_rule_audit(rich_rule, enable, table, target, rule_fragment))
-        rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, rule_fragment))
+        rules.append(self._rich_rule_log(policy, rich_rule, enable, table, rule_fragment))
+        rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, rule_fragment))
+        rules.append(self._rich_rule_action(policy, rich_rule, enable, table, rule_fragment))
 
         return rules
 

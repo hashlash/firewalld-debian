@@ -114,6 +114,7 @@ CONFIG_FILES = \
 	icmptypes/unknown-header-type.xml \
 	icmptypes/unknown-option.xml \
 	ipsets/README \
+	policies/allow-host-ipv6.xml \
 	services/amanda-client.xml \
 	services/amanda-k5-client.xml \
 	services/amqp.xml \
@@ -134,6 +135,7 @@ CONFIG_FILES = \
 	services/ceph.xml \
 	services/cfengine.xml \
 	services/cockpit.xml \
+	services/collectd.xml \
 	services/condor-collector.xml \
 	services/ctdb.xml \
 	services/dhcpv6-client.xml \
@@ -149,6 +151,8 @@ CONFIG_FILES = \
 	services/etcd-client.xml \
 	services/etcd-server.xml \
 	services/finger.xml \
+	services/foreman.xml \
+	services/foreman-proxy.xml \
 	services/freeipa-4.xml \
 	services/freeipa-ldaps.xml \
 	services/freeipa-ldap.xml \
@@ -201,6 +205,7 @@ CONFIG_FILES = \
 	services/ms-wbt.xml \
 	services/murmur.xml \
 	services/mysql.xml \
+	services/nbd.xml \
 	services/nfs.xml \
 	services/nfs3.xml \
 	services/nmea-0183.xml \
@@ -231,7 +236,9 @@ CONFIG_FILES = \
 	services/redis-sentinel.xml \
 	services/redis.xml \
 	services/RH-Satellite-6.xml \
+	services/RH-Satellite-6-capsule.xml \
 	services/rpc-bind.xml \
+	services/rquotad.xml \
 	services/rsh.xml \
 	services/rsyncd.xml \
 	services/rtsp.xml \
@@ -404,12 +411,14 @@ install-config:
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)/icmptypes
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)/ipsets
+	$(MKDIR_P) $(DESTDIR)$(sconfdir)/policies
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)/services
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)/zones
 	$(MKDIR_P) $(DESTDIR)$(sconfdir)/helpers
 	$(MKDIR_P) $(DESTDIR)$(prefixlibdir)
 	cp -r $(srcdir)/icmptypes $(DESTDIR)$(prefixlibdir)
 	cp -r $(srcdir)/ipsets $(DESTDIR)$(prefixlibdir)
+	cp -r $(srcdir)/policies $(DESTDIR)$(prefixlibdir)
 	cp -r $(srcdir)/services $(DESTDIR)$(prefixlibdir)
 	cp -r $(srcdir)/zones $(DESTDIR)$(prefixlibdir)
 	cp -r $(srcdir)/helpers $(DESTDIR)$(prefixlibdir)
@@ -417,12 +426,15 @@ install-config:
 uninstall-config:
 	rmdir $(DESTDIR)$(sconfdir)/icmptypes
 	rmdir $(DESTDIR)$(sconfdir)/ipsets
+	rmdir $(DESTDIR)$(sconfdir)/policies
 	rmdir $(DESTDIR)$(sconfdir)/services
 	rmdir $(DESTDIR)$(sconfdir)/zones
 	rm -f $(DESTDIR)$(prefixlibdir)/icmptypes/*
 	rmdir $(DESTDIR)$(prefixlibdir)/icmptypes
 	rm -f $(DESTDIR)$(prefixlibdir)/ipsets/*
 	rmdir $(DESTDIR)$(prefixlibdir)/ipsets
+	rm -f $(DESTDIR)$(prefixlibdir)/policies/*
+	rmdir $(DESTDIR)$(prefixlibdir)/policies
 	rm -f $(DESTDIR)$(prefixlibdir)/services/*
 	rmdir $(DESTDIR)$(prefixlibdir)/services
 	rm -f $(DESTDIR)$(prefixlibdir)/zones/*

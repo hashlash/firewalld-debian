@@ -47,6 +47,7 @@ config/icmptypes/unknown-header-type.xml
 config/icmptypes/unknown-option.xml
 config/org.fedoraproject.FirewallD1.desktop.policy.in
 config/org.fedoraproject.FirewallD1.server.policy.in
+config/policies/allow-host-ipv6.xml
 config/services/amanda-client.xml
 config/services/amanda-k5-client.xml
 config/services/amqps.xml
@@ -67,6 +68,7 @@ config/services/ceph.xml
 config/services/cfengine.xml
 config/services/cockpit.xml
 config/services/condor-collector.xml
+config/services/collectd.xml
 config/services/ctdb.xml
 config/services/dhcpv6-client.xml
 config/services/dhcpv6.xml
@@ -81,6 +83,8 @@ config/services/elasticsearch.xml
 config/services/etcd-client.xml
 config/services/etcd-server.xml
 config/services/finger.xml
+config/services/foreman.xml
+config/services/foreman-proxy.xml
 config/services/freeipa-4.xml
 config/services/freeipa-ldaps.xml
 config/services/freeipa-ldap.xml
@@ -134,6 +138,7 @@ config/services/mssql.xml
 config/services/ms-wbt.xml
 config/services/murmur.xml
 config/services/mysql.xml
+config/services/nbd.xml
 config/services/nfs3.xml
 config/services/nfs.xml
 config/services/nmea-0183.xml
@@ -164,7 +169,9 @@ config/services/rdp.xml
 config/services/redis-sentinel.xml
 config/services/redis.xml
 config/services/RH-Satellite-6.xml
+config/services/RH-Satellite-6-capsule.xml
 config/services/rpc-bind.xml
+config/services/rquotad.xml
 config/services/rsh.xml
 config/services/rsyncd.xml
 config/services/rtsp.xml
@@ -242,6 +249,7 @@ src/firewall/core/fw_ifcfg.py
 src/firewall/core/fw_ipset.py
 src/firewall/core/fw_nm.py
 src/firewall/core/fw_policies.py
+src/firewall/core/fw_policy.py
 src/firewall/core/fw.py
 src/firewall/core/fw_service.py
 src/firewall/core/fw_transaction.py
@@ -259,6 +267,7 @@ src/firewall/core/io/__init__.py
 src/firewall/core/io/io_object.py
 src/firewall/core/io/ipset.py
 src/firewall/core/io/lockdown_whitelist.py
+src/firewall/core/io/policy.py
 src/firewall/core/io/service.py
 src/firewall/core/io/zone.py
 src/firewall/core/ipset.py
@@ -282,6 +291,7 @@ src/firewall/server/config_ipset.py
 src/firewall/server/config.py
 src/firewall/server/config_service.py
 src/firewall/server/config_zone.py
+src/firewall/server/config_policy.py
 src/firewall/server/decorators.py
 src/firewall/server/firewalld.py
 src/firewall/server/__init__.py

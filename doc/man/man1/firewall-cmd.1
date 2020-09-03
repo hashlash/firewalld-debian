@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 0.8.3
+.\"    Source: firewalld 0.9.0
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 0.8.3" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 0.9.0" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -294,38 +294,85 @@ Load zone default settings or report NO_DEFAULTS error\&.
 .RS 4
 Print path of the zone configuration file\&.
 .RE
+.SS "Policy Options"
 .PP
-\fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-set\-description\fR=\fIdescription\fR
+[\fB\-\-permanent\fR] \fB\-\-get\-policies\fR
 .RS 4
-Set new description to zone
+Print predefined policies as a space separated list\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-get\-description\fR
+[\fB\-\-permanent\fR] \fB\-\-info\-policy\fR=\fIpolicy\fR
 .RS 4
-Print description for zone
+Print information about the policy
+\fIpolicy\fR\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-set\-short\fR=\fIdescription\fR
+[\fB\-\-permanent\fR] \fB\-\-list\-all\-policies\fR
 .RS 4
-Set short description to zone
+List everything added for or enabled in all policies\&.
 .RE
 .PP
-\fB\-\-permanent\fR \fB\-\-zone\fR=\fIzone\fR \fB\-\-get\-short\fR
+\fB\-\-permanent\fR \fB\-\-new\-policy\fR=\fIpolicy\fR
 .RS 4
-Print short description for zone
+Add a new permanent policy\&.
+.sp
+Policy names must be alphanumeric and may additionally include characters: \*(Aq_\*(Aq and \*(Aq\-\*(Aq\&.
 .RE
 .PP
-\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-get\-target\fR
+\fB\-\-permanent\fR \fB\-\-new\-policy\-from\-file\fR=\fIfilename\fR [\fB\-\-name\fR=\fIpolicy\fR]
 .RS 4
-Get the target of a permanent zone\&.
+Add a new permanent policy from a prepared policy file with an optional name override\&.
 .RE
 .PP
-\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-set\-target\fR=\fItarget\fR
+\fB\-\-permanent\fR \fB\-\-path\-policy\fR=\fIpolicy\fR
 .RS 4
-Set the target of a permanent zone\&.
+Print path of the policy configuration file\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-delete\-policy\fR=\fIpolicy\fR
+.RS 4
+Delete an existing permanent policy\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-load\-policy\-defaults\fR=\fIpolicy\fR
+.RS 4
+Load the shipped defaults for a policy\&. Only applies to policies shipped with firewalld\&. Does not apply to user defined policies\&.
+.RE
+.SS "Options to Adapt and Query Zones and Policies"
+.PP
+Options in this section affect only one particular zone or policy\&. If used with
+\fB\-\-zone\fR=\fIzone\fR
+or
+\fB\-\-policy\fR=\fIpolicy\fR
+option, they affect the specified zone or policy\&. If both options are omitted, they affect the default zone (see
+\fB\-\-get\-default\-zone\fR)\&.
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-list\-all\fR
+.RS 4
+List everything added or enabled\&.
+.RE
+.PP
+\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-get\-target\fR
+.RS 4
+Get the target\&.
+.RE
+.PP
+\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-set\-target\fR=\fIzone\fR
+.RS 4
+Set the target\&.
+.sp
+For zones
 \fItarget\fR
 is one of:
 \fIdefault\fR,
+\fIACCEPT\fR,
+\fIDROP\fR,
+\fIREJECT\fR
+.sp
+For policies
+\fItarget\fR
+is one of:
+\fICONTINUE\fR,
 \fIACCEPT\fR,
 \fIDROP\fR,
 \fIREJECT\fR
@@ -423,31 +470,35 @@ of
 .RE
 .sp
 .RE
-.SS "Options to Adapt and Query Zones"
 .PP
-Options in this section affect only one particular zone\&. If used with
-\fB\-\-zone\fR=\fIzone\fR
-option, they affect the zone
-\fIzone\fR\&. If the option is omitted, they affect default zone (see
-\fB\-\-get\-default\-zone\fR)\&.
-.PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-all\fR
+\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-set\-description\fR=\fIdescription\fR
 .RS 4
-List everything added for or enabled in
-\fIzone\fR\&. If zone is omitted, default zone will be used\&.
+Set description\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-services\fR
+\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-get\-description\fR
 .RS 4
-List services added for
-\fIzone\fR
-as a space separated list\&. If zone is omitted, default zone will be used\&.
+Print description\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-service\fR=\fIservice\fR [\fB\-\-timeout\fR=\fItimeval\fR]
+\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-set\-short\fR=\fIdescription\fR
 .RS 4
-Add a service for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+Set short description\&.
+.RE
+.PP
+\fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-get\-short\fR
+.RS 4
+Print short description\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-list\-services\fR
+.RS 4
+List services added as a space separated list\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-add\-service\fR=\fIservice\fR [\fB\-\-timeout\fR=\fItimeval\fR]
+.RS 4
+Add a service\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
 \fItimeval\fR
 is either a number (of seconds) or number followed by one of characters
 \fIs\fR
@@ -470,32 +521,27 @@ option is not combinable with the
 option\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-service\fR=\fIservice\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-service\fR=\fIservice\fR
 .RS 4
-Remove a service from
-\fIzone\fR\&. This option can be specified multiple times\&. If zone is omitted, default zone will be used\&.
+Remove a service\&. This option can be specified multiple times\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-service\fR=\fIservice\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-query\-service\fR=\fIservice\fR
 .RS 4
 Return whether
 \fIservice\fR
-has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+has been added\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-ports\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-list\-ports\fR
 .RS 4
-List ports added for
-\fIzone\fR
-as a space separated list\&. A port is of the form
-\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR, it can be either a port and protocol pair or a port range with a protocol\&. If zone is omitted, default zone will be used\&.
+List ports added as a space separated list\&. A port is of the form
+\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR, it can be either a port and protocol pair or a port range with a protocol\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR [\fB\-\-timeout\fR=\fItimeval\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-add\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
-Add the port for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+Add the port\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
 \fItimeval\fR
 is either a number (of seconds) or number followed by one of characters
 \fIs\fR
@@ -523,29 +569,24 @@ option is not combinable with the
 option\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
 .RS 4
-Remove the port from
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+Remove the port\&. This option can be specified multiple times\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-query\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
 .RS 4
-Return whether the port has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+Return whether the port has been added\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-protocols\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-list\-protocols\fR
 .RS 4
-List protocols added for
-\fIzone\fR
-as a space separated list\&. If zone is omitted, default zone will be used\&.
+List protocols added as a space separated list\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-protocol\fR=\fIprotocol\fR [\fB\-\-timeout\fR=\fItimeval\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-add\-protocol\fR=\fIprotocol\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
-Add the protocol for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+Add the protocol\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
 \fItimeval\fR
 is either a number (of seconds) or number followed by one of characters
 \fIs\fR
@@ -569,30 +610,25 @@ option is not combinable with the
 option\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-protocol\fR=\fIprotocol\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-protocol\fR=\fIprotocol\fR
 .RS 4
-Remove the protocol from
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+Remove the protocol\&. This option can be specified multiple times\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-protocol\fR=\fIprotocol\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-query\-protocol\fR=\fIprotocol\fR
 .RS 4
-Return whether the protocol has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+Return whether the protocol has been added\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-source\-ports\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-list\-source\-ports\fR
 .RS 4
-List source ports added for
-\fIzone\fR
-as a space separated list\&. A port is of the form
-\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR\&. If zone is omitted, default zone will be used\&.
+List source ports added as a space separated list\&. A port is of the form
+\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR [\fB\-\-timeout\fR=\fItimeval\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-add\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
-Add the source port for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+Add the source port\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
 \fItimeval\fR
 is either a number (of seconds) or number followed by one of characters
 \fIs\fR
@@ -620,31 +656,25 @@ option is not combinable with the
 option\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
 .RS 4
-Remove the source port from
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+Remove the source port\&. This option can be specified multiple times\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-query\-source\-port\fR=\fIportid\fR[\-\fIportid\fR]/\fIprotocol\fR
 .RS 4
-Return whether the source port has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+Return whether the source port has been added\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-icmp\-blocks\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-list\-icmp\-blocks\fR
 .RS 4
-List Internet Control Message Protocol (ICMP) type blocks added for
-\fIzone\fR
-as a space separated list\&. If zone is omitted, default zone will be used\&.
+List Internet Control Message Protocol (ICMP) type blocks added as a space separated list\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-icmp\-block\fR=\fIicmptype\fR [\fB\-\-timeout\fR=\fItimeval\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-add\-icmp\-block\fR=\fIicmptype\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Add an ICMP block for
-\fIicmptype\fR
-for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+\fIicmptype\fR\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
 \fItimeval\fR
 is either a number (of seconds) or number followed by one of characters
 \fIs\fR
@@ -669,41 +699,35 @@ option is not combinable with the
 option\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-icmp\-block\fR=\fIicmptype\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-icmp\-block\fR=\fIicmptype\fR
 .RS 4
 Remove the ICMP block for
-\fIicmptype\fR
-from
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+\fIicmptype\fR\&. This option can be specified multiple times\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-icmp\-block\fR=\fIicmptype\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-query\-icmp\-block\fR=\fIicmptype\fR
 .RS 4
 Return whether an ICMP block for
 \fIicmptype\fR
-has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+has been added\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-forward\-ports\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-list\-forward\-ports\fR
 .RS 4
 List
 \fIIPv4\fR
-forward ports added for
-\fIzone\fR
-as a space separated list\&. If zone is omitted, default zone will be used\&.
+forward ports added as a space separated list\&.
 .sp
 For
 \fIIPv6\fR
 forward ports, please use the rich language\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]] [\fB\-\-timeout\fR=\fItimeval\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-add\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]] [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Add the
 \fIIPv4\fR
-forward port for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
+forward port\&. This option can be specified multiple times\&. If a timeout is supplied, the rule will be active for the specified amount of time and will be removed automatically afterwards\&.
 \fItimeval\fR
 is either a number (of seconds) or number followed by one of characters
 \fIs\fR
@@ -742,36 +766,33 @@ IP forwarding will be implicitly enabled if
 is specified\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]]
 .RS 4
 Remove the
 \fIIPv4\fR
-forward port from
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. This option can be specified multiple times\&.
+forward port\&. This option can be specified multiple times\&.
 .sp
 For
 \fIIPv6\fR
 forward ports, please use the rich language\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-query\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]]
 .RS 4
 Return whether the
 \fIIPv4\fR
-forward port has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+forward port has been added\&. Returns 0 if true, 1 otherwise\&.
 .sp
 For
 \fIIPv6\fR
 forward ports, please use the rich language\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-masquerade\fR [\fB\-\-timeout\fR=\fItimeval\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-add\-masquerade\fR [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
 Enable
 \fIIPv4\fR
-masquerade for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. If a timeout is supplied, masquerading will be active for the specified amount of time\&.
+masquerade\&. If a timeout is supplied, masquerading will be active for the specified amount of time\&.
 \fItimeval\fR
 is either a number (of seconds) or number followed by one of characters
 \fIs\fR
@@ -798,41 +819,36 @@ masquerading, please use the rich language\&.
 IP forwarding will be implicitly enabled\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-masquerade\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-masquerade\fR
 .RS 4
 Disable
 \fIIPv4\fR
-masquerade for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. If the masquerading was enabled with a timeout, it will be disabled also\&.
+masquerade\&. If the masquerading was enabled with a timeout, it will be disabled also\&.
 .sp
 For
 \fIIPv6\fR
 masquerading, please use the rich language\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-masquerade\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-query\-masquerade\fR
 .RS 4
 Return whether
 \fIIPv4\fR
-masquerading has been enabled for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+masquerading has been enabled\&. Returns 0 if true, 1 otherwise\&.
 .sp
 For
 \fIIPv6\fR
 masquerading, please use the rich language\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-list\-rich\-rules\fR
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-list\-rich\-rules\fR
 .RS 4
-List rich language rules added for
-\fIzone\fR
-as a newline separated list\&. If zone is omitted, default zone will be used\&.
+List rich language rules added as a newline separated list\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq [\fB\-\-timeout\fR=\fItimeval\fR]
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-add\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq [\fB\-\-timeout\fR=\fItimeval\fR]
 .RS 4
-Add rich language rule \*(Aq\fIrule\fR\*(Aq for
-\fIzone\fR\&. This option can be specified multiple times\&. If zone is omitted, default zone will be used\&. If a timeout is supplied, the
+Add rich language rule \*(Aq\fIrule\fR\*(Aq\&. This option can be specified multiple times\&. If a timeout is supplied, the
 \fIrule\fR
 will be active for the specified amount of time and will be removed automatically afterwards\&.
 \fItimeval\fR
@@ -857,22 +873,130 @@ option is not combinable with the
 option\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq
 .RS 4
-Remove rich language rule \*(Aq\fIrule\fR\*(Aq from
-\fIzone\fR\&. This option can be specified multiple times\&. If zone is omitted, default zone will be used\&.
+Remove rich language rule \*(Aq\fIrule\fR\*(Aq\&. This option can be specified multiple times\&.
 .sp
 For the rich language rule syntax, please have a look at
 \fBfirewalld.richlanguage\fR(5)\&.
 .RE
 .PP
-[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-query\-rich\-rule\fR=\*(Aq\fIrule\fR\*(Aq
 .RS 4
-Return whether a rich language rule \*(Aq\fIrule\fR\*(Aq has been added for
-\fIzone\fR\&. If zone is omitted, default zone will be used\&. Returns 0 if true, 1 otherwise\&.
+Return whether a rich language rule \*(Aq\fIrule\fR\*(Aq has been added\&. Returns 0 if true, 1 otherwise\&.
 .sp
 For the rich language rule syntax, please have a look at
 \fBfirewalld.richlanguage\fR(5)\&.
+.RE
+.SS "Options to Adapt and Query Zones"
+.PP
+Options in this section affect only one particular zone\&. If used with
+\fB\-\-zone\fR=\fIzone\fR
+option, they affect the specified zone\&. If the option is omitted, they affect default zone (see
+\fB\-\-get\-default\-zone\fR)\&.
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-icmp\-block\-inversion\fR
+.RS 4
+Enable ICMP block inversion\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-icmp\-block\-inversion\fR
+.RS 4
+Disable ICMP block inversion\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-icmp\-block\-inversion\fR
+.RS 4
+Return whether ICMP block inversion is enabled\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-add\-forward\fR
+.RS 4
+Enable intra zone forwarding\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-forward\fR
+.RS 4
+Disable intra zone forwarding\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-query\-forward\fR
+.RS 4
+Return whether intra zone forwarding is enabled\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.SS "Options to Adapt and Query Policies"
+.PP
+Options in this section affect only one particular policy\&. It\*(Aqs required to specify
+\fB\-\-policy\fR=\fIpolicy\fR
+with these options\&.
+.PP
+\fB\-\-permanent\fR \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-get\-priority\fR
+.RS 4
+Get the priority\&.
+.RE
+.PP
+\fB\-\-permanent\fR \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-set\-priority\fR\fIpriority\fR
+.RS 4
+Set the priority\&. The priority determines the relative ordering of policies\&. This is an integer value between \-32768 and 32767 where \-1 is the default value for new policies and 0 is reserved for internal use\&.
+.sp
+If a priority is < 0, then the policy\*(Aqs rules will execute before all rules in all zones\&.
+.sp
+If a priority is > 0, then the policy\*(Aqs rules will execute after all rules in all zones\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-list\-ingress\-zones\fR
+.RS 4
+List ingress zones added as a space separated list\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-add\-ingress\-zone\fR=\fIzone\fR
+.RS 4
+Add an ingress zone\&. This option can be specified multiple times\&.
+.sp
+The ingress zone is one of the firewalld provided zones or one of the pseudo\-zones: HOST, ANY\&.
+.sp
+HOST is used for traffic originating from the host machine, i\&.e\&. the host running firewalld\&.
+.sp
+ANY is used for traffic originating from any zone\&. This can be thought of as a wild card for zones\&. However it does not include traffic originating from the host machine \- use HOST for that\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-remove\-ingress\-zone\fR=\fIzone\fR
+.RS 4
+Remove an ingress zone\&. This option can be specified multiple times\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-query\-ingress\-zone\fR=\fIzone\fR
+.RS 4
+Return whether
+\fIzone\fR
+has been added\&. Returns 0 if true, 1 otherwise\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-list\-egress\-zones\fR
+.RS 4
+List egress zones added as a space separated list\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-add\-egress\-zone\fR=\fIzone\fR
+.RS 4
+Add an egress zone\&. This option can be specified multiple times\&.
+.sp
+The egress zone is one of the firewalld provided zones or one of the pseudo\-zones: HOST, ANY\&.
+.sp
+For clarification on HOST and ANY see option
+\fB\-\-add\-ingress\-zone\fR\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-remove\-egress\-zone\fR=\fIzone\fR
+.RS 4
+Remove an egress zone\&. This option can be specified multiple times\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-query\-egress\-zone\fR=\fIzone\fR
+.RS 4
+Return whether
+\fIzone\fR
+has been added\&. Returns 0 if true, 1 otherwise\&.
 .RE
 .SS "Options to Handle Bindings of Interfaces"
 .PP
@@ -2056,6 +2180,7 @@ l r
 l r
 l r
 l r
+l r
 l r.
 T{
 ALREADY_ENABLED
@@ -2398,6 +2523,11 @@ T}:T{
 139
 T}
 T{
+INVALID_POLICY
+T}:T{
+140
+T}
+T{
 MISSING_TABLE
 T}:T{
 200
@@ -2464,7 +2594,7 @@ Note that return codes of
 \fB\-\-query\-*\fR
 options are special: Successful queries return 0, unsuccessful ones return 1 unless an error occurred in which case the table above applies\&.
 .SH "SEE ALSO"
-\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5), \fBfirewalld.ipset\fR(5), \fBfirewalld.helper\fR(5)
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5), \fBfirewalld.policy\fR(5), \fBfirewalld.policies\fR(5), \fBfirewalld.ipset\fR(5), \fBfirewalld.helper\fR(5)
 .SH "NOTES"
 .PP
 firewalld home page:
