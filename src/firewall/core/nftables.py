@@ -23,7 +23,6 @@ from __future__ import absolute_import
 import copy
 import json
 
-from firewall.core.base import SHORTCUTS, DEFAULT_ZONE_TARGET
 from firewall.core.logger import log
 from firewall.functions import check_mac, getPortRange, normalizeIP6, \
                                check_single_address, check_address
@@ -36,6 +35,7 @@ from nftables.nftables import Nftables
 
 TABLE_NAME = "firewalld"
 TABLE_NAME_POLICY = TABLE_NAME + "_" + "policy_drop"
+POLICY_CHAIN_PREFIX = "policy_"
 
 # Map iptables (table, chain) to hooks and priorities.
 # These are well defined by NF_IP_PRI_* defines in netfilter.
@@ -82,7 +82,7 @@ def _icmp_types_fragments(protocol, type, code=None):
     fragments = [{"match": {"left": {"payload": {"protocol": protocol, "field": "type"}},
                             "op": "==",
                             "right": type}}]
-    if code:
+    if code is not None:
         fragments.append({"match": {"left": {"payload": {"protocol": protocol, "field": "code"}},
                                     "op": "==",
                                     "right": code}})
@@ -158,7 +158,7 @@ ICMP_TYPES_FRAGMENTS = {
 
 class nftables(object):
     name = "nftables"
-    zones_supported = True
+    policies_supported = True
 
     def __init__(self, fw):
         self._fw = fw
@@ -167,13 +167,13 @@ class nftables(object):
         self.rule_to_handle = {}
         self.rule_ref_count = {}
         self.rich_rule_priority_counts = {}
+        self.policy_priority_counts = {}
         self.zone_source_index_cache = {}
         self.created_tables = {"inet": [], "ip": [], "ip6": []}
 
         self.nftables = Nftables()
         self.nftables.set_echo_output(True)
         self.nftables.set_handle_output(True)
-
 
     def _run_replace_zone_source(self, rule, zone_source_index_cache):
         for verb in ["add", "insert", "delete"]:
@@ -230,42 +230,42 @@ class nftables(object):
         else:
             raise FirewallError(UNKNOWN_ERROR, "Failed to reverse rule")
 
-    def _set_rule_replace_rich_rule_priority(self, rule, rich_rule_priority_counts):
+    def _set_rule_replace_priority(self, rule, priority_counts, token):
         for verb in ["add", "insert", "delete"]:
             if verb in rule:
                 break
 
-        if "%%RICH_RULE_PRIORITY%%" in rule[verb]["rule"]:
-            priority = rule[verb]["rule"]["%%RICH_RULE_PRIORITY%%"]
-            del rule[verb]["rule"]["%%RICH_RULE_PRIORITY%%"]
+        if token in rule[verb]["rule"]:
+            priority = rule[verb]["rule"][token]
+            del rule[verb]["rule"][token]
             if type(priority) != int:
-                raise FirewallError(INVALID_RULE, "rich rule priority must be followed by a number")
+                raise FirewallError(INVALID_RULE, "priority must be followed by a number")
             chain = (rule[verb]["rule"]["family"], rule[verb]["rule"]["chain"]) # family, chain
             # Add the rule to the priority counts. We don't need to store the
             # rule, just bump the ref count for the priority value.
             if verb == "delete":
-                if chain not in rich_rule_priority_counts or \
-                   priority not in rich_rule_priority_counts[chain] or \
-                   rich_rule_priority_counts[chain][priority] <= 0:
-                    raise FirewallError(UNKNOWN_ERROR, "nonexistent or underflow of rich rule priority count")
+                if chain not in priority_counts or \
+                   priority not in priority_counts[chain] or \
+                   priority_counts[chain][priority] <= 0:
+                    raise FirewallError(UNKNOWN_ERROR, "nonexistent or underflow of priority count")
 
-                rich_rule_priority_counts[chain][priority] -= 1
+                priority_counts[chain][priority] -= 1
             else:
-                if chain not in rich_rule_priority_counts:
-                    rich_rule_priority_counts[chain] = {}
-                if priority not in rich_rule_priority_counts[chain]:
-                    rich_rule_priority_counts[chain][priority] = 0
+                if chain not in priority_counts:
+                    priority_counts[chain] = {}
+                if priority not in priority_counts[chain]:
+                    priority_counts[chain][priority] = 0
 
                 # calculate index of new rule
                 index = 0
-                for p in sorted(rich_rule_priority_counts[chain].keys()):
+                for p in sorted(priority_counts[chain].keys()):
                     if p == priority and verb == "insert":
                         break
-                    index += rich_rule_priority_counts[chain][p]
+                    index += priority_counts[chain][p]
                     if p == priority and verb == "add":
                         break
 
-                rich_rule_priority_counts[chain][priority] += 1
+                priority_counts[chain][priority] += 1
 
                 _verb_snippet = rule[verb]
                 del rule[verb]
@@ -296,6 +296,7 @@ class nftables(object):
         _deduplicated_rules = []
         _executed_rules = []
         rich_rule_priority_counts = copy.deepcopy(self.rich_rule_priority_counts)
+        policy_priority_counts = copy.deepcopy(self.policy_priority_counts)
         zone_source_index_cache = copy.deepcopy(self.zone_source_index_cache)
         rule_ref_count = self.rule_ref_count.copy()
         for rule in rules:
@@ -337,7 +338,8 @@ class nftables(object):
                 # does not tolerate them.
                 _rule[verb]["rule"]["expr"] = list(filter(None, _rule[verb]["rule"]["expr"]))
 
-                self._set_rule_replace_rich_rule_priority(_rule, rich_rule_priority_counts)
+                self._set_rule_replace_priority(_rule, rich_rule_priority_counts, "%%RICH_RULE_PRIORITY%%")
+                self._set_rule_replace_priority(_rule, policy_priority_counts, "%%POLICY_PRIORITY%%")
                 self._run_replace_zone_source(_rule, zone_source_index_cache)
 
                 # delete using rule handle
@@ -359,6 +361,7 @@ class nftables(object):
             raise ValueError("'%s' failed: %s\nJSON blob:\n%s" % ("python-nftables", error, json.dumps(json_blob)))
 
         self.rich_rule_priority_counts = rich_rule_priority_counts
+        self.policy_priority_counts = policy_priority_counts
         self.zone_source_index_cache = zone_source_index_cache
         self.rule_ref_count = rule_ref_count
 
@@ -405,6 +408,7 @@ class nftables(object):
         self.rule_to_handle = saved_rule_to_handle
         self.rule_ref_count = saved_rule_ref_count
         self.rich_rule_priority_counts = {}
+        self.policy_priority_counts = {}
         self.zone_source_index_cache = {}
 
         rules = []
@@ -480,13 +484,13 @@ class nftables(object):
 
         return rules
 
-    def supported_icmp_types(self):
+    def supported_icmp_types(self, ipv=None):
         # nftables supports any icmp_type via arbitrary type/code matching.
         # We just need a translation for it in ICMP_TYPES_FRAGMENTS.
         supported = set()
 
-        for ipv in ICMP_TYPES_FRAGMENTS.keys():
-            supported.update(ICMP_TYPES_FRAGMENTS[ipv].keys())
+        for _ipv in [ipv] if ipv else ICMP_TYPES_FRAGMENTS.keys():
+            supported.update(ICMP_TYPES_FRAGMENTS[_ipv].keys())
 
         return list(supported)
 
@@ -508,16 +512,6 @@ class nftables(object):
                                                     "hook": "%s" % IPTABLES_TO_NFT_HOOK["raw"][chain][0],
                                                     "prio": IPTABLES_TO_NFT_HOOK["raw"][chain][1]}}})
 
-        for chain in ["PREROUTING"]:
-            for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
-                default_rules.append({"add": {"chain": {"family": "inet",
-                                                        "table": TABLE_NAME,
-                                                        "name": "raw_%s_%s" % (chain, dispatch_suffix)}}})
-                default_rules.append({"add": {"rule":  {"family": "inet",
-                                                        "table": TABLE_NAME,
-                                                        "chain": "raw_%s" % chain,
-                                                        "expr": [{"jump": {"target": "raw_%s_%s" % (chain, dispatch_suffix)}}]}}})
-
         for chain in IPTABLES_TO_NFT_HOOK["mangle"].keys():
             default_rules.append({"add": {"chain": {"family": "inet",
                                                     "table": TABLE_NAME,
@@ -525,7 +519,7 @@ class nftables(object):
                                                     "type": "filter",
                                                     "hook": "%s" % IPTABLES_TO_NFT_HOOK["mangle"][chain][0],
                                                     "prio": IPTABLES_TO_NFT_HOOK["mangle"][chain][1]}}})
-            for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+            for dispatch_suffix in ["POLICIES_pre", "ZONES_SOURCE", "ZONES", "POLICIES_post"] if self._fw._allow_zone_drifting else ["POLICIES_pre", "ZONES", "POLICIES_post"]:
                 default_rules.append({"add": {"chain": {"family": "inet",
                                                         "table": TABLE_NAME,
                                                         "name": "mangle_%s_%s" % (chain, dispatch_suffix)}}})
@@ -543,7 +537,7 @@ class nftables(object):
                                                         "hook": "%s" % IPTABLES_TO_NFT_HOOK["nat"][chain][0],
                                                         "prio": IPTABLES_TO_NFT_HOOK["nat"][chain][1]}}})
 
-                for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+                for dispatch_suffix in ["POLICIES_pre", "ZONES_SOURCE", "ZONES", "POLICIES_post"] if self._fw._allow_zone_drifting else ["POLICIES_pre", "ZONES", "POLICIES_post"]:
                     default_rules.append({"add": {"chain": {"family": family,
                                                             "table": TABLE_NAME,
                                                             "name": "nat_%s_%s" % (chain, dispatch_suffix)}}})
@@ -582,7 +576,7 @@ class nftables(object):
                                                                     "op": "==",
                                                                     "right": "lo"}},
                                                          {"accept": None}]}}})
-        for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
+        for dispatch_suffix in ["POLICIES_pre", "ZONES_SOURCE", "ZONES", "POLICIES_post"] if self._fw._allow_zone_drifting else ["POLICIES_pre", "ZONES", "POLICIES_post"]:
             default_rules.append({"add": {"chain": {"family": "inet",
                                                     "table": TABLE_NAME,
                                                     "name": "filter_%s_%s" % ("INPUT", dispatch_suffix)}}})
@@ -639,6 +633,14 @@ class nftables(object):
                                                                     "op": "==",
                                                                     "right": "lo"}},
                                                          {"accept": None}]}}})
+        for dispatch_suffix in ["POLICIES_pre"]:
+            default_rules.append({"add": {"chain": {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "name": "filter_%s_%s" % ("FORWARD", dispatch_suffix)}}})
+            default_rules.append({"add": {"rule":  {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "chain": "filter_%s" % "FORWARD",
+                                                    "expr": [{"jump": {"target": "filter_%s_%s" % ("FORWARD", dispatch_suffix)}}]}}})
         for direction in ["IN", "OUT"]:
             for dispatch_suffix in ["ZONES_SOURCE", "ZONES"] if self._fw._allow_zone_drifting else ["ZONES"]:
                 default_rules.append({"add": {"chain": {"family": "inet",
@@ -648,6 +650,14 @@ class nftables(object):
                                                         "table": TABLE_NAME,
                                                         "chain": "filter_%s" % "FORWARD",
                                                         "expr": [{"jump": {"target": "filter_%s_%s_%s" % ("FORWARD", direction, dispatch_suffix)}}]}}})
+        for dispatch_suffix in ["POLICIES_post"]:
+            default_rules.append({"add": {"chain": {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "name": "filter_%s_%s" % ("FORWARD", dispatch_suffix)}}})
+            default_rules.append({"add": {"rule":  {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "chain": "filter_%s" % "FORWARD",
+                                                    "expr": [{"jump": {"target": "filter_%s_%s" % ("FORWARD", dispatch_suffix)}}]}}})
         if log_denied != "off":
             default_rules.append({"add": {"rule":  {"family": "inet",
                                                     "table": TABLE_NAME,
@@ -683,6 +693,22 @@ class nftables(object):
                                                           "op": "==",
                                                           "right": "lo"}},
                                                          {"accept": None}]}}})
+        for dispatch_suffix in ["POLICIES_pre"]:
+            default_rules.append({"add": {"chain": {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "name": "filter_%s_%s" % ("OUTPUT", dispatch_suffix)}}})
+            default_rules.append({"add": {"rule":  {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "chain": "filter_%s" % "OUTPUT",
+                                                    "expr": [{"jump": {"target": "filter_%s_%s" % ("OUTPUT", dispatch_suffix)}}]}}})
+        for dispatch_suffix in ["POLICIES_post"]:
+            default_rules.append({"add": {"chain": {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "name": "filter_%s_%s" % ("OUTPUT", dispatch_suffix)}}})
+            default_rules.append({"add": {"rule":  {"family": "inet",
+                                                    "table": TABLE_NAME,
+                                                    "chain": "filter_%s" % "OUTPUT",
+                                                    "expr": [{"jump": {"target": "filter_%s_%s" % ("OUTPUT", dispatch_suffix)}}]}}})
 
         return default_rules
 
@@ -698,18 +724,127 @@ class nftables(object):
 
         return []
 
-    def build_zone_source_interface_rules(self, enable, zone, interface,
+    def build_policy_ingress_egress_rules(self, enable, policy, table, chain,
+                                          ingress_interfaces, egress_interfaces,
+                                          ingress_sources, egress_sources,
+                                          family="inet"):
+        # nat tables need to use ip/ip6 family
+        if table == "nat" and family == "inet":
+            rules = []
+            rules.extend(self.build_policy_ingress_egress_rules(enable, policy, table, chain,
+                                          ingress_interfaces, egress_interfaces,
+                                          ingress_sources, egress_sources,
+                                          family="ip"))
+            rules.extend(self.build_policy_ingress_egress_rules(enable, policy, table, chain,
+                                          ingress_interfaces, egress_interfaces,
+                                          ingress_sources, egress_sources,
+                                          family="ip6"))
+            return rules
+
+        p_obj = self._fw.policy.get_policy(policy)
+        chain_suffix = "pre" if p_obj.priority < 0 else "post"
+        isSNAT = True if (table == "nat" and chain == "POSTROUTING") else False
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT)
+
+        ingress_fragments = []
+        egress_fragments = []
+        if ingress_interfaces:
+            ingress_fragments.append({"match": {"left": {"meta": {"key": "iifname"}},
+                                                "op": "==",
+                                                "right": {"set": list(ingress_interfaces)}}})
+        if egress_interfaces:
+            egress_fragments.append({"match": {"left": {"meta": {"key": "oifname"}},
+                                               "op": "==",
+                                               "right": {"set": list(egress_interfaces)}}})
+        ipv_to_family = {"ipv4": "ip", "ipv6": "ip6"}
+        if ingress_sources:
+            for src in ingress_sources:
+                # skip if this source doesn't apply to the current family.
+                if table == "nat":
+                    ipv = self._fw.zone.check_source(src)
+                    if ipv in ipv_to_family and family != ipv_to_family[ipv]:
+                        continue
+
+                ingress_fragments.append(self._rule_addr_fragment("saddr", src))
+        if egress_sources:
+            for dst in egress_sources:
+                # skip if this source doesn't apply to the current family.
+                if table == "nat":
+                    ipv = self._fw.zone.check_source(dst)
+                    if ipv in ipv_to_family and family != ipv_to_family[ipv]:
+                        continue
+
+                egress_fragments.append(self._rule_addr_fragment("daddr", dst))
+
+        def _generate_policy_dispatch_rule(ingress_fragment, egress_fragment):
+            expr_fragments = []
+            if ingress_fragment:
+                expr_fragments.append(ingress_fragment)
+            if egress_fragment:
+                expr_fragments.append(egress_fragment)
+            expr_fragments.append({"jump": {"target": "%s_%s" % (table, _policy)}})
+
+            rule = {"family": family,
+                    "table": TABLE_NAME,
+                    "chain": "%s_%s_POLICIES_%s" % (table, chain, chain_suffix),
+                    "expr": expr_fragments}
+            rule.update(self._policy_priority_fragment(p_obj))
+
+            if enable:
+                return {"add": {"rule": rule}}
+            else:
+                return {"delete": {"rule": rule}}
+
+        rules = []
+        if ingress_fragments: # zone --> [zone, ANY, HOST]
+            for ingress_fragment in ingress_fragments:
+                if egress_fragments:
+                    # zone --> zone
+                    for egress_fragment in egress_fragments:
+                        rules.append(_generate_policy_dispatch_rule(ingress_fragment, egress_fragment))
+                elif table =="nat" and egress_sources:
+                    # if the egress source is not for the current family (there
+                    # are no egress fragments), then avoid creating an invalid
+                    # catch all rule.
+                    pass
+                else:
+                    # zone --> [ANY, HOST]
+                    rules.append(_generate_policy_dispatch_rule(ingress_fragment, None))
+        elif table =="nat" and ingress_sources:
+            # if the ingress source is not for the current family (there are no
+            # ingress fragments), then avoid creating an invalid catch all
+            # rule.
+            pass
+        else: # [ANY, HOST] --> [zone, ANY, HOST]
+            if egress_fragments:
+                # [ANY, HOST] --> zone
+                for egress_fragment in egress_fragments:
+                    rules.append(_generate_policy_dispatch_rule(None, egress_fragment))
+            elif table =="nat" and egress_sources:
+                # if the egress source is not for the current family (there are
+                # no egress fragments), then avoid creating an invalid catch
+                # all rule.
+                pass
+            else:
+                # [ANY, HOST] --> [ANY, HOST]
+                rules.append(_generate_policy_dispatch_rule(None, None))
+
+        return rules
+
+    def build_zone_source_interface_rules(self, enable, zone, policy, interface,
                                           table, chain, append=False,
                                           family="inet"):
         # nat tables needs to use ip/ip6 family
         if table == "nat" and family == "inet":
             rules = []
-            rules.extend(self.build_zone_source_interface_rules(enable, zone,
+            rules.extend(self.build_zone_source_interface_rules(enable, zone, policy,
                             interface, table, chain, append, "ip"))
-            rules.extend(self.build_zone_source_interface_rules(enable, zone,
+            rules.extend(self.build_zone_source_interface_rules(enable, zone, policy,
                             interface, table, chain, append, "ip6"))
             return rules
 
+        isSNAT = True if (table == "nat" and chain == "POSTROUTING") else False
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT=isSNAT)
         opt = {
             "PREROUTING": "iifname",
             "POSTROUTING": "oifname",
@@ -722,16 +857,15 @@ class nftables(object):
         if interface[len(interface)-1] == "+":
             interface = interface[:len(interface)-1] + "*"
 
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
         action = "goto"
 
         if interface == "*":
-            expr_fragments = [{action: {"target": "%s_%s" % (table, target)}}]
+            expr_fragments = [{action: {"target": "%s_%s" % (table, _policy)}}]
         else:
             expr_fragments = [{"match": {"left": {"meta": {"key": opt}},
                                          "op": "==",
                                          "right": interface}},
-                              {action: {"target": "%s_%s" % (table, target)}}]
+                              {action: {"target": "%s_%s" % (table, _policy)}}]
 
         if enable and not append:
             verb = "insert"
@@ -757,7 +891,7 @@ class nftables(object):
 
         return [{verb: {"rule": rule}}]
 
-    def build_zone_source_address_rules(self, enable, zone,
+    def build_zone_source_address_rules(self, enable, zone, policy,
                                         address, table, chain, family="inet"):
         # nat tables needs to use ip/ip6 family
         if table == "nat" and family == "inet":
@@ -768,13 +902,15 @@ class nftables(object):
                 ipset_family = None
 
             if check_address("ipv4", address) or check_mac(address) or ipset_family == "ip":
-                rules.extend(self.build_zone_source_address_rules(enable, zone,
+                rules.extend(self.build_zone_source_address_rules(enable, zone, policy,
                                     address, table, chain, "ip"))
             if check_address("ipv6", address) or check_mac(address) or ipset_family == "ip6":
-                rules.extend(self.build_zone_source_address_rules(enable, zone,
+                rules.extend(self.build_zone_source_address_rules(enable, zone, policy,
                                     address, table, chain, "ip6"))
             return rules
 
+        isSNAT = True if (table == "nat" and chain == "POSTROUTING") else False
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT=isSNAT)
         add_del = { True: "insert", False: "delete" }[enable]
 
         opt = {
@@ -791,74 +927,70 @@ class nftables(object):
         else:
             zone_dispatch_chain = "%s_%s_ZONES" % (table, chain)
 
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
         action = "goto"
 
         rule = {"family": family,
                 "table": TABLE_NAME,
                 "chain": zone_dispatch_chain,
                 "expr": [self._rule_addr_fragment(opt, address),
-                         {action: {"target": "%s_%s" % (table, target)}}]}
+                         {action: {"target": "%s_%s" % (table, _policy)}}]}
         rule.update(self._zone_source_fragment(zone, address))
         return [{add_del: {"rule": rule}}]
 
-    def build_zone_chain_rules(self, zone, table, chain, family="inet"):
+    def build_policy_chain_rules(self, enable, policy, table, chain, family="inet"):
         # nat tables needs to use ip/ip6 family
         if table == "nat" and family == "inet":
             rules = []
-            rules.extend(self.build_zone_chain_rules(zone, table, chain, "ip"))
-            rules.extend(self.build_zone_chain_rules(zone, table, chain, "ip6"))
+            rules.extend(self.build_policy_chain_rules(enable, policy, table, chain, "ip"))
+            rules.extend(self.build_policy_chain_rules(enable, policy, table, chain, "ip6"))
             return rules
 
-        _zone = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain], zone=zone)
+        add_del = { True: "add", False: "delete" }[enable]
+        isSNAT = True if (table == "nat" and chain == "POSTROUTING") else False
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT=isSNAT)
 
         rules = []
-        rules.append({"add": {"chain": {"family": family,
-                                        "table": TABLE_NAME,
-                                        "name": "%s_%s" % (table, _zone)}}})
+        rules.append({add_del: {"chain": {"family": family,
+                                          "table": TABLE_NAME,
+                                          "name": "%s_%s" % (table, _policy)}}})
         for chain_suffix in ["pre", "log", "deny", "allow", "post"]:
-            rules.append({"add": {"chain": {"family": family,
-                                            "table": TABLE_NAME,
-                                            "name": "%s_%s_%s" % (table, _zone, chain_suffix)}}})
+            rules.append({add_del: {"chain": {"family": family,
+                                              "table": TABLE_NAME,
+                                              "name": "%s_%s_%s" % (table, _policy, chain_suffix)}}})
 
         for chain_suffix in ["pre", "log", "deny", "allow", "post"]:
-            rules.append({"add": {"rule": {"family": family,
-                                           "table": TABLE_NAME,
-                                           "chain": "%s_%s" % (table, _zone),
-                                           "expr": [{"jump": {"target": "%s_%s_%s" % (table, _zone, chain_suffix)}}]}}})
+            rules.append({add_del: {"rule": {"family": family,
+                                             "table": TABLE_NAME,
+                                             "chain": "%s_%s" % (table, _policy),
+                                             "expr": [{"jump": {"target": "%s_%s_%s" % (table, _policy, chain_suffix)}}]}}})
 
-        target = self._fw.zone._zones[zone].target
+        target = self._fw.policy._policies[policy].target
 
         if self._fw.get_log_denied() != "off":
-            if table == "filter" and \
-               chain in ["INPUT", "FORWARD_IN", "FORWARD_OUT", "OUTPUT"]:
+            if table == "filter":
                 if target in ["REJECT", "%%REJECT%%", "DROP"]:
                     log_suffix = target
                     if target == "%%REJECT%%":
                         log_suffix = "REJECT"
-                    rules.append({"add": {"rule": {"family": family,
-                                                   "table": TABLE_NAME,
-                                                   "chain": "%s_%s" % (table, _zone),
-                                                   "expr": [self._pkttype_match_fragment(self._fw.get_log_denied()),
-                                                            {"log": {"prefix": "\"filter_%s_%s: \"" % (_zone, log_suffix)}}]}}})
+                    rules.append({add_del: {"rule": {"family": family,
+                                                     "table": TABLE_NAME,
+                                                     "chain": "%s_%s" % (table, _policy),
+                                                     "expr": [self._pkttype_match_fragment(self._fw.get_log_denied()),
+                                                              {"log": {"prefix": "\"filter_%s_%s: \"" % (_policy, log_suffix)}}]}}})
 
-        # Handle trust, block and drop zones:
-        # Add an additional rule with the zone target (accept, reject
-        # or drop) to the base zone only in the filter table.
-        # Otherwise it is not be possible to have a zone with drop
-        # target, that is allowing traffic that is locally initiated
-        # or that adds additional rules. (RHBZ#1055190)
         if table == "filter" and \
-           target in ["ACCEPT", "REJECT", "%%REJECT%%", "DROP"] and \
-           chain in ["INPUT", "FORWARD_IN", "FORWARD_OUT", "OUTPUT"]:
-            if target == "%%REJECT%%":
+           target in ["ACCEPT", "REJECT", "%%REJECT%%", "DROP"]:
+            if target in ["%%REJECT%%", "REJECT"]:
                 target_fragment = self._reject_fragment()
             else:
                 target_fragment = {target.lower(): None}
-            rules.append({"add": {"rule": {"family": family,
-                                           "table": TABLE_NAME,
-                                           "chain": "%s_%s" % (table, _zone),
-                                           "expr": [target_fragment]}}})
+            rules.append({add_del: {"rule": {"family": family,
+                                             "table": TABLE_NAME,
+                                             "chain": "%s_%s" % (table, _policy),
+                                             "expr": [target_fragment]}}})
+
+        if not enable:
+            rules.reverse()
 
         return rules
 
@@ -976,14 +1108,19 @@ class nftables(object):
             address = normalizeIP6(addr_split[0]) + "/" + addr_split[1]
         return {"%%ZONE_SOURCE%%": {"zone": zone, "address": address}}
 
+    def _policy_priority_fragment(self, policy):
+        return {"%%POLICY_PRIORITY%%": policy.priority}
+
     def _rich_rule_priority_fragment(self, rich_rule):
         if not rich_rule or rich_rule.priority == 0:
             return {}
         return {"%%RICH_RULE_PRIORITY%%": rich_rule.priority}
 
-    def _rich_rule_log(self, rich_rule, enable, table, target, expr_fragments):
+    def _rich_rule_log(self, policy, rich_rule, enable, table, expr_fragments):
         if not rich_rule.log:
             return {}
+
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         add_del = { True: "add", False: "delete" }[enable]
 
@@ -993,41 +1130,46 @@ class nftables(object):
         if rich_rule.log.prefix:
             log_options["prefix"] = "%s" % rich_rule.log.prefix
         if rich_rule.log.level:
-            log_options["level"] = "%s" % rich_rule.log.level
+            level = "warn" if "warning" == rich_rule.log.level else rich_rule.log.level
+            log_options["level"] = "%s" % level
 
         rule = {"family": "inet",
                 "table": TABLE_NAME,
-                "chain": "%s_%s_%s" % (table, target, chain_suffix),
+                "chain": "%s_%s_%s" % (table, _policy, chain_suffix),
                 "expr": expr_fragments +
                         [{"log": log_options},
                          self._rich_rule_limit_fragment(rich_rule.log.limit)]}
         rule.update(self._rich_rule_priority_fragment(rich_rule))
         return {add_del: {"rule": rule}}
 
-    def _rich_rule_audit(self, rich_rule, enable, table, target, expr_fragments):
+    def _rich_rule_audit(self, policy, rich_rule, enable, table, expr_fragments):
         if not rich_rule.audit:
             return {}
+
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         add_del = { True: "add", False: "delete" }[enable]
 
         chain_suffix = self._rich_rule_chain_suffix_from_log(rich_rule)
         rule = {"family": "inet",
                 "table": TABLE_NAME,
-                "chain": "%s_%s_%s" % (table, target, chain_suffix),
+                "chain": "%s_%s_%s" % (table, _policy, chain_suffix),
                 "expr": expr_fragments +
                         [{"log": {"level": "audit"}},
                          self._rich_rule_limit_fragment(rich_rule.audit.limit)]}
         rule.update(self._rich_rule_priority_fragment(rich_rule))
         return {add_del: {"rule": rule}}
 
-    def _rich_rule_action(self, zone, rich_rule, enable, table, target, expr_fragments):
+    def _rich_rule_action(self, policy, rich_rule, enable, table, expr_fragments):
         if not rich_rule.action:
             return {}
+
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         add_del = { True: "add", False: "delete" }[enable]
 
         chain_suffix = self._rich_rule_chain_suffix(rich_rule)
-        chain = "%s_%s_%s" % (table, target, chain_suffix)
+        chain = "%s_%s_%s" % (table, _policy, chain_suffix)
         if type(rich_rule.action) == Rich_Accept:
             rule_action = {"accept": None}
         elif type(rich_rule.action) == Rich_Reject:
@@ -1038,12 +1180,17 @@ class nftables(object):
         elif type(rich_rule.action) ==  Rich_Drop:
             rule_action = {"drop": None}
         elif type(rich_rule.action) == Rich_Mark:
-            target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["PREROUTING"],
-                                                zone=zone)
             table = "mangle"
-            chain = "%s_%s_%s" % (table, target, chain_suffix)
-            rule_action = {"mangle": {"key": {"meta": {"key": "mark"}},
-                                      "value": rich_rule.action.set}}
+            _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
+            chain = "%s_%s_%s" % (table, _policy, chain_suffix)
+            value = rich_rule.action.set.split("/")
+            if len(value) > 1:
+                rule_action = {"mangle": {"key": {"meta": {"key": "mark"}},
+                                          "value": {"^": [{"&": [{"meta": {"key": "mark"}}, value[1]]}, value[0]]}}}
+            else:
+                rule_action = {"mangle": {"key": {"meta": {"key": "mark"}},
+                                          "value": value[0]}}
+
         else:
             raise FirewallError(INVALID_RULE,
                                 "Unknown action %s" % type(rich_rule.action))
@@ -1121,10 +1268,10 @@ class nftables(object):
         else:
             return {"range": [range[0], range[1]]}
 
-    def build_zone_ports_rules(self, enable, zone, proto, port, destination=None, rich_rule=None):
+    def build_policy_ports_rules(self, enable, policy, proto, port, destination=None, rich_rule=None):
         add_del = { True: "add", False: "delete" }[enable]
         table = "filter"
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"], zone=zone)
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         expr_fragments = []
         if rich_rule:
@@ -1146,21 +1293,21 @@ class nftables(object):
 
         rules = []
         if rich_rule:
-            rules.append(self._rich_rule_log(rich_rule, enable, table, target, expr_fragments))
-            rules.append(self._rich_rule_audit(rich_rule, enable, table, target, expr_fragments))
-            rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, expr_fragments))
+            rules.append(self._rich_rule_log(policy, rich_rule, enable, table, expr_fragments))
+            rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, expr_fragments))
+            rules.append(self._rich_rule_action(policy, rich_rule, enable, table, expr_fragments))
         else:
             rules.append({add_del: {"rule": {"family": "inet",
                                              "table": TABLE_NAME,
-                                             "chain": "%s_%s_allow" % (table, target),
+                                             "chain": "%s_%s_allow" % (table, _policy),
                                              "expr": expr_fragments + [{"accept": None}]}}})
 
         return rules
 
-    def build_zone_protocol_rules(self, enable, zone, protocol, destination=None, rich_rule=None):
+    def build_policy_protocol_rules(self, enable, policy, protocol, destination=None, rich_rule=None):
         add_del = { True: "add", False: "delete" }[enable]
         table = "filter"
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"], zone=zone)
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         expr_fragments = []
         if rich_rule:
@@ -1181,22 +1328,22 @@ class nftables(object):
 
         rules = []
         if rich_rule:
-            rules.append(self._rich_rule_log(rich_rule, enable, table, target, expr_fragments))
-            rules.append(self._rich_rule_audit(rich_rule, enable, table, target, expr_fragments))
-            rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, expr_fragments))
+            rules.append(self._rich_rule_log(policy, rich_rule, enable, table, expr_fragments))
+            rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, expr_fragments))
+            rules.append(self._rich_rule_action(policy, rich_rule, enable, table, expr_fragments))
         else:
             rules.append({add_del: {"rule": {"family": "inet",
                                              "table": TABLE_NAME,
-                                             "chain": "%s_%s_allow" % (table, target),
+                                             "chain": "%s_%s_allow" % (table, _policy),
                                              "expr": expr_fragments + [{"accept": None}]}}})
 
         return rules
 
-    def build_zone_source_ports_rules(self, enable, zone, proto, port,
+    def build_policy_source_ports_rules(self, enable, policy, proto, port,
                                       destination=None, rich_rule=None):
         add_del = { True: "add", False: "delete" }[enable]
         table = "filter"
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"], zone=zone)
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
 
         expr_fragments = []
         if rich_rule:
@@ -1218,19 +1365,21 @@ class nftables(object):
 
         rules = []
         if rich_rule:
-            rules.append(self._rich_rule_log(rich_rule, enable, table, target, expr_fragments))
-            rules.append(self._rich_rule_audit(rich_rule, enable, table, target, expr_fragments))
-            rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, expr_fragments))
+            rules.append(self._rich_rule_log(policy, rich_rule, enable, table, expr_fragments))
+            rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, expr_fragments))
+            rules.append(self._rich_rule_action(policy, rich_rule, enable, table, expr_fragments))
         else:
             rules.append({add_del: {"rule": {"family": "inet",
                                              "table": TABLE_NAME,
-                                             "chain": "%s_%s_allow" % (table, target),
+                                             "chain": "%s_%s_allow" % (table, _policy),
                                              "expr": expr_fragments + [{"accept": None}]}}})
 
         return rules
 
-    def build_zone_helper_ports_rules(self, enable, zone, proto, port,
-                                      destination, helper_name, module_short_name):
+    def build_policy_helper_ports_rules(self, enable, policy, proto, port,
+                                        destination, helper_name, module_short_name):
+        table = "filter"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
         add_del = { True: "add", False: "delete" }[enable]
         rules = []
 
@@ -1241,8 +1390,6 @@ class nftables(object):
                                                 "type": module_short_name,
                                                 "protocol": proto}}})
 
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"],
-                                            zone=zone)
         expr_fragments = []
         if destination:
             expr_fragments.append(self._rule_addr_fragment("daddr", destination))
@@ -1253,15 +1400,41 @@ class nftables(object):
         expr_fragments.append({"ct helper": "helper-%s-%s" % (helper_name, proto)})
         rules.append({add_del: {"rule": {"family": "inet",
                                          "table": TABLE_NAME,
-                                         "chain": "filter_%s_allow" % (target),
+                                         "chain": "filter_%s_allow" % (_policy),
                                          "expr": expr_fragments}}})
 
         return rules
 
-    def _build_zone_masquerade_nat_rules(self, enable, zone, family, rich_rule=None):
+    def build_zone_forward_rules(self, enable, zone, policy, table, interface=None, source=None):
         add_del = { True: "add", False: "delete" }[enable]
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["POSTROUTING"],
-                                            zone=zone)
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
+
+        rules = []
+
+        if interface:
+            if interface[len(interface)-1] == "+":
+                interface = interface[:len(interface)-1] + "*"
+
+            expr = [{"match": {"left": {"meta": {"key": "oifname"}},
+                               "op": "==",
+                               "right": interface}},
+                    {"accept": None}]
+        else: # source
+            expr = [self._rule_addr_fragment("daddr", source), {"accept": None}]
+
+        rule = {"family": "inet",
+                "table": TABLE_NAME,
+                "chain": "filter_%s_allow" % (_policy),
+                "expr": expr}
+        rules.append({add_del: {"rule": rule}})
+
+        return rules
+
+    def _build_policy_masquerade_nat_rules(self, enable, policy, family, rich_rule=None):
+        table = "nat"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX, isSNAT=True)
+
+        add_del = { True: "add", False: "delete" }[enable]
 
         expr_fragments = []
         if rich_rule:
@@ -1273,7 +1446,7 @@ class nftables(object):
 
         rule = {"family": family,
                 "table": TABLE_NAME,
-                "chain": "nat_%s_%s" % (target, chain_suffix),
+                "chain": "nat_%s_%s" % (_policy, chain_suffix),
                 "expr": expr_fragments +
                         [{"match": {"left": {"meta": {"key": "oifname"}},
                                     "op": "!=",
@@ -1282,21 +1455,21 @@ class nftables(object):
         rule.update(self._rich_rule_priority_fragment(rich_rule))
         return [{add_del: {"rule": rule}}]
 
-    def build_zone_masquerade_rules(self, enable, zone, rich_rule=None):
+    def build_policy_masquerade_rules(self, enable, policy, rich_rule=None):
         # nat tables needs to use ip/ip6 family
         rules = []
         if rich_rule and (rich_rule.family and rich_rule.family == "ipv6"
            or rich_rule.source and check_address("ipv6", rich_rule.source.addr)):
-            rules.extend(self._build_zone_masquerade_nat_rules(enable, zone, "ip6", rich_rule))
+            rules.extend(self._build_policy_masquerade_nat_rules(enable, policy, "ip6", rich_rule))
         elif rich_rule and (rich_rule.family and rich_rule.family == "ipv4"
            or rich_rule.source and check_address("ipv4", rich_rule.source.addr)):
-            rules.extend(self._build_zone_masquerade_nat_rules(enable, zone, "ip", rich_rule))
+            rules.extend(self._build_policy_masquerade_nat_rules(enable, policy, "ip", rich_rule))
         else:
-            rules.extend(self._build_zone_masquerade_nat_rules(enable, zone, "ip", rich_rule))
+            rules.extend(self._build_policy_masquerade_nat_rules(enable, policy, "ip", rich_rule))
 
+        table = "filter"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
         add_del = { True: "add", False: "delete" }[enable]
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["FORWARD_OUT"],
-                                            zone=zone)
 
         expr_fragments = []
         if rich_rule:
@@ -1308,7 +1481,7 @@ class nftables(object):
 
         rule = {"family": "inet",
                 "table": TABLE_NAME,
-                "chain": "filter_%s_%s" % (target, chain_suffix),
+                "chain": "filter_%s_%s" % (_policy, chain_suffix),
                 "expr": expr_fragments +
                         [{"match": {"left": {"ct": {"key": "state"}},
                                     "op": "in",
@@ -1319,12 +1492,12 @@ class nftables(object):
 
         return rules
 
-    def _build_zone_forward_port_nat_rules(self, enable, zone, port, protocol,
+    def _build_policy_forward_port_nat_rules(self, enable, policy, port, protocol,
                                            toaddr, toport, family,
                                            rich_rule=None):
+        table = "nat"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
         add_del = { True: "add", False: "delete" }[enable]
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["PREROUTING"],
-                                            zone=zone)
 
         expr_fragments = []
         if rich_rule:
@@ -1351,28 +1524,28 @@ class nftables(object):
 
         rule = {"family": family,
                 "table": TABLE_NAME,
-                "chain": "nat_%s_%s" % (target, chain_suffix),
+                "chain": "nat_%s_%s" % (_policy, chain_suffix),
                 "expr": expr_fragments}
         rule.update(self._rich_rule_priority_fragment(rich_rule))
         return [{add_del: {"rule": rule}}]
 
-    def build_zone_forward_port_rules(self, enable, zone, port,
+    def build_policy_forward_port_rules(self, enable, policy, port,
                                       protocol, toport, toaddr, rich_rule=None):
         rules = []
         if rich_rule and (rich_rule.family and rich_rule.family == "ipv6"
            or toaddr and check_single_address("ipv6", toaddr)):
-            rules.extend(self._build_zone_forward_port_nat_rules(enable, zone,
+            rules.extend(self._build_policy_forward_port_nat_rules(enable, policy,
                                 port, protocol, toaddr, toport, "ip6", rich_rule))
         elif rich_rule and (rich_rule.family and rich_rule.family == "ipv4"
            or toaddr and check_single_address("ipv4", toaddr)):
-            rules.extend(self._build_zone_forward_port_nat_rules(enable, zone,
+            rules.extend(self._build_policy_forward_port_nat_rules(enable, policy,
                                 port, protocol, toaddr, toport, "ip", rich_rule))
         else:
             if toaddr and check_single_address("ipv6", toaddr):
-                rules.extend(self._build_zone_forward_port_nat_rules(enable, zone,
+                rules.extend(self._build_policy_forward_port_nat_rules(enable, policy,
                                     port, protocol, toaddr, toport, "ip6", rich_rule))
             else:
-                rules.extend(self._build_zone_forward_port_nat_rules(enable, zone,
+                rules.extend(self._build_policy_forward_port_nat_rules(enable, policy,
                                     port, protocol, toaddr, toport, "ip", rich_rule))
 
         return rules
@@ -1382,10 +1555,11 @@ class nftables(object):
             return ICMP_TYPES_FRAGMENTS[ipv][icmp_type]
         else:
             raise FirewallError(INVALID_ICMPTYPE,
-                                "ICMP type '%s' not supported by %s" % (icmp_type, self.name))
+                                "ICMP type '%s' not supported by %s for %s" % (icmp_type, self.name, ipv))
 
-    def build_zone_icmp_block_rules(self, enable, zone, ict, rich_rule=None):
+    def build_policy_icmp_block_rules(self, enable, policy, ict, rich_rule=None):
         table = "filter"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
         add_del = { True: "add", False: "delete" }[enable]
 
         if rich_rule and rich_rule.ipvs:
@@ -1401,83 +1575,77 @@ class nftables(object):
 
         rules = []
         for ipv in ipvs:
-            for chain in ["INPUT", "FORWARD_IN"]:
-                target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain],
-                                                    zone=zone)
-                if self._fw.zone.query_icmp_block_inversion(zone):
-                    final_chain = "%s_%s_allow" % (table, target)
-                    target_fragment = {"accept": None}
-                else:
-                    final_chain = "%s_%s_deny" % (table, target)
-                    target_fragment = self._reject_fragment()
+            if self._fw.policy.query_icmp_block_inversion(policy):
+                final_chain = "%s_%s_allow" % (table, _policy)
+                target_fragment = {"accept": None}
+            else:
+                final_chain = "%s_%s_deny" % (table, _policy)
+                target_fragment = self._reject_fragment()
 
-                expr_fragments = []
-                if rich_rule:
-                    expr_fragments.append(self._rich_rule_family_fragment(rich_rule.family))
-                    expr_fragments.append(self._rich_rule_destination_fragment(rich_rule.destination))
-                    expr_fragments.append(self._rich_rule_source_fragment(rich_rule.source))
-                expr_fragments.extend(self._icmp_types_to_nft_fragments(ipv, ict.name))
+            expr_fragments = []
+            if rich_rule:
+                expr_fragments.append(self._rich_rule_family_fragment(rich_rule.family))
+                expr_fragments.append(self._rich_rule_destination_fragment(rich_rule.destination))
+                expr_fragments.append(self._rich_rule_source_fragment(rich_rule.source))
+            expr_fragments.extend(self._icmp_types_to_nft_fragments(ipv, ict.name))
 
-                if rich_rule:
-                    rules.append(self._rich_rule_log(rich_rule, enable, table, target, expr_fragments))
-                    rules.append(self._rich_rule_audit(rich_rule, enable, table, target, expr_fragments))
-                    if rich_rule.action:
-                        rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, expr_fragments))
-                    else:
-                        chain_suffix = self._rich_rule_chain_suffix(rich_rule)
-                        rule = {"family": "inet",
-                                "table": TABLE_NAME,
-                                "chain": "%s_%s_%s" % (table, target, chain_suffix),
-                                "expr": expr_fragments + [self._reject_fragment()]}
-                        rule.update(self._rich_rule_priority_fragment(rich_rule))
-                        rules.append({add_del: {"rule": rule}})
+            if rich_rule:
+                rules.append(self._rich_rule_log(policy, rich_rule, enable, table, expr_fragments))
+                rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, expr_fragments))
+                if rich_rule.action:
+                    rules.append(self._rich_rule_action(policy, rich_rule, enable, table, expr_fragments))
                 else:
-                    if self._fw.get_log_denied() != "off" and self._fw.zone.query_icmp_block_inversion(zone):
-                        rules.append({add_del: {"rule": {"family": "inet",
-                                                         "table": TABLE_NAME,
-                                                         "chain": final_chain,
-                                                         "expr": (expr_fragments +
-                                                                  [self._pkttype_match_fragment(self._fw.get_log_denied()),
-                                                                   {"log": {"prefix": "\"%s_%s_ICMP_BLOCK: \"" % (table, zone)}}])}}})
+                    chain_suffix = self._rich_rule_chain_suffix(rich_rule)
+                    rule = {"family": "inet",
+                            "table": TABLE_NAME,
+                            "chain": "%s_%s_%s" % (table, _policy, chain_suffix),
+                            "expr": expr_fragments + [self._reject_fragment()]}
+                    rule.update(self._rich_rule_priority_fragment(rich_rule))
+                    rules.append({add_del: {"rule": rule}})
+            else:
+                if self._fw.get_log_denied() != "off" and self._fw.policy.query_icmp_block_inversion(policy):
                     rules.append({add_del: {"rule": {"family": "inet",
                                                      "table": TABLE_NAME,
                                                      "chain": final_chain,
-                                                     "expr": expr_fragments + [target_fragment]}}})
+                                                     "expr": (expr_fragments +
+                                                              [self._pkttype_match_fragment(self._fw.get_log_denied()),
+                                                               {"log": {"prefix": "\"%s_%s_ICMP_BLOCK: \"" % (table, policy)}}])}}})
+                rules.append({add_del: {"rule": {"family": "inet",
+                                                 "table": TABLE_NAME,
+                                                 "chain": final_chain,
+                                                 "expr": expr_fragments + [target_fragment]}}})
 
         return rules
 
-    def build_zone_icmp_block_inversion_rules(self, enable, zone):
+    def build_policy_icmp_block_inversion_rules(self, enable, policy):
         table = "filter"
+        _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
         rules = []
         add_del = { True: "add", False: "delete" }[enable]
 
-        for chain in ["INPUT", "FORWARD_IN"]:
-            _zone = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS[chain],
-                                               zone=zone)
+        if self._fw.policy.query_icmp_block_inversion(policy):
+            target_fragment = self._reject_fragment()
+        else:
+            target_fragment = {"accept": None}
 
-            if self._fw.zone.query_icmp_block_inversion(zone):
-                target_fragment = self._reject_fragment()
-            else:
-                target_fragment = {"accept": None}
+        # WARN: The "index" used here must be kept in sync with
+        # build_policy_chain_rules()
+        #
+        rules.append({add_del: {"rule": {"family": "inet",
+                                         "table": TABLE_NAME,
+                                         "chain": "%s_%s" % (table, _policy),
+                                         "index": 4,
+                                         "expr": [self._icmp_match_fragment(),
+                                                  target_fragment]}}})
 
-            # WARN: The "index" used here must be kept in sync with
-            # build_zone_chain_rules()
-            #
+        if self._fw.get_log_denied() != "off" and self._fw.policy.query_icmp_block_inversion(policy):
             rules.append({add_del: {"rule": {"family": "inet",
                                              "table": TABLE_NAME,
-                                             "chain": "%s_%s" % (table, _zone),
+                                             "chain": "%s_%s" % (table, _policy),
                                              "index": 4,
                                              "expr": [self._icmp_match_fragment(),
-                                                      target_fragment]}}})
-
-            if self._fw.get_log_denied() != "off" and self._fw.zone.query_icmp_block_inversion(zone):
-                rules.append({add_del: {"rule": {"family": "inet",
-                                                 "table": TABLE_NAME,
-                                                 "chain": "%s_%s" % (table, _zone),
-                                                 "index": 4,
-                                                 "expr": [self._icmp_match_fragment(),
-                                                          self._pkttype_match_fragment(self._fw.get_log_denied()),
-                                                          {"log": {"prefix": "%s_%s_ICMP_BLOCK: " % (table, _zone)}}]}}})
+                                                      self._pkttype_match_fragment(self._fw.get_log_denied()),
+                                                      {"log": {"prefix": "%s_%s_ICMP_BLOCK: " % (table, policy)}}]}}})
         return rules
 
     def build_rpfilter_rules(self, log_denied=False):
@@ -1543,10 +1711,8 @@ class nftables(object):
                                        "expr": expr_fragments}}})
         return rules
 
-    def build_zone_rich_source_destination_rules(self, enable, zone, rich_rule):
+    def build_policy_rich_source_destination_rules(self, enable, policy, rich_rule):
         table = "filter"
-        target = DEFAULT_ZONE_TARGET.format(chain=SHORTCUTS["INPUT"],
-                                            zone=zone)
 
         expr_fragments = []
         expr_fragments.append(self._rich_rule_family_fragment(rich_rule.family))
@@ -1554,9 +1720,9 @@ class nftables(object):
         expr_fragments.append(self._rich_rule_source_fragment(rich_rule.source))
 
         rules = []
-        rules.append(self._rich_rule_log(rich_rule, enable, table, target, expr_fragments))
-        rules.append(self._rich_rule_audit(rich_rule, enable, table, target, expr_fragments))
-        rules.append(self._rich_rule_action(zone, rich_rule, enable, table, target, expr_fragments))
+        rules.append(self._rich_rule_log(policy, rich_rule, enable, table, expr_fragments))
+        rules.append(self._rich_rule_audit(policy, rich_rule, enable, table, expr_fragments))
+        rules.append(self._rich_rule_action(policy, rich_rule, enable, table, expr_fragments))
 
         return rules
 

@@ -47,7 +47,6 @@ from firewall.dbus_utils import dbus_to_python, \
     dbus_introspection_prepare_properties, \
     dbus_introspection_add_properties
 from firewall.core.io.functions import check_config
-from firewall.core.io.zone import Zone
 from firewall.core.io.ipset import IPSet
 from firewall.core.io.icmptype import IcmpType
 from firewall.core.io.helper import Helper
@@ -162,7 +161,7 @@ class FirewallD(slip.dbus.service.Object):
             return dbus.Boolean(self.fw.ip4tables_enabled)
 
         elif prop == "IPv4ICMPTypes":
-            return dbus.Array(self.fw.ip4tables_supported_icmp_types, "s")
+            return dbus.Array(self.fw.ipv4_supported_icmp_types, "s")
 
         elif prop == "IPv6":
             return dbus.Boolean(self.fw.ip6tables_enabled)
@@ -171,7 +170,7 @@ class FirewallD(slip.dbus.service.Object):
             return dbus.Boolean(self.fw.ipv6_rpfilter_enabled)
 
         elif prop == "IPv6ICMPTypes":
-            return dbus.Array(self.fw.ip6tables_supported_icmp_types, "s")
+            return dbus.Array(self.fw.ipv6_supported_icmp_types, "s")
 
         elif prop == "BRIDGE":
             return dbus.Boolean(self.fw.ebtables_enabled)
@@ -440,7 +439,7 @@ class FirewallD(slip.dbus.service.Object):
         config_names = self.config.getZoneNames()
         nm_bus_name = nm_get_bus_name()
         for name in self.fw.zone.get_zones():
-            conf = self.getZoneSettings(name)
+            conf = self.getZoneSettings2(name)
             settings = FirewallClientZoneSettings(conf)
             if nm_bus_name is not None:
                 changed = False
@@ -461,24 +460,39 @@ class FirewallD(slip.dbus.service.Object):
 
                 if changed:
                     del conf
-                    conf = settings.settings
+                    conf = settings.getSettingsDict()
             # For the remaining try to update the ifcfg files
             for interface in settings.getInterfaces():
                 ifcfg_set_zone_of_interface(name, interface)
             try:
                 if name in config_names:
                     conf_obj = self.config.getZoneByName(name)
-                    if conf_obj.getSettings() != conf:
-                        log.debug1("Copying zone '%s' settings" % name)
-                        conf_obj.update(conf)
-                    else:
-                        log.debug1("Zone '%s' is identical, ignoring." % name)
-                else:                    
+                    log.debug1("Copying zone '%s' settings" % name)
+                    conf_obj.update2(conf)
+                else:
                     log.debug1("Creating zone '%s'" % name)
-                    self.config.addZone(name, conf)
+                    self.config.addZone2(name, conf)
             except Exception as e:
                 log.warning(
                     "Runtime To Permanent failed on zone '%s': %s" % \
+                    (name, e))
+                error = True
+
+        # policies
+
+        config_names = self.config.getPolicyNames()
+        for name in self.fw.policy.get_policies_not_derived_from_zone():
+            conf = self.getPolicySettings(name)
+            try:
+                if name in config_names:
+                    conf_obj = self.config.getPolicyByName(name)
+                    conf_obj.update(conf)
+                else:
+                    log.debug1("Creating policy '%s'" % name)
+                    self.config.addPolicy(name, conf)
+            except Exception as e:
+                log.warning(
+                    "Runtime To Permanent failed on policy '%s': %s" % \
                     (name, e))
                 error = True
 
@@ -894,13 +908,61 @@ class FirewallD(slip.dbus.service.Object):
 
     @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_CONFIG_INFO)
     @dbus_service_method(config.dbus.DBUS_INTERFACE, in_signature='s',
-                         out_signature=Zone.DBUS_SIGNATURE)
+                         out_signature="(sssbsasa(ss)asba(ssss)asasasasa(ss)b)")
     @dbus_handle_exceptions
     def getZoneSettings(self, zone, sender=None): # pylint: disable=W0613
         # returns zone settings for zone
         zone = dbus_to_python(zone, str)
         log.debug1("getZoneSettings(%s)", zone)
         return self.fw.zone.get_config_with_settings(zone)
+
+    @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_CONFIG_INFO)
+    @dbus_service_method(config.dbus.DBUS_INTERFACE_ZONE, in_signature='s',
+                         out_signature="a{sv}")
+    @dbus_handle_exceptions
+    def getZoneSettings2(self, zone, sender=None):
+        zone = dbus_to_python(zone, str)
+        log.debug1("getZoneSettings2(%s)", zone)
+        return self.fw.zone.get_config_with_settings_dict(zone)
+
+    @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_CONFIG_INFO)
+    @dbus_service_method(config.dbus.DBUS_INTERFACE_ZONE, in_signature='sa{sv}')
+    @dbus_handle_exceptions
+    def setZoneSettings2(self, zone, settings, sender=None):
+        zone = dbus_to_python(zone, str)
+        log.debug1("setZoneSettings2(%s)", zone)
+        self.accessCheck(sender)
+        self.fw.zone.set_config_with_settings_dict(zone, settings, sender)
+        self.ZoneUpdated(zone, settings)
+
+    @dbus.service.signal(config.dbus.DBUS_INTERFACE_ZONE, signature='sa{sv}')
+    @dbus_handle_exceptions
+    def ZoneUpdated(self, zone, settings):
+        log.debug1("zone.ZoneUpdated('%s', '%s')" % (zone, settings))
+
+    @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_CONFIG_INFO)
+    @dbus_service_method(config.dbus.DBUS_INTERFACE_POLICY, in_signature='s',
+                         out_signature="a{sv}")
+    @dbus_handle_exceptions
+    def getPolicySettings(self, policy, sender=None):
+        policy = dbus_to_python(policy, str)
+        log.debug1("policy.getPolicySettings(%s)", policy)
+        return self.fw.policy.get_config_with_settings_dict(policy)
+
+    @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_CONFIG_INFO)
+    @dbus_service_method(config.dbus.DBUS_INTERFACE_POLICY, in_signature='sa{sv}')
+    @dbus_handle_exceptions
+    def setPolicySettings(self, policy, settings, sender=None):
+        policy = dbus_to_python(policy, str)
+        log.debug1("policy.setPolicySettings(%s)", policy)
+        self.accessCheck(sender)
+        self.fw.policy.set_config_with_settings_dict(policy, settings, sender)
+        self.PolicyUpdated(policy, settings)
+
+    @dbus.service.signal(config.dbus.DBUS_INTERFACE_POLICY, signature='sa{sv}')
+    @dbus_handle_exceptions
+    def PolicyUpdated(self, policy, settings):
+        log.debug1("policy.PolicyUpdated('%s', '%s')" % (policy, settings))
 
     @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_INFO)
     @dbus_service_method(config.dbus.DBUS_INTERFACE, in_signature='',
@@ -922,7 +984,7 @@ class FirewallD(slip.dbus.service.Object):
         service = dbus_to_python(service, str)
         log.debug1("getServiceSettings(%s)", service)
         obj = self.fw.service.get_service(service)
-        conf_dict = obj.export_config()
+        conf_dict = obj.export_config_dict()
         conf_list = []
         for i in range(8): # tuple based dbus API has 8 elements
             if obj.IMPORT_EXPORT_STRUCTURE[i][0] not in conf_dict:
@@ -941,7 +1003,7 @@ class FirewallD(slip.dbus.service.Object):
         service = dbus_to_python(service, str)
         log.debug1("getServiceSettings2(%s)", service)
         obj = self.fw.service.get_service(service)
-        return obj.export_config()
+        return obj.export_config_dict()
 
     @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_INFO)
     @dbus_service_method(config.dbus.DBUS_INTERFACE, in_signature='',
@@ -1059,6 +1121,36 @@ class FirewallD(slip.dbus.service.Object):
     @dbus_handle_exceptions
     def DefaultZoneChanged(self, zone):
         log.debug1("DefaultZoneChanged('%s')" % (zone))
+
+    # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+    # POLICY INTERFACE
+    # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
+
+    # POLICIES
+
+    @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_INFO)
+    @dbus_service_method(config.dbus.DBUS_INTERFACE_POLICY, in_signature='',
+                         out_signature='as')
+    @dbus_handle_exceptions
+    def getPolicies(self, sender=None):
+        log.debug1("policy.getPolicies()")
+        return self.fw.policy.get_policies_not_derived_from_zone()
+
+    @slip.dbus.polkit.require_auth(config.dbus.PK_ACTION_INFO)
+    @dbus_service_method(config.dbus.DBUS_INTERFACE_POLICY, in_signature='',
+                         out_signature='a{sa{sas}}')
+    @dbus_handle_exceptions
+    def getActivePolicies(self, sender=None):
+        log.debug1("policy.getActivePolicies()")
+        policies = { }
+        for policy in self.fw.policy.get_policies_not_derived_from_zone():
+            ingress_zones = self.fw.policy.list_ingress_zones(policy)
+            egress_zones = self.fw.policy.list_egress_zones(policy)
+            if len(ingress_zones) > 0 and len(egress_zones) > 0:
+                policies[policy] = { }
+                policies[policy]["ingress_zones"] = ingress_zones
+                policies[policy]["egress_zones"] = egress_zones
+        return policies
 
     # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
     # ZONE INTERFACE
