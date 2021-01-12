@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.9.1
+.\"    Source: firewalld 0.9.3
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.9.1" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.9.3" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -545,7 +545,7 @@ Return array of ipset names (s) in runtime configuration\&. For permanent config
 org\&.fedoraproject\&.FirewallD1\&.config\&.Methods\&.listIPSets\&.
 .RE
 .PP
-queryService(s: ipset, s: entry) → b
+queryEntry(s: ipset, s: entry) → b
 .RS 4
 Return whether
 \fIentry\fR
@@ -556,7 +556,7 @@ org\&.fedoraproject\&.FirewallD1\&.config\&.ipset\&.Methods\&.queryEntry\&.
 Possible errors: INVALID_IPSET
 .RE
 .PP
-queryService(s: ipset) → b
+queryIPSet(s: ipset) → b
 .RS 4
 Return whether
 \fIipset\fR
