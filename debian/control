@@ -18,7 +18,7 @@ Standards-Version: 4.5.1
 Rules-Requires-Root: no
 Vcs-Git: https://salsa.debian.org/utopia-team/firewalld.git
 Vcs-Browser: https://salsa.debian.org/utopia-team/firewalld
-Homepage: http://www.firewalld.org/
+Homepage: https://www.firewalld.org/
 
 Package: firewalld
 Architecture: all
