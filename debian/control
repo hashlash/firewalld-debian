@@ -34,7 +34,8 @@ Depends: dbus,
          python3-firewall (= ${source:Version}),
          ${misc:Depends},
          ${python3:Depends}
-Recommends: ipset
+Recommends: ipset,
+            python3-cap-ng,
 Description: dynamically managed firewall with support for network zones
  firewalld is a dynamically managed firewall daemon with support for
  network/firewall zones to define the trust level of network connections
