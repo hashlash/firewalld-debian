@@ -50,7 +50,7 @@
                 <para>
                     The name of the service to be enabled. To get a list of
                     valid service names <command>firewall-cmd
-                    --list=services</command> can be used.
+                    --get-services</command> can be used.
                 </para>
             </listitem>
         </varlistentry>
@@ -122,10 +122,29 @@
                 <para>
                     The name of the Internet Control Message Protocol (ICMP)
                     type to be blocked. To get a list of valid ICMP types
-                    <command>firewall-cmd --list=icmptypes</command> can be
+                    <command>firewall-cmd --get-icmptypes</command> can be
                     used.
                 </para>
             </listitem>
+        </varlistentry>
+    </variablelist>
+</refsect2>
+
+<refsect2 id="tcp-mss-clamp">
+    <title>tcp-mss-clamp</title>
+    <para>
+        Is an optional empty-element tag and can be used several times. If left empty
+	maximum segment size is set to 'pmtu'. This tag has exactly one optional attribute:
+      </para>
+      <variablelist>
+        <varlistentry>
+          <term>value="<replaceable>string</replaceable>"</term>
+          <listitem>
+            <para>
+              Value can set maximum segment size to 'pmtu' (Path Maximum Transmission Unit) or
+	      a user-defined value that is greater than or equal to 536.
+            </para>
+          </listitem>
         </varlistentry>
     </variablelist>
 </refsect2>

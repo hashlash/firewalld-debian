@@ -13,7 +13,7 @@ FWD_CHECK([--list-all | TRIM_WHITESPACE], 0, [m4_strip([dnl
         services: dhcpv6-client ssh
         ports:
         protocols:
-        forward: no
+        forward: yes
         masquerade: no
         forward-ports:
         source-ports:

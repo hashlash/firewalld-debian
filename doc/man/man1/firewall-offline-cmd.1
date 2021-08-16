@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 0.9.3
+.\"    Source: firewalld 1.0.1
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 0.9.3" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 1.0.1" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -449,96 +449,7 @@ is one of:
 .sp
 \fIdefault\fR
 is similar to
-\fIREJECT\fR, but has special meaning in the following scenarios:
-.sp
-.RS 4
-.ie n \{\
-\h'-04' 1.\h'+01'\c
-.\}
-.el \{\
-.sp -1
-.IP "  1." 4.2
-.\}
-ICMP explicitly allowed
-.sp
-At the end of the zone\*(Aqs ruleset ICMP packets are explicitly allowed\&.
-.RE
-.sp
-.RS 4
-.ie n \{\
-\h'-04' 2.\h'+01'\c
-.\}
-.el \{\
-.sp -1
-.IP "  2." 4.2
-.\}
-forwarded packets follow the
-\fItarget\fR
-of the egress zone
-.sp
-In the case of forwarded packets, if the ingress zone uses
-\fIdefault\fR
-then whether or not the packet will be allowed is determined by the egress zone\&.
-.sp
-For a forwarded packet that ingresses zoneA and egresses zoneB:
-.sp
-.RS 4
-.ie n \{\
-\h'-04'\(bu\h'+03'\c
-.\}
-.el \{\
-.sp -1
-.IP \(bu 2.3
-.\}
-if zoneA\*(Aqs
-\fItarget\fR
-is
-\fIACCEPT\fR,
-\fIDROP\fR, or
-\fIREJECT\fR
-then the packet is accepted, dropped, or rejected respectively\&.
-.RE
-.sp
-.RS 4
-.ie n \{\
-\h'-04'\(bu\h'+03'\c
-.\}
-.el \{\
-.sp -1
-.IP \(bu 2.3
-.\}
-if zoneA\*(Aqs
-\fItarget\fR
-is
-\fIdefault\fR, then the packet is accepted, dropped, or rejected based on zoneB\*(Aqs
-\fItarget\fR\&. If zoneB\*(Aqs
-\fItarget\fR
-is also
-\fIdefault\fR, then the packet will be rejected by firewalld\*(Aqs catchall reject\&.
-.RE
-.RE
-.sp
-.RS 4
-.ie n \{\
-\h'-04' 3.\h'+01'\c
-.\}
-.el \{\
-.sp -1
-.IP "  3." 4.2
-.\}
-Zone drifting from source\-based zone to interface\-based zone
-.sp
-This only applies if
-\fBAllowZoneDrifting\fR
-is enabled\&. See
-\fBfirewalld.conf\fR(5)\&.
-.sp
-If a packet ingresses a source\-based zone with a
-\fItarget\fR
-of
-\fIdefault\fR, it may still enter an interface\-based zone (including the default zone)\&.
-.RE
-.sp
+\fIREJECT\fR, but it implicitly allows ICMP packets\&.
 .RE
 .PP
 [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-set\-description\fR=\fIdescription\fR
@@ -572,6 +483,25 @@ Add a service\&. This option can be specified multiple times\&.
 .sp
 The service is one of the firewalld provided services\&. To get a list of the supported services, use
 \fBfirewall\-cmd \-\-get\-services\fR\&.
+.sp
+\fBNote\fR: Some services define connection tracking helpers\&. Helpers that may operate in client mode (e\&.g\&. tftp) must be added to an outbound policy instead of a zone to take effect for clients\&. Otherwise the helper will not be applied to the outbound traffic\&. The related traffic, as defined by the connection tracking helper, on the return path (ingress) will be allowed by the stateful firewall rules\&.
+.sp
+An example of an outbound policy for connection tracking helpers:
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+# firewall\-cmd \-\-new\-policy clientConntrack
+# firewall\-cmd \-\-policy clientConntrack \-\-add\-ingress\-zone HOST
+# firewall\-cmd \-\-policy clientConntrack \-\-add\-egress\-zone ANY
+# firewall\-cmd \-\-policy clientConntrack \-\-add\-service tftp
+              
+.fi
+.if n \{\
+.RE
+.\}
+.sp
 .RE
 .PP
 [\fB\-\-zone\fR=\fIzone\fR] \fB\-\-remove\-service\-from\-zone\fR=\fIservice\fR
@@ -1552,6 +1482,18 @@ List destinations in permanent icmptype\&.
 Print path of the icmptype configuration file\&.
 .RE
 .SS "Direct Options"
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBDEPRECATED\fR
+.RS 4
+.PP
+The direct interface has been deprecated\&. It will be removed in a future release\&. It is superseded by policies, see
+\fBfirewalld.policies\fR(5)\&.
+.RE
 .PP
 The direct options give a more direct access to the firewall\&. These options require user to know basic iptables concepts, i\&.e\&.
 \fItable\fR

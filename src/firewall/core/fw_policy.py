@@ -6,11 +6,12 @@ import time
 from firewall.core.logger import log
 from firewall.functions import portStr, checkIPnMask, checkIP6nMask, \
     checkProtocol, enable_ip_forwarding, check_single_address, \
-    portInPortRange, get_nf_conntrack_short_name, coalescePortRange, breakPortRange
+    portInPortRange, get_nf_conntrack_short_name, coalescePortRange, breakPortRange, \
+    checkTcpMssClamp
 from firewall.core.rich import Rich_Rule, Rich_Accept, \
     Rich_Service, Rich_Port, Rich_Protocol, \
     Rich_Masquerade, Rich_ForwardPort, Rich_SourcePort, Rich_IcmpBlock, \
-    Rich_IcmpType, Rich_Mark
+    Rich_IcmpType, Rich_Mark, Rich_Tcp_Mss_Clamp
 from firewall.core.fw_transaction import FirewallTransaction
 from firewall import errors
 from firewall.errors import FirewallError
@@ -98,11 +99,23 @@ class FirewallPolicy(object):
         for args in obj.services:
             self.add_service(policy, args)
         for args in obj.ports:
-            self.add_port(policy, *args)
+            try:
+                self.add_port(policy, *args)
+            except FirewallError as error:
+                if error.code in [errors.ALREADY_ENABLED]:
+                    log.warning(error)
+                else:
+                    raise error
         for args in obj.protocols:
             self.add_protocol(policy, args)
         for args in obj.source_ports:
-            self.add_source_port(policy, *args)
+            try:
+                self.add_source_port(policy, *args)
+            except FirewallError as error:
+                if error.code in [errors.ALREADY_ENABLED]:
+                    log.warning(error)
+                else:
+                    raise error
         for args in obj.rules:
             self.add_rule(policy, args)
         if obj.masquerade:
@@ -832,6 +845,10 @@ class FirewallPolicy(object):
     def check_protocol(self, protocol):
         if not checkProtocol(protocol):
             raise FirewallError(errors.INVALID_PROTOCOL, protocol)
+
+    def check_tcp_mss_clamp(self, tcp_mss_clamp_value):
+        if not checkTcpMssClamp(tcp_mss_clamp_value):
+            raise FirewallError(errors.INVALID_RULE, "tcp-mss-clamp value must be greater than or equal to 536, or the value 'pmtu'. Invalid value '%s'" % (tcp_mss_clamp_value))
 
     def __protocol_id(self, protocol):
         self.check_protocol(protocol)
@@ -1577,6 +1594,15 @@ class FirewallPolicy(object):
                             enable, policy, protocol, None, rule)
                 transaction.add_rules(backend, rules)
 
+            # TCP/MSS CLAMP
+            elif type(rule.element) == Rich_Tcp_Mss_Clamp:
+                tcp_mss_clamp_value = rule.element.value
+                self.check_tcp_mss_clamp(tcp_mss_clamp_value)
+
+                rules = backend.build_policy_tcp_mss_clamp_rules(
+                            enable, policy, tcp_mss_clamp_value, None, rule)
+                transaction.add_rules(backend, rules)
+
             # MASQUERADE
             elif type(rule.element) == Rich_Masquerade:
                 if enable:
@@ -1989,11 +2015,11 @@ class FirewallPolicy(object):
             return tc
         elif "ANY" in obj.settings["egress_zones"]:
             # zone --> any
-            return [("filter", "FORWARD_IN"), ("nat", "PREROUTING"),
+            return [("filter", "FORWARD"), ("nat", "PREROUTING"),
                     ("mangle", "PREROUTING")]
         elif "ANY" in obj.settings["ingress_zones"]:
             # any --> zone
-            return [("filter", "FORWARD_OUT"), ("nat", "POSTROUTING")]
+            return [("nat", "POSTROUTING")]
         else:
             return FirewallError("Invalid policy: %s" % (policy))
 
@@ -2022,10 +2048,7 @@ class FirewallPolicy(object):
         elif "ANY" in obj.settings["egress_zones"]:
             # zone/any --> any
             if table == "filter":
-                if obj.derived_from_zone:
-                    return "FWDI_" + suffix
-                else:
-                    return "FWD_" + suffix
+                return "FWD_" + suffix
             elif table == "nat":
                 if isSNAT:
                     return "POST_" + suffix
@@ -2036,10 +2059,7 @@ class FirewallPolicy(object):
         elif "ANY" in obj.settings["ingress_zones"]:
             # any --> zone
             if table == "filter":
-                if obj.derived_from_zone:
-                    return "FWDO_" + suffix
-                else:
-                    return "FWD_" + suffix
+                return "FWD_" + suffix
             elif table == "nat":
                 if isSNAT:
                     return "POST_" + suffix

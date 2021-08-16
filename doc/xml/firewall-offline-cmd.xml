@@ -627,40 +627,7 @@
             For policies <replaceable>target</replaceable> is one of: <literal>CONTINUE</literal>, <literal>ACCEPT</literal>, <literal>DROP</literal>, <literal>REJECT</literal>
           </para>
           <para>
-            <literal>default</literal> is similar to <literal>REJECT</literal>, but has special meaning in the following scenarios:
-            <orderedlist>
-              <listitem><para>ICMP explicitly allowed</para>
-              <para>
-                At the end of the zone's ruleset ICMP packets are explicitly allowed.
-              </para>
-              </listitem>
-
-              <listitem><para>forwarded packets follow the <replaceable>target</replaceable> of the egress zone</para>
-              <para>
-                In the case of forwarded packets, if the ingress zone uses <literal>default</literal> then whether or not the packet will be allowed is determined by the egress zone.
-              </para>
-              <para>
-                For a forwarded packet that ingresses zoneA and egresses zoneB:
-              </para>
-              <itemizedlist>
-              <listitem>
-              <para>if zoneA's <replaceable>target</replaceable> is <literal>ACCEPT</literal>, <literal>DROP</literal>, or <literal>REJECT</literal> then the packet is accepted, dropped, or rejected respectively.</para>
-              </listitem>
-              <listitem>
-              <para>if zoneA's <replaceable>target</replaceable> is <literal>default</literal>, then the packet is accepted, dropped, or rejected based on zoneB's <replaceable>target</replaceable>. If zoneB's <replaceable>target</replaceable> is also <literal>default</literal>, then the packet will be rejected by firewalld's catchall reject.</para>
-              </listitem>
-              </itemizedlist>
-              </listitem>
-
-              <listitem><para>Zone drifting from source-based zone to interface-based zone</para>
-              <para>
-                This only applies if <option>AllowZoneDrifting</option> is enabled. See <citerefentry><refentrytitle>firewalld.conf</refentrytitle><manvolnum>5</manvolnum></citerefentry>.
-              </para>
-              <para>
-                If a packet ingresses a source-based zone with a <replaceable>target</replaceable> of <literal>default</literal>, it may still enter an interface-based zone (including the default zone).
-              </para>
-              </listitem>
-            </orderedlist>
+            <literal>default</literal> is similar to <literal>REJECT</literal>, but it implicitly allows ICMP packets.
           </para>
         </listitem>
       </varlistentry>
@@ -722,6 +689,23 @@
 	    <para>
 	      The service is one of the firewalld provided services. To get a list of the supported services, use <command>firewall-cmd --get-services</command>.
 	    </para>
+            <para>
+              <emphasis role="bold">Note</emphasis>: Some services define connection tracking helpers.
+              Helpers that may operate in client mode (e.g. tftp) must be added to an
+              outbound policy instead of a zone to take effect for clients. Otherwise
+              the helper will not be applied to the outbound traffic. The related
+              traffic, as defined by the connection tracking helper, on the return
+              path (ingress) will be allowed by the stateful firewall rules.
+            </para>
+            <para>
+              An example of an outbound policy for connection tracking helpers:
+              <programlisting>
+# firewall-cmd --new-policy clientConntrack
+# firewall-cmd --policy clientConntrack --add-ingress-zone HOST
+# firewall-cmd --policy clientConntrack --add-egress-zone ANY
+# firewall-cmd --policy clientConntrack --add-service tftp
+              </programlisting>
+            </para>
 	  </listitem>
 	</varlistentry>
 
@@ -2130,6 +2114,17 @@
 
     <refsect2 id="direct_options">
       <title>Direct Options</title>
+
+      <refsect3>
+        <title>DEPRECATED</title>
+
+        <para>
+          The direct interface has been deprecated. It will be removed in a future
+          release. It is superseded by policies, see
+          <citerefentry><refentrytitle>firewalld.policies</refentrytitle><manvolnum>5</manvolnum></citerefentry>.
+        </para>
+      </refsect3>
+
       <para>
 	The direct options give a more direct access to the firewall. These options require user to know basic iptables concepts, i.e. <literal>table</literal> (filter/mangle/nat/...), <literal>chain</literal> (INPUT/OUTPUT/FORWARD/...), <literal>commands</literal> (-A/-D/-I/...), <literal>parameters</literal> (-p/-s/-d/-j/...) and <literal>targets</literal> (ACCEPT/DROP/REJECT/...).
       </para>

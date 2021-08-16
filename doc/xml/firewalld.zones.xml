@@ -60,6 +60,13 @@
       </para>
 
       <refsect3>
+	<title>Intra Zone Forwarding</title>
+	<para>
+	  Allows packets received by a zone to be forwarded to other interfaces or sources within the same zone, even if the zone's target is not <literal>ACCEPT</literal>.
+	</para>
+      </refsect3>
+
+      <refsect3>
 	<title>Predefined services</title>
 	<para>
 	  A service is a combination of port and/or protocol entries. Optionally netfilter helper modules can be added and also a IPv4 and IPv6 destination address.
@@ -77,6 +84,13 @@
 	<title>ICMP blocks</title>
 	<para>
 	  Blocks selected Internet Control Message Protocol (ICMP) messages. These messages are either information requests or created as a reply to information requests or in error conditions.
+	</para>
+      </refsect3>
+
+      <refsect3>
+	<title>ICMP block inversion</title>
+	<para>
+	  Changes how ICMP messages are handled. When enabled, all ICMP message types are blocked, <emphasis>except</emphasis> for those in the ICMP block list.
 	</para>
       </refsect3>
 

@@ -129,7 +129,7 @@ source [not] address="address[/mask]"|mac="mac-address"|ipset="ipset"
       <title>Destination</title>
       <para>
 	<programlisting>
-destination [not] address="address[/mask]"
+destination [not] address="address[/mask]"|ipset="ipset"
 	</programlisting>
 	With the destination address the target can be limited to the destination address. The destination address is using the same syntax as the source address.
       </para>
@@ -174,6 +174,22 @@ protocol value="protocol value"
       </para>
       <para>
 	The protocol value can be either a protocol id number or a protocol name. For allowed protocol entries, please have a look at <filename class="directory">/etc/protocols</filename>.
+      </para>
+    </refsect2>
+
+    <refsect2>
+      <title>Tcp-Mss-Clamp</title>
+      <para>
+        <programlisting>
+tcp-mss-clamp="value=pmtu|value=number >= 536|None"
+        </programlisting>
+      </para>
+      <para>
+        The tcp-mss-clamp sets the maximum segment size in the rule.
+      </para>
+      <para>
+        The tcp-mss-clamp has an optional attribute value can be either be set to "pmtu" or a number greater than or equal to 536. If attribute
+	value is not present then the maximum segment size is automatically set to "pmtu".
       </para>
     </refsect2>
 

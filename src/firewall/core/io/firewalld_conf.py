@@ -26,12 +26,12 @@ import shutil
 
 from firewall import config
 from firewall.core.logger import log
-from firewall.functions import b2u, u2b, PY2
 
-valid_keys = [ "DefaultZone", "MinimalMark", "CleanupOnExit", "Lockdown",
-               "IPv6_rpfilter", "IndividualCalls", "LogDenied",
-               "AutomaticHelpers", "FirewallBackend", "FlushAllOnReload",
-               "RFC3964_IPv4", "AllowZoneDrifting" ]
+valid_keys = [ "DefaultZone", "MinimalMark", "CleanupOnExit",
+               "CleanupModulesOnExit", "Lockdown", "IPv6_rpfilter",
+               "IndividualCalls", "LogDenied", "AutomaticHelpers",
+               "FirewallBackend", "FlushAllOnReload", "RFC3964_IPv4",
+               "AllowZoneDrifting" ]
 
 class firewalld_conf(object):
     def __init__(self, filename):
@@ -52,8 +52,8 @@ class firewalld_conf(object):
         return self._config.get(key.strip())
 
     def set(self, key, value):
-        _key = b2u(key.strip())
-        self._config[_key] = b2u(value.strip())
+        _key = key.strip()
+        self._config[_key] = value.strip()
         if _key in self._deleted:
             self._deleted.remove(_key)
 
@@ -63,7 +63,7 @@ class firewalld_conf(object):
             if s:
                 s += '\n'
             s += '%s=%s' % (key, value)
-        return u2b(s) if PY2 else s
+        return s
 
     # load self.filename
     def read(self):
@@ -75,6 +75,7 @@ class firewalld_conf(object):
             self.set("DefaultZone", config.FALLBACK_ZONE)
             self.set("MinimalMark", str(config.FALLBACK_MINIMAL_MARK))
             self.set("CleanupOnExit", "yes" if config.FALLBACK_CLEANUP_ON_EXIT else "no")
+            self.set("CleanupModulesOnExit", "yes" if config.FALLBACK_CLEANUP_MODULES_ON_EXIT else "no")
             self.set("Lockdown", "yes" if config.FALLBACK_LOCKDOWN else "no")
             self.set("IPv6_rpfilter","yes" if config.FALLBACK_IPV6_RPFILTER else "no")
             self.set("IndividualCalls", "yes" if config.FALLBACK_INDIVIDUAL_CALLS else "no")
@@ -134,6 +135,15 @@ class firewalld_conf(object):
                             "value %s", value if value else '',
                             config.FALLBACK_CLEANUP_ON_EXIT)
             self.set("CleanupOnExit", "yes" if config.FALLBACK_CLEANUP_ON_EXIT else "no")
+
+        # check module cleanup on exit
+        value = self.get("CleanupModulesOnExit")
+        if not value or value.lower() not in [ "no", "false", "yes", "true" ]:
+            if value is not None:
+                log.warning("CleanupModulesOnExit '%s' is not valid, using default "
+                            "value %s", value if value else '',
+                            config.FALLBACK_CLEANUP_MODULES_ON_EXIT)
+            self.set("CleanupModulesOnExit", "yes" if config.FALLBACK_CLEANUP_MODULES_ON_EXIT else "no")
 
         # check lockdown
         value = self.get("Lockdown")
@@ -209,7 +219,7 @@ class firewalld_conf(object):
                 log.warning("AllowZoneDrifting '%s' is not valid, using default "
                             "value %s", value if value else '',
                             config.FALLBACK_ALLOW_ZONE_DRIFTING)
-            self.set("AllowZoneDrifting", str(config.FALLBACK_ALLOW_ZONE_DRIFTING))
+            self.set("AllowZoneDrifting", "yes" if config.FALLBACK_ALLOW_ZONE_DRIFTING else "no")
 
     # save to self.filename if there are key/value changes
     def write(self):
@@ -286,7 +296,7 @@ class firewalld_conf(object):
             for (key,value) in self._config.items():
                 if key in done:
                     continue
-                if key in ["MinimalMark", "AutomaticHelpers"]: # omit deprecated from new config
+                if key in ["MinimalMark", "AutomaticHelpers", "AllowZoneDrifting"]: # omit deprecated from new config
                     continue
                 if not empty:
                     temp_file.write(u"\n")

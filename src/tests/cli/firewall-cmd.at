@@ -476,16 +476,10 @@ FWD_START_TEST([masquerade])
 
     FWD_CHECK([--add-masquerade --zone=public], 0, ignore)
     dnl man page says this should only affect IPv4, so verify that.
-    NFT_LIST_RULES([ip], [nat_POST_public_allow], 0, [dnl
-        table ip firewalld {
+    NFT_LIST_RULES([inet], [nat_POST_public_allow], 0, [dnl
+        table inet firewalld {
             chain nat_POST_public_allow {
-                oifname != "lo" masquerade
-            }
-        }
-    ])
-    NFT_LIST_RULES([ip6], [nat_POST_public_allow], 0, [dnl
-        table ip6 firewalld {
-            chain nat_POST_public_allow {
+                meta nfproto ipv4 oifname != "lo" masquerade
             }
         }
     ])
@@ -509,70 +503,70 @@ FWD_START_TEST([forward])
 
     FWD_CHECK([--zone=home --add-interface=dummy --add-interface=dummy2], 0, ignore)
     FWD_CHECK([--zone=home --add-forward], 0, ignore)
-    NFT_LIST_RULES([inet], [filter_FWDI_home_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_home_allow], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_home_allow {
+        chain filter_FWD_home_allow {
         oifname "dummy" accept
         oifname "dummy2" accept
         }
         }
     ])
     dnl These two ipXtables rules correspond to:
-    dnl   -A FWDI_home_allow -o dummy -j ACCEPT
-    dnl   -A FWDI_home_allow -o dummy2 -j ACCEPT
+    dnl   -A FWD_home_allow -o dummy -j ACCEPT
+    dnl   -A FWD_home_allow -o dummy2 -j ACCEPT
     dnl although we can't assert the interface names because they don't
     dnl appear in these rule listings, unfortunately...
-    IPTABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
         ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
         ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
         ACCEPT all ::/0 ::/0
         ACCEPT all ::/0 ::/0
     ])
     dnl Forward rules should be updated when the interfaces change
     FWD_CHECK([--zone=home --remove-interface=dummy2], 0, ignore)
-    NFT_LIST_RULES([inet], [filter_FWDI_home_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_home_allow], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_home_allow {
+        chain filter_FWD_home_allow {
         oifname "dummy" accept
         }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
         ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
         ACCEPT all ::/0 ::/0
     ])
     FWD_CHECK([--zone=home --add-interface=dummy3], 0, ignore)
-    NFT_LIST_RULES([inet], [filter_FWDI_home_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_home_allow], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_home_allow {
+        chain filter_FWD_home_allow {
         oifname "dummy" accept
         oifname "dummy3" accept
         }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
         ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
         ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
         ACCEPT all ::/0 ::/0
         ACCEPT all ::/0 ::/0
     ])
     FWD_CHECK([--zone=home --query-forward], 0, ignore)
     FWD_CHECK([--zone=home --remove-forward], 0, ignore)
-    NFT_LIST_RULES([inet], [filter_FWDI_home_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_home_allow], 0, [dnl
         table inet firewalld {
-            chain filter_FWDI_home_allow {
+            chain filter_FWD_home_allow {
             }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
     ])
     FWD_CHECK([--zone=home --query-forward], 1, ignore)
     FWD_CHECK([--zone=home --remove-interface=dummy --remove-interface=dummy3], 0, ignore)
@@ -582,21 +576,21 @@ FWD_START_TEST([forward])
     FWD_CHECK([-q --permanent --zone=home --add-source=10.10.10.0/24])
     FWD_RELOAD
     FWD_CHECK([--permanent --zone=home --query-forward], 0, ignore)
-    NFT_LIST_RULES([inet], [filter_FWDI_home_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_home_allow], 0, [dnl
         table inet firewalld {
-            chain filter_FWDI_home_allow {
+            chain filter_FWD_home_allow {
                 oifname "dummy" accept
                 oifname "dummy3" accept
                 ip daddr 10.10.10.0/24 accept
             }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
         ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
         ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
         ACCEPT all -- 0.0.0.0/0 10.10.10.0/24
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_home_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_home_allow], 0, [dnl
         ACCEPT all ::/0 ::/0
         ACCEPT all ::/0 ::/0
     ])
@@ -610,17 +604,17 @@ FWD_START_TEST([forward])
     FWD_CHECK([--get-default-zone |grep public], 0, [ignore])
     FWD_CHECK([-q --add-interface dummy4])
     FWD_CHECK([-q --add-forward])
-    NFT_LIST_RULES([inet], [filter_FWDI_public_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_public_allow], 0, [dnl
         table inet firewalld {
-            chain filter_FWDI_public_allow {
+            chain filter_FWD_public_allow {
                 oifname "dummy4" accept
             }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_public_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_public_allow], 0, [dnl
         ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_public_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_public_allow], 0, [dnl
         ACCEPT all ::/0 ::/0
     ])
 
@@ -630,65 +624,65 @@ FWD_START_TEST([forward])
     FWD_CHECK([--zone=internal --add-source=1234::/64], 0, ignore)
     ])
     FWD_CHECK([--zone=internal --add-forward], 0, ignore)
-    NFT_LIST_RULES([inet], [filter_FWDI_internal_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_internal_allow], 0, [dnl
         table inet firewalld {
-            chain filter_FWDI_internal_allow {
+            chain filter_FWD_internal_allow {
                 ip daddr 10.10.10.0/24 accept
                 ip6 daddr 1234::/64 accept
             }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_internal_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_internal_allow], 0, [dnl
         ACCEPT all -- 0.0.0.0/0 10.10.10.0/24
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_internal_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_internal_allow], 0, [dnl
         ACCEPT all ::/0 1234::/64
     ])
     IF_HOST_SUPPORTS_IPV6_RULES([
     FWD_CHECK([--zone=internal --remove-source=1234::/64], 0, ignore)
     ])
-    NFT_LIST_RULES([inet], [filter_FWDI_internal_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_internal_allow], 0, [dnl
         table inet firewalld {
-            chain filter_FWDI_internal_allow {
+            chain filter_FWD_internal_allow {
                 ip daddr 10.10.10.0/24 accept
             }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_internal_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_internal_allow], 0, [dnl
         ACCEPT all -- 0.0.0.0/0 10.10.10.0/24
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_internal_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_internal_allow], 0, [dnl
     ])
     FWD_CHECK([--zone=internal --add-source=10.20.20.0/24], 0, ignore)
     IF_HOST_SUPPORTS_IPV6_RULES([
     FWD_CHECK([--zone=internal --add-source=4321::/64], 0, ignore)
     ])
-    NFT_LIST_RULES([inet], [filter_FWDI_internal_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_internal_allow], 0, [dnl
         table inet firewalld {
-            chain filter_FWDI_internal_allow {
+            chain filter_FWD_internal_allow {
                 ip daddr 10.10.10.0/24 accept
                 ip daddr 10.20.20.0/24 accept
                 ip6 daddr 4321::/64 accept
             }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_internal_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_internal_allow], 0, [dnl
         ACCEPT all -- 0.0.0.0/0 10.10.10.0/24
         ACCEPT all -- 0.0.0.0/0 10.20.20.0/24
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_internal_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_internal_allow], 0, [dnl
         ACCEPT all ::/0 4321::/64
     ])
     FWD_CHECK([--zone=internal --remove-forward], 0, ignore)
-    NFT_LIST_RULES([inet], [filter_FWDI_internal_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_internal_allow], 0, [dnl
         table inet firewalld {
-            chain filter_FWDI_internal_allow {
+            chain filter_FWD_internal_allow {
             }
         }
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_internal_allow], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_internal_allow], 0, [dnl
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_internal_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_internal_allow], 0, [dnl
     ])
 FWD_END_TEST
 
@@ -698,16 +692,10 @@ FWD_START_TEST([forward ports])
     FWD_CHECK([--add-forward-port=666], 106, ignore, ignore)
     FWD_CHECK([--add-forward-port=port=11:proto=tcp:toport=22], 0, ignore)
     dnl man page says this should only affect IPv4, so verify that.
-    NFT_LIST_RULES([ip], [nat_PRE_public_allow], 0, [dnl
-        table ip firewalld {
+    NFT_LIST_RULES([inet], [nat_PRE_public_allow], 0, [dnl
+        table inet firewalld {
             chain nat_PRE_public_allow {
-                tcp dport 11 redirect to :22
-            }
-        }
-    ])
-    NFT_LIST_RULES([ip6], [nat_PRE_public_allow], 0, [dnl
-        table ip6 firewalld {
-            chain nat_PRE_public_allow {
+                meta nfproto ipv4 tcp dport 11 redirect to :22
             }
         }
     ])
@@ -720,16 +708,10 @@ FWD_START_TEST([forward ports])
     FWD_CHECK([--add-forward-port=port=33:proto=tcp:toaddr=4444], 105, ignore, ignore) dnl bad address
     FWD_CHECK([--add-forward-port=port=33:proto=tcp:toaddr=4.4.4.4 --zone=public], 0, ignore)
     dnl man page says this should only affect IPv4, so verify that.
-    NFT_LIST_RULES([ip], [nat_PRE_public_allow], 0, [dnl
-        table ip firewalld {
+    NFT_LIST_RULES([inet], [nat_PRE_public_allow], 0, [dnl
+        table inet firewalld {
             chain nat_PRE_public_allow {
-                tcp dport 33 dnat to 4.4.4.4
-            }
-        }
-    ])
-    NFT_LIST_RULES([ip6], [nat_PRE_public_allow], 0, [dnl
-        table ip6 firewalld {
-            chain nat_PRE_public_allow {
+                meta nfproto ipv4 tcp dport 33 dnat ip to 4.4.4.4
             }
         }
     ])
@@ -750,16 +732,10 @@ FWD_START_TEST([forward ports])
     IF_HOST_SUPPORTS_IPV6_RULES([
     FWD_CHECK([--add-forward-port=port=66:proto=sctp:toport=66:toaddr=fd00:dead:beef:ff0::], 0, ignore)
     dnl this should only affect IPv6, so verify that.
-    NFT_LIST_RULES([ip], [nat_PRE_public_allow], 0, [dnl
-        table ip firewalld {
+    NFT_LIST_RULES([inet], [nat_PRE_public_allow], 0, [dnl
+        table inet firewalld {
             chain nat_PRE_public_allow {
-            }
-        }
-    ])
-    NFT_LIST_RULES([ip6], [nat_PRE_public_allow], 0, [dnl
-        table ip6 firewalld {
-            chain nat_PRE_public_allow {
-                sctp dport 66 dnat to [[fd00:dead:beef:ff0::]:66]
+                meta nfproto ipv6 sctp dport 66 dnat ip6 to [[fd00:dead:beef:ff0::]:66]
             }
         }
     ])
@@ -974,6 +950,7 @@ FWD_START_TEST([ipset])
         table inet firewalld {
             set foobar {
                 type ipv4_addr . mark
+                flags interval
                 elements = { 10.10.10.10 . 0x00000100,
                              20.20.20.20 . 0x00000200 }
             }
@@ -1104,6 +1081,7 @@ FWD_END_TEST([-e '/ERROR: INVALID_MODULE:/d'])
 
 FWD_START_TEST([direct])
     AT_KEYWORDS(direct)
+    CHECK_IPTABLES
 
     FWD_CHECK([--direct --add-chain ipv4 filter mychain], 0, ignore)
     FWD_CHECK([--direct --get-chains ipv4 filter | grep mychain], 0, ignore)
@@ -1178,6 +1156,7 @@ FWD_END_TEST([-e '/ERROR: INVALID_TABLE:/d' dnl
 FWD_START_TEST([direct nat])
     AT_KEYWORDS(direct nat)
 
+    CHECK_IPTABLES
     CHECK_NAT_COEXISTENCE
 
     m4_define([direct_rule1], [ipv4 nat OUTPUT 0 -s 1.2.3.4 -d 1.2.3.4 -p tcp --dport 80 -j REDIRECT --to-ports 81])
@@ -1201,6 +1180,7 @@ FWD_END_TEST
 
 FWD_START_TEST([direct passthrough])
     AT_KEYWORDS(direct passthrough)
+    CHECK_IPTABLES
 
     FWD_CHECK([--direct --passthrough ipv4 --table mangle --append POSTROUTING --out-interface dummy0 --protocol udp --destination-port 68 --jump CHECKSUM --checksum-fill], 0, ignore)
     FWD_CHECK([--direct --passthrough ipv4 --table mangle --delete POSTROUTING --out-interface dummy0 --protocol udp --destination-port 68 --jump CHECKSUM --checksum-fill], 0, ignore)
@@ -1238,6 +1218,7 @@ FWD_END_TEST([-e '/WARNING: NOT_ENABLED: passthrough/d'])
 
 FWD_START_TEST([direct ebtables])
     AT_KEYWORDS(direct ebtables)
+    CHECK_IPTABLES
 
     FWD_CHECK([--direct --add-chain eb filter mychain], 0, ignore)
     FWD_CHECK([--direct --get-chains eb filter | grep mychain], 0, ignore)
@@ -1394,58 +1375,73 @@ FWD_START_TEST([rich rules priority])
     NFT_LIST_RULES([inet], [filter_IN_public], 0, [dnl
         table inet firewalld {
         chain filter_IN_public {
+        jump filter_INPUT_POLICIES_pre
         jump filter_IN_public_pre
         jump filter_IN_public_log
         jump filter_IN_public_deny
         jump filter_IN_public_allow
         jump filter_IN_public_post
+        jump filter_INPUT_POLICIES_post
         meta l4proto { icmp, ipv6-icmp } accept
+        reject with icmpx admin-prohibited
         }
         }
     ])
-    NFT_LIST_RULES([inet], [filter_FWDI_public], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_public], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_public {
-        jump filter_FWDI_public_pre
-        jump filter_FWDI_public_log
-        jump filter_FWDI_public_deny
-        jump filter_FWDI_public_allow
-        jump filter_FWDI_public_post
-        meta l4proto { icmp, ipv6-icmp } accept
+        chain filter_FWD_public {
+        jump filter_FORWARD_POLICIES_pre
+        jump filter_FWD_public_pre
+        jump filter_FWD_public_log
+        jump filter_FWD_public_deny
+        jump filter_FWD_public_allow
+        jump filter_FWD_public_post
+        jump filter_FORWARD_POLICIES_post
+        reject with icmpx admin-prohibited
         }
         }
     ])
     IPTABLES_LIST_RULES([filter], [IN_public], 0, [dnl
+        INPUT_POLICIES_pre all -- 0.0.0.0/0 0.0.0.0/0
         IN_public_pre all -- 0.0.0.0/0 0.0.0.0/0
         IN_public_log all -- 0.0.0.0/0 0.0.0.0/0
         IN_public_deny all -- 0.0.0.0/0 0.0.0.0/0
         IN_public_allow all -- 0.0.0.0/0 0.0.0.0/0
         IN_public_post all -- 0.0.0.0/0 0.0.0.0/0
+        INPUT_POLICIES_post all -- 0.0.0.0/0 0.0.0.0/0
         ACCEPT icmp -- 0.0.0.0/0 0.0.0.0/0
+        REJECT all -- 0.0.0.0/0 0.0.0.0/0 reject-with icmp-port-unreachable
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_public], 0, [dnl
-        FWDI_public_pre all -- 0.0.0.0/0 0.0.0.0/0
-        FWDI_public_log all -- 0.0.0.0/0 0.0.0.0/0
-        FWDI_public_deny all -- 0.0.0.0/0 0.0.0.0/0
-        FWDI_public_allow all -- 0.0.0.0/0 0.0.0.0/0
-        FWDI_public_post all -- 0.0.0.0/0 0.0.0.0/0
-        ACCEPT icmp -- 0.0.0.0/0 0.0.0.0/0
+    IPTABLES_LIST_RULES([filter], [FWD_public], 0, [dnl
+        FORWARD_POLICIES_pre all -- 0.0.0.0/0 0.0.0.0/0
+        FWD_public_pre all -- 0.0.0.0/0 0.0.0.0/0
+        FWD_public_log all -- 0.0.0.0/0 0.0.0.0/0
+        FWD_public_deny all -- 0.0.0.0/0 0.0.0.0/0
+        FWD_public_allow all -- 0.0.0.0/0 0.0.0.0/0
+        FWD_public_post all -- 0.0.0.0/0 0.0.0.0/0
+        FORWARD_POLICIES_post all -- 0.0.0.0/0 0.0.0.0/0
+        REJECT all -- 0.0.0.0/0 0.0.0.0/0 reject-with icmp-port-unreachable
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public], 0, [dnl
+        INPUT_POLICIES_pre all ::/0 ::/0
         IN_public_pre all ::/0 ::/0
         IN_public_log all ::/0 ::/0
         IN_public_deny all ::/0 ::/0
         IN_public_allow all ::/0 ::/0
         IN_public_post all ::/0 ::/0
+        INPUT_POLICIES_post all ::/0 ::/0
         ACCEPT icmpv6 ::/0 ::/0
+        REJECT all ::/0 ::/0 reject-with icmp6-port-unreachable
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_public], 0, [dnl
-        FWDI_public_pre all ::/0 ::/0
-        FWDI_public_log all ::/0 ::/0
-        FWDI_public_deny all ::/0 ::/0
-        FWDI_public_allow all ::/0 ::/0
-        FWDI_public_post all ::/0 ::/0
-        ACCEPT icmpv6 ::/0 ::/0
+    IP6TABLES_LIST_RULES([filter], [FWD_public], 0, [dnl
+        FORWARD_POLICIES_pre all ::/0 ::/0
+        FWD_public_pre all ::/0 ::/0
+        FWD_public_log all ::/0 ::/0
+        FWD_public_deny all ::/0 ::/0
+        FWD_public_allow all ::/0 ::/0
+        FWD_public_post all ::/0 ::/0
+        FORWARD_POLICIES_post all ::/0 ::/0
+        REJECT all ::/0 ::/0 reject-with icmp6-port-unreachable
     ])
 
     dnl priority 0 (or not specified) is special:
@@ -1570,11 +1566,9 @@ FWD_START_TEST([rich rules priority])
         ct state established,related accept
         ct status dnat accept
         iifname "lo" accept
-        jump filter_INPUT_POLICIES_pre
         jump filter_INPUT_ZONES
-        jump filter_INPUT_POLICIES_post
         ct state invalid drop
-        reject with icmpx type admin-prohibited
+        reject with icmpx admin-prohibited
         }
         }
     ])
@@ -1593,86 +1587,48 @@ FWD_START_TEST([rich rules priority])
         }
         }
     ])
-    NFT_LIST_RULES([inet], [filter_FWDI_public_pre], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_public_pre], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_public_pre {
+        chain filter_FWD_public_pre {
         }
         }
     ])
-    NFT_LIST_RULES([inet], [filter_FWDI_public_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_public_allow], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_public_allow {
+        chain filter_FWD_public_allow {
         }
         }
     ])
-    NFT_LIST_RULES([inet], [filter_FWDO_public_pre], 0, [dnl
+    NFT_LIST_RULES([inet], [nat_PRE_public_pre], 0, [dnl
         table inet firewalld {
-        chain filter_FWDO_public_pre {
-        ip saddr 10.1.1.0/24 ct state new,untracked accept
-        }
-        }
-    ])
-    NFT_LIST_RULES([inet], [filter_FWDO_public_allow], 0, [dnl
-        table inet firewalld {
-        chain filter_FWDO_public_allow {
-        ip saddr 10.10.0.0/16 ct state new,untracked accept
-        }
-        }
-    ])
-    NFT_LIST_RULES([ip], [nat_PRE_public_pre], 0, [dnl
-        table ip firewalld {
         chain nat_PRE_public_pre {
-        tcp dport 8888 redirect to :80
-        tcp dport 8080 dnat to 10.1.1.1:80
+        meta nfproto ipv6 tcp dport 999 redirect to :99
+        meta nfproto ipv6 tcp dport 9999 dnat ip6 to [[1234::4321]:9999]
+        meta nfproto ipv4 tcp dport 8888 redirect to :80
+        meta nfproto ipv4 tcp dport 8080 dnat ip to 10.1.1.1:80
         }
         }
     ])
-    NFT_LIST_RULES([ip], [nat_PRE_public_allow], 0, [dnl
-        table ip firewalld {
+    NFT_LIST_RULES([inet], [nat_PRE_public_allow], 0, [dnl
+        table inet firewalld {
         chain nat_PRE_public_allow {
-        tcp dport 222 redirect to :22
-        tcp dport 2222 dnat to 10.1.1.1:22
+        meta nfproto ipv4 tcp dport 222 redirect to :22
+        meta nfproto ipv4 tcp dport 2222 dnat ip to 10.1.1.1:22
+        meta nfproto ipv6 tcp dport 9090 redirect to :90
         }
         }
     ])
-    NFT_LIST_RULES([ip], [nat_POST_public_pre], 0, [dnl
-        table ip firewalld {
+    NFT_LIST_RULES([inet], [nat_POST_public_pre], 0, [dnl
+        table inet firewalld {
         chain nat_POST_public_pre {
         ip saddr 10.1.1.0/24 oifname != "lo" masquerade
         }
         }
     ])
-    NFT_LIST_RULES([ip], [nat_POST_public_allow], 0, [dnl
-        table ip firewalld {
+    NFT_LIST_RULES([inet], [nat_POST_public_allow], 0, [dnl
+        table inet firewalld {
         chain nat_POST_public_allow {
         ip saddr 10.10.0.0/16 oifname != "lo" masquerade
-        }
-        }
-    ])
-    NFT_LIST_RULES([ip6], [nat_PRE_public_pre], 0,
-        [[table ip6 firewalld {
-        chain nat_PRE_public_pre {
-        tcp dport 999 redirect to :99
-        tcp dport 9999 dnat to [1234::4321]:9999
-        }
-        }
-    ]])
-    NFT_LIST_RULES([ip6], [nat_PRE_public_allow], 0, [dnl
-        table ip6 firewalld {
-        chain nat_PRE_public_allow {
-        tcp dport 9090 redirect to :90
-        }
-        }
-    ])
-    NFT_LIST_RULES([ip6], [nat_POST_public_pre], 0, [dnl
-        table ip6 firewalld {
-        chain nat_POST_public_pre {
-        }
-        }
-    ])
-    NFT_LIST_RULES([ip6], [nat_POST_public_allow], 0, [dnl
-        table ip6 firewalld {
-        chain nat_POST_public_allow {
         }
         }
     ])
@@ -1694,15 +1650,9 @@ FWD_START_TEST([rich rules priority])
     IPTABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
         ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 ctstate NEW,UNTRACKED
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_public_pre], 0, [dnl
+    IPTABLES_LIST_RULES([filter], [FWD_public_pre], 0, [dnl
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_public_allow], 0, [dnl
-    ])
-    IPTABLES_LIST_RULES([filter], [FWDO_public_pre], 0, [dnl
-        ACCEPT all -- 10.1.1.0/24 0.0.0.0/0 ctstate NEW,UNTRACKED
-    ])
-    IPTABLES_LIST_RULES([filter], [FWDO_public_allow], 0, [dnl
-        ACCEPT all -- 10.10.0.0/16 0.0.0.0/0 ctstate NEW,UNTRACKED
+    IPTABLES_LIST_RULES([filter], [FWD_public_allow], 0, [dnl
     ])
     IPTABLES_LIST_RULES([nat], [PRE_public_pre], 0, [dnl
         DNAT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:8888 to::80
@@ -1728,9 +1678,9 @@ FWD_START_TEST([rich rules priority])
         ACCEPT tcp ::/0 ::/0 tcp dpt:22 ctstate NEW,UNTRACKED
         ACCEPT udp ::/0 fe80::/64 udp dpt:546 ctstate NEW,UNTRACKED
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_public_pre], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_public_pre], 0, [dnl
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_public_allow], 0, [dnl
+    IP6TABLES_LIST_RULES([filter], [FWD_public_allow], 0, [dnl
     ])
     IP6TABLES_LIST_RULES([nat], [PRE_public_pre], 0,
         [[DNAT tcp ::/0 ::/0 tcp dpt:999 to::99
@@ -1754,18 +1704,18 @@ FWD_START_TEST([rich rules priority])
     NFT_LIST_RULES([inet], [filter_IN_public_pre], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_pre {
-        icmp type destination-unreachable reject with icmpx type admin-prohibited
-        icmpv6 type destination-unreachable reject with icmpx type admin-prohibited
-        icmp type echo-request accept
-        icmpv6 type echo-request accept
+        icmp destination-unreachable reject with icmpx admin-prohibited
+        icmpv6 destination-unreachable reject with icmpx admin-prohibited
+        icmp echo-request accept
+        icmpv6 echo-request accept
         }
         }
     ])
     NFT_LIST_RULES([inet], [filter_IN_public_deny], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_deny {
-        icmp type destination-unreachable reject with icmpx type admin-prohibited
-        icmpv6 type destination-unreachable reject with icmpx type admin-prohibited
+        icmp destination-unreachable reject with icmpx admin-prohibited
+        icmpv6 destination-unreachable reject with icmpx admin-prohibited
         }
         }
     ])
@@ -1774,34 +1724,26 @@ FWD_START_TEST([rich rules priority])
         chain filter_IN_public_allow {
         tcp dport 22 ct state new,untracked accept
         ip6 daddr fe80::/64 udp dport 546 ct state new,untracked accept
-        icmp type echo-request accept
-        icmpv6 type echo-request accept
+        icmp echo-request accept
+        icmpv6 echo-request accept
         }
         }
     ])
-    NFT_LIST_RULES([inet], [filter_FWDI_public_pre], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_public_pre], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_public_pre {
-        icmp type destination-unreachable reject with icmpx type admin-prohibited
-        icmpv6 type destination-unreachable reject with icmpx type admin-prohibited
-        icmp type echo-request accept
-        icmpv6 type echo-request accept
+        chain filter_FWD_public_pre {
         }
         }
     ])
-    NFT_LIST_RULES([inet], [filter_FWDI_public_deny], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_public_deny], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_public_deny {
-        icmp type destination-unreachable reject with icmpx type admin-prohibited
-        icmpv6 type destination-unreachable reject with icmpx type admin-prohibited
+        chain filter_FWD_public_deny {
         }
         }
     ])
-    NFT_LIST_RULES([inet], [filter_FWDI_public_allow], 0, [dnl
+    NFT_LIST_RULES([inet], [filter_FWD_public_allow], 0, [dnl
         table inet firewalld {
-        chain filter_FWDI_public_allow {
-        icmp type echo-request accept
-        icmpv6 type echo-request accept
+        chain filter_FWD_public_allow {
         }
         }
     ])
@@ -1816,15 +1758,11 @@ FWD_START_TEST([rich rules priority])
         ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 ctstate NEW,UNTRACKED
         ACCEPT icmp -- 0.0.0.0/0 0.0.0.0/0 icmptype 8
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_public_pre], 0, [dnl
-        REJECT icmp -- 0.0.0.0/0 0.0.0.0/0 icmptype 3 reject-with icmp-host-prohibited
-        ACCEPT icmp -- 0.0.0.0/0 0.0.0.0/0 icmptype 8
+    IPTABLES_LIST_RULES([filter], [FWD_public_pre], 0, [dnl
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_public_deny], 0, [dnl
-        REJECT icmp -- 0.0.0.0/0 0.0.0.0/0 icmptype 3 reject-with icmp-host-prohibited
+    IPTABLES_LIST_RULES([filter], [FWD_public_deny], 0, [dnl
     ])
-    IPTABLES_LIST_RULES([filter], [FWDI_public_allow], 0, [dnl
-        ACCEPT icmp -- 0.0.0.0/0 0.0.0.0/0 icmptype 8
+    IPTABLES_LIST_RULES([filter], [FWD_public_allow], 0, [dnl
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_pre], 0, [dnl
         REJECT icmpv6 ::/0 ::/0 ipv6-icmptype 1 reject-with icmp6-adm-prohibited
@@ -1838,15 +1776,11 @@ FWD_START_TEST([rich rules priority])
         ACCEPT udp ::/0 fe80::/64 udp dpt:546 ctstate NEW,UNTRACKED
         ACCEPT icmpv6 ::/0 ::/0 ipv6-icmptype 128
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_public_pre], 0, [dnl
-        REJECT icmpv6 ::/0 ::/0 ipv6-icmptype 1 reject-with icmp6-adm-prohibited
-        ACCEPT icmpv6 ::/0 ::/0 ipv6-icmptype 128
+    IP6TABLES_LIST_RULES([filter], [FWD_public_pre], 0, [dnl
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_public_deny], 0, [dnl
-        REJECT icmpv6 ::/0 ::/0 ipv6-icmptype 1 reject-with icmp6-adm-prohibited
+    IP6TABLES_LIST_RULES([filter], [FWD_public_deny], 0, [dnl
     ])
-    IP6TABLES_LIST_RULES([filter], [FWDI_public_allow], 0, [dnl
-        ACCEPT icmpv6 ::/0 ::/0 ipv6-icmptype 128
+    IP6TABLES_LIST_RULES([filter], [FWD_public_allow], 0, [dnl
     ])
     FWD_RELOAD
 
@@ -1977,7 +1911,7 @@ FWD_START_TEST([rich rules priority])
         services: dhcpv6-client ssh
         ports:
         protocols:
-        forward: no
+        forward: yes
         masquerade: no
         forward-ports:
         source-ports:

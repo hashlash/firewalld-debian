@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.conf
-.\"    Source: firewalld 0.9.3
+.\"    Source: firewalld 1.0.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.CONF" "5" "" "firewalld 0.9.3" "firewalld.conf"
+.TH "FIREWALLD\&.CONF" "5" "" "firewalld 1.0.1" "firewalld.conf"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -53,6 +53,11 @@ This sets the default zone for connections or interfaces if the zone is not sele
 Deprecated\&. This option is ignored and no longer used\&. Marks are no longer used internally\&.
 .RE
 .PP
+\fBCleanupModulesOnExit\fR
+.RS 4
+Setting this option to yes or true unloads all firewall\-related kernel modules when firewalld is stopped\&. The default value is no or false\&.
+.RE
+.PP
 \fBCleanupOnExit\fR
 .RS 4
 If firewalld stops, it cleans up all firewall rules\&. Setting this option to no or false leaves the current firewall rules untouched\&. The default value is yes or true\&.
@@ -67,6 +72,8 @@ If this option is enabled, firewall changes with the D\-Bus interface will be li
 \fBIPv6_rpfilter\fR
 .RS 4
 If this option is enabled (it is by default), reverse path filter test on a packet for IPv6 is performed\&. If a reply to the packet would be sent via the same interface that the packet arrived on, the packet will match and be accepted, otherwise dropped\&. For IPv4 the rp_filter is controlled using sysctl\&.
+.sp
+\fBNote\fR: This feature has a performance impact\&. In most cases the impact is not enough to cause a noticeable difference\&. It requires route lookups and its execution occurs before the established connections fast path\&. As such it can have a significant performance impact if there is a lot of traffic\&. It\*(Aqs enabled by default for security, but can be disabled if performance is a concern\&.
 .RE
 .PP
 \fBIndividualCalls\fR
@@ -97,6 +104,8 @@ Selects the firewall backend implementation\&. Possible values are;
 \fInftables\fR
 (default), or
 \fIiptables\fR\&. This applies to all firewalld primitives\&. The only exception is direct and passthrough rules which always use the traditional iptables, ip6tables, and ebtables backends\&.
+.sp
+\fBNote\fR: The iptables backend is deprecated\&. It will be removed in a future release\&.
 .RE
 .PP
 \fBFlushAllOnReload\fR
@@ -111,7 +120,7 @@ As per RFC 3964, filter IPv6 traffic with 6to4 destination addresses that corres
 .PP
 \fBAllowZoneDrifting\fR
 .RS 4
-Older versions of firewalld had undocumented behavior known as "zone drifting"\&. This allowed packets to ingress multiple zones \- this is a violation of zone based firewalls\&. However, some users rely on this behavior to have a "catch\-all" zone, e\&.g\&. the default zone\&. You can enable this if you desire such behavior\&. It\*(Aqs disabled by default for security reasons\&. Note: If "yes" packets will only drift from source based zones to interface based zones (including the default zone)\&. Packets never drift from interface based zones to other interfaces based zones (including the default zone)\&. Valid values; "yes", "no"\&. Defaults to "no"\&.
+Deprecated\&. This option is ignored and no longer used\&.
 .RE
 .SH "SEE ALSO"
 \fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5), \fBfirewalld.policy\fR(5), \fBfirewalld.policies\fR(5), \fBfirewalld.ipset\fR(5), \fBfirewalld.helper\fR(5)

@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.direct
-.\"    Source: firewalld 0.9.3
+.\"    Source: firewalld 1.0.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DIRECT" "5" "" "firewalld 0.9.3" "firewalld.direct"
+.TH "FIREWALLD\&.DIRECT" "5" "" "firewalld 1.0.1" "firewalld.direct"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -36,6 +36,10 @@ firewalld.direct \- firewalld direct configuration file
       
 .fi
 .sp
+.SH "DEPRECATED"
+.PP
+The direct interface has been deprecated\&. It will be removed in a future release\&. It is superseded by policies, see
+\fBfirewalld.policies\fR(5)\&.
 .SH "DESCRIPTION"
 .PP
 Direct configuration gives a more direct access to the firewall\&. It requires user to know basic ip(6)tables/ebtables concepts, i\&.e\&.
