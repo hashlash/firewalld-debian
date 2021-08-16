@@ -1,19 +1,16 @@
-Tests: root-unittests
-Depends: python3,
-         python3-slip-dbus,
-         python3-dbus,
-         python3-gi,
-         python3-nftables (>= 0.9.3-2~),
-         automake,
-         intltool,
-         nftables,
+Tests: standard-tests
+Depends: firewalld-tests,
          ipset,
-         iptables,
-         ebtables,
-         dbus,
          libglib2.0-bin,
-         libxml2-utils
-Restrictions: build-needed, needs-root, isolation-machine
+         libxml2-utils,
+Restrictions: needs-root, isolation-machine
+
+Tests: integration-tests
+Depends: firewalld-tests,
+         network-manager,
+         sudo,
+         policykit-1,
+Restrictions: needs-root, isolation-machine
 
 Tests: smoke
 Depends: firewalld
@@ -22,3 +19,4 @@ Restrictions: needs-root, isolation-machine
 Tests: smoke-with-recommends
 Depends: firewalld
 Restrictions: needs-root, needs-recommends, isolation-machine
+

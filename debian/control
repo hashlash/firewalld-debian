@@ -116,3 +116,22 @@ Description: Python3 bindings for firewalld
  and apply firewall rules on-the-fly.
  .
  This package provides Python3 bindings for firewalld.
+
+Package: firewalld-tests
+Architecture: all
+Section: misc
+Depends: firewalld (= ${source:Version}),
+         python3-firewall (= ${source:Version}),
+         ${misc:Depends},
+         ${python3:Depends}
+Description: installed tests for firewalld
+ firewalld is a dynamically managed firewall daemon with support for
+ network/firewall zones to define the trust level of network connections
+ or interfaces. It has support for IPv4, IPv6 firewall settings and for
+ ethernet bridges and has a separation of runtime and persistent
+ configuration options.
+ It also provides a D-Bus interface for services or applications to add
+ and apply firewall rules on-the-fly.
+ .
+ This package provides test programs that can be run as part of a regression
+ testsuite, e.g. via autopkgtest.
