@@ -27,12 +27,9 @@ __all__ = [ "command_of_pid", "pid_of_sender", "uid_of_sender", "user_of_uid",
 
 import dbus
 import pwd
-import sys
 from xml.dom import minidom
 
 from firewall.core.logger import log
-
-PY2 = sys.version < '3'
 
 def command_of_pid(pid):
     """ Get command for pid from /proc """
@@ -106,8 +103,6 @@ def dbus_to_python(obj, expected_type=None):
     elif isinstance(obj, dbus.Boolean):
         python_obj = bool(obj)
     elif isinstance(obj, dbus.String):
-        python_obj = obj.encode('utf-8') if PY2 else str(obj)
-    elif PY2 and isinstance(obj, dbus.UTF8String):  # Python3 has no UTF8String
         python_obj = str(obj)
     elif isinstance(obj, dbus.ObjectPath):
         python_obj = str(obj)
@@ -180,8 +175,6 @@ def dbus_signature(obj):
         return '(%s)' % obj.signature
     elif isinstance(obj, dbus.Dictionary):
         return 'a{%s}' % obj.signature
-    elif PY2 and isinstance(obj, dbus.UTF8String):
-        return 's'
     else:
         raise TypeError("Unhandled %s" % repr(obj))
 
@@ -227,3 +220,36 @@ def dbus_introspection_add_properties(obj, data, interface):
     new_data = doc.toxml()
     doc.unlink()
     return new_data
+
+def dbus_introspection_add_deprecated(obj, data, interface, deprecated_methods, deprecated_signals):
+    doc = minidom.parseString(data)
+
+    if interface in deprecated_methods:
+        for node in doc.getElementsByTagName("interface"):
+            if node.hasAttribute("name") and \
+               node.getAttribute("name") == interface:
+                for method_node in node.getElementsByTagName("method"):
+                    if method_node.hasAttribute("name") and \
+                       method_node.getAttribute("name") in deprecated_methods[interface]:
+                        annotation = doc.createElement("annotation")
+                        annotation.setAttribute("name", "org.freedesktop.DBus.Deprecated")
+                        annotation.setAttribute("value", "true")
+                        method_node.appendChild(annotation)
+
+    if interface in deprecated_signals:
+        for node in doc.getElementsByTagName("interface"):
+            if node.hasAttribute("name") and \
+               node.getAttribute("name") == interface:
+                for signal_node in node.getElementsByTagName("signal"):
+                    if signal_node.hasAttribute("name") and \
+                       signal_node.getAttribute("name") in deprecated_signals[interface]:
+                        annotation = doc.createElement("annotation")
+                        annotation.setAttribute("name", "org.freedesktop.DBus.Deprecated")
+                        annotation.setAttribute("value", "true")
+                        signal_node.appendChild(annotation)
+
+    log.debug10(doc.toxml())
+    data = doc.toxml()
+    doc.unlink()
+
+    return data

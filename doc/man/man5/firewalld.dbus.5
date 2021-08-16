@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 0.9.3
+.\"    Source: firewalld 1.0.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 0.9.3" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 1.0.1" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -41,7 +41,7 @@ the section called \(lqINTERFACES\(rq\&.
 /org/fedoraproject/FirewallD1
   Interfaces
     org\&.fedoraproject\&.FirewallD1
-    org\&.fedoraproject\&.FirewallD1\&.direct
+    org\&.fedoraproject\&.FirewallD1\&.direct (deprecated)
     org\&.fedoraproject\&.FirewallD1\&.ipset
     org\&.fedoraproject\&.FirewallD1\&.policies
     org\&.fedoraproject\&.FirewallD1\&.zone
@@ -51,7 +51,7 @@ the section called \(lqINTERFACES\(rq\&.
 /org/fedoraproject/FirewallD1/config
   Interfaces
     org\&.fedoraproject\&.FirewallD1\&.config
-    org\&.fedoraproject\&.FirewallD1\&.config\&.direct
+    org\&.fedoraproject\&.FirewallD1\&.config\&.direct (deprecated)
     org\&.fedoraproject\&.FirewallD1\&.config\&.policies
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
@@ -307,7 +307,7 @@ Reload firewall rules and keep state information\&. Current permanent configurat
 .PP
 runtimeToPermanent() → Nothing
 .RS 4
-Make runtime settings permanent\&. Replaces permanent settings with runtime settings for zones, services, icmptypes, direct and policies (lockdown whitelist)\&.
+Make runtime settings permanent\&. Replaces permanent settings with runtime settings for zones, services, icmptypes, direct (deprecated) and policies (lockdown whitelist)\&.
 .sp
 Possible errors: RT_TO_PERM_FAILED
 .RE
@@ -610,6 +610,18 @@ has been removed from
 .RE
 .RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.direct"
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBDEPRECATED\fR
+.RS 4
+.PP
+The direct interface has been deprecated\&. It will be removed in a future release\&. It is superseded by policies, see
+\fBfirewalld.policies\fR(5)\&.
+.RE
 .PP
 This interface enables more direct access to the firewall\&. It enables runtime manipulation with chains and rules\&. For permanent configuration see
 org\&.fedoraproject\&.FirewallD1\&.config\&.direct
@@ -3015,12 +3027,17 @@ has been added\&.
 .PP
 \fIAllowZoneDrifting\fR \- s \- (rw)
 .RS 4
-Older versions of firewalld had undocumented behavior known as "zone drifting"\&. This allowed packets to ingress multiple zones \- this is a violation of zone based firewalls\&. However, some users rely on this behavior to have a "catch\-all" zone, e\&.g\&. the default zone\&. You can enable this if you desire such behavior\&. It\*(Aqs disabled by default for security reasons\&. Note: If "yes" packets will only drift from source based zones to interface based zones (including the default zone)\&. Packets never drift from interface based zones to other interfaces based zones (including the default zone)\&. Valid values; "yes", "no"\&. Defaults to "no"\&.
+Deprecated\&. Getting this value always returns "no"\&. Setting this value is ignored\&.
 .RE
 .PP
 AutomaticHelpers \- s \- (rw)
 .RS 4
 Deprecated\&. Getting this value always returns "no"\&. Setting this value is ignored\&.
+.RE
+.PP
+CleanupModulesOnExit \- s \- (rw)
+.RS 4
+Setting this option to yes or true unloads all firewall\-related kernel modules when firewalld is stopped\&.
 .RE
 .PP
 CleanupOnExit \- s \- (rw)
@@ -3036,9 +3053,11 @@ Default zone for connections or interfaces if the zone is not selected or specif
 FirewallBackend \- s \- (rw)
 .RS 4
 Selects the firewalld backend for all rules except the direct interface\&. Valid options are; nftables, iptables\&. Default in nftables\&.
+.sp
+\fBNote\fR: The iptables backend is deprecated\&. It will be removed in a future release\&.
 .RE
 .PP
-FirewallBackend \- s \- (rw)
+FlushAllOnReload \- s \- (rw)
 .RS 4
 Flush all runtime rules on a reload\&. Valid options are; yes, no\&.
 .RE
@@ -3074,12 +3093,24 @@ MinimalMark \- i \- (rw)
 Deprecated\&. This option is ignored and no longer used\&. Marks are no longer used internally\&.
 .RE
 .PP
-FirewallBackend \- s \- (rw)
+RFC3964_IPv4 \- s \- (rw)
 .RS 4
 As per RFC 3964, filter IPv6 traffic with 6to4 destination addresses that correspond to IPv4 addresses that should not be routed over the public internet\&. Valid options are; yes, no\&.
 .RE
 .RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.config\&.direct"
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBDEPRECATED\fR
+.RS 4
+.PP
+The direct interface has been deprecated\&. It will be removed in a future release\&. It is superseded by policies, see
+\fBfirewalld.policies\fR(5)\&.
+.RE
 .PP
 Interface for permanent direct configuration, see also
 \fBfirewalld.direct\fR(5)\&. For runtime direct configuration see

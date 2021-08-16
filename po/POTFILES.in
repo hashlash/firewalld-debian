@@ -91,6 +91,7 @@ config/services/freeipa-ldap.xml
 config/services/freeipa-replication.xml
 config/services/freeipa-trust.xml
 config/services/ftp.xml
+config/services/galera.xml
 config/services/ganglia-client.xml
 config/services/ganglia-master.xml
 config/services/git.xml
@@ -117,7 +118,12 @@ config/services/klogin.xml
 config/services/kpasswd.xml
 config/services/kprop.xml
 config/services/kshell.xml
+config/services/kube-api.xml
 config/services/kube-apiserver.xml
+config/services/kube-control-plane.xml
+config/services/kube-controller-manager.xml
+config/services/kube-scheduler.xml
+config/services/kubelet-worker.xml
 config/services/ldaps.xml
 config/services/ldap.xml
 config/services/libvirt-tls.xml
@@ -139,6 +145,7 @@ config/services/ms-wbt.xml
 config/services/murmur.xml
 config/services/mysql.xml
 config/services/nbd.xml
+config/services/netbios-ns.xml
 config/services/nfs3.xml
 config/services/nfs.xml
 config/services/nmea-0183.xml
@@ -203,7 +210,6 @@ config/services/syslog-tls.xml
 config/services/syslog.xml
 config/services/telnet.xml
 config/services/tentacle.xml
-config/services/tftp-client.xml
 config/services/tftp.xml
 config/services/tile38.xml
 config/services/tinc.xml
@@ -214,6 +220,7 @@ config/services/vdsm.xml
 config/services/vnc-server.xml
 config/services/wbem-https.xml
 config/services/wbem-http.xml
+config/services/wireguard.xml
 config/services/wsmans.xml
 config/services/wsman.xml
 config/services/xdmcp.xml
@@ -292,6 +299,7 @@ src/firewall/server/config.py
 src/firewall/server/config_service.py
 src/firewall/server/config_zone.py
 src/firewall/server/config_policy.py
+src/firewall/server/dbus.py
 src/firewall/server/decorators.py
 src/firewall/server/firewalld.py
 src/firewall/server/__init__.py

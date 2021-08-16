@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zones
-.\"    Source: firewalld 0.9.3
+.\"    Source: firewalld 1.0.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONES" "5" "" "firewalld 0.9.3" "firewalld.zones"
+.TH "FIREWALLD\&.ZONES" "5" "" "firewalld 1.0.1" "firewalld.zones"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -35,6 +35,18 @@ firewalld.zones \- firewalld zones
 A network zone defines the level of trust for network connections\&. This is a one to many relation, which means that a connection can only be part of one zone, but a zone can be used for many network connections\&.
 .PP
 The zone defines the firewall features that are enabled in this zone:
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBIntra Zone Forwarding\fR
+.RS 4
+.PP
+Allows packets received by a zone to be forwarded to other interfaces or sources within the same zone, even if the zone\*(Aqs target is not
+\fIACCEPT\fR\&.
+.RE
 .sp
 .it 1 an-trap
 .nr an-no-space-flag 1
@@ -71,6 +83,19 @@ ports, where ports can be a single port or a port range\&.
 .RS 4
 .PP
 Blocks selected Internet Control Message Protocol (ICMP) messages\&. These messages are either information requests or created as a reply to information requests or in error conditions\&.
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBICMP block inversion\fR
+.RS 4
+.PP
+Changes how ICMP messages are handled\&. When enabled, all ICMP message types are blocked,
+\fIexcept\fR
+for those in the ICMP block list\&.
 .RE
 .sp
 .it 1 an-trap

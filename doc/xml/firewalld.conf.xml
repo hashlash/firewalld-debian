@@ -89,6 +89,17 @@
       </varlistentry>
 
       <varlistentry>
+        <term><option>CleanupModulesOnExit</option></term>
+        <listitem>
+          <para>
+            Setting this option to yes or true unloads all firewall-related
+            kernel modules when firewalld is stopped. The default value is no
+            or false.
+          </para>
+        </listitem>
+      </varlistentry>
+
+      <varlistentry>
 	<term><option>CleanupOnExit</option></term>
         <listitem>
 	  <para>
@@ -114,6 +125,15 @@
 	    If a reply to the packet would be sent via the same interface that the packet arrived on, the packet will match and be accepted, otherwise dropped.
             For IPv4 the rp_filter is controlled using sysctl.
 	  </para>
+      <para>
+        <emphasis role="bold">Note</emphasis>: This feature has a performance
+        impact. In most cases the impact is not enough to cause a noticeable
+        difference. It requires route lookups and its execution occurs before
+        the established connections fast path. As such it can have a
+        significant performance impact if there is a lot of traffic. It's
+        enabled by default for security, but can be disabled if performance is
+        a concern.
+      </para>
 	</listitem>
       </varlistentry>
 
@@ -155,6 +175,10 @@
                 passthrough rules which always use the traditional iptables,
                 ip6tables, and ebtables backends.
                 </para>
+                <para>
+                  <emphasis role="bold">Note</emphasis>: The iptables backend
+                  is deprecated. It will be removed in a future release.
+                </para>
 	        </listitem>
         </varlistentry>
 
@@ -187,17 +211,7 @@
             <term><option>AllowZoneDrifting</option></term>
             <listitem>
                 <para>
-                Older versions of firewalld had undocumented behavior known
-                as "zone drifting". This allowed packets to ingress multiple
-                zones - this is a violation of zone based firewalls. However,
-                some users rely on this behavior to have a "catch-all" zone,
-                e.g. the default zone. You can enable this if you desire such
-                behavior. It's disabled by default for security reasons.
-                Note: If "yes" packets will only drift from source based zones
-                to interface based zones (including the default zone). Packets
-                never drift from interface based zones to other interfaces
-                based zones (including the default zone).
-                Valid values; "yes", "no". Defaults to "no".
+                  Deprecated. This option is ignored and no longer used.
                 </para>
             </listitem>
         </varlistentry>

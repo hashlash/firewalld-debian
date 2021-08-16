@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld
-.\"    Source: firewalld 0.9.3
+.\"    Source: firewalld 1.0.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD" "1" "" "firewalld 0.9.3" "firewalld"
+.TH "FIREWALLD" "1" "" "firewalld 1.0.1" "firewalld"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -120,6 +120,18 @@ Runtime configuration is the actual active configuration and is not permanent\&.
 .PP
 The permanent configuration is stored in config files and will be loaded and become new runtime configuration with every machine boot or service reload/restart\&.
 .SS "Direct interface"
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBDEPRECATED\fR
+.RS 4
+.PP
+The direct interface has been deprecated\&. It will be removed in a future release\&. It is superseded by policies, see
+\fBfirewalld.policies\fR(5)\&.
+.RE
 .PP
 The direct interface is mainly used by services or applications to add specific firewall rules\&. It requires basic knowledge of ip(6)tables concepts (tables, chains, commands, parameters, targets)\&.
 .SH "DIRECTORIES"

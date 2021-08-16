@@ -11,7 +11,7 @@ m4_define([FWD_STOP_FIREWALLD], [
 m4_define([FWD_START_FIREWALLD], [
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
     dnl if testsuite ran with debug flag, add debug output
-    ${at_debug_p} && FIREWALLD_ARGS="--debug=3 ${FIREWALLD_ARGS}"
+    ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
@@ -36,6 +36,7 @@ m4_define([FWD_START_FIREWALLD], [
 
 m4_define([START_NETWORKMANAGER], [
     AT_SKIP_IF([! NS_CMD([which NetworkManager >/dev/null 2>&1])])
+    AT_SKIP_IF([  NS_CMD([pgrep NetworkManager >/dev/null 2>&1])])
     AT_SKIP_IF([! NS_CMD([which nmcli >/dev/null 2>&1])])
 
     AT_DATA([./NetworkManager.conf], [dnl
@@ -88,6 +89,19 @@ m4_define([FWD_RESTART], [
 
 m4_define([FWD_START_TEST], [
     AT_SETUP([$1])
+    AT_KEYWORDS(FIREWALL_BACKEND)
+
+    dnl Default values for things that should be defined in atlocal. If atlocal
+    dnl can't be found it's likely because the testsuite is run "standalone" and
+    dnl atconfig/atlocal aren't available. There should be one here for every value
+    dnl in atlocal.
+    dnl
+    test -z "$PYTHON" && export PYTHON="python3"
+    test -z "$IPTABLES" && export IPTABLES="iptables"
+    test -z "$IPTABLES_RESTORE" && export IPTABLES_RESTORE="iptables-restore"
+    test -z "$IP6TABLES" && export IP6TABLES="ip6tables"
+    test -z "$IP6TABLES_RESTORE" && export IP6TABLES_RESTORE="ip6tables-restore"
+    test -z "$IPSET" && export IPSET="ipset"
 
     dnl We test some unicode strings and autotest overrides LC_ALL=C, so set it
     dnl again for every test.
@@ -104,15 +118,7 @@ m4_define([FWD_START_TEST], [
     fi
 
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [
-        AT_KEYWORDS(offline)
     ], [
-        m4_define_default([FIREWALL_BACKEND], [nftables])
-
-        AT_KEYWORDS(FIREWALL_BACKEND)
-
-        dnl don't unload modules or bother cleaning up, the namespace will be deleted
-        AT_CHECK([sed -i 's/^CleanupOnExit.*/CleanupOnExit=no/' ./firewalld.conf])
-
         dnl set the appropriate backend
         AT_CHECK([sed -i 's/^FirewallBackend.*/FirewallBackend=FIREWALL_BACKEND/' ./firewalld.conf])
 
@@ -140,10 +146,16 @@ m4_define([FWD_START_TEST], [
         trap ". ./cleanup; kill_firewalld; kill_networkmanager; . ./cleanup_late" EXIT
 
         dnl create a namespace and dbus-daemon
-        m4_define([CURRENT_DBUS_ADDRESS], [unix:abstract=firewalld-testsuite-dbus-system-socket-${at_group_normalized}])
+        m4_ifdef([TESTING_INTEGRATION], [], [
+            m4_define([CURRENT_DBUS_ADDRESS], [unix:abstract=firewalld-testsuite-dbus-system-socket-${at_group_normalized}])
+        ])
         m4_define([CURRENT_TEST_NS], [fwd-test-${at_group_normalized}])
         echo "ip netns delete CURRENT_TEST_NS" >> ./cleanup_late
         AT_CHECK([ip netns add CURRENT_TEST_NS])
+        m4_if(iptables, FIREWALL_BACKEND, [
+            CHECK_IPTABLES
+        ])
+
         AT_DATA([./dbus.conf], [
             <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
             "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
@@ -215,11 +227,22 @@ m4_define([FWD_START_TEST], [
             </policy>
             </busconfig>
 ])
-        DBUS_PID=`NS_CMD([dbus-daemon --address="CURRENT_DBUS_ADDRESS" --print-pid --config-file="./dbus.conf"])`
-        if test $? -ne 0; then
-            AT_FAIL_IF([:])
-        fi
-        echo "kill $DBUS_PID" >> ./cleanup_late
+        m4_ifdef([TESTING_INTEGRATION], [
+            AT_SKIP_IF([NS_CMD([pgrep firewalld >/dev/null 2>&1])])
+
+            dnl dbus has a firewalld spec
+            AT_SKIP_IF([! test -r /usr/share/dbus-1/system.d/FirewallD.conf])
+            dnl polkit is installed and can be started by dbus-daemon
+            AT_SKIP_IF([! test -r /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service])
+            dnl polkit has a firewalld policy (firewalld has been installed)
+            AT_SKIP_IF([! test -r /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy])
+        ], [
+            DBUS_PID=`NS_CMD([dbus-daemon --address="CURRENT_DBUS_ADDRESS" --print-pid --config-file="./dbus.conf"])`
+            if test $? -ne 0; then
+                AT_FAIL_IF([:])
+            fi
+            echo "kill $DBUS_PID" >> ./cleanup_late
+        ])
 
         IF_HOST_SUPPORTS_NFT_RULE_INDEX([], [
             AT_CHECK([sed -i 's/^IndividualCalls.*/IndividualCalls=yes/' ./firewalld.conf])
@@ -231,16 +254,13 @@ m4_define([FWD_START_TEST], [
 
 m4_define([FWD_END_TEST], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
-        IF_HOST_SUPPORTS_IP6TABLES([], [
-            sed -i "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" ./firewalld.log
-        ])
         if test x"$1" != x"ignore"; then
-            if test -n "$1"; then
-                sed -i $1 ./firewalld.log
-            fi
-            AT_FAIL_IF([[grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)' ./firewalld.log]])
+            AT_FAIL_IF([cat ./firewalld.log | dnl
+                       sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" | dnl
+                       m4_ifnblank([$1], [sed $1 |]) dnl
+                       [grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)']])
         fi
-        m4_undefine([CURRENT_DBUS_ADDRESS])
+        m4_ifdef([CURRENT_DBUS_ADDRESS], [m4_undefine([CURRENT_DBUS_ADDRESS])])
         m4_undefine([CURRENT_TEST_NS])
     ])
     AT_CLEANUP
@@ -304,7 +324,7 @@ m4_define([FWD_CHECK], [
 ])
 
 m4_define([FWD_GREP_LOG], [
-    AT_CHECK([grep "$1" ./firewalld.log], 0, [ignore], [ignore])
+    AT_CHECK([grep "$1" ./firewalld.log], $2, [ignore], [ignore])
 ])
 
 m4_define([TRIM], [[sed -e 's/^[ \t]*//' -e 's/[ \t]*$//']])
@@ -320,7 +340,8 @@ m4_define([m4_strip],
                      [^ ?\(.*\) ?$], [\1])])
 
 m4_define([NS_CMD], [dnl
-    env DBUS_SYSTEM_BUS_ADDRESS="CURRENT_DBUS_ADDRESS" ip netns exec CURRENT_TEST_NS $1 dnl
+    m4_ifdef([TESTING_INTEGRATION], [], [env DBUS_SYSTEM_BUS_ADDRESS="CURRENT_DBUS_ADDRESS"]) dnl command continues to next line
+    ip netns exec CURRENT_TEST_NS $1 dnl
 ])
 
 m4_define([NS_CHECK], [
@@ -393,8 +414,15 @@ m4_define([NFT_LIST_RULES_NORMALIZE], [dnl
     dnl instead of just "mark".
     sed -e 's/meta mark/mark/g'dnl
         -e '/type.*hook.*priority.*policy.*/d'dnl
-        dnl tranform ct state { established,related } to ct state established,related
+        dnl transform ct state { established,related } to ct state established,related
         -e '/ct \(state\|status\)/{s/\(ct \(state\|status\)\) {/\1/g; s/ }//; s/\(@<:@a-z@:>@*\), /\1,/g;}' dnl
+        -e 's/reject with icmp\(x\|v6\)\? type port-unreachable/reject/' dnl
+        dnl transform iifname { "foobar0" } to iifname "foobar0"
+        -e ['s/\(iifname\|oifname\) [{] \([^, ]\+\) [}]/\1 \2/g'] dnl
+        dnl transform "icmp type foobar" to "icmp foobar"
+        -e ['s/\(icmp\|icmpv6\|icmpx\) type \([a-z-]\+\)/\1 \2/g'] dnl
+        dnl transform bare "reject" to "reject with icmp port-unreachable"
+        -e ['s/reject$/reject with icmp port-unreachable/g'] dnl
 ])
 
 m4_define([NFT_LIST_RULES_ALWAYS], [
@@ -418,8 +446,10 @@ m4_define([IPSET_LIST_SET_NORMALIZE], [dnl
 
 m4_define([IPSET_LIST_SET], [
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
-        NS_CHECK([PIPESTATUS0([ipset list $1], [IPSET_LIST_SET_NORMALIZE])],
-                 [$2], [m4_strip([$3])], [m4_strip([$4])], [$5], [$6])
+        if $IPSET list >/dev/null 2>&1; then
+            NS_CHECK([PIPESTATUS0([$IPSET list $1], [IPSET_LIST_SET_NORMALIZE])],
+                     [$2], [m4_strip([$3])], [m4_strip([$4])], [$5], [$6])
+        fi
     ])
 ])
 
@@ -446,7 +476,7 @@ m4_define([DBUS_INTROSPECT], [
     NS_CHECK([PIPESTATUS0([gdbus introspect --xml --system --dest=org.fedoraproject.FirewallD1 dnl
                            m4_ifblank([$1], [--object-path /org/fedoraproject/FirewallD1],
                                             [--object-path /org/fedoraproject/FirewallD1/$1])], dnl
-                          [m4_ifnblank([$2], [xmllint --xpath '$2' - |]) xmllint --c14n - | TRIM_WHITESPACE])],
+                          [m4_ifnblank([$2], [xmllint --xpath '$2' - |]) xmllint --format - | xmllint --c14n - | TRIM_WHITESPACE])],
              [$3], [m4_strip([$4])], [m4_strip([$5])], [$6], [$7])
 ])
 
@@ -494,6 +524,7 @@ m4_define([DBUS_SET], [
 ])
 
 m4_define([CHECK_IPSET], [
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
     m4_if(nftables, FIREWALL_BACKEND, [
         dnl If our nft binary has buggy flush set, then skip the test
         NS_CHECK([nft add table inet firewalld_check_ipset])
@@ -512,14 +543,20 @@ m4_define([CHECK_IPSET], [
 
         NS_CHECK([nft delete table inet firewalld_check_ipset])
     ])
+    m4_if(iptables, FIREWALL_BACKEND, [
+        AT_SKIP_IF([! NS_CMD([$IPSET -h >/dev/null 2>&1 ])])
+    ])
+    ])
 ])
 
 m4_define([CHECK_IPSET_HASH_MAC], [
     dnl skip if ipset hash:mac support is there
     m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
-        AT_SKIP_IF([! ipset --help | grep "hash:mac"])
-        AT_SKIP_IF([! NS_CMD([ipset create foobar hash:mac >/dev/null 2>&1])])
-        NS_CHECK([ipset destroy foobar])
+    m4_if(iptables, FIREWALL_BACKEND, [
+        AT_SKIP_IF([! $IPSET --help | grep "hash:mac"])
+        AT_SKIP_IF([! NS_CMD([$IPSET create foobar hash:mac >/dev/null 2>&1])])
+        NS_CHECK([$IPSET destroy foobar])
+    ])
     ])
 ])
 
@@ -555,6 +592,12 @@ m4_define([CHECK_NFT_CT_HELPER], [
 
 m4_define([CHECK_MODULE_PROTO_GRE], [
     AT_SKIP_IF([! NS_CMD([modinfo nf_conntrack_proto_gre])])
+])
+
+m4_define([CHECK_IPTABLES], [
+    m4_ifdef([TESTING_FIREWALL_OFFLINE_CMD], [], [
+        AT_SKIP_IF([! NS_CMD([sh -c "{ $IPTABLES_RESTORE -h || $IPTABLES -h; }" >/dev/null 2>&1])])
+    ])
 ])
 
 m4_define([IF_HOST_SUPPORTS_NFT_FIB], [

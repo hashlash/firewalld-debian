@@ -159,6 +159,7 @@ CONFIG_FILES = \
 	services/freeipa-replication.xml \
 	services/freeipa-trust.xml \
 	services/ftp.xml \
+	services/galera.xml \
 	services/ganglia-client.xml \
 	services/ganglia-master.xml \
 	services/git.xml \
@@ -185,7 +186,12 @@ CONFIG_FILES = \
 	services/kpasswd.xml \
 	services/kprop.xml \
 	services/kshell.xml \
+	services/kube-api.xml \
 	services/kube-apiserver.xml \
+	services/kube-control-plane.xml \
+	services/kube-controller-manager.xml \
+	services/kube-scheduler.xml \
+	services/kubelet-worker.xml \
 	services/ldaps.xml \
 	services/ldap.xml \
 	services/libvirt-tls.xml \
@@ -206,6 +212,7 @@ CONFIG_FILES = \
 	services/murmur.xml \
 	services/mysql.xml \
 	services/nbd.xml \
+	services/netbios-ns.xml \
 	services/nfs.xml \
 	services/nfs3.xml \
 	services/nmea-0183.xml \
@@ -270,7 +277,6 @@ CONFIG_FILES = \
 	services/syslog.xml \
 	services/telnet.xml \
 	services/tentacle.xml \
-	services/tftp-client.xml \
 	services/tftp.xml \
 	services/tile38.xml \
 	services/tinc.xml \
@@ -281,6 +287,7 @@ CONFIG_FILES = \
 	services/vnc-server.xml \
 	services/wbem-http.xml \
 	services/wbem-https.xml \
+	services/wireguard.xml \
 	services/wsman.xml \
 	services/wsmans.xml \
 	services/xdmcp.xml \

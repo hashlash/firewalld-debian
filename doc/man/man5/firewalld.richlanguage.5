@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.richlanguage
-.\"    Source: firewalld 0.9.3
+.\"    Source: firewalld 1.0.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 0.9.3" "firewalld.richlanguage"
+.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 1.0.1" "firewalld.richlanguage"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -121,7 +121,7 @@ before
 .RS 4
 .\}
 .nf
-destination [not] address="address[/mask]"
+destination [not] address="address[/mask]"|ipset="ipset"
 	
 .fi
 .if n \{\
@@ -187,6 +187,22 @@ protocol value="protocol value"
 .PP
 The protocol value can be either a protocol id number or a protocol name\&. For allowed protocol entries, please have a look at
 \fI/etc/protocols\fR\&.
+.SS "Tcp\-Mss\-Clamp"
+.PP
+.if n \{\
+.RS 4
+.\}
+.nf
+tcp\-mss\-clamp="value=pmtu|value=number >= 536|None"
+        
+.fi
+.if n \{\
+.RE
+.\}
+.PP
+The tcp\-mss\-clamp sets the maximum segment size in the rule\&.
+.PP
+The tcp\-mss\-clamp has an optional attribute value can be either be set to "pmtu" or a number greater than or equal to 536\&. If attribute value is not present then the maximum segment size is automatically set to "pmtu"\&.
 .SS "ICMP\-Block"
 .PP
 .if n \{\
