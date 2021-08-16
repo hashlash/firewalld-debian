@@ -55,7 +55,6 @@ Depends: firewall-config (= ${source:Version}),
          python3-gi,
          python3-pyqt5,
          python3-dbus.mainloop.pyqt5,
-         python3-slip-dbus,
          python3-firewall (= ${source:Version}),
          ${misc:Depends},
          ${python3:Depends}
@@ -102,7 +101,6 @@ Section: python
 Depends: gir1.2-glib-2.0,
          python3-gi,
          python3-dbus,
-         python3-slip-dbus,
          ${misc:Depends},
          ${python3:Depends}
 Breaks: firewalld (<< 0.8.0-2~)
