@@ -1,8 +1,24 @@
-firewalld (1.0.1-1) UNRELEASED; urgency=medium
+firewalld (1.0.1-1) unstable; urgency=medium
 
   * New upstream version 1.0.1
+  * Drop python3-slip-dbus Depends.
+    Upstream now uses a custom decorator to do PolicyKit authorization, so
+    this dependency is no longer required.
+  * Add Recommends on python3-cap-ng to firewalld.
+    If available it is used by firewalld to drop capabilities to a minimal
+    set.
+  * Provide testsuite in a separate firewalld-tests package.
+    Update our autopkgtest tests to use this new package.
+  * List unused files in debian/not-installed
+  * Abort if we have uninstalled files.
+    Use fail-missing (the default of dh_missing) now that we declared
+    unused files via debian/not-installed.
+  * Disable integration/rhbz1928860.at test.
+    It requires NetworkManager to be built with OVS support which is not
+    the case in Debian (yet).
+  * Update debian/patches/Switch-to-python3.patch
 
- -- Michael Biebl <biebl@debian.org>  Mon, 16 Aug 2021 18:32:42 +0200
+ -- Michael Biebl <biebl@debian.org>  Tue, 17 Aug 2021 23:25:15 +0200
 
 firewalld (0.9.3-2) unstable; urgency=medium
 
