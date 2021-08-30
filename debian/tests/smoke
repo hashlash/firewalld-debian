@@ -12,7 +12,10 @@ fi
 
 systemctl status firewalld
 
-# We don't want any errors in the log
-if systemctl status firewalld | grep -q "ERROR" ; then
+# Test if a basic command like --state works
+firewall-cmd --state
+
+# We don't want any warnings or errors in the log
+if systemctl status firewalld | grep -q -E "(ERROR|WARNING)" ; then
 	exit 1
 fi
