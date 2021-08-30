@@ -1,12 +1,14 @@
 Tests: standard-tests
 Depends: firewalld-tests,
          ipset,
+         iptables,
          libglib2.0-bin,
          libxml2-utils,
 Restrictions: needs-root, isolation-machine
 
 Tests: integration-tests
 Depends: firewalld-tests,
+         iptables,
          network-manager,
          sudo,
          policykit-1,
