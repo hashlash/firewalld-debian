@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.policy
-.\"    Source: firewalld 1.0.1
+.\"    Source: firewalld 1.0.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.POLICY" "5" "" "firewalld 1.0.1" "firewalld.policy"
+.TH "FIREWALLD\&.POLICY" "5" "" "firewalld 1.0.2" "firewalld.policy"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -107,11 +107,11 @@ version="\fIstring\fR"
 To give the policy a version\&.
 .RE
 .PP
-target="\fICONTINUE\fR\fIACCEPT\fR|\fIREJECT\fR|\fIDROP\fR"
+target="\fICONTINUE\fR|\fIACCEPT\fR|\fIREJECT\fR|\fIDROP\fR"
 .RS 4
 Can be used to accept, reject or drop every packet that doesn\*(Aqt match any rule (port, service, etc\&.)\&. The
 \fICONTINUE\fR
-is the default and used for policies that an non\-terminal\&.
+is the default and used for policies that are non\-terminal\&.
 .RE
 .SS "ingress\-zone"
 .PP
