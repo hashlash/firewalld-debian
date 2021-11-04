@@ -1,3 +1,9 @@
+firewalld (1.0.2-1) UNRELEASED; urgency=medium
+
+  * New upstream version 1.0.2
+
+ -- Michael Biebl <biebl@debian.org>  Thu, 04 Nov 2021 21:41:42 +0100
+
 firewalld (1.0.1-2) unstable; urgency=medium
 
   * Demote iptables to Recommends.
