@@ -927,7 +927,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 1.0.2 test suite test groups:
+firewalld 1.0.3 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -968,7 +968,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  printf "%s\n" "$as_me (firewalld 1.0.2)" &&
+  printf "%s\n" "$as_me (firewalld 1.0.3)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2021 Free Software Foundation, Inc.
@@ -1162,11 +1162,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 printf "%s\n" "## --------------------------- ##
-## firewalld 1.0.2 test suite. ##
+## firewalld 1.0.3 test suite. ##
 ## --------------------------- ##"
 {
   printf "%s\n" "## --------------------------- ##
-## firewalld 1.0.2 test suite. ##
+## firewalld 1.0.3 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -1983,7 +1983,7 @@ _ASBOX
   printf "%s\n" "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 1.0.2] $as_me: $at_msg1$at_msg2
+   Subject: [firewalld 1.0.3] $as_me: $at_msg1$at_msg2
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -2304,6 +2304,8 @@ $at_traceon; }
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
+
+        ulimit -d $(expr 1024 \* 100)
 
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
@@ -2944,6 +2946,8 @@ $at_traceon; }
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
+        ulimit -d $(expr 1024 \* 100)
+
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
         printf "%s\n" "rhbz1928860.at:1" >"$at_check_line_file"
@@ -3482,6 +3486,8 @@ $at_traceon; }
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
+        ulimit -d $(expr 1024 \* 100)
+
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
         printf "%s\n" "polkit_auth_server.at:1" >"$at_check_line_file"
@@ -3552,6 +3558,8 @@ $at_traceon; }
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
+
+        ulimit -d $(expr 1024 \* 100)
 
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
@@ -4115,6 +4123,8 @@ $at_traceon; }
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
+        ulimit -d $(expr 1024 \* 100)
+
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
         printf "%s\n" "polkit_auth_desktop.at:1" >"$at_check_line_file"
@@ -4185,6 +4195,8 @@ $at_traceon; }
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
+
+        ulimit -d $(expr 1024 \* 100)
 
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
@@ -4748,6 +4760,8 @@ $at_traceon; }
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
+        ulimit -d $(expr 1024 \* 100)
+
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
         printf "%s\n" "polkit_restart.at:1" >"$at_check_line_file"
@@ -4820,6 +4834,8 @@ $at_traceon; }
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
+
+        ulimit -d $(expr 1024 \* 100)
 
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
@@ -5302,6 +5318,8 @@ $at_traceon; }
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
         FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
+
+        ulimit -d $(expr 1024 \* 100)
 
              ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
