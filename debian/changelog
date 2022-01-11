@@ -1,8 +1,11 @@
-firewalld (1.0.3-1) UNRELEASED; urgency=medium
+firewalld (1.0.3-1) unstable; urgency=medium
 
   * New upstream version 1.0.3
+  * autopkgtest: add time dependency to standard-tests.
+    Debian's default shell dash does not have a "time" builtin, which is
+    used in gh881.at.
 
- -- Michael Biebl <biebl@debian.org>  Mon, 10 Jan 2022 22:03:20 +0100
+ -- Michael Biebl <biebl@debian.org>  Tue, 11 Jan 2022 11:25:13 +0100
 
 firewalld (1.0.2-1) unstable; urgency=medium
 
