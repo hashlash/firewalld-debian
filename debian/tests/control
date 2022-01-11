@@ -5,6 +5,7 @@ Depends: firewalld-tests,
          nftables,
          libglib2.0-bin,
          libxml2-utils,
+         time,
 Restrictions: needs-root, isolation-machine
 
 Tests: integration-tests
