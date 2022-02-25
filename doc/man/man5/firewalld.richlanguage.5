@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.richlanguage
-.\"    Source: firewalld 1.0.3
+.\"    Source: firewalld 1.1.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 1.0.3" "firewalld.richlanguage"
+.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 1.1.0" "firewalld.richlanguage"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -50,7 +50,7 @@ rule
   [source]
   [destination]
   service|port|protocol|icmp\-block|icmp\-type|masquerade|forward\-port|source\-port
-  [log]
+  [log|nflog]
   [audit]
   [accept|reject|drop|mark]
       
@@ -69,7 +69,7 @@ The complete rule is provided as a single line string\&. A destination is allowe
 .nf
 rule
   source
-  [log]
+  [log|nflog]
   [audit]
   accept|reject|drop|mark
       
@@ -315,11 +315,54 @@ log [prefix="prefix text"] [level="log level"] [limit value="rate/duration"]
 .RE
 .\}
 .PP
-Log new connection attempts to the rule with kernel logging for example in syslog\&. You can define a prefix text that will be added to the log message as a prefix\&. Log level can be one of "\fBemerg\fR", "\fBalert\fR", "\fBcrit\fR", "\fBerror\fR", "\fBwarning\fR", "\fBnotice\fR", "\fBinfo\fR" or "\fBdebug\fR", where default (i\&.e\&. if there\*(Aqs no one specified) is "\fBwarning\fR"\&. See
+Log new connection attempts to the rule with kernel logging for example in syslog\&. You can define a prefix text with a maximum length of 127 characters that will be added to the log message as a prefix\&. Log level can be one of "\fBemerg\fR", "\fBalert\fR", "\fBcrit\fR", "\fBerror\fR", "\fBwarning\fR", "\fBnotice\fR", "\fBinfo\fR" or "\fBdebug\fR", where default (i\&.e\&. if there\*(Aqs no one specified) is "\fBwarning\fR"\&. See
 \fBsyslog\fR(3)
 for description of levels\&. See Limit section for description of
 \fBlimit\fR
 tag\&.
+.PP
+\fINote:\fR
+The iptables backend truncates prefix to 29 characters\&.
+.SS "NFLog"
+.PP
+.if n \{\
+.RS 4
+.\}
+.nf
+nflog [group="group id"] [prefix="prefix text"] [queue\-size="threshold"] [limit value="rate/duration"]
+	
+.fi
+.if n \{\
+.RE
+.\}
+.PP
+Log new connection attempts to the rule using kernel logging to pass the packets through a \*(Aqnetlink\*(Aq socket to users or applications monitoring the multicast
+\fBgroup\fR\&. The minimum and default value for
+\fBgroup\fR
+is 0, maximum value is 65535\&. See NETLINK_NETFILTER in
+\fBnetlink\fR(7)
+man page and NFLOG in both
+\fBiptables-extensions\fR(8)
+and
+\fBnft\fR(8)
+man pages for a more detailed description\&.
+.PP
+You can define a prefix text with a maximum length of 127 characters that will be added to the log message as a prefix\&. The
+\fBqueue\-size\fR
+option can be set to increase the queue threshold which can help limit context switching\&. The default value for
+\fBqueue\-size\fR
+is 1, maximum value is 65535\&. See
+\fBiptables-extensions\fR(8)
+and
+\fBnft\fR(8)
+for more details\&.
+.PP
+See Limit section for description of
+\fBlimit\fR
+tag\&.
+.PP
+\fINote:\fR
+The iptables backend truncates prefix to 63 characters\&.
 .SS "Audit"
 .PP
 .if n \{\
@@ -423,10 +466,10 @@ limit value="rate/duration"
 .RE
 .\}
 .PP
-It is possible to limit Log, Audit and Action\&. A rule using this tag will match until this limit is reached\&. The rate is a natural positive number [1, \&.\&.] The duration is of "s", "m", "h", "d"\&. "s" means seconds, "m" minutes, "h" hours and "d" days\&. Maximum limit value is "2/d", which means at maximum two matches per day\&.
+It is possible to limit Log, NFLog, Audit and Action\&. A rule using this tag will match until this limit is reached\&. The rate is a natural positive number [1, \&.\&.] The duration is of "s", "m", "h", "d"\&. "s" means seconds, "m" minutes, "h" hours and "d" days\&. Maximum limit value is "2/d", which means at maximum two matches per day\&.
 .SS "Information about logging and actions"
 .PP
-Logging can be done with the log and audit actions\&. A new chain is added to all zones: zone_log\&. This will be jumped into before the deny chain to be able to have a proper ordering\&.
+Logging can be done with the log, nflog and audit actions\&. A new chain is added to all zones: zone_log\&. This will be jumped into before the deny chain to be able to have a proper ordering\&.
 .PP
 The rules or parts of them are placed in separate chains according to the priority and action of the rule:
 .PP
@@ -450,7 +493,8 @@ When
 \fIzone\fR_pre chain\&.
 .PP
 When
-\fIpriority == 0\fRThen all logging rules will be placed in the
+\fIpriority == 0\fR
+Then all logging rules will be placed in the
 \fIzone\fR_log chain\&. All reject and drop rules will be placed in the
 \fIzone\fR_deny chain, which will be walked after the log chain\&. All accept rules will be placed in the
 \fIzone\fR_allow chain, which will be walked after the deny chain\&. If a rule contains log and also deny or allow actions, the parts are placed in the matching chains\&.

@@ -115,6 +115,7 @@ CONFIG_FILES = \
 	icmptypes/unknown-option.xml \
 	ipsets/README \
 	policies/allow-host-ipv6.xml \
+	services/afp.xml \
 	services/amanda-client.xml \
 	services/amanda-k5-client.xml \
 	services/amqp.xml \
@@ -166,6 +167,7 @@ CONFIG_FILES = \
 	services/grafana.xml \
 	services/gre.xml \
 	services/high-availability.xml \
+	services/http3.xml \
 	services/https.xml \
 	services/http.xml \
 	services/imaps.xml \
@@ -177,6 +179,7 @@ CONFIG_FILES = \
 	services/irc.xml \
 	services/iscsi-target.xml \
 	services/isns.xml \
+	services/jellyfin.xml \
 	services/jenkins.xml \
 	services/kadmin.xml \
 	services/kdeconnect.xml \
@@ -196,6 +199,8 @@ CONFIG_FILES = \
 	services/ldap.xml \
 	services/libvirt-tls.xml \
 	services/libvirt.xml \
+	services/llmnr-tcp.xml \
+	services/llmnr-udp.xml \
 	services/llmnr.xml \
 	services/managesieve.xml \
 	services/matrix.xml \
@@ -288,6 +293,10 @@ CONFIG_FILES = \
 	services/wbem-http.xml \
 	services/wbem-https.xml \
 	services/wireguard.xml \
+	services/ws-discovery-client.xml \
+	services/ws-discovery-tcp.xml \
+	services/ws-discovery-udp.xml \
+	services/ws-discovery.xml \
 	services/wsman.xml \
 	services/wsmans.xml \
 	services/xdmcp.xml \
@@ -297,6 +306,7 @@ CONFIG_FILES = \
 	services/xmpp-server.xml \
 	services/zabbix-agent.xml \
 	services/zabbix-server.xml \
+	services/zerotier.xml \
 	zones/block.xml \
 	zones/dmz.xml \
 	zones/drop.xml \
