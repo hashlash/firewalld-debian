@@ -1,3 +1,9 @@
+firewalld (1.1.1-1~bpo11+1) bullseye-backports; urgency=medium
+
+  * Rebuild for bullseye-backports (Closes: #1006746)
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 30 Mar 2022 12:45:54 +0200
+
 firewalld (1.1.1-1) unstable; urgency=medium
 
   * New upstream version 1.1.1
