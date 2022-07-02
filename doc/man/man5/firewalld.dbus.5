@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 1.1.1
+.\"    Source: firewalld 1.1.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 1.1.1" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 1.1.2" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -210,7 +210,7 @@ Possible errors: INVALID_ICMPTYPE
 .PP
 getLogDenied() → s
 .RS 4
-Retruns the LogDenied value\&. If LogDenied is enabled, then logging rules are added right before reject and drop rules in the INPUT, FORWARD and OUTPUT chains for the default rules and also final reject and drop rules in zones\&. Possible values are:
+Returns the LogDenied value\&. If LogDenied is enabled, then logging rules are added right before reject and drop rules in the INPUT, FORWARD and OUTPUT chains for the default rules and also final reject and drop rules in zones\&. Possible values are:
 \fIall\fR,
 \fIunicast\fR,
 \fIbroadcast\fR,
@@ -231,7 +231,7 @@ getServiceSettings2(s: \fIservice\fR) → s{sv}
 .RS 4
 Return runtime settings of given
 \fIservice\fR\&. For getting permanent settings see
-org\&.fedoraproject\&.FirewallD1\&.config\&.service\&.Methods\&.getSettings2\&. Settings are a dictionary indexed by keywords\&. For the type of each value see below\&. If the value is empty it may be ommitted\&.
+org\&.fedoraproject\&.FirewallD1\&.config\&.service\&.Methods\&.getSettings2\&. Settings are a dictionary indexed by keywords\&. For the type of each value see below\&. If the value is empty it may be omitted\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
@@ -499,7 +499,7 @@ org\&.fedoraproject\&.FirewallD1\&.config\&.ipset\&.Methods\&.getEntries\&.
 Possible errors: INVALID_IPSET, IPSET_WITH_TIMEOUT
 .RE
 .PP
-getSettings(s: ipset) → (ssssa{ss}as)
+getIPSetSettings(s: ipset) → (ssssa{ss}as)
 .RS 4
 Return runtime settings of given
 \fIipset\fR\&. For getting permanent settings see
@@ -3847,7 +3847,7 @@ tag in
 .PP
 getSettings() → (ssssa{ss}as)
 .RS 4
-Return permament settings of the ipset\&. For getting runtime settings see
+Return permanent settings of the ipset\&. For getting runtime settings see
 org\&.fedoraproject\&.FirewallD1\&.ipset\&.Methods\&.getIPSetSettings\&. Settings are in format:
 \fIversion\fR,
 \fIname\fR,
@@ -5289,7 +5289,7 @@ getSettings2(s: \fIservice\fR) → s{sv}
 .RS 4
 Return runtime settings of given
 \fIservice\fR\&. For getting runtime settings see
-org\&.fedoraproject\&.FirewallD1\&.Methods\&.getServiceSettings2\&. Settings are a dictionary indexed by keywords\&. For the type of each value see below\&. If the value is empty it may be ommitted\&.
+org\&.fedoraproject\&.FirewallD1\&.Methods\&.getServiceSettings2\&. Settings are a dictionary indexed by keywords\&. For the type of each value see below\&. If the value is empty it may be omitted\&.
 .PP
 \fIversion (s)\fR: see \fIversion\fR attribute of \fIservice\fR tag in \fBfirewalld.service\fR(5)\&.
 .RS 4
