@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.conf
-.\"    Source: firewalld 1.1.1
+.\"    Source: firewalld 1.1.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.CONF" "5" "" "firewalld 1.1.1" "firewalld.conf"
+.TH "FIREWALLD\&.CONF" "5" "" "firewalld 1.1.2" "firewalld.conf"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -32,7 +32,7 @@ firewalld.conf \- firewalld configuration file
 .SH "SYNOPSIS"
 .PP
 .nf
-\fI/etc/firewalld/firewalld\&.conf\fR
+\fI/usr/etc/firewalld/firewalld\&.conf\fR
       
 .fi
 .sp
@@ -78,7 +78,7 @@ If this option is enabled (it is by default), reverse path filter test on a pack
 .PP
 \fBIndividualCalls\fR
 .RS 4
-If this option is disabled (it is by default), combined \-restore calls are used and not individual calls to apply changes to the firewall\&. The use of individiual calls increases the time that is needed to apply changes and to start the daemon, but is good for debugging as error messages are more specific\&.
+If this option is disabled (it is by default), combined \-restore calls are used and not individual calls to apply changes to the firewall\&. The use of individual calls increases the time that is needed to apply changes and to start the daemon, but is good for debugging as error messages are more specific\&.
 .RE
 .PP
 \fBLogDenied\fR
