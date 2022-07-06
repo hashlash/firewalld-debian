@@ -113,7 +113,7 @@ CONFIG_FILES = \
 	icmptypes/ttl-zero-during-transit.xml \
 	icmptypes/unknown-header-type.xml \
 	icmptypes/unknown-option.xml \
-	ipsets/README \
+	ipsets/README.md \
 	policies/allow-host-ipv6.xml \
 	services/afp.xml \
 	services/amanda-client.xml \
@@ -122,6 +122,7 @@ CONFIG_FILES = \
 	services/amqps.xml \
 	services/apcupsd.xml \
 	services/audit.xml \
+	services/ausweisapp2.xml \
 	services/bacula-client.xml \
 	services/bacula.xml \
 	services/bb.xml \
@@ -135,9 +136,11 @@ CONFIG_FILES = \
 	services/ceph-mon.xml \
 	services/ceph.xml \
 	services/cfengine.xml \
+	services/checkmk-agent.xml \
 	services/cockpit.xml \
 	services/collectd.xml \
 	services/condor-collector.xml \
+	services/cratedb.xml \
 	services/ctdb.xml \
 	services/dhcpv6-client.xml \
 	services/dhcpv6.xml \
@@ -164,14 +167,17 @@ CONFIG_FILES = \
 	services/ganglia-client.xml \
 	services/ganglia-master.xml \
 	services/git.xml \
+	services/gpsd.xml \
 	services/grafana.xml \
 	services/gre.xml \
 	services/high-availability.xml \
 	services/http3.xml \
 	services/https.xml \
 	services/http.xml \
+	services/ident.xml \
 	services/imaps.xml \
 	services/imap.xml \
+	services/ipfs.xml \
 	services/ipp-client.xml \
 	services/ipp.xml \
 	services/ipsec.xml \
@@ -187,14 +193,23 @@ CONFIG_FILES = \
 	services/kibana.xml \
 	services/klogin.xml \
 	services/kpasswd.xml \
+	services/kodi-eventserver.xml \
+	services/kodi-rpc.xml \
 	services/kprop.xml \
 	services/kshell.xml \
+	services/kubelet.xml \
+	services/kubelet-readonly.xml \
+	services/kubelet-worker.xml \
 	services/kube-api.xml \
 	services/kube-apiserver.xml \
 	services/kube-control-plane.xml \
+	services/kube-control-plane-secure.xml \
 	services/kube-controller-manager.xml \
+	services/kube-controller-manager-secure.xml \
+	services/kube-nodeport-services.xml \
 	services/kube-scheduler.xml \
-	services/kubelet-worker.xml \
+	services/kube-scheduler-secure.xml \
+	services/kube-worker.xml \
 	services/ldaps.xml \
 	services/ldap.xml \
 	services/libvirt-tls.xml \
@@ -218,6 +233,7 @@ CONFIG_FILES = \
 	services/mysql.xml \
 	services/nbd.xml \
 	services/netbios-ns.xml \
+	services/netdata-dashboard.xml \
 	services/nfs.xml \
 	services/nfs3.xml \
 	services/nmea-0183.xml \
@@ -237,8 +253,10 @@ CONFIG_FILES = \
 	services/pop3.xml \
 	services/postgresql.xml \
 	services/privoxy.xml \
+	services/prometheus-node-exporter.xml \
 	services/prometheus.xml \
 	services/proxy-dhcp.xml \
+	services/ps3netsrv.xml \
 	services/ptp.xml \
 	services/pulseaudio.xml \
 	services/puppetmaster.xml \
@@ -267,6 +285,8 @@ CONFIG_FILES = \
 	services/smtp.xml \
 	services/snmptrap.xml \
 	services/snmp.xml \
+	services/snmptls-trap.xml \
+	services/snmptls.xml \
 	services/spideroak-lansync.xml \
 	services/spotify-sync.xml \
 	services/squid.xml \
@@ -472,7 +492,7 @@ install-data-hook:
 
 # make sure CONFIG_FILES are also in POTFILES
 check-local:
-	@for file in $(filter-out helpers/% %/README,$(CONFIG_FILES)); do \
+	@for file in $(filter-out helpers/% %/README.md,$(CONFIG_FILES)); do \
 		if ! grep "$${file}" ${top_srcdir}/po/POTFILES.in > /dev/null; then \
 			echo "$${file} should be in ${abs_top_srcdir}/po/POTFILES.in"; \
 			exit 1; \

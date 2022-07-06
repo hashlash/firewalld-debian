@@ -616,6 +616,7 @@ at_help_all="1;rhbz1773809.at:1;NM overrides interface on reload;nftables zone r
 4;polkit_auth_desktop.at:1;polkit - auth desktop;nftables dbus polkit auth;
 5;polkit_restart.at:1;polkit - restart;nftables dbus polkit auth;
 6;dbus_auth_uid.at:1;dbus - UID auth, no polkit;nftables dbus auth;
+7;failsafe_missing_iptables.at:1;startup failsafe - broken iptables;nftables failsafe;
 "
 # List of the all the test groups.
 at_groups_all=`printf "%s\n" "$at_help_all" | sed 's/;.*//'`
@@ -629,7 +630,7 @@ at_fn_validate_ranges ()
   for at_grp
   do
     eval at_value=\$$at_grp
-    if test $at_value -lt 1 || test $at_value -gt 6; then
+    if test $at_value -lt 1 || test $at_value -gt 7; then
       printf "%s\n" "invalid test group: $at_value" >&2
       exit 1
     fi
@@ -927,7 +928,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 1.1.2 test suite test groups:
+firewalld 1.2.0 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -968,7 +969,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  printf "%s\n" "$as_me (firewalld 1.1.2)" &&
+  printf "%s\n" "$as_me (firewalld 1.2.0)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2021 Free Software Foundation, Inc.
@@ -994,6 +995,9 @@ at_banner_text_2="polkit"
 # Banner 3. dbus.at:1
 # Category starts at test group 6.
 at_banner_text_3="dbus"
+# Banner 4. failsafe.at:1
+# Category starts at test group 7.
+at_banner_text_4="startup failsafe"
 
 # Take any -C into account.
 if $at_change_dir ; then
@@ -1162,11 +1166,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 printf "%s\n" "## --------------------------- ##
-## firewalld 1.1.2 test suite. ##
+## firewalld 1.2.0 test suite. ##
 ## --------------------------- ##"
 {
   printf "%s\n" "## --------------------------- ##
-## firewalld 1.1.2 test suite. ##
+## firewalld 1.2.0 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -1983,7 +1987,7 @@ _ASBOX
   printf "%s\n" "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 1.1.2] $as_me: $at_msg1$at_msg2
+   Subject: [firewalld 1.2.0] $as_me: $at_msg1$at_msg2
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -2314,9 +2318,13 @@ at_fn_check_skip 99 "$at_srcdir/rhbz1773809.at:1"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -3014,9 +3022,13 @@ at_fn_check_skip 99 "$at_srcdir/rhbz1928860.at:1"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -3591,9 +3603,13 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_server.at:1"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -3664,9 +3680,13 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_server.at:17"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -4228,9 +4248,13 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_desktop.at:1"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -4301,9 +4325,13 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_desktop.at:17"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -4865,9 +4893,13 @@ at_fn_check_skip 99 "$at_srcdir/polkit_restart.at:1"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -4940,9 +4972,13 @@ at_fn_check_skip 99 "$at_srcdir/polkit_restart.at:10"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -5424,9 +5460,13 @@ at_fn_check_skip 99 "$at_srcdir/dbus_auth_uid.at:1"
     fi
     echo "$!" > firewalld.pid
 
-        up=0
+        WANTED_CODE=""
+    up=0
     for I in 1 2 3 4 5 6 7 8 9 0; do
-        if          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state ; then
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
             up=1
             break
         fi
@@ -5574,3 +5614,479 @@ $at_traceon; }
 ) 5>&1 2>&1 7>&- | eval $at_tee_pipe
 read at_status <"$at_status_file"
 #AT_STOP_6
+#AT_START_7
+at_fn_group_banner 7 'failsafe_missing_iptables.at:1' \
+  "startup failsafe - broken iptables" "             " 4
+at_xfail=no
+(
+  printf "%s\n" "7. $at_setup_line: testing $at_desc ..."
+  $at_traceon
+
+
+
+                        test -z "$PYTHON" && export PYTHON="python3"
+    test -z "$IPTABLES" && export IPTABLES="iptables"
+    test -z "$IPTABLES_RESTORE" && export IPTABLES_RESTORE="iptables-restore"
+    test -z "$IP6TABLES" && export IP6TABLES="ip6tables"
+    test -z "$IP6TABLES_RESTORE" && export IP6TABLES_RESTORE="ip6tables-restore"
+    test -z "$IPSET" && export IPSET="ipset"
+
+            if locale -a |grep "^C.utf8" >/dev/null; then
+        LC_ALL="C.UTF-8"
+        export LC_ALL
+    fi
+
+        if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
+        { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: if ! cp \"\${FIREWALLD_DEFAULT_CONFIG}/firewalld.conf\" ./firewalld.conf; then exit 77; fi"
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "failsafe_missing_iptables.at:1"
+( $at_check_trace; if ! cp "${FIREWALLD_DEFAULT_CONFIG}/firewalld.conf" ./firewalld.conf; then exit 77; fi
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    else
+        { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: if ! cp /etc/firewalld/firewalld.conf ./firewalld.conf; then exit 77; fi"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; if ! cp /etc/firewalld/firewalld.conf ./firewalld.conf; then exit 77; fi
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    fi
+
+
+                { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: sed -i 's/^FirewallBackend.*/FirewallBackend=nftables/' ./firewalld.conf"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; sed -i 's/^FirewallBackend.*/FirewallBackend=nftables/' ./firewalld.conf
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+    KERNEL_MAJOR=`uname -r | cut -d. -f1`
+    KERNEL_MINOR=`uname -r | cut -d. -f2`
+    if test ${KERNEL_MAJOR} -eq 4 && test ${KERNEL_MINOR} -ge 10 || test ${KERNEL_MAJOR} -gt 4; then
+        :
+
+    else
+        :
+
+                sed -i 's/^IPv6_rpfilter.*/IPv6_rpfilter=no/' ./firewalld.conf
+
+    fi
+
+
+
+                function kill_firewalld() {
+
+    pid=$(< firewalld.pid)
+    kill $pid
+    for I in 1 2 3 4 5 6 7 8 9 0; do
+        ps --pid $pid >/dev/null || { pid=0; break; }
+        sleep 1
+    done
+    test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
+        }
+        function kill_networkmanager() {
+            if test -f networkmanager.pid; then
+
+    pid=$(< networkmanager.pid)
+    kill $pid
+    for I in 1 2 3 4 5 6 7 8 9 0; do
+        ps --pid $pid >/dev/null || { pid=0; break; }
+        sleep 1
+    done
+    test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
+            fi
+        }
+
+                echo "" > cleanup
+        echo "" > cleanup_late
+        trap ". ./cleanup; kill_firewalld; kill_networkmanager; . ./cleanup_late" EXIT
+
+
+
+        echo "ip netns delete fwd-test-${at_group_normalized}" >> ./cleanup_late
+        { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: ip netns add fwd-test-\${at_group_normalized}"
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "failsafe_missing_iptables.at:1"
+( $at_check_trace; ip netns add fwd-test-${at_group_normalized}
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+        cat >./dbus.conf <<'_ATEOF'
+
+            <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+            "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+            <busconfig>
+            <fork />
+            <auth>EXTERNAL</auth>
+            <listen>unix:path=/tmp/dummy</listen>
+            <policy context="default">
+                <allow user="*"/>
+                <allow send_type="signal"/>
+                <allow send_requested_reply="true" send_type="method_return"/>
+                <allow send_requested_reply="true" send_type="error"/>
+                <allow receive_type="method_call"/>
+                <allow receive_type="method_return"/>
+                <allow receive_type="error"/>
+                <allow receive_type="signal"/>
+                <allow send_destination="org.freedesktop.DBus"/>
+            </policy>
+            <!-- from .../config/FirewallD.conf -->
+            <policy user="root">
+                <allow own="org.fedoraproject.FirewallD1"/>
+                <allow own="org.fedoraproject.FirewallD1.config"/>
+                <allow send_destination="org.fedoraproject.FirewallD1"/>
+                <allow send_destination="org.fedoraproject.FirewallD1.config"/>
+            </policy>
+            <policy context="default">
+                <allow send_destination="org.fedoraproject.FirewallD1"/>
+                <allow send_destination="org.fedoraproject.FirewallD1"
+                       send_interface="org.freedesktop.DBus.Introspectable"/>
+                <allow send_destination="org.fedoraproject.FirewallD1"
+                       send_interface="org.freedesktop.DBus.Properties"/>
+                <allow send_destination="org.fedoraproject.FirewallD1.config"/>
+            </policy>
+
+            <!-- from org.freedesktop.NetworkManager.conf -->
+            <policy user="root">
+                    <allow own="org.freedesktop.NetworkManager"/>
+                    <allow send_destination="org.freedesktop.NetworkManager"/>
+
+                    <allow send_destination="org.freedesktop.NetworkManager"
+                           send_interface="org.freedesktop.NetworkManager.PPP"/>
+
+                    <allow send_interface="org.freedesktop.NetworkManager.SecretAgent"/>
+                    <!-- These are there because some broken policies do
+                         <deny send_interface="..." /> (see dbus-daemon(8) for details).
+                         This seems to override that for the known VPN plugins.
+                      -->
+                    <allow send_destination="org.freedesktop.NetworkManager.openconnect"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.openswan"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.openvpn"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.pptp"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.vpnc"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.ssh"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.iodine"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.l2tp"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.libreswan"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.fortisslvpn"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.strongswan"/>
+                    <allow send_interface="org.freedesktop.NetworkManager.VPN.Plugin"/>
+
+                    <allow send_destination="org.fedoraproject.FirewallD1"/>
+
+                    <!-- Allow the custom name for the dnsmasq instance spawned by NM
+                         from the dns dnsmasq plugin to own it's dbus name, and for
+                         messages to be sent to it.
+                     -->
+                    <allow own="org.freedesktop.NetworkManager.dnsmasq"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.dnsmasq"/>
+            </policy>
+            </busconfig>
+_ATEOF
+
+
+            printf "%s\n" "failsafe_missing_iptables.at:1" >"$at_check_line_file"
+(         ip netns exec fwd-test-${at_group_normalized} pgrep firewalld >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/failsafe_missing_iptables.at:1"
+
+                        printf "%s\n" "failsafe_missing_iptables.at:1" >"$at_check_line_file"
+(! test -r /usr/share/dbus-1/system.d/FirewallD.conf) \
+  && at_fn_check_skip 77 "$at_srcdir/failsafe_missing_iptables.at:1"
+                        printf "%s\n" "failsafe_missing_iptables.at:1" >"$at_check_line_file"
+(! test -r /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service) \
+  && at_fn_check_skip 77 "$at_srcdir/failsafe_missing_iptables.at:1"
+                        printf "%s\n" "failsafe_missing_iptables.at:1" >"$at_check_line_file"
+(! test -r /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy) \
+  && at_fn_check_skip 77 "$at_srcdir/failsafe_missing_iptables.at:1"
+
+
+
+
+        cat >./nft_rule_index.nft <<'_ATEOF'
+
+            add table inet firewalld_check_rule_index
+            add chain inet firewalld_check_rule_index foobar { type filter hook input priority 0 ; }
+            add rule inet firewalld_check_rule_index foobar tcp dport 1234 accept
+            add rule inet firewalld_check_rule_index foobar accept
+            insert rule inet firewalld_check_rule_index foobar index 1 udp dport 4321 accept
+_ATEOF
+
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1:          ip netns exec fwd-test-\${at_group_normalized} nft -f ./nft_rule_index.nft "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "failsafe_missing_iptables.at:1"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} nft -f ./nft_rule_index.nft
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+        if test "$(          ip netns exec fwd-test-${at_group_normalized} nft list chain inet firewalld_check_rule_index foobar | head -n 5 |tail -n 1 | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; }  )" = "udp dport 4321 accept"; then
+            :
+
+        else
+            :
+
+            { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: sed -i 's/^IndividualCalls.*/IndividualCalls=yes/' ./firewalld.conf"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; sed -i 's/^IndividualCalls.*/IndividualCalls=yes/' ./firewalld.conf
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+        fi
+
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1:          ip netns exec fwd-test-\${at_group_normalized} rm ./nft_rule_index.nft "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "failsafe_missing_iptables.at:1"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} rm ./nft_rule_index.nft
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1:          ip netns exec fwd-test-\${at_group_normalized} nft delete table inet firewalld_check_rule_index "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "failsafe_missing_iptables.at:1"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} nft delete table inet firewalld_check_rule_index
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+    FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
+        ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
+    if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
+        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+    fi
+
+        ulimit -d $(expr 1024 \* 100)
+
+             ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
+    if test $? -ne 0; then
+        printf "%s\n" "failsafe_missing_iptables.at:1" >"$at_check_line_file"
+at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:1"
+    fi
+    echo "$!" > firewalld.pid
+
+        WANTED_CODE=""
+    up=0
+    for I in 1 2 3 4 5 6 7 8 9 0; do
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
+            up=1
+            break
+        fi
+        sleep 1
+    done
+    printf "%s\n" "failsafe_missing_iptables.at:1" >"$at_check_line_file"
+(test $up -ne 1) \
+  && at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:1"
+
+
+
+
+
+
+    pid=$(< firewalld.pid)
+    kill $pid
+    for I in 1 2 3 4 5 6 7 8 9 0; do
+        ps --pid $pid >/dev/null || { pid=0; break; }
+        sleep 1
+    done
+    test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
+IPTABLES_PATH=$(command -v ${IPTABLES})
+IPTABLES_RESTORE_PATH=$(command -v ${IPTABLES_RESTORE})
+echo "mv ${IPTABLES_PATH}.broken ${IPTABLES_PATH}" >> ./cleanup
+echo "mv ${IPTABLES_RESTORE_PATH}.broken ${IPTABLES_RESTORE_PATH}" >> ./cleanup
+{ set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:13: mv \${IPTABLES_PATH} \${IPTABLES_PATH}.broken"
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "failsafe_missing_iptables.at:13"
+( $at_check_trace; mv ${IPTABLES_PATH} ${IPTABLES_PATH}.broken
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:13"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+{ set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:14: mv \${IPTABLES_RESTORE_PATH} \${IPTABLES_RESTORE_PATH}.broken"
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "failsafe_missing_iptables.at:14"
+( $at_check_trace; mv ${IPTABLES_RESTORE_PATH} ${IPTABLES_RESTORE_PATH}.broken
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:14"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+{ set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:15: sed -i 's/^FirewallBackend.*/FirewallBackend=iptables/' ./firewalld.conf"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:15"
+( $at_check_trace; sed -i 's/^FirewallBackend.*/FirewallBackend=iptables/' ./firewalld.conf
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:15"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+    FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
+        ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
+    if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
+        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+    fi
+
+        ulimit -d $(expr 1024 \* 100)
+
+             ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
+    if test $? -ne 0; then
+        printf "%s\n" "failsafe_missing_iptables.at:16" >"$at_check_line_file"
+at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:16"
+    fi
+    echo "$!" > firewalld.pid
+
+        WANTED_CODE="251"
+    up=0
+    for I in 1 2 3 4 5 6 7 8 9 0; do
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
+            up=1
+            break
+        fi
+        sleep 1
+    done
+    printf "%s\n" "failsafe_missing_iptables.at:16" >"$at_check_line_file"
+(test $up -ne 1) \
+  && at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:16"
+
+
+
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:17:          ip netns exec fwd-test-\${at_group_normalized} firewall-cmd -q --state "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "failsafe_missing_iptables.at:17"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} firewall-cmd -q --state
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo stdout:; cat "$at_stdout"
+at_fn_check_status 251 $at_status "$at_srcdir/failsafe_missing_iptables.at:17"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:20:          ip netns exec fwd-test-\${at_group_normalized} dbus-send --system --print-reply --dest=org.fedoraproject.FirewallD1               /org/fedoraproject/FirewallD1/config               org.freedesktop.DBus.Properties.Get string:\"org.fedoraproject.FirewallD1.config\" string:\"FirewallBackend\"               | tail -n +2 | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } "
+at_fn_check_prepare_notrace 'a $(...) command substitution' "failsafe_missing_iptables.at:20"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} dbus-send --system --print-reply --dest=org.fedoraproject.FirewallD1               /org/fedoraproject/FirewallD1/config               org.freedesktop.DBus.Properties.Get string:"org.fedoraproject.FirewallD1.config" string:"FirewallBackend"               | tail -n +2 | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; }
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo >>"$at_stdout"; printf "%s\n" "variant string \"nftables\"
+" | \
+  $at_diff - "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:20"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+        if test x"ignore" != x"ignore"; then
+            printf "%s\n" "failsafe_missing_iptables.at:24" >"$at_check_line_file"
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                        sed ignore |                        grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+  && at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:24"
+        fi
+
+
+
+      set +x
+  $at_times_p && times >"$at_times_file"
+) 5>&1 2>&1 7>&- | eval $at_tee_pipe
+read at_status <"$at_status_file"
+#AT_STOP_7

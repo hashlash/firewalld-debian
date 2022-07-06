@@ -45,7 +45,7 @@ AUTHORS = [
     "Thomas Woerner <twoerner@redhat.com>",
     "Jiri Popelka <jpopelka@redhat.com>",
     "Eric Garver <e@erig.me>",
-    ]
+]
 LICENSE = gettext.gettext(
     "This program is free software; you can redistribute it and/or modify "
     "it under the terms of the GNU General Public License as published by "
@@ -92,6 +92,8 @@ def set_default_config_paths(path):
 set_default_config_paths('/usr/lib/firewalld')
 
 FIREWALLD_LOGFILE = '/var/log/firewalld'
+
+FIREWALLD_LOGTARGET = '@DEFAULT_LOG_TARGET@'
 
 FIREWALLD_PIDFILE = "/var/run/firewalld.pid"
 

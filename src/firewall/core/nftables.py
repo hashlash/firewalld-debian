@@ -56,20 +56,20 @@ IPTABLES_TO_NFT_HOOK = {
     #    "FORWARD": ("forward", 50 + NFT_HOOK_OFFSET),
     #},
     "raw": {
-    #   "PREROUTING": ("prerouting", -300 + NFT_HOOK_OFFSET),
-    #   "OUTPUT": ("output", -300 + NFT_HOOK_OFFSET),
+        # "PREROUTING": ("prerouting", -300 + NFT_HOOK_OFFSET),
+        # "OUTPUT": ("output", -300 + NFT_HOOK_OFFSET),
     },
     "mangle": {
         "PREROUTING": ("prerouting", -150 + NFT_HOOK_OFFSET),
-    #    "POSTROUTING": ("postrouting", -150 + NFT_HOOK_OFFSET),
-    #    "INPUT": ("input", -150 + NFT_HOOK_OFFSET),
-    #    "OUTPUT": ("output", -150 + NFT_HOOK_OFFSET),
-    #    "FORWARD": ("forward", -150 + NFT_HOOK_OFFSET),
+        # "POSTROUTING": ("postrouting", -150 + NFT_HOOK_OFFSET),
+        # "INPUT": ("input", -150 + NFT_HOOK_OFFSET),
+        # "OUTPUT": ("output", -150 + NFT_HOOK_OFFSET),
+        # "FORWARD": ("forward", -150 + NFT_HOOK_OFFSET),
     },
     "nat": {
         "PREROUTING": ("prerouting", -100 + NFT_HOOK_OFFSET),
         "POSTROUTING": ("postrouting", 100 + NFT_HOOK_OFFSET),
-    #    "INPUT": ("input", 100 + NFT_HOOK_OFFSET),
+        # "INPUT": ("input", 100 + NFT_HOOK_OFFSET),
         "OUTPUT": ("output", -100 + NFT_HOOK_OFFSET),
     },
     "filter": {
@@ -1282,7 +1282,7 @@ class nftables(object):
 
         return rules
 
-    def build_policy_tcp_mss_clamp_rules(self, enable, policy, tcp_mss_clamp_value, 
+    def build_policy_tcp_mss_clamp_rules(self, enable, policy, tcp_mss_clamp_value,
                                       destination=None, rich_rule=None):
         table = "filter"
         _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
