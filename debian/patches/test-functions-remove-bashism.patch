@@ -1,6 +1,6 @@
 From: Michael Biebl <biebl@debian.org>
 Date: Sat, 2 Jul 2022 11:25:54 +0200
-Subject: tests/functions: Remove bashism
+Subject: test(functions): remove bashism
 
 On Debian derived systems, /bin/sh points to dash and not bash.
 This leads to the following lintian error:
@@ -28,15 +28,17 @@ $ sh -n src/tests/testsuite
 src/tests/testsuite: 58436: Syntax error: "(" unexpected (expecting ")")
 $ sh -n src/tests/integration/testsuite
 src/tests/integration/testsuite: 2082: Syntax error: "(" unexpected (expecting ")")
+
+(cherry picked from commit c173474809fbdf72b86c0da77d571c8ea21ecdbc)
 ---
  src/tests/functions.at | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/src/tests/functions.at b/src/tests/functions.at
-index e4847b6..e51e6b6 100644
+index 76a6a86..3640b20 100644
 --- a/src/tests/functions.at
 +++ b/src/tests/functions.at
-@@ -137,10 +137,10 @@ m4_define([FWD_START_TEST], [
+@@ -141,10 +141,10 @@ m4_define([FWD_START_TEST], [
          ])
  
          dnl dummy wrapper for trap syntax

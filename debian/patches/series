@@ -1,4 +1,4 @@
 Remove-etc-sysconfig-firewalld-support.patch
 Switch-to-python3.patch
 Disable-integration-rhbz1928860.at-test.patch
-tests-functions-Remove-bashism.patch
+test-functions-remove-bashism.patch
