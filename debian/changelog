@@ -1,3 +1,9 @@
+firewalld (1.2.0-1) UNRELEASED; urgency=medium
+
+  * New upstream version 1.2.0
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 06 Jul 2022 14:16:20 +0200
+
 firewalld (1.1.2-1) unstable; urgency=medium
 
   * New upstream version 1.1.2
