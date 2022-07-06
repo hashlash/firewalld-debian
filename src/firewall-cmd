@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/home/egarver/bin/python
 # -*- coding: utf-8 -*-
 #
 # Copyright (C) 2009-2016 Red Hat, Inc.
@@ -98,10 +98,10 @@ Zone Options
 
 Policy Options
   --get-policies       Print predefined policies
-  --get-active-policies 
+  --get-active-policies
                        Print currently active policies
   --list-all-policies  List everything added for or enabled in all policies
-  --new-policy=<policy> 
+  --new-policy=<policy>
                        Add a new empty policy
   --new-policy-from-file=<filename> [--name=<policy>]
                        Add a new policy from file with optional name override [P only]
@@ -540,7 +540,7 @@ def try_nm_get_interfaces_in_zone(zone):
             pass
     return []
 
-parser = argparse.ArgumentParser(usage="see firewall-cmd man page",
+parser = argparse.ArgumentParser(usage="'firewall-cmd --help' for usage information or see firewall-cmd(1) man page",
                                  add_help=False)
 
 parser_group_output = parser.add_mutually_exclusive_group()
@@ -996,19 +996,19 @@ options_require_permanent = options_permanent_only or \
 
 # these are supposed to only write out some output
 options_list_get = a.help or a.version or a.list_all or a.list_all_zones or \
- a.list_lockdown_whitelist_commands or a.list_lockdown_whitelist_contexts or \
- a.list_lockdown_whitelist_uids or a.list_lockdown_whitelist_users or \
- a.list_services or a.list_ports or a.list_protocols or a.list_icmp_blocks or \
- a.list_forward_ports or a.list_rich_rules or a.list_interfaces or \
- a.list_sources or a.get_default_zone or a.get_active_zones or \
- a.get_zone_of_interface or a.get_zone_of_source or a.get_zones or \
- a.get_services or a.get_icmptypes or a.get_target or \
- a.info_zone or a.info_icmptype or a.info_service or \
- a.info_ipset or a.get_ipsets or a.get_entries or \
- a.info_helper or a.get_helpers or \
- a.get_destinations or a.get_description or \
- a.list_all_policies or a.info_policy or a.get_policies or \
- a.get_active_policies
+    a.list_lockdown_whitelist_commands or a.list_lockdown_whitelist_contexts or \
+    a.list_lockdown_whitelist_uids or a.list_lockdown_whitelist_users or \
+    a.list_services or a.list_ports or a.list_protocols or a.list_icmp_blocks or \
+    a.list_forward_ports or a.list_rich_rules or a.list_interfaces or \
+    a.list_sources or a.get_default_zone or a.get_active_zones or \
+    a.get_zone_of_interface or a.get_zone_of_source or a.get_zones or \
+    a.get_services or a.get_icmptypes or a.get_target or \
+    a.info_zone or a.info_icmptype or a.info_service or \
+    a.info_ipset or a.get_ipsets or a.get_entries or \
+    a.info_helper or a.get_helpers or \
+    a.get_destinations or a.get_description or \
+    a.list_all_policies or a.info_policy or a.get_policies or \
+    a.get_active_policies
 
 # Set quiet and verbose
 
@@ -1019,12 +1019,6 @@ def myexcepthook(exctype, value, traceback):
 sys.excepthook = myexcepthook
 
 # Check various impossible combinations of options
-
-if not (options_standalone or options_ipset or \
-        options_icmptype or options_service or options_helper or \
-        options_config or options_zone_ops or options_policy or \
-        options_direct or options_permanent_only):
-    cmd.fail(parser.format_usage() + "No option specified.")
 
 if options_standalone and (options_zone or options_permanent or \
                            options_direct or options_permanent_only or \
@@ -1152,6 +1146,20 @@ except FirewallError as msg:
     cmd.print_and_exit("Error: %s" % msg, code)
 
 fw.setExceptionHandler(cmd.exception_handler)
+
+if not (options_standalone or options_ipset or \
+        options_icmptype or options_service or options_helper or \
+        options_config or options_zone_ops or options_policy or \
+        options_direct or options_permanent_only):
+    state = fw.get_property("state")
+    if state == "RUNNING":
+        state = "State: running\n\n"
+    elif state == "FAILED":
+        state = "State: failed\n\n"
+    else:
+        state = "State: not running\n\n"
+    cmd.fail(state + "No options specified\n" + parser.format_usage()[:-1])
+
 if not fw.connected:
     if a.state:
         cmd.print_and_exit ("not running", errors.NOT_RUNNING)

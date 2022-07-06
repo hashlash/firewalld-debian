@@ -63,7 +63,7 @@ class lockdown_whitelist_ContentHandler(IO_Object_ContentHandler):
                 try:
                     uid = int(attrs["id"])
                 except ValueError:
-                    log.error("Parse Error: %s is not a valid uid" % 
+                    log.error("Parse Error: %s is not a valid uid" %
                               attrs["id"])
                     return
                 self.item.add_uid(uid)
@@ -78,7 +78,6 @@ class lockdown_whitelist_ContentHandler(IO_Object_ContentHandler):
                 log.error("Parse Error: no context")
                 return
             self.item.add_context(attrs["context"])
-            
 
         else:
             log.error('Unknown XML element %s' % name)
@@ -92,20 +91,20 @@ class LockdownWhitelist(IO_Object):
         ( "contexts", [ "" ] ),   # as
         ( "users", [ "" ] ),      # as
         ( "uids", [ 0 ] )         # ai
-        )
+    )
     DBUS_SIGNATURE = '(asasasai)'
     ADDITIONAL_ALNUM_CHARS = [ "_" ]
     PARSER_REQUIRED_ELEMENT_ATTRS = {
         "whitelist": None,
         "command": [ "name" ],
         "user": None,
-#        "group": None,
+        # "group": None,
         "selinux": [ "context" ],
-        }
+    }
     PARSER_OPTIONAL_ELEMENT_ATTRS = {
         "user": [ "id", "name" ],
-#        "group": [ "id", "name" ],
-        }
+        # "group": [ "id", "name" ],
+    }
 
     def __init__(self, filename):
         super(LockdownWhitelist, self).__init__()

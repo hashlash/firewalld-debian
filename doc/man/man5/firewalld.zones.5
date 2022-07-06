@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zones
-.\"    Source: firewalld 1.1.1
+.\"    Source: firewalld 1.1.999
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONES" "5" "" "firewalld 1.1.1" "firewalld.zones"
+.TH "FIREWALLD\&.ZONES" "5" "" "firewalld 1.1.999" "firewalld.zones"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -196,7 +196,7 @@ To configure or add zones you can either use one of the firewalld interfaces to 
 or the D\-Bus interface\&. Or you can create or copy a zone file in one of the configuration directories\&.
 \fI/usr/lib/firewalld/zones\fR
 is used for default and fallback configurations and
-\fI/etc/firewalld/zones\fR
+\fI/usr/etc/firewalld/zones\fR
 is used for user created and customized configuration files\&.
 .SS "How to set or change a zone for a connection?"
 .PP
@@ -208,7 +208,7 @@ If the connection is controlled by NetworkManager, you can also use
 \fBnm\-connection\-editor\fR
 to change the zone\&.
 .PP
-For the addion or change of interfaces that are not under control of NetworkManager: firewalld tries to change the ZONE setting in the ifcfg file, if an ifcfg file exists that is using the interface\&.
+For the addition or change of interfaces that are not under control of NetworkManager: firewalld tries to change the ZONE setting in the ifcfg file, if an ifcfg file exists that is using the interface\&.
 .PP
 Only for the removal of interfaces that are not under control of NetworkManager: firewalld is not trying to change the ZONE setting in the ifcfg file\&. This is needed to make sure that an ifdown of the interface will not result in a reset of the zone setting to the default zone\&. Only the zone binding is then removed in firewalld then\&.
 .SH "SEE ALSO"

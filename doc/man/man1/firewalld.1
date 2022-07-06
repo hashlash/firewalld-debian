@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld
-.\"    Source: firewalld 1.1.1
+.\"    Source: firewalld 1.1.999
 .\"  Language: English
 .\"
-.TH "FIREWALLD" "1" "" "firewalld 1.1.1" "firewalld"
+.TH "FIREWALLD" "1" "" "firewalld 1.1.999" "firewalld"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -41,7 +41,7 @@ These are the command line options of firewalld:
 .PP
 \fB\-h\fR, \fB\-\-help\fR
 .RS 4
-Prints a short help text and exists\&.
+Prints a short help text and exits\&.
 .RE
 .PP
 \fB\-\-default\-config\fR
@@ -53,13 +53,23 @@ Path to firewalld default configuration\&. This usually defaults to
 \fB\-\-debug\fR[=\fIlevel\fR]
 .RS 4
 Set the debug level for firewalld to
-\fIlevel\fR\&. The range of the debug level is 1 (lowest level) to 10 (highest level)\&. The debug output will be written to the firewalld log file
-\fI/var/log/firewalld\fR\&.
+\fIlevel\fR\&. The range of the debug level is 1 (lowest level) to 10 (highest level)\&. The debug output will be written to the firewalld log file specified by \-\-log\-file\&.
 .RE
 .PP
 \fB\-\-debug\-gc\fR
 .RS 4
 Print garbage collector leak information\&. The collector runs every 10 seconds and if there are leaks, it prints information about the leaks\&.
+.RE
+.PP
+\fB\-\-log\-target\fR
+.RS 4
+Define the output target to which log messages are written\&. In mixed mode, Firewalld writes info\-level log messages to syslog\&. Debug messages are written to a file (see the \-\-log\-file parameter)\&. Info messages also go to stdout and stderr\&. The syslog, file or console modes write all messages to the one configured target only\&.
+.RE
+.PP
+\fB\-\-log\-file\fR
+.RS 4
+Define the file where debug messages are written to\&. The default file is
+\fI/var/log/firewalld\fR\&.
 .RE
 .PP
 \fB\-\-nofork\fR

@@ -2,8 +2,9 @@ SUBDIRS = config doc po shell-completion src
 DIST_TARGETS = dist-gzip dist-container
 
 EXTRA_DIST = \
+	CODE_OF_CONDUCT.md \
 	COPYING \
-	README \
+	README.md \
 	autogen.sh \
 	${PACKAGE_NAME}.spec
 

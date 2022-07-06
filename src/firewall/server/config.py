@@ -95,21 +95,22 @@ class FirewallDConfig(DbusServiceObject):
         self.watcher.add_watch_file(config.FIREWALLD_DIRECT)
         self.watcher.add_watch_file(config.FIREWALLD_CONF)
 
-        dbus_introspection_prepare_properties(self,
-                                              config.dbus.DBUS_INTERFACE_CONFIG,
-                                              { "CleanupOnExit": "readwrite",
-                                                "CleanupModulesOnExit": "readwrite",
-                                                "IPv6_rpfilter": "readwrite",
-                                                "Lockdown": "readwrite",
-                                                "MinimalMark": "readwrite",
-                                                "IndividualCalls": "readwrite",
-                                                "LogDenied": "readwrite",
-                                                "AutomaticHelpers": "readwrite",
-                                                "FirewallBackend": "readwrite",
-                                                "FlushAllOnReload": "readwrite",
-                                                "RFC3964_IPv4": "readwrite",
-                                                "AllowZoneDrifting": "readwrite",
-                                              })
+        dbus_introspection_prepare_properties(self, config.dbus.DBUS_INTERFACE_CONFIG,
+            {
+                "CleanupOnExit": "readwrite",
+                "CleanupModulesOnExit": "readwrite",
+                "IPv6_rpfilter": "readwrite",
+                "Lockdown": "readwrite",
+                "MinimalMark": "readwrite",
+                "IndividualCalls": "readwrite",
+                "LogDenied": "readwrite",
+                "AutomaticHelpers": "readwrite",
+                "FirewallBackend": "readwrite",
+                "FlushAllOnReload": "readwrite",
+                "RFC3964_IPv4": "readwrite",
+                "AllowZoneDrifting": "readwrite",
+            }
+        )
 
     @handle_exceptions
     def _init_vars(self):
@@ -527,6 +528,13 @@ class FirewallDConfig(DbusServiceObject):
 
     @dbus_handle_exceptions
     def accessCheck(self, sender):
+        if self.config._fw._state == "FAILED":
+            raise FirewallError(errors.RUNNING_BUT_FAILED,
+                    "Changing permanent configuration is not allowed while "
+                    "firewalld is in FAILED state. The permanent "
+                    "configuration must be fixed and then firewalld "
+                    "restarted. Try `firewall-offline-cmd --check-config`.")
+
         if self.config.lockdown_enabled():
             if sender is None:
                 log.error("Lockdown not possible, sender not set.")

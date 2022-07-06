@@ -56,20 +56,20 @@ IPTABLES_TO_NFT_HOOK = {
     #    "FORWARD": ("forward", 50 + NFT_HOOK_OFFSET),
     #},
     "raw": {
-    #   "PREROUTING": ("prerouting", -300 + NFT_HOOK_OFFSET),
-    #   "OUTPUT": ("output", -300 + NFT_HOOK_OFFSET),
+        # "PREROUTING": ("prerouting", -300 + NFT_HOOK_OFFSET),
+        # "OUTPUT": ("output", -300 + NFT_HOOK_OFFSET),
     },
     "mangle": {
         "PREROUTING": ("prerouting", -150 + NFT_HOOK_OFFSET),
-    #    "POSTROUTING": ("postrouting", -150 + NFT_HOOK_OFFSET),
-    #    "INPUT": ("input", -150 + NFT_HOOK_OFFSET),
-    #    "OUTPUT": ("output", -150 + NFT_HOOK_OFFSET),
-    #    "FORWARD": ("forward", -150 + NFT_HOOK_OFFSET),
+        # "POSTROUTING": ("postrouting", -150 + NFT_HOOK_OFFSET),
+        # "INPUT": ("input", -150 + NFT_HOOK_OFFSET),
+        # "OUTPUT": ("output", -150 + NFT_HOOK_OFFSET),
+        # "FORWARD": ("forward", -150 + NFT_HOOK_OFFSET),
     },
     "nat": {
         "PREROUTING": ("prerouting", -100 + NFT_HOOK_OFFSET),
         "POSTROUTING": ("postrouting", 100 + NFT_HOOK_OFFSET),
-    #    "INPUT": ("input", 100 + NFT_HOOK_OFFSET),
+        # "INPUT": ("input", 100 + NFT_HOOK_OFFSET),
         "OUTPUT": ("output", -100 + NFT_HOOK_OFFSET),
     },
     "filter": {
@@ -910,7 +910,7 @@ class nftables(object):
                                                      "table": TABLE_NAME,
                                                      "chain": "%s_%s" % (table, _policy),
                                                      "expr": [self._pkttype_match_fragment(self._fw.get_log_denied()),
-                                                              {"log": {"prefix": "\"filter_%s_%s: \"" % (_policy, log_suffix)}}]}}})
+                                                              {"log": {"prefix": "filter_%s_%s: " % (_policy, log_suffix)}}]}}})
 
         if table == "filter" and \
            target in [DEFAULT_ZONE_TARGET, "ACCEPT", "REJECT", "%%REJECT%%", "DROP"]:
@@ -1282,7 +1282,7 @@ class nftables(object):
 
         return rules
 
-    def build_policy_tcp_mss_clamp_rules(self, enable, policy, tcp_mss_clamp_value, 
+    def build_policy_tcp_mss_clamp_rules(self, enable, policy, tcp_mss_clamp_value,
                                       destination=None, rich_rule=None):
         table = "filter"
         _policy = self._fw.policy.policy_base_chain_name(policy, table, POLICY_CHAIN_PREFIX)
@@ -1537,7 +1537,7 @@ class nftables(object):
                                                      "chain": final_chain,
                                                      "expr": (expr_fragments +
                                                               [self._pkttype_match_fragment(self._fw.get_log_denied()),
-                                                               {"log": {"prefix": "\"%s_%s_ICMP_BLOCK: \"" % (table, policy)}}])}}})
+                                                               {"log": {"prefix": "%s_%s_ICMP_BLOCK: " % (table, policy)}}])}}})
                 rules.append({add_del: {"rule": {"family": "inet",
                                                  "table": TABLE_NAME,
                                                  "chain": final_chain,
