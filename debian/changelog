@@ -1,3 +1,17 @@
+firewalld (1.2.0-2) unstable; urgency=medium
+
+  [ Simon McVittie ]
+  * d/control: Depend on polkitd in preference to transitional policykit-1.
+    This package doesn't seem to use pkexec(1), so there's no need to
+    pull that in.
+
+  [ Michael Biebl ]
+  * Use execute_before/after to simplify debian/rules
+  * Use dh-sequence-python3 Build-Depends to enable the python3 addon
+  * Remove Kodi services since Kodi ships them itself (Closes: #1015886)
+
+ -- Michael Biebl <biebl@debian.org>  Fri, 02 Sep 2022 23:20:10 +0200
+
 firewalld (1.2.0-1) unstable; urgency=medium
 
   * New upstream version 1.2.0
