@@ -1,0 +1,69 @@
+From: nl6720 <nl6720@gmail.com>
+Date: Tue, 26 Jul 2022 09:10:23 +0300
+Subject: Revert "feat(service): add Kodi JSON-RPC and EventServer services"
+
+This reverts commit e79e99b71d1bab7e7dc88584001a9343c0bccba1.
+
+Remove Kodi services since Kodi ships them itself.
+See https://github.com/xbmc/xbmc/tree/master/tools/Linux/firewalld-services
+
+(cherry picked from commit 2128820fcbe16bca154871aeeaa6727d91409d58)
+---
+ config/Makefile.am                   | 2 --
+ config/services/kodi-eventserver.xml | 6 ------
+ config/services/kodi-rpc.xml         | 6 ------
+ po/POTFILES.in                       | 2 --
+ 4 files changed, 16 deletions(-)
+ delete mode 100644 config/services/kodi-eventserver.xml
+ delete mode 100644 config/services/kodi-rpc.xml
+
+diff --git a/config/Makefile.am b/config/Makefile.am
+index 19349be..7a05969 100644
+--- a/config/Makefile.am
++++ b/config/Makefile.am
+@@ -193,8 +193,6 @@ CONFIG_FILES = \
+ 	services/kibana.xml \
+ 	services/klogin.xml \
+ 	services/kpasswd.xml \
+-	services/kodi-eventserver.xml \
+-	services/kodi-rpc.xml \
+ 	services/kprop.xml \
+ 	services/kshell.xml \
+ 	services/kubelet.xml \
+diff --git a/config/services/kodi-eventserver.xml b/config/services/kodi-eventserver.xml
+deleted file mode 100644
+index 4160384..0000000
+--- a/config/services/kodi-eventserver.xml
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<service>
+-  <short>Kodi EventServer</short>
+-  <description>The Kodi EventServer accepts remote device input.</description>
+-  <port protocol="udp" port="9777"/>
+-</service>
+diff --git a/config/services/kodi-rpc.xml b/config/services/kodi-rpc.xml
+deleted file mode 100644
+index ff6529c..0000000
+--- a/config/services/kodi-rpc.xml
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<service>
+-  <short>Kodi JSON-RPC</short>
+-  <description>A JSON-RPC interface using TCP transport to communicate with Kodi.</description>
+-  <port protocol="tcp" port="9090"/>
+-</service>
+diff --git a/po/POTFILES.in b/po/POTFILES.in
+index d0b1def..828aa38 100644
+--- a/po/POTFILES.in
++++ b/po/POTFILES.in
+@@ -124,8 +124,6 @@ config/services/kdeconnect.xml
+ config/services/kerberos.xml
+ config/services/kibana.xml
+ config/services/klogin.xml
+-config/services/kodi-eventserver.xml
+-config/services/kodi-rpc.xml
+ config/services/kpasswd.xml
+ config/services/kprop.xml
+ config/services/kshell.xml
