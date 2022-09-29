@@ -1,7 +1,2 @@
 Remove-etc-sysconfig-firewalld-support.patch
 Switch-to-python3.patch
-Disable-integration-rhbz1928860.at-test.patch
-test-functions-remove-bashism.patch
-test-functions-commonize-iptables-output-normalization.patch
-test-functions-normalize-iptables-ipv6-icmp-icmpv6.patch
-Revert-feat-service-add-Kodi-JSON-RPC-and-EventServer-ser.patch
