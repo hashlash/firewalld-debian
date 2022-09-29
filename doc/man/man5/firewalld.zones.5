@@ -1,13 +1,13 @@
 '\" t
 .\"     Title: firewalld.zones
 .\"    Author: Thomas Woerner <twoerner@redhat.com>
-.\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
+.\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zones
-.\"    Source: firewalld 1.1.999
+.\"    Source: firewalld 1.2.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONES" "5" "" "firewalld 1.1.999" "firewalld.zones"
+.TH "FIREWALLD\&.ZONES" "5" "" "firewalld 1.2.1" "firewalld.zones"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -68,9 +68,11 @@ A service is a combination of port and/or protocol entries\&. Optionally netfilt
 .RS 4
 .PP
 Definition of
-\fItcp\fR
+\fItcp\fR,
+\fIudp\fR,
+\fIsctp\fR
 or
-\fIudp\fR
+\fIdccp\fR
 ports, where ports can be a single port or a port range\&.
 .RE
 .sp
