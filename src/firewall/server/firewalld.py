@@ -454,10 +454,11 @@ class FirewallD(DbusServiceObject):
             conf = self.getZoneSettings2(name)
             settings = FirewallClientZoneSettings(conf)
             changed = False
-            for interface in self.fw._nm_assigned_interfaces:
-                log.debug1("Zone '%s': interface binding for '%s' has been added by NM, ignoring." % (name, interface))
-                settings.removeInterface(interface)
-                changed = True
+            for interface in settings.getInterfaces():
+                if interface in self.fw._nm_assigned_interfaces:
+                    log.debug1("Zone '%s': interface binding for '%s' has been added by NM, ignoring." % (name, interface))
+                    settings.removeInterface(interface)
+                    changed = True
             # For the remaining interfaces, attempt to let NM manage them
             for interface in settings.getInterfaces():
                 try:
@@ -597,7 +598,7 @@ class FirewallD(DbusServiceObject):
                          out_signature='b')
     @dbus_handle_exceptions
     def queryLockdown(self, sender=None): # pylint: disable=W0613
-        """Retuns True if lockdown is enabled
+        """Returns True if lockdown is enabled
         """
         log.debug1("policies.queryLockdown()")
         # no access check here
