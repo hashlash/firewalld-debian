@@ -1,4 +1,4 @@
-#!/home/egarver/bin/python
+#!/opt/hostedtoolcache/Python/3.7.14/x64/bin/python
 # -*- coding: utf-8 -*-
 #
 # Copyright (C) 2009-2016 Red Hat, Inc.
@@ -60,7 +60,7 @@ Usage: firewall-offline-cmd [OPTIONS...]
 If no options are given, configuration from '%s' will be migrated.
 
 General Options
-  -h, --help           Prints a short help text and exists
+  -h, --help           Prints a short help text and exits
   -V, --version        Print the version string of firewalld
   -q, --quiet          Do not print status messages
       --system-config  Path to firewalld system configuration

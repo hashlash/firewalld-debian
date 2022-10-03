@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Utopia Maintenance Team <pkg-utopia-maintainers@lists.alioth.debian.org>
 Uploaders: Michael Biebl <biebl@debian.org>
 Build-Depends: debhelper-compat (= 13),
-               dh-python,
+               dh-sequence-python3,
                docbook-xml,
                docbook-xsl,
                libxml2-utils,
@@ -26,7 +26,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: dbus,
          gir1.2-glib-2.0,
          gir1.2-nm-1.0,
-         policykit-1,
+         polkitd | policykit-1,
          python3-dbus,
          python3-gi,
          python3-nftables (>= 0.9.3-2~),

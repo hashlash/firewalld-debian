@@ -1,13 +1,13 @@
 '\" t
 .\"     Title: firewalld.richlanguage
 .\"    Author: Thomas Woerner <twoerner@redhat.com>
-.\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
+.\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.richlanguage
-.\"    Source: firewalld 1.1.999
+.\"    Source: firewalld 1.2.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 1.1.999" "firewalld.richlanguage"
+.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 1.2.1" "firewalld.richlanguage"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -156,7 +156,7 @@ If a service provides a destination address, it will conflict with a destination
 .RS 4
 .\}
 .nf
-port port="port value" protocol="tcp|udp"
+port port="port value" protocol="tcp|udp|sctp|dccp"
 	
 .fi
 .if n \{\
@@ -169,9 +169,11 @@ can either be a single port number
 \fIportid\fR
 or a port range
 \fIportid\fR\-\fIportid\fR\&. The protocol can either be
-\fItcp\fR
+\fItcp\fR,
+\fIudp\fR,
+\fIsctp\fR
 or
-\fIudp\fR\&.
+\fIdccp\fR\&.
 .SS "Protocol"
 .PP
 .if n \{\
@@ -260,7 +262,7 @@ The icmptype is the one of the icmp types firewalld supports\&. To get a listing
 .RS 4
 .\}
 .nf
-forward\-port port="port value" protocol="tcp|udp" to\-port="port value" to\-addr="address"
+forward\-port port="port value" protocol="tcp|udp|sctp|dccp" to\-port="port value" to\-addr="address"
 	
 .fi
 .if n \{\
@@ -272,7 +274,12 @@ Forward port/packets from local port value with protocol "tcp" or "udp" to eithe
 The port value can either be a single port number or a port range
 \fIportid\-portid\fR\&. The
 \fBto\-addr\fR
-is an IP address\&.
+is an IP address\&. The protocol can either be
+\fItcp\fR,
+\fIudp\fR,
+\fIsctp\fR
+or
+\fIdccp\fR\&.
 .PP
 It is not allowed to specify an action here\&. forward\-port uses the action accept internally\&.
 .PP
@@ -286,7 +293,7 @@ is specified\&.
 .RS 4
 .\}
 .nf
-source\-port port="port value" protocol="tcp|udp"
+source\-port port="port value" protocol="tcp|udp|sctp|dccp"
 	
 .fi
 .if n \{\
@@ -299,9 +306,11 @@ can either be a single port number
 \fIportid\fR
 or a port range
 \fIportid\fR\-\fIportid\fR\&. The protocol can either be
-\fItcp\fR
+\fItcp\fR,
+\fIudp\fR,
+\fIsctp\fR
 or
-\fIudp\fR\&.
+\fIdccp\fR\&.
 .SS "Log"
 .PP
 .if n \{\
