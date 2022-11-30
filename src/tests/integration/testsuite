@@ -910,7 +910,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 1.2.1 test suite test groups:
+firewalld 1.2.2 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -951,7 +951,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  $as_echo "$as_me (firewalld 1.2.1)" &&
+  $as_echo "$as_me (firewalld 1.2.2)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2012 Free Software Foundation, Inc.
@@ -1140,11 +1140,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 $as_echo "## --------------------------- ##
-## firewalld 1.2.1 test suite. ##
+## firewalld 1.2.2 test suite. ##
 ## --------------------------- ##"
 {
   $as_echo "## --------------------------- ##
-## firewalld 1.2.1 test suite. ##
+## firewalld 1.2.2 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -1988,7 +1988,7 @@ _ASBOX
   $as_echo "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 1.2.1] $as_me: $at_fail_list${at_fail_list:+ failed${at_xpass_list:+, }}$at_xpass_list${at_xpass_list:+ passed unexpectedly}
+   Subject: [firewalld 1.2.2] $as_me: $at_fail_list${at_fail_list:+ failed${at_xpass_list:+, }}$at_xpass_list${at_xpass_list:+ passed unexpectedly}
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -2087,7 +2087,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -2099,7 +2099,7 @@ $at_traceon; }
         kill_networkmanager() {
             if test -f networkmanager.pid; then
 
-    pid=$(< networkmanager.pid)
+    pid=$(cat networkmanager.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -2307,7 +2307,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -2495,7 +2495,7 @@ $at_traceon; }
 
     FIREWALL_OFFLINE_CMD_ARGS="--system-config ./"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALL_OFFLINE_CMD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALL_OFFLINE_CMD_ARGS="${FIREWALL_OFFLINE_CMD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
     { set +x
@@ -2791,7 +2791,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -2803,7 +2803,7 @@ $at_traceon; }
         kill_networkmanager() {
             if test -f networkmanager.pid; then
 
-    pid=$(< networkmanager.pid)
+    pid=$(cat networkmanager.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -3011,7 +3011,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -3372,7 +3372,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -3384,7 +3384,7 @@ $at_traceon; }
         kill_networkmanager() {
             if test -f networkmanager.pid; then
 
-    pid=$(< networkmanager.pid)
+    pid=$(cat networkmanager.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -3592,7 +3592,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -3888,7 +3888,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -3900,7 +3900,7 @@ $at_traceon; }
         kill_networkmanager() {
             if test -f networkmanager.pid; then
 
-    pid=$(< networkmanager.pid)
+    pid=$(cat networkmanager.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -4108,7 +4108,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -4154,7 +4154,7 @@ $as_echo "polkit_auth_server.at:6" >"$at_check_line_file"
 
     FIREWALL_OFFLINE_CMD_ARGS="--system-config ./"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALL_OFFLINE_CMD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALL_OFFLINE_CMD_ARGS="${FIREWALL_OFFLINE_CMD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
     { set +x
@@ -4173,7 +4173,7 @@ $at_traceon; }
 
 
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -4185,7 +4185,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -4533,7 +4533,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -4545,7 +4545,7 @@ $at_traceon; }
         kill_networkmanager() {
             if test -f networkmanager.pid; then
 
-    pid=$(< networkmanager.pid)
+    pid=$(cat networkmanager.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -4753,7 +4753,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -4799,7 +4799,7 @@ $as_echo "polkit_auth_desktop.at:6" >"$at_check_line_file"
 
     FIREWALL_OFFLINE_CMD_ARGS="--system-config ./"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALL_OFFLINE_CMD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALL_OFFLINE_CMD_ARGS="${FIREWALL_OFFLINE_CMD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
     { set +x
@@ -4818,7 +4818,7 @@ $at_traceon; }
 
 
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -4830,7 +4830,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -5178,7 +5178,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -5190,7 +5190,7 @@ $at_traceon; }
         kill_networkmanager() {
             if test -f networkmanager.pid; then
 
-    pid=$(< networkmanager.pid)
+    pid=$(cat networkmanager.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -5398,7 +5398,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -5446,7 +5446,7 @@ $as_echo "polkit_restart.at:7" >"$at_check_line_file"
 
     FIREWALL_OFFLINE_CMD_ARGS="--system-config ./"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALL_OFFLINE_CMD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALL_OFFLINE_CMD_ARGS="${FIREWALL_OFFLINE_CMD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
     { set +x
@@ -5465,7 +5465,7 @@ $at_traceon; }
 
 
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -5477,7 +5477,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -5745,7 +5745,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -5757,7 +5757,7 @@ $at_traceon; }
         kill_networkmanager() {
             if test -f networkmanager.pid; then
 
-    pid=$(< networkmanager.pid)
+    pid=$(cat networkmanager.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -5965,7 +5965,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -6216,7 +6216,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -6228,7 +6228,7 @@ $at_traceon; }
         kill_networkmanager() {
             if test -f networkmanager.pid; then
 
-    pid=$(< networkmanager.pid)
+    pid=$(cat networkmanager.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -6436,7 +6436,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
@@ -6469,7 +6469,7 @@ at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:1"
 
 
 
-    pid=$(< firewalld.pid)
+    pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
         ps --pid $pid >/dev/null || { pid=0; break; }
@@ -6524,7 +6524,7 @@ $at_traceon; }
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
-        FIREWALLD_ARGS+=" --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
         ulimit -d $(expr 1024 \* 100)
