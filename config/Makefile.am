@@ -125,6 +125,9 @@ CONFIG_FILES = \
 	services/ausweisapp2.xml \
 	services/bacula-client.xml \
 	services/bacula.xml \
+	services/bareos-director.xml \
+	services/bareos-filedaemon.xml \
+	services/bareos-storage.xml \
 	services/bb.xml \
 	services/bgp.xml \
 	services/bitcoin-rpc.xml \
@@ -133,6 +136,7 @@ CONFIG_FILES = \
 	services/bitcoin.xml \
 	services/bittorrent-lsd.xml \
 	services/lightning-network.xml \
+	services/ceph-exporter.xml \
 	services/ceph-mon.xml \
 	services/ceph.xml \
 	services/cfengine.xml \
@@ -142,6 +146,9 @@ CONFIG_FILES = \
 	services/condor-collector.xml \
 	services/cratedb.xml \
 	services/ctdb.xml \
+	services/dds.xml \
+	services/dds-multicast.xml \
+	services/dds-unicast.xml \
 	services/dhcpv6-client.xml \
 	services/dhcpv6.xml \
 	services/dhcp.xml \
@@ -211,6 +218,7 @@ CONFIG_FILES = \
 	services/ldap.xml \
 	services/libvirt-tls.xml \
 	services/libvirt.xml \
+	services/llmnr-client.xml \
 	services/llmnr-tcp.xml \
 	services/llmnr-udp.xml \
 	services/llmnr.xml \
@@ -229,6 +237,7 @@ CONFIG_FILES = \
 	services/murmur.xml \
 	services/mysql.xml \
 	services/nbd.xml \
+	services/nebula.xml \
 	services/netbios-ns.xml \
 	services/netdata-dashboard.xml \
 	services/nfs.xml \
@@ -253,6 +262,7 @@ CONFIG_FILES = \
 	services/prometheus-node-exporter.xml \
 	services/prometheus.xml \
 	services/proxy-dhcp.xml \
+	services/ps2link.xml \
 	services/ps3netsrv.xml \
 	services/ptp.xml \
 	services/pulseaudio.xml \
@@ -294,6 +304,7 @@ CONFIG_FILES = \
 	services/svn.xml \
 	services/syncthing.xml \
 	services/syncthing-gui.xml \
+	services/syncthing-relay.xml \
 	services/synergy.xml \
 	services/syslog-tls.xml \
 	services/syslog.xml \
@@ -307,6 +318,7 @@ CONFIG_FILES = \
 	services/upnp-client.xml \
 	services/vdsm.xml \
 	services/vnc-server.xml \
+	services/warpinator.xml \
 	services/wbem-http.xml \
 	services/wbem-https.xml \
 	services/wireguard.xml \

@@ -149,6 +149,9 @@ class Firewall(object):
         conf_dict["zones"] = {zone: self.zone.get_zone(zone) for zone in self.zone.get_zones()}
         conf_dict["policies"] = {policy: self.policy.get_policy(policy) for policy in self.policy.get_policies_not_derived_from_zone()}
 
+        conf_dict["conf"] = {}
+        conf_dict["conf"]["FirewallBackend"] = self._firewalld_conf.get("FirewallBackend")
+
         # The runtime might not actually support all the defined icmptypes.
         # This is the case if ipv6 (ip6tables) is disabled. Unfortunately users
         # disable IPv6 and also expect the IPv6 stuff to be silently ignored.
@@ -156,22 +159,23 @@ class Firewall(object):
         # 'allow-host-ipv6'. Use this to make a better decision about errors vs
         # warnings.
         #
-        conf_dict["icmptypes_unsupported"] = {}
+        conf_dict["runtime"] = {}
+        conf_dict["runtime"]["icmptypes_unsupported"] = {}
         for icmptype in (set(self.config.get_icmptypes()).difference(
                          set(self.icmptype.get_icmptypes()))):
-            conf_dict["icmptypes_unsupported"][icmptype] = self.config.get_icmptype(icmptype)
+            conf_dict["runtime"]["icmptypes_unsupported"][icmptype] = self.config.get_icmptype(icmptype)
         # Some icmptypes support multiple families. Add those that are missing
         # support for a subset of families.
         for icmptype in (set(self.config.get_icmptypes()).intersection(
                          set(self.icmptype.get_icmptypes()))):
             if icmptype not in self.ipv4_supported_icmp_types or \
                icmptype not in self.ipv6_supported_icmp_types:
-                conf_dict["icmptypes_unsupported"][icmptype] = copy.copy(self.config.get_icmptype(icmptype))
-                conf_dict["icmptypes_unsupported"][icmptype].destination = []
+                conf_dict["runtime"]["icmptypes_unsupported"][icmptype] = copy.copy(self.config.get_icmptype(icmptype))
+                conf_dict["runtime"]["icmptypes_unsupported"][icmptype].destination = []
                 if icmptype not in self.ipv4_supported_icmp_types:
-                    conf_dict["icmptypes_unsupported"][icmptype].destination.append("ipv4")
+                    conf_dict["runtime"]["icmptypes_unsupported"][icmptype].destination.append("ipv4")
                 if icmptype not in self.ipv6_supported_icmp_types:
-                    conf_dict["icmptypes_unsupported"][icmptype].destination.append("ipv6")
+                    conf_dict["runtime"]["icmptypes_unsupported"][icmptype].destination.append("ipv6")
 
         return conf_dict
 
@@ -1007,9 +1011,9 @@ class Firewall(object):
                 except Exception as msg:
                     log.debug1(traceback.format_exc())
                     log.error(msg)
-                    for rule in reversed(_rules[:i]):
+                    for rrule in reversed(_rules[:i]):
                         try:
-                            backend.set_rule(backend.reverse_rule(rule), self._log_denied)
+                            backend.set_rule(backend.reverse_rule(rrule), self._log_denied)
                         except Exception:
                             # ignore errors here
                             pass

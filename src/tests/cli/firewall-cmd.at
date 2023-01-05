@@ -1469,55 +1469,55 @@ FWD_START_TEST([rich rules priority])
     NFT_LIST_RULES([inet], [filter_IN_public_log], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_log {
-        tcp dport 1111 ct state new,untracked log
-        tcp dport 1122 ct state new,untracked log level audit
+        tcp dport 1111 log
+        tcp dport 1122 log level audit
         }
         }
     ])
     NFT_LIST_RULES([inet], [filter_IN_public_deny], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_deny {
-        tcp dport 2222 ct state new,untracked drop
+        tcp dport 2222 drop
         }
         }
     ])
     NFT_LIST_RULES([inet], [filter_IN_public_allow], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_allow {
-        tcp dport 22 ct state new,untracked accept
-        ip6 daddr fe80::/64 udp dport 546 ct state new,untracked accept
-        tcp dport 1122 ct state new,untracked accept
-        tcp dport 3333 ct state new,untracked accept
-        tcp dport 4444 ct state new,untracked accept
+        tcp dport 22 accept
+        ip6 daddr fe80::/64 udp dport 546 accept
+        tcp dport 1122 accept
+        tcp dport 3333 accept
+        tcp dport 4444 accept
         }
         }
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_log], 0, [dnl
-        LOG tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1111 ctstate NEW,UNTRACKED LOG flags 0 level 4
-        AUDIT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1122 ctstate NEW,UNTRACKED AUDIT accept
+        LOG tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1111 LOG flags 0 level 4
+        AUDIT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1122 AUDIT accept
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_deny], 0, [dnl
-        DROP tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:2222 ctstate NEW,UNTRACKED
+        DROP tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:2222 
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 ctstate NEW,UNTRACKED
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1122 ctstate NEW,UNTRACKED
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:3333 ctstate NEW,UNTRACKED
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:4444 ctstate NEW,UNTRACKED
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1122 
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:3333 
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:4444 
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_log], 0, [dnl
-        LOG tcp ::/0 ::/0 tcp dpt:1111 ctstate NEW,UNTRACKED LOG flags 0 level 4
-        AUDIT tcp ::/0 ::/0 tcp dpt:1122 ctstate NEW,UNTRACKED AUDIT accept
+        LOG tcp ::/0 ::/0 tcp dpt:1111 LOG flags 0 level 4
+        AUDIT tcp ::/0 ::/0 tcp dpt:1122 AUDIT accept
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_deny], 0, [dnl
-        DROP tcp ::/0 ::/0 tcp dpt:2222 ctstate NEW,UNTRACKED
+        DROP tcp ::/0 ::/0 tcp dpt:2222 
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
-        ACCEPT tcp ::/0 ::/0 tcp dpt:22 ctstate NEW,UNTRACKED
-        ACCEPT udp ::/0 fe80::/64 udp dpt:546 ctstate NEW,UNTRACKED
-        ACCEPT tcp ::/0 ::/0 tcp dpt:1122 ctstate NEW,UNTRACKED
-        ACCEPT tcp ::/0 ::/0 tcp dpt:3333 ctstate NEW,UNTRACKED
-        ACCEPT tcp ::/0 ::/0 tcp dpt:4444 ctstate NEW,UNTRACKED
+        ACCEPT tcp ::/0 ::/0 tcp dpt:22 
+        ACCEPT udp ::/0 fe80::/64 udp dpt:546 
+        ACCEPT tcp ::/0 ::/0 tcp dpt:1122 
+        ACCEPT tcp ::/0 ::/0 tcp dpt:3333 
+        ACCEPT tcp ::/0 ::/0 tcp dpt:4444 
     ])
     FWD_RELOAD
 
@@ -1594,8 +1594,8 @@ FWD_START_TEST([rich rules priority])
     NFT_LIST_RULES([inet], [filter_IN_public_allow], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_allow {
-        tcp dport 22 ct state new,untracked accept
-        ip6 daddr fe80::/64 udp dport 546 ct state new,untracked accept
+        tcp dport 22 accept
+        ip6 daddr fe80::/64 udp dport 546 accept
         }
         }
     ])
@@ -1660,7 +1660,7 @@ FWD_START_TEST([rich rules priority])
         DROP all -- 10.1.0.0/16 0.0.0.0/0
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 ctstate NEW,UNTRACKED
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 
     ])
     IPTABLES_LIST_RULES([filter], [FWD_public_pre], 0, [dnl
     ])
@@ -1687,8 +1687,8 @@ FWD_START_TEST([rich rules priority])
     IP6TABLES_LIST_RULES([filter], [IN_public_pre], 0, [dnl
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
-        ACCEPT tcp ::/0 ::/0 tcp dpt:22 ctstate NEW,UNTRACKED
-        ACCEPT udp ::/0 fe80::/64 udp dpt:546 ctstate NEW,UNTRACKED
+        ACCEPT tcp ::/0 ::/0 tcp dpt:22 
+        ACCEPT udp ::/0 fe80::/64 udp dpt:546 
     ])
     IP6TABLES_LIST_RULES([filter], [FWD_public_pre], 0, [dnl
     ])
@@ -1734,8 +1734,8 @@ FWD_START_TEST([rich rules priority])
     NFT_LIST_RULES([inet], [filter_IN_public_allow], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_allow {
-        tcp dport 22 ct state new,untracked accept
-        ip6 daddr fe80::/64 udp dport 546 ct state new,untracked accept
+        tcp dport 22 accept
+        ip6 daddr fe80::/64 udp dport 546 accept
         icmp echo-request accept
         icmpv6 echo-request accept
         }
@@ -1767,7 +1767,7 @@ FWD_START_TEST([rich rules priority])
         REJECT icmp -- 0.0.0.0/0 0.0.0.0/0 icmptype 3 reject-with icmp-host-prohibited
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 ctstate NEW,UNTRACKED
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 
         ACCEPT icmp -- 0.0.0.0/0 0.0.0.0/0 icmptype 8
     ])
     IPTABLES_LIST_RULES([filter], [FWD_public_pre], 0, [dnl
@@ -1784,8 +1784,8 @@ FWD_START_TEST([rich rules priority])
         REJECT icmpv6 ::/0 ::/0 ipv6-icmptype 1 reject-with icmp6-adm-prohibited
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
-        ACCEPT tcp ::/0 ::/0 tcp dpt:22 ctstate NEW,UNTRACKED
-        ACCEPT udp ::/0 fe80::/64 udp dpt:546 ctstate NEW,UNTRACKED
+        ACCEPT tcp ::/0 ::/0 tcp dpt:22 
+        ACCEPT udp ::/0 fe80::/64 udp dpt:546 
         ACCEPT icmpv6 ::/0 ::/0 ipv6-icmptype 128
     ])
     IP6TABLES_LIST_RULES([filter], [FWD_public_pre], 0, [dnl
@@ -1825,8 +1825,8 @@ FWD_START_TEST([rich rules priority])
         table inet firewalld {
         chain filter_IN_public_pre {
         ip saddr 10.0.0.0/8 log
-        tcp dport 1111 ct state new,untracked log
-        tcp dport 1111 ct state new,untracked drop
+        tcp dport 1111 log
+        tcp dport 1111 drop
         ip saddr 10.10.10.0/24 accept
         ip saddr 10.0.0.0/8 log
         ip saddr 10.0.0.0/8 drop
@@ -1836,8 +1836,8 @@ FWD_START_TEST([rich rules priority])
     NFT_LIST_RULES([inet], [filter_IN_public_allow], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_allow {
-        tcp dport 22 ct state new,untracked accept
-        ip6 daddr fe80::/64 udp dport 546 ct state new,untracked accept
+        tcp dport 22 accept
+        ip6 daddr fe80::/64 udp dport 546 accept
         }
         }
     ])
@@ -1856,10 +1856,10 @@ FWD_START_TEST([rich rules priority])
     NFT_LIST_RULES([inet], [filter_IN_public_post], 0, [dnl
         table inet firewalld {
         chain filter_IN_public_post {
-        tcp dport 80 ct state new,untracked accept
-        tcp dport 22 ct state new,untracked accept
-        tcp dport 443 ct state new,untracked accept
-        tcp dport 143 ct state new,untracked accept
+        tcp dport 80 accept
+        tcp dport 22 accept
+        tcp dport 443 accept
+        tcp dport 143 accept
         log prefix "DROPPED: "
         drop
         }
@@ -1867,44 +1867,44 @@ FWD_START_TEST([rich rules priority])
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_pre], 0, [dnl
         LOG all -- 10.0.0.0/8 0.0.0.0/0 LOG flags 0 level 4
-        LOG tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1111 ctstate NEW,UNTRACKED LOG flags 0 level 4
-        DROP tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1111 ctstate NEW,UNTRACKED
+        LOG tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1111 LOG flags 0 level 4
+        DROP tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:1111 
         ACCEPT all -- 10.10.10.0/24 0.0.0.0/0
         LOG all -- 10.0.0.0/8 0.0.0.0/0 LOG flags 0 level 4
         DROP all -- 10.0.0.0/8 0.0.0.0/0
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 ctstate NEW,UNTRACKED
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_deny], 0, [dnl
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_log], 0, [dnl
     ])
     IPTABLES_LIST_RULES([filter], [IN_public_post], 0, [dnl
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:80 ctstate NEW,UNTRACKED
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 ctstate NEW,UNTRACKED
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:443 ctstate NEW,UNTRACKED
-        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:143 ctstate NEW,UNTRACKED
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:80 
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:22 
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:443 
+        ACCEPT tcp -- 0.0.0.0/0 0.0.0.0/0 tcp dpt:143 
         LOG all -- 0.0.0.0/0 0.0.0.0/0 LOG flags 0 level 4 prefix "DROPPED: "
         DROP all -- 0.0.0.0/0 0.0.0.0/0
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_pre], 0, [dnl
-        LOG tcp ::/0 ::/0 tcp dpt:1111 ctstate NEW,UNTRACKED LOG flags 0 level 4
-        DROP tcp ::/0 ::/0 tcp dpt:1111 ctstate NEW,UNTRACKED
+        LOG tcp ::/0 ::/0 tcp dpt:1111 LOG flags 0 level 4
+        DROP tcp ::/0 ::/0 tcp dpt:1111 
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_allow], 0, [dnl
-        ACCEPT tcp ::/0 ::/0 tcp dpt:22 ctstate NEW,UNTRACKED
-        ACCEPT udp ::/0 fe80::/64 udp dpt:546 ctstate NEW,UNTRACKED
+        ACCEPT tcp ::/0 ::/0 tcp dpt:22 
+        ACCEPT udp ::/0 fe80::/64 udp dpt:546 
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_deny], 0, [dnl
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_log], 0, [dnl
     ])
     IP6TABLES_LIST_RULES([filter], [IN_public_post], 0, [dnl
-        ACCEPT tcp ::/0 ::/0 tcp dpt:80 ctstate NEW,UNTRACKED
-        ACCEPT tcp ::/0 ::/0 tcp dpt:22 ctstate NEW,UNTRACKED
-        ACCEPT tcp ::/0 ::/0 tcp dpt:443 ctstate NEW,UNTRACKED
-        ACCEPT tcp ::/0 ::/0 tcp dpt:143 ctstate NEW,UNTRACKED
+        ACCEPT tcp ::/0 ::/0 tcp dpt:80 
+        ACCEPT tcp ::/0 ::/0 tcp dpt:22 
+        ACCEPT tcp ::/0 ::/0 tcp dpt:443 
+        ACCEPT tcp ::/0 ::/0 tcp dpt:143 
         LOG all ::/0 ::/0 LOG flags 0 level 4 prefix "DROPPED: "
         DROP all ::/0 ::/0
     ])
