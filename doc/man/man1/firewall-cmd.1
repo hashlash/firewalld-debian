@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 1.2.3
+.\"    Source: firewalld 1.3.0
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 1.2.3" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 1.3.0" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -103,6 +103,11 @@ Save active runtime configuration and overwrite permanent configuration with it\
 \fB\-\-check\-config\fR
 .RS 4
 Run checks on the permanent configuration\&. This includes XML validity and semantics\&.
+.RE
+.PP
+\fB\-\-reset\-to\-defaults\fR
+.RS 4
+Reset configuration to firewalld\*(Aqs default configuration\&.
 .RE
 .SS "Log Denied Options"
 .PP
@@ -749,6 +754,9 @@ masquerading, please use the rich language\&.
 .sp
 \fINote:\fR
 IP forwarding will be implicitly enabled\&.
+.sp
+\fINote (Linux < 5\&.5):\fR
+For the iptables backend, a policy may not enable masquerade if an ingress zone has assigned interfaces\&. This restriction does not exist for the nftables backend, but does require Linux v5\&.5+ to function properly; otherwise it will silently fail\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-permanent\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-masquerade\fR

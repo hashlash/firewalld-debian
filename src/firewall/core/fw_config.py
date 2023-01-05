@@ -135,6 +135,9 @@ class FirewallConfig(object):
         conf_dict["zones"] = {zone: self.get_zone(zone) for zone in self.get_zones()}
         conf_dict["policies"] = {policy: self.get_policy_object(policy) for policy in self.get_policy_objects()}
 
+        conf_dict["conf"] = {}
+        conf_dict["conf"]["FirewallBackend"] = self._firewalld_conf.get("FirewallBackend")
+
         return conf_dict
 
     def full_check_config(self, extra_io_objects: Dict[str, List[IO_Object]] = {}):
@@ -173,6 +176,25 @@ class FirewallConfig(object):
             self._firewalld_conf.clear()
         else:
             self._firewalld_conf.read()
+
+    def reset_defaults(self):
+        order = [
+                    self._zones, self._policy_objects, self._ipsets,
+                    self._services, self._helpers, self._icmptypes
+                ]
+        for io_obj_dict in order:
+            dict_copy = copy.copy(io_obj_dict)
+            for obj_name in dict_copy:
+                obj = dict_copy[obj_name]
+                name = os.path.join(obj.path, obj.filename)
+                try:
+                    shutil.move(name, "%s.old" % name)
+                except Exception as msg:
+                    log.error("Backup of file '%s' failed: %s", name, msg)
+                    os.remove(name)
+                del io_obj_dict[obj_name]
+        self._firewalld_conf.set_defaults()
+        self._firewalld_conf.write()
 
     # policies
 

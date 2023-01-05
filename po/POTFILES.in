@@ -58,6 +58,9 @@ config/services/audit.xml
 config/services/ausweisapp2.xml
 config/services/bacula-client.xml
 config/services/bacula.xml
+config/services/bareos-director.xml
+config/services/bareos-filedaemon.xml
+config/services/bareos-storage.xml
 config/services/bb.xml
 config/services/bgp.xml
 config/services/bitcoin-rpc.xml
@@ -65,6 +68,7 @@ config/services/bitcoin-testnet-rpc.xml
 config/services/bitcoin-testnet.xml
 config/services/bitcoin.xml
 config/services/bittorrent-lsd.xml
+config/services/ceph-exporter.xml
 config/services/ceph-mon.xml
 config/services/ceph.xml
 config/services/cfengine.xml
@@ -74,6 +78,9 @@ config/services/condor-collector.xml
 config/services/collectd.xml
 config/services/cratedb.xml
 config/services/ctdb.xml
+config/services/dds.xml
+config/services/dds-multicast.xml
+config/services/dds-unicast.xml
 config/services/dhcpv6-client.xml
 config/services/dhcpv6.xml
 config/services/dhcp.xml
@@ -144,6 +151,7 @@ config/services/ldap.xml
 config/services/libvirt-tls.xml
 config/services/libvirt.xml
 config/services/lightning-network.xml
+config/services/llmnr-client.xml
 config/services/llmnr-tcp.xml
 config/services/llmnr-udp.xml
 config/services/llmnr.xml
@@ -162,6 +170,7 @@ config/services/ms-wbt.xml
 config/services/murmur.xml
 config/services/mysql.xml
 config/services/nbd.xml
+config/services/nebula.xml
 config/services/netbios-ns.xml
 config/services/netdata-dashboard.xml
 config/services/nfs3.xml
@@ -186,6 +195,7 @@ config/services/privoxy.xml
 config/services/prometheus-node-exporter.xml
 config/services/prometheus.xml
 config/services/proxy-dhcp.xml
+config/services/ps2link.xml
 config/services/ps3netsrv.xml
 config/services/ptp.xml
 config/services/pulseaudio.xml
@@ -226,6 +236,7 @@ config/services/steam-streaming.xml
 config/services/svdrp.xml
 config/services/svn.xml
 config/services/syncthing-gui.xml
+config/services/syncthing-relay.xml
 config/services/syncthing.xml
 config/services/synergy.xml
 config/services/syslog-tls.xml
@@ -240,6 +251,7 @@ config/services/transmission-client.xml
 config/services/upnp-client.xml
 config/services/vdsm.xml
 config/services/vnc-server.xml
+config/services/warpinator.xml
 config/services/wbem-https.xml
 config/services/wbem-http.xml
 config/services/wireguard.xml
