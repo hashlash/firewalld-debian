@@ -1206,7 +1206,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 1.2.2 test suite test groups:
+firewalld 1.2.3 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -1247,7 +1247,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  $as_echo "$as_me (firewalld 1.2.2)" &&
+  $as_echo "$as_me (firewalld 1.2.3)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2012 Free Software Foundation, Inc.
@@ -1457,11 +1457,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 $as_echo "## --------------------------- ##
-## firewalld 1.2.2 test suite. ##
+## firewalld 1.2.3 test suite. ##
 ## --------------------------- ##"
 {
   $as_echo "## --------------------------- ##
-## firewalld 1.2.2 test suite. ##
+## firewalld 1.2.3 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -2305,7 +2305,7 @@ _ASBOX
   $as_echo "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 1.2.2] $as_me: $at_fail_list${at_fail_list:+ failed${at_xpass_list:+, }}$at_xpass_list${at_xpass_list:+ passed unexpectedly}
+   Subject: [firewalld 1.2.3] $as_me: $at_fail_list${at_fail_list:+ failed${at_xpass_list:+, }}$at_xpass_list${at_xpass_list:+ passed unexpectedly}
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -111618,8 +111618,8 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_INPUT {
 ct state established,related accept
 ct status dnat accept
-ct state invalid drop
 iifname \"lo\" accept
+ct state invalid drop
 jump filter_INPUT_ZONES
 reject with icmpx admin-prohibited
 }
@@ -116843,9 +116843,9 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_INPUT {
 ct state established,related accept
 ct status dnat accept
+iifname \"lo\" accept
 ct state invalid log prefix \"STATE_INVALID_DROP: \"
 ct state invalid drop
-iifname \"lo\" accept
 jump filter_INPUT_ZONES
 log prefix \"FINAL_REJECT: \"
 reject with icmpx admin-prohibited
@@ -116885,9 +116885,9 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_FORWARD {
 ct state established,related accept
 ct status dnat accept
+iifname \"lo\" accept
 ct state invalid log prefix \"STATE_INVALID_DROP: \"
 ct state invalid drop
-iifname \"lo\" accept
 ip6 daddr { ::/96, ::ffff:0.0.0.0/96, 2002::/24, 2002:a00::/24, 2002:7f00::/24, 2002:a9fe::/32, 2002:ac10::/28, 2002:c0a8::/32, 2002:e000::/19 } log prefix \"RFC3964_IPv4_REJECT: \" reject with icmpv6 addr-unreachable
 jump filter_FORWARD_ZONES
 log prefix \"FINAL_REJECT: \"
@@ -132548,8 +132548,8 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_INPUT {
 ct state established,related accept
 ct status dnat accept
-ct state invalid drop
 iifname \"lo\" accept
+ct state invalid drop
 jump filter_INPUT_ZONES
 reject with icmpx admin-prohibited
 }
@@ -132627,8 +132627,8 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_FORWARD {
 ct state established,related accept
 ct status dnat accept
-ct state invalid drop
 iifname \"lo\" accept
+ct state invalid drop
 ip6 daddr { ::/96, ::ffff:0.0.0.0/96, 2002::/24, 2002:a00::/24, 2002:7f00::/24, 2002:a9fe::/32, 2002:ac10::/28, 2002:c0a8::/32, 2002:e000::/19 } reject with icmpv6 addr-unreachable
 jump filter_FORWARD_ZONES
 reject with icmpx admin-prohibited
@@ -153901,9 +153901,9 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_FORWARD {
 ct state established,related accept
 ct status dnat accept
+iifname \"lo\" accept
 ct state invalid log prefix \"STATE_INVALID_DROP: \"
 ct state invalid drop
-iifname \"lo\" accept
 ip6 daddr { ::/96, ::ffff:0.0.0.0/96, 2002::/24, 2002:a00::/24, 2002:7f00::/24, 2002:a9fe::/32, 2002:ac10::/28, 2002:c0a8::/32, 2002:e000::/19 } log prefix \"RFC3964_IPv4_REJECT: \" reject with icmpv6 addr-unreachable
 jump filter_FORWARD_ZONES
 log prefix \"FINAL_REJECT: \"
@@ -154047,9 +154047,9 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_FORWARD {
 ct state established,related accept
 ct status dnat accept
+iifname \"lo\" accept
 ct state invalid log prefix \"STATE_INVALID_DROP: \"
 ct state invalid drop
-iifname \"lo\" accept
 jump filter_FORWARD_ZONES
 log prefix \"FINAL_REJECT: \"
 reject with icmpx admin-prohibited
@@ -164074,8 +164074,8 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_INPUT {
 ct state established,related accept
 ct status dnat accept
-ct state invalid drop
 iifname \"lo\" accept
+ct state invalid drop
 jump filter_INPUT_ZONES
 reject with icmpx admin-prohibited
 }
@@ -164120,8 +164120,8 @@ echo >>"$at_stdout"; $as_echo "table inet firewalld {
 chain filter_FORWARD {
 ct state established,related accept
 ct status dnat accept
-ct state invalid drop
 iifname \"lo\" accept
+ct state invalid drop
 ip6 daddr { ::/96, ::ffff:0.0.0.0/96, 2002::/24, 2002:a00::/24, 2002:7f00::/24, 2002:a9fe::/32, 2002:ac10::/28, 2002:c0a8::/32, 2002:e000::/19 } reject with icmpv6 addr-unreachable
 jump filter_FORWARD_ZONES
 reject with icmpx admin-prohibited
@@ -228892,9 +228892,9 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all -- 0.0.0.0/0 0.0.0.0/0 ctstate RELATED,ESTABLISHED,DNAT
+ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
 LOG all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID LOG flags 0 level 4 prefix \"STATE_INVALID_DROP: \"
 DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
-ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
 INPUT_direct all -- 0.0.0.0/0 0.0.0.0/0
 INPUT_ZONES all -- 0.0.0.0/0 0.0.0.0/0
 LOG all -- 0.0.0.0/0 0.0.0.0/0 LOG flags 0 level 4 prefix \"FINAL_REJECT: \"
@@ -228930,9 +228930,9 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all -- 0.0.0.0/0 0.0.0.0/0 ctstate RELATED,ESTABLISHED,DNAT
+ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
 LOG all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID LOG flags 0 level 4 prefix \"STATE_INVALID_DROP: \"
 DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
-ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
 FORWARD_direct all -- 0.0.0.0/0 0.0.0.0/0
 FORWARD_ZONES all -- 0.0.0.0/0 0.0.0.0/0
 LOG all -- 0.0.0.0/0 0.0.0.0/0 LOG flags 0 level 4 prefix \"FINAL_REJECT: \"
@@ -228972,9 +228972,9 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all ::/0 ::/0 ctstate RELATED,ESTABLISHED,DNAT
+ACCEPT all ::/0 ::/0
 LOG all ::/0 ::/0 ctstate INVALID LOG flags 0 level 4 prefix \"STATE_INVALID_DROP: \"
 DROP all ::/0 ::/0 ctstate INVALID
-ACCEPT all ::/0 ::/0
 INPUT_direct all ::/0 ::/0
 INPUT_ZONES all ::/0 ::/0
 LOG all ::/0 ::/0 LOG flags 0 level 4 prefix \"FINAL_REJECT: \"
@@ -229020,9 +229020,9 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all ::/0 ::/0 ctstate RELATED,ESTABLISHED,DNAT
+ACCEPT all ::/0 ::/0
 LOG all ::/0 ::/0 ctstate INVALID LOG flags 0 level 4 prefix \"STATE_INVALID_DROP: \"
 DROP all ::/0 ::/0 ctstate INVALID
-ACCEPT all ::/0 ::/0
 FORWARD_direct all ::/0 ::/0
 RFC3964_IPv4 all ::/0 ::/0
 FORWARD_ZONES all ::/0 ::/0
@@ -242467,8 +242467,8 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all -- 0.0.0.0/0 0.0.0.0/0 ctstate RELATED,ESTABLISHED,DNAT
-DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
 ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
+DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
 INPUT_direct all -- 0.0.0.0/0 0.0.0.0/0
 INPUT_ZONES all -- 0.0.0.0/0 0.0.0.0/0
 REJECT all -- 0.0.0.0/0 0.0.0.0/0 reject-with icmp-host-prohibited
@@ -242537,8 +242537,8 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all -- 0.0.0.0/0 0.0.0.0/0 ctstate RELATED,ESTABLISHED,DNAT
-DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
 ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
+DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
 FORWARD_direct all -- 0.0.0.0/0 0.0.0.0/0
 FORWARD_ZONES all -- 0.0.0.0/0 0.0.0.0/0
 REJECT all -- 0.0.0.0/0 0.0.0.0/0 reject-with icmp-host-prohibited
@@ -242876,8 +242876,8 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all ::/0 ::/0 ctstate RELATED,ESTABLISHED,DNAT
-DROP all ::/0 ::/0 ctstate INVALID
 ACCEPT all ::/0 ::/0
+DROP all ::/0 ::/0 ctstate INVALID
 INPUT_direct all ::/0 ::/0
 INPUT_ZONES all ::/0 ::/0
 REJECT all ::/0 ::/0 reject-with icmp6-adm-prohibited
@@ -242966,8 +242966,8 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all ::/0 ::/0 ctstate RELATED,ESTABLISHED,DNAT
-DROP all ::/0 ::/0 ctstate INVALID
 ACCEPT all ::/0 ::/0
+DROP all ::/0 ::/0 ctstate INVALID
 FORWARD_direct all ::/0 ::/0
 RFC3964_IPv4 all ::/0 ::/0
 FORWARD_ZONES all ::/0 ::/0
@@ -262045,9 +262045,9 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all ::/0 ::/0 ctstate RELATED,ESTABLISHED,DNAT
+ACCEPT all ::/0 ::/0
 LOG all ::/0 ::/0 ctstate INVALID LOG flags 0 level 4 prefix \"STATE_INVALID_DROP: \"
 DROP all ::/0 ::/0 ctstate INVALID
-ACCEPT all ::/0 ::/0
 FORWARD_direct all ::/0 ::/0
 RFC3964_IPv4 all ::/0 ::/0
 FORWARD_ZONES all ::/0 ::/0
@@ -262241,9 +262241,9 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all ::/0 ::/0 ctstate RELATED,ESTABLISHED,DNAT
+ACCEPT all ::/0 ::/0
 LOG all ::/0 ::/0 ctstate INVALID LOG flags 0 level 4 prefix \"STATE_INVALID_DROP: \"
 DROP all ::/0 ::/0 ctstate INVALID
-ACCEPT all ::/0 ::/0
 FORWARD_direct all ::/0 ::/0
 FORWARD_ZONES all ::/0 ::/0
 LOG all ::/0 ::/0 LOG flags 0 level 4 prefix \"FINAL_REJECT: \"
@@ -272251,8 +272251,8 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all -- 0.0.0.0/0 0.0.0.0/0 ctstate RELATED,ESTABLISHED,DNAT
-DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
 ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
+DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
 INPUT_direct all -- 0.0.0.0/0 0.0.0.0/0
 INPUT_ZONES all -- 0.0.0.0/0 0.0.0.0/0
 REJECT all -- 0.0.0.0/0 0.0.0.0/0 reject-with icmp-host-prohibited
@@ -272291,8 +272291,8 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all ::/0 ::/0 ctstate RELATED,ESTABLISHED,DNAT
-DROP all ::/0 ::/0 ctstate INVALID
 ACCEPT all ::/0 ::/0
+DROP all ::/0 ::/0 ctstate INVALID
 INPUT_direct all ::/0 ::/0
 INPUT_ZONES all ::/0 ::/0
 REJECT all ::/0 ::/0 reject-with icmp6-adm-prohibited
@@ -272336,8 +272336,8 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all -- 0.0.0.0/0 0.0.0.0/0 ctstate RELATED,ESTABLISHED,DNAT
-DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
 ACCEPT all -- 0.0.0.0/0 0.0.0.0/0
+DROP all -- 0.0.0.0/0 0.0.0.0/0 ctstate INVALID
 FORWARD_direct all -- 0.0.0.0/0 0.0.0.0/0
 FORWARD_ZONES all -- 0.0.0.0/0 0.0.0.0/0
 REJECT all -- 0.0.0.0/0 0.0.0.0/0 reject-with icmp-host-prohibited
@@ -272376,8 +272376,8 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo >>"$at_stdout"; $as_echo "ACCEPT all ::/0 ::/0 ctstate RELATED,ESTABLISHED,DNAT
-DROP all ::/0 ::/0 ctstate INVALID
 ACCEPT all ::/0 ::/0
+DROP all ::/0 ::/0 ctstate INVALID
 FORWARD_direct all ::/0 ::/0
 RFC3964_IPv4 all ::/0 ::/0
 FORWARD_ZONES all ::/0 ::/0
