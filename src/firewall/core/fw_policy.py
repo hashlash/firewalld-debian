@@ -1327,7 +1327,21 @@ class FirewallPolicy(object):
                 "ipset '%s' with type '%s' not usable as source" % \
                 (name, _type))
 
-    def _rule_prepare(self, enable, policy, rule, transaction):
+    def _rule_prepare(self, enable, policy, rule, transaction, included_services=None):
+        # First apply any services this service may include
+        if type(rule.element) == Rich_Service:
+            svc = self._fw.service.get_service(rule.element.name)
+            if included_services is None:
+                included_services = [rule.element.name]
+            for include in svc.includes:
+                if include in included_services:
+                    continue
+                self.check_service(include)
+                included_services.append(include)
+                _rule = copy.deepcopy(rule)
+                _rule.element.name = include
+                self._rule_prepare(enable, policy, _rule, transaction, included_services=included_services)
+
         ipvs = []
         if rule.family:
             ipvs = [ rule.family ]
@@ -1806,8 +1820,7 @@ class FirewallPolicy(object):
         elif "ANY" in obj.ingress_zones:
             # any --> zone
             return [("nat", "POSTROUTING")]
-        else:
-            return FirewallError("Invalid policy: %s" % (policy))
+        raise FirewallError(errors.INVALID_POLICY, "Invalid policy: %s" % (policy))
 
     def policy_base_chain_name(self, policy, table, policy_prefix, isSNAT=False):
         obj = self._fw.policy.get_policy(policy)
@@ -1865,4 +1878,4 @@ class FirewallPolicy(object):
                     return "PRE_" + suffix
             elif table in ["mangle", "raw"]:
                 return "PRE_" + suffix
-        return FirewallError("Can't convert policy to chain name: %s, %s, %s" % (policy, table, isSNAT))
+        raise FirewallError(errors.INVALID_POLICY, "Can't convert policy to chain name: %s, %s, %s" % (policy, table, isSNAT))

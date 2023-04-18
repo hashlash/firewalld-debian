@@ -16,9 +16,6 @@ m4_define([FWD_START_FIREWALLD], [
         FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
     fi
 
-    dnl limit data (and heap) to catch unexpected increases in memory usage
-    ulimit -d $(expr 1024 \* 100)
-
     NS_CMD([firewalld $FIREWALLD_ARGS &])
     if test $? -ne 0; then
         AT_FAIL_IF([:])
@@ -28,7 +25,7 @@ m4_define([FWD_START_FIREWALLD], [
     dnl Give it some time for the dbus interface to come up
     WANTED_CODE="$1"
     up=0
-    for I in 1 2 3 4 5 6 7 8 9 0; do
+    for I in $(seq 60); do
         NS_CMD([firewall-cmd --state])
         RC=$?
         echo "exit code = ${RC}"
@@ -119,6 +116,9 @@ m4_define([FWD_START_TEST], [
         LC_ALL="C.UTF-8"
         export LC_ALL
     fi
+
+    dnl limit data (and heap) to catch unexpected increases in memory usage
+    ulimit -d $(expr 1024 \* 100)
 
     dnl start every test with the default config
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then

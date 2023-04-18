@@ -1100,8 +1100,8 @@ class nftables(object):
                 "table": TABLE_NAME,
                 "chain": "%s_%s_%s" % (table, _policy, chain_suffix),
                 "expr": expr_fragments +
-                        [{"log": log_options},
-                         self._rich_rule_limit_fragment(rich_rule.log.limit)]}
+                        [self._rich_rule_limit_fragment(rich_rule.log.limit),
+                         {"log": log_options}]}
         rule.update(self._rich_rule_priority_fragment(rich_rule))
         return {add_del: {"rule": rule}}
 
@@ -1118,8 +1118,8 @@ class nftables(object):
                 "table": TABLE_NAME,
                 "chain": "%s_%s_%s" % (table, _policy, chain_suffix),
                 "expr": expr_fragments +
-                        [{"log": {"level": "audit"}},
-                         self._rich_rule_limit_fragment(rich_rule.audit.limit)]}
+                        [self._rich_rule_limit_fragment(rich_rule.audit.limit),
+                         {"log": {"level": "audit"}}]}
         rule.update(self._rich_rule_priority_fragment(rich_rule))
         return {add_del: {"rule": rule}}
 
@@ -1748,7 +1748,7 @@ class nftables(object):
             elif format == "mark":
                 fragments.append({"meta": {"key": "mark"}})
             else:
-                raise FirewallError("Unsupported ipset type for match fragment: %s" % (format))
+                raise FirewallError(INVALID_TYPE, "Unsupported ipset type for match fragment: %s" % (format))
 
         return {"match": {"left": {"concat": fragments} if len(type_format) > 1 else fragments[0],
                           "op": "!=" if invert else "==",
@@ -1851,6 +1851,15 @@ class nftables(object):
         rules = []
         rules.extend(self.build_set_create_rules(set_name, type_name, create_options))
         rules.extend(self.build_set_flush_rules(set_name))
+
+        # avoid large memory usage by chunking the entries
+        chunk = 0
         for entry in entries:
             rules.extend(self.build_set_add_rules(set_name, entry))
-        self.set_rules(rules, self._fw.get_log_denied())
+            chunk += 1
+            if chunk >= 1000:
+                self.set_rules(rules, self._fw.get_log_denied())
+                rules.clear()
+                chunk = 0
+        else:
+            self.set_rules(rules, self._fw.get_log_denied())
