@@ -1,6 +1,6 @@
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 1.3.2
+Version: 1.3.3
 Release: 1%{?dist}
 URL:     http://firewalld.org
 License: GPLv2+
@@ -61,7 +61,11 @@ Summary: Firewall panel applet
 Requires: %{name} = %{version}-%{release}
 Requires: firewall-config = %{version}-%{release}
 Requires: hicolor-icon-theme
+%if (0%{?fedora} >= 39 || 0%{?rhel} >= 10)
+Requires: python3-pyqt6
+%else
 Requires: python3-qt5
+%endif
 Requires: python3-gobject
 Requires: libnotify
 Requires: NetworkManager-libnm
@@ -248,6 +252,9 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
+* Wed Jun 14 2023 Eric Garver <eric@garver.life> - 1.3.3-1
+- release v1.3.3
+
 * Fri Apr 21 2023 Eric Garver <eric@garver.life> - 1.3.2-1
 - release v1.3.2
 
