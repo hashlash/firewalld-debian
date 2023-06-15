@@ -1,8 +1,10 @@
-firewalld (1.3.3-1) UNRELEASED; urgency=medium
+firewalld (1.3.3-1) unstable; urgency=medium
 
   * New upstream version 1.3.3
+  * Drop obsolete Breaks/Replaces
+  * Upload to unstable
 
- -- Michael Biebl <biebl@debian.org>  Thu, 15 Jun 2023 09:01:13 +0200
+ -- Michael Biebl <biebl@debian.org>  Thu, 15 Jun 2023 13:51:52 +0200
 
 firewalld (1.3.2-1) experimental; urgency=medium
 
