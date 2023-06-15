@@ -104,8 +104,6 @@ Depends: gir1.2-glib-2.0,
          python3-dbus,
          ${misc:Depends},
          ${python3:Depends}
-Breaks: firewalld (<< 0.8.0-2~)
-Replaces: firewalld (<< 0.8.0-2~)
 Description: Python3 bindings for firewalld
  firewalld is a dynamically managed firewall daemon with support for
  network/firewall zones to define the trust level of network connections
