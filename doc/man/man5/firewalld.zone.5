@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zone
-.\"    Source: firewalld 1.3.3
+.\"    Source: firewalld 2.0.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 1.3.3" "firewalld.zone"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 2.0.0" "firewalld.zone"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -48,7 +48,7 @@ This is the structure of a zone configuration file:
 .\}
 .nf
 <?xml version="1\&.0" encoding="utf\-8"?>
-<zone [version="\fIversionstring\fR"] [target="\fIACCEPT\fR|\fI%%REJECT%%\fR|\fIDROP\fR"]>
+<zone [version="\fIversionstring\fR"] [target="\fIACCEPT\fR|\fI%%REJECT%%\fR|\fIDROP\fR"] [ingress\-priority="\fIpriority\fR"] [egress\-priority="\fIpriority\fR"]>
     [ <interface name="\fIstring\fR"/> ]
     [ <source address="\fIaddress\fR[/\fImask\fR]"|mac="\fIMAC\fR"|ipset="\fIipset\fR"/> ]
     [ <icmp\-block\-inversion/> ]
@@ -127,6 +127,16 @@ zone to reject (with default firewalld reject type) every packet not matching an
 target is used in
 \fIdrop\fR
 zone to drop every packet not matching any rule\&. If the target is not specified, every packet not matching any rule will be rejected\&.
+.RE
+.PP
+ingress\-priority="\fIpriority\fR"
+.RS 4
+Ingress priority for classifying traffic into a zone\&. A zone with a lower priority value will be considered before a zone with a higher priority value\&. This allows custom ordering of zone dispatch\&.
+.RE
+.PP
+egress\-priority="\fIpriority\fR"
+.RS 4
+Same as ingress\-priority, but for egress classification\&.
 .RE
 .SS "interface"
 .PP
