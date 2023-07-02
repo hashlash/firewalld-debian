@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 1.3.3
+.\"    Source: firewalld 2.0.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 1.3.3" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 2.0.0" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -1489,6 +1489,14 @@ org\&.fedoraproject\&.FirewallD1\&.config\&.zone\&.Methods\&.getSettings2\&. Set
 \fIforward (b)\fR: see \fIforward\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIingress\-priority (i)\fR: see \fIingress\-priority\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIegress\-priority (i)\fR: see \fIegress\-priority\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: INVALID_ZONE
 .RE
@@ -2744,6 +2752,14 @@ into permanent configuration\&. Settings are a dictionary indexed by keywords\&.
 \fIforward (b)\fR: see \fIforward\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIingress_priority (i)\fR: see \fIingress\-priority\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIegress_priority (i)\fR: see \fIegress\-priority\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 Possible errors: NAME_CONFLICT, INVALID_NAME, INVALID_TYPE
 .RE
@@ -3101,6 +3117,16 @@ Deprecated\&. This option is ignored and no longer used\&. Marks are no longer u
 RFC3964_IPv4 \- s \- (rw)
 .RS 4
 As per RFC 3964, filter IPv6 traffic with 6to4 destination addresses that correspond to IPv4 addresses that should not be routed over the public internet\&. Valid options are; yes, no\&.
+.RE
+.PP
+NftablesFlowtable \- s \- (rw)
+.RS 4
+This may improve forwarded traffic throughput by enabling nftables flowtable\&. It is a software fastpath and avoids calling nftables rule evaluation for data packets\&. Its value is a space separate list of interfaces\&.
+.RE
+.PP
+NftablesCounters \- s \- (rw)
+.RS 4
+If set to yes, add a counter to every nftables rule\&. This is useful for debugging and comes with a small performance cost\&.
 .RE
 .RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.config\&.direct"
@@ -4455,6 +4481,14 @@ org\&.fedoraproject\&.FirewallD1\&.zone\&.Methods\&.getZoneSettings2\&. Settings
 \fIforward (b)\fR: see \fIforward\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
+.PP
+\fIingress_priority (i)\fR: see \fIingress\-priority\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIegress_priority (i)\fR: see \fIegress\-priority\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
 .sp
 .RE
 .PP
@@ -4997,6 +5031,14 @@ Update settings of zone to
 .RE
 .PP
 \fIforward (b)\fR: see \fIforward\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIingress_priority (i)\fR: see \fIingress\-priority\fR tag in \fBfirewalld.zone\fR(5)\&.
+.RS 4
+.RE
+.PP
+\fIegress_priority (i)\fR: see \fIegress\-priority\fR tag in \fBfirewalld.zone\fR(5)\&.
 .RS 4
 .RE
 .sp
