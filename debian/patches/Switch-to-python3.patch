@@ -62,7 +62,7 @@ index 95b098c..d18010b 100755
  #
  # Copyright (C) 2013 Red Hat, Inc.
 diff --git a/src/tests/python/firewalld_test.py b/src/tests/python/firewalld_test.py
-index 0d8b4c7..8406625 100755
+index 455bfe3..bb5f99a 100755
 --- a/src/tests/python/firewalld_test.py
 +++ b/src/tests/python/firewalld_test.py
 @@ -1,4 +1,4 @@
