@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.policy
-.\"    Source: firewalld 2.0.0
+.\"    Source: firewalld 2.0.1
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.POLICY" "5" "" "firewalld 2.0.0" "firewalld.policy"
+.TH "FIREWALLD\&.POLICY" "5" "" "firewalld 2.0.1" "firewalld.policy"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -182,14 +182,6 @@ name="\fIstring\fR"
 The name of the Internet Control Message Protocol (ICMP) type to be blocked\&. To get a list of valid ICMP types
 \fBfirewall\-cmd \-\-get\-icmptypes\fR
 can be used\&.
-.RE
-.SS "tcp\-mss\-clamp"
-.PP
-Is an optional empty\-element tag and can be used several times\&. If left empty maximum segment size is set to \*(Aqpmtu\*(Aq\&. This tag has exactly one optional attribute:
-.PP
-value="\fIstring\fR"
-.RS 4
-Value can set maximum segment size to \*(Aqpmtu\*(Aq (Path Maximum Transmission Unit) or a user\-defined value that is greater than or equal to 536\&.
 .RE
 .SS "masquerade"
 .PP

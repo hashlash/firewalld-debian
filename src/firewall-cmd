@@ -1388,7 +1388,7 @@ if a.permanent:
 
     elif a.info_zone:
         zone = fw.config().getZoneByName(a.info_zone)
-        cmd.print_zone_info(a.info_zone, zone.getSettings(), True)
+        cmd.print_zone_info(a.info_zone, zone.getSettings(), default_zone=fw.getDefaultZone())
         sys.exit(0)
 
     elif a.path_zone:
@@ -2440,15 +2440,18 @@ if a.permanent:
         # list all zone settings
         elif a.list_all:
             interfaces = try_nm_get_interfaces_in_zone(zone)
-            cmd.print_zone_info(zone, settings, extra_interfaces=interfaces)
+            cmd.print_zone_info(zone, settings, extra_interfaces=interfaces, default_zone=fw.getDefaultZone())
             sys.exit(0)
 
         # list everything
         elif a.list_all_zones:
             names = fw.config().getZoneNames()
+            default_zone = fw.getDefaultZone()
             for zone in sorted(names):
                 interfaces = try_nm_get_interfaces_in_zone(zone)
-                cmd.print_zone_info(zone, settings, extra_interfaces=interfaces)
+                cmd.print_zone_info(zone, fw.config().getZoneByName(zone).getSettings(),
+                                    default_zone=default_zone,
+                                    extra_interfaces=interfaces)
                 cmd.print_msg("")
             sys.exit(0)
 
@@ -2623,10 +2626,11 @@ elif a.get_zones:
     cmd.print_and_exit(" ".join(fw.getZones()))
 elif a.get_active_zones:
     zones = fw.getActiveZones()
+    default_zone = fw.getDefaultZone()
     for zone in zones:
-        cmd.print_msg("%s" % zone)
+        cmd.print_msg("%s%s" % (zone, " (default)" if zone == default_zone else ""))
         for x in [ "interfaces", "sources" ]:
-            if x in zones[zone]:
+            if x in zones[zone] and zones[zone][x]:
                 cmd.print_msg("  %s: %s" % (x, " ".join(zones[zone][x])))
     sys.exit(0)
 elif a.get_policies:
@@ -2893,7 +2897,7 @@ elif a.policy:
     settings = fw.getPolicySettings(a.policy)
 
     if a.list_all:
-        cmd.print_policy_info(a.policy, settings)
+        cmd.print_policy_info(a.policy, settings, active_policies=fw.getActivePolicies())
         sys.exit(0)
 
     # ingress zones
@@ -3173,28 +3177,35 @@ elif a.query_icmp_block_inversion:
 # list all
 elif a.list_all:
     z = zone if zone else fw.getDefaultZone()
-    cmd.print_zone_info(z, fw.getZoneSettings(z))
+    cmd.print_zone_info(z, fw.getZoneSettings(z), default_zone=fw.getDefaultZone(),
+                        active_zones=fw.getActiveZones())
     sys.exit(0)
 
 # list everything
 elif a.list_all_zones:
+    default_zone = fw.getDefaultZone()
+    active_zones = fw.getActiveZones()
     for zone in fw.getZones():
-        cmd.print_zone_info(zone, fw.getZoneSettings(zone))
+        cmd.print_zone_info(zone, fw.getZoneSettings(zone), default_zone=default_zone,
+                            active_zones=active_zones)
         cmd.print_msg("")
     sys.exit(0)
 
 elif a.list_all_policies:
+    active_policies = fw.getActivePolicies()
     for policy in fw.getPolicies():
-        cmd.print_policy_info(policy, fw.getPolicySettings(policy))
+        cmd.print_policy_info(policy, fw.getPolicySettings(policy), active_policies=active_policies)
         cmd.print_msg("")
     sys.exit(0)
 
 elif a.info_zone:
-    cmd.print_zone_info(a.info_zone, fw.getZoneSettings(a.info_zone), True)
+    cmd.print_zone_info(a.info_zone, fw.getZoneSettings(a.info_zone), default_zone=fw.getDefaultZone(),
+                        active_zones=fw.getActiveZones())
     sys.exit(0)
 
 elif a.info_policy:
-    cmd.print_policy_info(a.info_policy, fw.getPolicySettings(a.info_policy))
+    cmd.print_policy_info(a.info_policy, fw.getPolicySettings(a.info_policy),
+                          active_policies=fw.getActivePolicies())
     sys.exit(0)
 
 elif a.info_service:
