@@ -593,11 +593,12 @@ at_format='?'
 at_help_all="1;rhbz1773809.at:1;NM overrides interface on reload;nftables zone reload rhbz1773809;
 2;rhbz1928860.at:1;reload don't consider non IP capable interfaces;nftables reload rhbz1928860;
 3;gh976.at:1;interfaces during runtime to permanent;nftables gh976 rhbz2112982;
-4;polkit_auth_server.at:1;polkit - auth server;nftables dbus polkit auth;
-5;polkit_auth_desktop.at:1;polkit - auth desktop;nftables dbus polkit auth;
-6;polkit_restart.at:1;polkit - restart;nftables dbus polkit auth;
-7;dbus_auth_uid.at:1;dbus - UID auth, no polkit;nftables dbus auth;
-8;failsafe_missing_iptables.at:1;startup failsafe - broken iptables;nftables failsafe;
+4;rhel-5802.at:1;interfaces present after --runtime-to-permanent;nftables zone rhel-5802;
+5;polkit_auth_server.at:1;polkit - auth server;nftables dbus polkit auth;
+6;polkit_auth_desktop.at:1;polkit - auth desktop;nftables dbus polkit auth;
+7;polkit_restart.at:1;polkit - restart;nftables dbus polkit auth;
+8;dbus_auth_uid.at:1;dbus - UID auth, no polkit;nftables dbus auth;
+9;failsafe_missing_iptables.at:1;startup failsafe - broken iptables;nftables failsafe;
 "
 # List of the all the test groups.
 at_groups_all=`$as_echo "$at_help_all" | sed 's/;.*//'`
@@ -611,7 +612,7 @@ at_fn_validate_ranges ()
   for at_grp
   do
     eval at_value=\$$at_grp
-    if test $at_value -lt 1 || test $at_value -gt 8; then
+    if test $at_value -lt 1 || test $at_value -gt 9; then
       $as_echo "invalid test group: $at_value" >&2
       exit 1
     fi
@@ -910,7 +911,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 2.0.0 test suite test groups:
+firewalld 2.0.1 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -951,7 +952,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  $as_echo "$as_me (firewalld 2.0.0)" &&
+  $as_echo "$as_me (firewalld 2.0.1)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2012 Free Software Foundation, Inc.
@@ -972,13 +973,13 @@ esac
 # Category starts at test group 1.
 at_banner_text_1="NetworkManager (nftables)"
 # Banner 2. polkit.at:1
-# Category starts at test group 4.
+# Category starts at test group 5.
 at_banner_text_2="polkit"
 # Banner 3. dbus.at:1
-# Category starts at test group 7.
+# Category starts at test group 8.
 at_banner_text_3="dbus"
 # Banner 4. failsafe.at:1
-# Category starts at test group 8.
+# Category starts at test group 9.
 at_banner_text_4="startup failsafe"
 
 # Take any -C into account.
@@ -1140,11 +1141,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 $as_echo "## --------------------------- ##
-## firewalld 2.0.0 test suite. ##
+## firewalld 2.0.1 test suite. ##
 ## --------------------------- ##"
 {
   $as_echo "## --------------------------- ##
-## firewalld 2.0.0 test suite. ##
+## firewalld 2.0.1 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -1988,7 +1989,7 @@ _ASBOX
   $as_echo "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 2.0.0] $as_me: $at_fail_list${at_fail_list:+ failed${at_xpass_list:+, }}$at_xpass_list${at_xpass_list:+ passed unexpectedly}
+   Subject: [firewalld 2.0.1] $as_me: $at_fail_list${at_fail_list:+ failed${at_xpass_list:+, }}$at_xpass_list${at_xpass_list:+ passed unexpectedly}
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -3807,11 +3808,629 @@ $at_traceon; }
 read at_status <"$at_status_file"
 #AT_STOP_3
 #AT_START_4
-at_fn_group_banner 4 'polkit_auth_server.at:1' \
-  "polkit - auth server" "                           " 2
+at_fn_group_banner 4 'rhel-5802.at:1' \
+  "interfaces present after --runtime-to-permanent" "" 1
 at_xfail=no
 (
   $as_echo "4. $at_setup_line: testing $at_desc ..."
+  $at_traceon
+
+
+
+                        test -z "$PYTHON" && export PYTHON="python3"
+    test -z "$EBTABLES" && export EBTABLES="ebtables"
+    test -z "$IPTABLES" && export IPTABLES="iptables"
+    test -z "$IPTABLES_RESTORE" && export IPTABLES_RESTORE="iptables-restore"
+    test -z "$IP6TABLES" && export IP6TABLES="ip6tables"
+    test -z "$IP6TABLES_RESTORE" && export IP6TABLES_RESTORE="ip6tables-restore"
+    test -z "$IPSET" && export IPSET="ipset"
+
+            if locale -a |grep "^C.utf8" >/dev/null; then
+        LC_ALL="C.UTF-8"
+        export LC_ALL
+    fi
+
+        ulimit -d $(expr 1024 \* 100)
+
+        if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
+        { set +x
+$as_echo "$at_srcdir/rhel-5802.at:1: if ! cp \"\${FIREWALLD_DEFAULT_CONFIG}/firewalld.conf\" ./firewalld.conf; then exit 77; fi"
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:1"
+( $at_check_trace; if ! cp "${FIREWALLD_DEFAULT_CONFIG}/firewalld.conf" ./firewalld.conf; then exit 77; fi
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    else
+        { set +x
+$as_echo "$at_srcdir/rhel-5802.at:1: if ! cp /etc/firewalld/firewalld.conf ./firewalld.conf; then exit 77; fi"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; if ! cp /etc/firewalld/firewalld.conf ./firewalld.conf; then exit 77; fi
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    fi
+
+
+                { set +x
+$as_echo "$at_srcdir/rhel-5802.at:1: sed -i 's/^FirewallBackend.*/FirewallBackend=nftables/' ./firewalld.conf"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; sed -i 's/^FirewallBackend.*/FirewallBackend=nftables/' ./firewalld.conf
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+    KERNEL_MAJOR=`uname -r | cut -d. -f1`
+    KERNEL_MINOR=`uname -r | cut -d. -f2`
+    if test ${KERNEL_MAJOR} -eq 4 && test ${KERNEL_MINOR} -ge 10 || test ${KERNEL_MAJOR} -gt 4; then
+        :
+
+    else
+        :
+
+                sed -i 's/^IPv6_rpfilter.*/IPv6_rpfilter=no/' ./firewalld.conf
+
+    fi
+
+
+
+                kill_firewalld() {
+
+    pid=$(cat firewalld.pid)
+    kill $pid
+    for I in 1 2 3 4 5 6 7 8 9 0; do
+        ps --pid $pid >/dev/null || { pid=0; break; }
+        sleep 1
+    done
+    test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
+        }
+        kill_networkmanager() {
+            if test -f networkmanager.pid; then
+
+    pid=$(cat networkmanager.pid)
+    kill $pid
+    for I in 1 2 3 4 5 6 7 8 9 0; do
+        ps --pid $pid >/dev/null || { pid=0; break; }
+        sleep 1
+    done
+    test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
+            fi
+        }
+
+                echo "" > cleanup
+        echo "" > cleanup_late
+        trap ". ./cleanup; kill_firewalld; kill_networkmanager; . ./cleanup_late" EXIT
+
+
+
+        echo "ip netns delete fwd-test-${at_group_normalized}" >> ./cleanup_late
+        { set +x
+$as_echo "$at_srcdir/rhel-5802.at:1: ip netns add fwd-test-\${at_group_normalized}"
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:1"
+( $at_check_trace; ip netns add fwd-test-${at_group_normalized}
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+        cat >./dbus.conf <<'_ATEOF'
+
+            <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+            "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+            <busconfig>
+            <fork />
+            <auth>EXTERNAL</auth>
+            <listen>unix:path=/tmp/dummy</listen>
+            <policy context="default">
+                <allow user="*"/>
+                <allow send_type="signal"/>
+                <allow send_requested_reply="true" send_type="method_return"/>
+                <allow send_requested_reply="true" send_type="error"/>
+                <allow receive_type="method_call"/>
+                <allow receive_type="method_return"/>
+                <allow receive_type="error"/>
+                <allow receive_type="signal"/>
+                <allow send_destination="org.freedesktop.DBus"/>
+            </policy>
+            <!-- from .../config/FirewallD.conf -->
+            <policy user="root">
+                <allow own="org.fedoraproject.FirewallD1"/>
+                <allow own="org.fedoraproject.FirewallD1.config"/>
+                <allow send_destination="org.fedoraproject.FirewallD1"/>
+                <allow send_destination="org.fedoraproject.FirewallD1.config"/>
+            </policy>
+            <policy context="default">
+                <allow send_destination="org.fedoraproject.FirewallD1"/>
+                <allow send_destination="org.fedoraproject.FirewallD1"
+                       send_interface="org.freedesktop.DBus.Introspectable"/>
+                <allow send_destination="org.fedoraproject.FirewallD1"
+                       send_interface="org.freedesktop.DBus.Properties"/>
+                <allow send_destination="org.fedoraproject.FirewallD1.config"/>
+            </policy>
+
+            <!-- from org.freedesktop.NetworkManager.conf -->
+            <policy user="root">
+                    <allow own="org.freedesktop.NetworkManager"/>
+                    <allow send_destination="org.freedesktop.NetworkManager"/>
+
+                    <allow send_destination="org.freedesktop.NetworkManager"
+                           send_interface="org.freedesktop.NetworkManager.PPP"/>
+
+                    <allow send_interface="org.freedesktop.NetworkManager.SecretAgent"/>
+                    <!-- These are there because some broken policies do
+                         <deny send_interface="..." /> (see dbus-daemon(8) for details).
+                         This seems to override that for the known VPN plugins.
+                      -->
+                    <allow send_destination="org.freedesktop.NetworkManager.openconnect"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.openswan"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.openvpn"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.pptp"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.vpnc"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.ssh"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.iodine"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.l2tp"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.libreswan"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.fortisslvpn"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.strongswan"/>
+                    <allow send_interface="org.freedesktop.NetworkManager.VPN.Plugin"/>
+
+                    <allow send_destination="org.fedoraproject.FirewallD1"/>
+
+                    <!-- Allow the custom name for the dnsmasq instance spawned by NM
+                         from the dns dnsmasq plugin to own it's dbus name, and for
+                         messages to be sent to it.
+                     -->
+                    <allow own="org.freedesktop.NetworkManager.dnsmasq"/>
+                    <allow send_destination="org.freedesktop.NetworkManager.dnsmasq"/>
+            </policy>
+            </busconfig>
+_ATEOF
+
+
+            $as_echo "rhel-5802.at:1" >"$at_check_line_file"
+(         ip netns exec fwd-test-${at_group_normalized} pgrep firewalld >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:1"
+
+                        $as_echo "rhel-5802.at:1" >"$at_check_line_file"
+(! test -r /usr/share/dbus-1/system.d/FirewallD.conf) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:1"
+                        $as_echo "rhel-5802.at:1" >"$at_check_line_file"
+(! test -r /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:1"
+                        $as_echo "rhel-5802.at:1" >"$at_check_line_file"
+(! test -r /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:1"
+
+
+
+
+        cat >./nft_rule_index.nft <<'_ATEOF'
+
+            add table inet firewalld_check_rule_index
+            add chain inet firewalld_check_rule_index foobar { type filter hook input priority 0 ; }
+            add rule inet firewalld_check_rule_index foobar tcp dport 1234 accept
+            add rule inet firewalld_check_rule_index foobar accept
+            insert rule inet firewalld_check_rule_index foobar index 1 udp dport 4321 accept
+_ATEOF
+
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:1:          ip netns exec fwd-test-\${at_group_normalized} nft -f ./nft_rule_index.nft "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:1"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} nft -f ./nft_rule_index.nft
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+        if test "$(          ip netns exec fwd-test-${at_group_normalized} nft list chain inet firewalld_check_rule_index foobar | head -n 5 |tail -n 1 | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; }  )" = "udp dport 4321 accept"; then
+            :
+
+        else
+            :
+
+            { set +x
+$as_echo "$at_srcdir/rhel-5802.at:1: sed -i 's/^IndividualCalls.*/IndividualCalls=yes/' ./firewalld.conf"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; sed -i 's/^IndividualCalls.*/IndividualCalls=yes/' ./firewalld.conf
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+        fi
+
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:1:          ip netns exec fwd-test-\${at_group_normalized} rm ./nft_rule_index.nft "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:1"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} rm ./nft_rule_index.nft
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:1:          ip netns exec fwd-test-\${at_group_normalized} nft delete table inet firewalld_check_rule_index "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:1"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} nft delete table inet firewalld_check_rule_index
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+    FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --system-config ./"
+        ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
+    if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
+        FIREWALLD_ARGS="${FIREWALLD_ARGS} --default-config ${FIREWALLD_DEFAULT_CONFIG}"
+    fi
+
+             ip netns exec fwd-test-${at_group_normalized} firewalld $FIREWALLD_ARGS &
+    if test $? -ne 0; then
+        $as_echo "rhel-5802.at:1" >"$at_check_line_file"
+at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:1"
+    fi
+    echo "$!" > firewalld.pid
+
+        WANTED_CODE=""
+    up=0
+    for I in $(seq 60); do
+                 ip netns exec fwd-test-${at_group_normalized} firewall-cmd --state
+        RC=$?
+        echo "exit code = ${RC}"
+        if test ${RC} -eq ${WANTED_CODE:-0}; then
+            up=1
+            break
+        fi
+        sleep 1
+    done
+    $as_echo "rhel-5802.at:1" >"$at_check_line_file"
+(test $up -ne 1) \
+  && at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:1"
+
+
+
+
+
+
+    $as_echo "rhel-5802.at:4" >"$at_check_line_file"
+(!          ip netns exec fwd-test-${at_group_normalized} which NetworkManager >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:4"
+    $as_echo "rhel-5802.at:4" >"$at_check_line_file"
+(           ip netns exec fwd-test-${at_group_normalized} pgrep NetworkManager >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:4"
+    $as_echo "rhel-5802.at:4" >"$at_check_line_file"
+(!          ip netns exec fwd-test-${at_group_normalized} which nmcli >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:4"
+
+    cat >./NetworkManager.conf <<'_ATEOF'
+[main]
+plugins=
+
+[logging]
+#level=DEBUG
+#domains=ALL
+
+[keyfile]
+unmanaged-devices=*,except:type:dummy,except:type:ovs-bridge,except:type:ovs-port,except:type:ovs-interface
+_ATEOF
+
+
+    NM_ARGS="--no-daemon --config ./NetworkManager.conf"
+             ip netns exec fwd-test-${at_group_normalized} NetworkManager $NM_ARGS &
+    if test $? -ne 0; then
+        $as_echo "rhel-5802.at:4" >"$at_check_line_file"
+at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:4"
+    fi
+    echo "$!" > networkmanager.pid
+
+        up=0
+    for I in 1 2 3 4 5 6 7 8 9 0; do
+        if          ip netns exec fwd-test-${at_group_normalized} nmcli general status >/dev/null 2>&1 ; then
+            up=1
+            break
+        fi
+        sleep 1
+    done
+    $as_echo "rhel-5802.at:4" >"$at_check_line_file"
+(test $up -ne 1) \
+  && at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:4"
+
+
+
+    $as_echo "rhel-5802.at:6" >"$at_check_line_file"
+(!          ip netns exec fwd-test-${at_group_normalized} nmcli connection show >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:6"
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:6:          ip netns exec fwd-test-\${at_group_normalized}     sh <<-\"HERE\"
+    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
+HERE
+ "
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhel-5802.at:6"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized}     sh <<-"HERE"
+    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
+HERE
+
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo stdout:; cat "$at_stdout"
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:6"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+echo          ip netns exec fwd-test-${at_group_normalized} nmcli connection delete dummy0  >> ./cleanup
+
+    $as_echo "rhel-5802.at:8" >"$at_check_line_file"
+(!          ip netns exec fwd-test-${at_group_normalized} nmcli connection show >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:8"
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:8:          ip netns exec fwd-test-\${at_group_normalized}     sh <<-\"HERE\"
+    { { { { nmcli connection show dummy0; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
+HERE
+ "
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhel-5802.at:8"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized}     sh <<-"HERE"
+    { { { { nmcli connection show dummy0; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
+HERE
+
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo stdout:; cat "$at_stdout"
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:8"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+    $as_echo "rhel-5802.at:9" >"$at_check_line_file"
+(!          ip netns exec fwd-test-${at_group_normalized} nmcli connection show >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:9"
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:9:          ip netns exec fwd-test-\${at_group_normalized}     sh <<-\"HERE\"
+    { { { { nmcli connection up dummy0; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
+HERE
+ "
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhel-5802.at:9"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized}     sh <<-"HERE"
+    { { { { nmcli connection up dummy0; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
+HERE
+
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo stdout:; cat "$at_stdout"
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:9"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+    $as_echo "rhel-5802.at:10" >"$at_check_line_file"
+(!          ip netns exec fwd-test-${at_group_normalized} nmcli connection show >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:10"
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:10:          ip netns exec fwd-test-\${at_group_normalized}     sh <<-\"HERE\"
+    { { { { nmcli -f connection.zone connection show dummy0; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
+HERE
+ "
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhel-5802.at:10"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized}     sh <<-"HERE"
+    { { { { nmcli -f connection.zone connection show dummy0; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
+HERE
+
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo >>"$at_stdout"; $as_echo "connection.zone: --
+" | \
+  $at_diff - "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:10"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:14:          ip netns exec fwd-test-\${at_group_normalized} firewall-cmd --permanent --zone internal --change-interface dummy0 "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:14"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --permanent --zone internal --change-interface dummy0
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+echo stderr:; cat "$at_stderr"
+echo stdout:; cat "$at_stdout"
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:14"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+    $as_echo "rhel-5802.at:15" >"$at_check_line_file"
+(!          ip netns exec fwd-test-${at_group_normalized} nmcli connection show >/dev/null 2>&1 ) \
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:15"
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:15:          ip netns exec fwd-test-\${at_group_normalized}     sh <<-\"HERE\"
+    { { { { nmcli -f connection.zone connection show dummy0; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
+HERE
+ "
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhel-5802.at:15"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized}     sh <<-"HERE"
+    { { { { nmcli -f connection.zone connection show dummy0; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
+HERE
+
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo >>"$at_stdout"; $as_echo "connection.zone: internal
+" | \
+  $at_diff - "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:15"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:19:          ip netns exec fwd-test-\${at_group_normalized} firewall-cmd --get-zone-of-interface dummy0 "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:19"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --get-zone-of-interface dummy0
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo >>"$at_stdout"; $as_echo "internal
+" | \
+  $at_diff - "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:19"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:23:          ip netns exec fwd-test-\${at_group_normalized} firewall-cmd --runtime-to-permanent "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:23"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --runtime-to-permanent
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo stdout:; cat "$at_stdout"
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:23"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+
+
+    { set +x
+$as_echo "$at_srcdir/rhel-5802.at:25:          ip netns exec fwd-test-\${at_group_normalized} firewall-cmd --get-zone-of-interface dummy0 "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "rhel-5802.at:25"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} firewall-cmd --get-zone-of-interface dummy0
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+echo >>"$at_stdout"; $as_echo "internal
+" | \
+  $at_diff - "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:25"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+
+
+
+
+
+
+        if test x"" != x"ignore"; then
+            $as_echo "rhel-5802.at:29" >"$at_check_line_file"
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+  && at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:29"
+        fi
+
+
+
+      set +x
+  $at_times_p && times >"$at_times_file"
+) 5>&1 2>&1 7>&- | eval $at_tee_pipe
+read at_status <"$at_status_file"
+#AT_STOP_4
+#AT_START_5
+at_fn_group_banner 5 'polkit_auth_server.at:1' \
+  "polkit - auth server" "                           " 2
+at_xfail=no
+(
+  $as_echo "5. $at_setup_line: testing $at_desc ..."
   $at_traceon
 
 
@@ -4220,9 +4839,9 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_server.at:17"
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_server.at:25:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --query-panic "
+$as_echo "$at_srcdir/polkit_auth_server.at:25:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --query-panic "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_server.at:25"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --query-panic
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --query-panic
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4251,9 +4870,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_server.at:29:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --add-service http "
+$as_echo "$at_srcdir/polkit_auth_server.at:29:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --add-service http "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_server.at:29"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --add-service http
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --add-service http
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4282,9 +4901,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_server.at:33:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --list-all "
+$as_echo "$at_srcdir/polkit_auth_server.at:33:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --list-all "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_server.at:33"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --list-all
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --list-all
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4313,9 +4932,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_server.at:37:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --direct --add-rule ipv4 filter INPUT 0 -j ACCEPT "
+$as_echo "$at_srcdir/polkit_auth_server.at:37:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --direct --add-rule ipv4 filter INPUT 0 -j ACCEPT "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_server.at:37"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --direct --add-rule ipv4 filter INPUT 0 -j ACCEPT
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --direct --add-rule ipv4 filter INPUT 0 -j ACCEPT
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4344,9 +4963,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_server.at:41:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --direct --get-all-rules "
+$as_echo "$at_srcdir/polkit_auth_server.at:41:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --direct --get-all-rules "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_server.at:41"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --direct --get-all-rules
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --direct --get-all-rules
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4375,9 +4994,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_server.at:45:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --add-lockdown-whitelist-command=\"/usr/bin/firewall-cmd\" "
+$as_echo "$at_srcdir/polkit_auth_server.at:45:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --add-lockdown-whitelist-command=\"/usr/bin/firewall-cmd\" "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_server.at:45"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --add-lockdown-whitelist-command="/usr/bin/firewall-cmd"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --add-lockdown-whitelist-command="/usr/bin/firewall-cmd"
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4406,9 +5025,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_server.at:49:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --query-lockdown "
+$as_echo "$at_srcdir/polkit_auth_server.at:49:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --query-lockdown "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_server.at:49"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --query-lockdown
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --query-lockdown
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4449,13 +5068,13 @@ $at_traceon; }
   $at_times_p && times >"$at_times_file"
 ) 5>&1 2>&1 7>&- | eval $at_tee_pipe
 read at_status <"$at_status_file"
-#AT_STOP_4
-#AT_START_5
-at_fn_group_banner 5 'polkit_auth_desktop.at:1' \
+#AT_STOP_5
+#AT_START_6
+at_fn_group_banner 6 'polkit_auth_desktop.at:1' \
   "polkit - auth desktop" "                          " 2
 at_xfail=no
 (
-  $as_echo "5. $at_setup_line: testing $at_desc ..."
+  $as_echo "6. $at_setup_line: testing $at_desc ..."
   $at_traceon
 
 
@@ -4864,9 +5483,9 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_desktop.at:17"
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_desktop.at:25:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --query-panic "
+$as_echo "$at_srcdir/polkit_auth_desktop.at:25:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --query-panic "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_desktop.at:25"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --query-panic
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --query-panic
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4895,9 +5514,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_desktop.at:29:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --add-service http "
+$as_echo "$at_srcdir/polkit_auth_desktop.at:29:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --add-service http "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_desktop.at:29"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --add-service http
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --add-service http
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4926,9 +5545,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_desktop.at:33:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --list-all "
+$as_echo "$at_srcdir/polkit_auth_desktop.at:33:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --list-all "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_desktop.at:33"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --list-all
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --list-all
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4957,9 +5576,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_desktop.at:37:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --direct --add-rule ipv4 filter INPUT 0 -j ACCEPT "
+$as_echo "$at_srcdir/polkit_auth_desktop.at:37:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --direct --add-rule ipv4 filter INPUT 0 -j ACCEPT "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_desktop.at:37"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --direct --add-rule ipv4 filter INPUT 0 -j ACCEPT
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --direct --add-rule ipv4 filter INPUT 0 -j ACCEPT
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -4988,9 +5607,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_desktop.at:41:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --direct --get-all-rules "
+$as_echo "$at_srcdir/polkit_auth_desktop.at:41:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --direct --get-all-rules "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_desktop.at:41"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --direct --get-all-rules
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --direct --get-all-rules
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -5019,9 +5638,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_desktop.at:45:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --add-lockdown-whitelist-command=\"/usr/bin/firewall-cmd\" "
+$as_echo "$at_srcdir/polkit_auth_desktop.at:45:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --add-lockdown-whitelist-command=\"/usr/bin/firewall-cmd\" "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_desktop.at:45"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --add-lockdown-whitelist-command="/usr/bin/firewall-cmd"
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --add-lockdown-whitelist-command="/usr/bin/firewall-cmd"
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -5050,9 +5669,9 @@ $at_traceon; }
 
 
     { set +x
-$as_echo "$at_srcdir/polkit_auth_desktop.at:49:          ip netns exec fwd-test-\${at_group_normalized} sudo -E -u nobody env PATH=\"\$PATH\" firewall-cmd --query-lockdown "
+$as_echo "$at_srcdir/polkit_auth_desktop.at:49:          ip netns exec fwd-test-\${at_group_normalized} sudo -u nobody env PATH=\"\$PATH\" PYTHONPATH=\"\$PYTHONPATH\" firewall-cmd --query-lockdown "
 at_fn_check_prepare_notrace 'a ${...} parameter expansion' "polkit_auth_desktop.at:49"
-( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -E -u nobody env PATH="$PATH" firewall-cmd --query-lockdown
+( $at_check_trace;          ip netns exec fwd-test-${at_group_normalized} sudo -u nobody env PATH="$PATH" PYTHONPATH="$PYTHONPATH" firewall-cmd --query-lockdown
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
@@ -5093,13 +5712,13 @@ $at_traceon; }
   $at_times_p && times >"$at_times_file"
 ) 5>&1 2>&1 7>&- | eval $at_tee_pipe
 read at_status <"$at_status_file"
-#AT_STOP_5
-#AT_START_6
-at_fn_group_banner 6 'polkit_restart.at:1' \
+#AT_STOP_6
+#AT_START_7
+at_fn_group_banner 7 'polkit_restart.at:1' \
   "polkit - restart" "                               " 2
 at_xfail=no
 (
-  $as_echo "6. $at_setup_line: testing $at_desc ..."
+  $as_echo "7. $at_setup_line: testing $at_desc ..."
   $at_traceon
 
 
@@ -5659,13 +6278,13 @@ $at_traceon; }
   $at_times_p && times >"$at_times_file"
 ) 5>&1 2>&1 7>&- | eval $at_tee_pipe
 read at_status <"$at_status_file"
-#AT_STOP_6
-#AT_START_7
-at_fn_group_banner 7 'dbus_auth_uid.at:1' \
+#AT_STOP_7
+#AT_START_8
+at_fn_group_banner 8 'dbus_auth_uid.at:1' \
   "dbus - UID auth, no polkit" "                     " 3
 at_xfail=no
 (
-  $as_echo "7. $at_setup_line: testing $at_desc ..."
+  $as_echo "8. $at_setup_line: testing $at_desc ..."
   $at_traceon
 
 
@@ -6131,13 +6750,13 @@ $at_traceon; }
   $at_times_p && times >"$at_times_file"
 ) 5>&1 2>&1 7>&- | eval $at_tee_pipe
 read at_status <"$at_status_file"
-#AT_STOP_7
-#AT_START_8
-at_fn_group_banner 8 'failsafe_missing_iptables.at:1' \
+#AT_STOP_8
+#AT_START_9
+at_fn_group_banner 9 'failsafe_missing_iptables.at:1' \
   "startup failsafe - broken iptables" "             " 4
 at_xfail=no
 (
-  $as_echo "8. $at_setup_line: testing $at_desc ..."
+  $as_echo "9. $at_setup_line: testing $at_desc ..."
   $at_traceon
 
 
@@ -6606,4 +7225,4 @@ $at_traceon; }
   $at_times_p && times >"$at_times_file"
 ) 5>&1 2>&1 7>&- | eval $at_tee_pipe
 read at_status <"$at_status_file"
-#AT_STOP_8
+#AT_STOP_9
