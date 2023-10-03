@@ -1,8 +1,14 @@
 firewalld (2.0.1-1) UNRELEASED; urgency=medium
 
   * New upstream version 2.0.1
+    - docs: fix reference to lockdown-whitelist.xml in SYNOPSIS section
+      (Closes: #1040547)
+    - fix(firewall-config): escape markup stored in bindings store
+      (Closes: #925293)
+  * Rebase patches
+  * build: remove generated files on distclean (Closes: #1044402)
 
- -- Michael Biebl <biebl@debian.org>  Tue, 03 Oct 2023 13:12:20 +0200
+ -- Michael Biebl <biebl@debian.org>  Tue, 03 Oct 2023 13:51:39 +0200
 
 firewalld (2.0.0-2) unstable; urgency=medium
 
