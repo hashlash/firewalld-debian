@@ -32,7 +32,7 @@ index 84e0dd3..f099e53 100644
  #
  # Copyright (C) 2016 Red Hat, Inc.
 diff --git a/src/tests/python/firewalld_config.py b/src/tests/python/firewalld_config.py
-index 51b6a1f..38771fd 100755
+index a11003b..a78107b 100755
 --- a/src/tests/python/firewalld_config.py
 +++ b/src/tests/python/firewalld_config.py
 @@ -1,4 +1,4 @@
@@ -42,7 +42,7 @@ index 51b6a1f..38771fd 100755
  #
  # Copyright (C) 2010-2012 Red Hat, Inc.
 diff --git a/src/tests/python/firewalld_direct.py b/src/tests/python/firewalld_direct.py
-index 28da523..d2aac16 100755
+index c6ae4da..d91f0c1 100755
 --- a/src/tests/python/firewalld_direct.py
 +++ b/src/tests/python/firewalld_direct.py
 @@ -1,4 +1,4 @@
@@ -62,7 +62,7 @@ index 95b098c..d18010b 100755
  #
  # Copyright (C) 2013 Red Hat, Inc.
 diff --git a/src/tests/python/firewalld_test.py b/src/tests/python/firewalld_test.py
-index 455bfe3..bb5f99a 100755
+index b98921d..8c5c3ca 100755
 --- a/src/tests/python/firewalld_test.py
 +++ b/src/tests/python/firewalld_test.py
 @@ -1,4 +1,4 @@
