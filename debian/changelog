@@ -1,3 +1,11 @@
+firewalld (2.0.1-2) unstable; urgency=medium
+
+  * Move systemd service file to /usr.
+    Add a corresponding versioned Build-Depends on debhelper (>= 13.11.6) to
+    ensure we have a recent enough dh_installsystemd.
+
+ -- Michael Biebl <biebl@debian.org>  Thu, 23 Nov 2023 07:42:10 +0100
+
 firewalld (2.0.1-1) unstable; urgency=medium
 
   * New upstream version 2.0.1
