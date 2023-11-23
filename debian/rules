@@ -10,7 +10,7 @@ override_dh_autoreconf:
 
 override_dh_auto_configure:
 	dh_auto_configure -- \
-		--with-systemd-unitdir=/lib/systemd/system \
+		--with-systemd-unitdir=/usr/lib/systemd/system \
 		--with-bashcompletiondir=/usr/share/bash-completion/completions/ \
 		--with-zshcompletiondir=/usr/share/zsh/vendor-completions/ \
 		--with-iptables=/usr/sbin/iptables \
