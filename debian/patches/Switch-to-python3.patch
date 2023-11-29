@@ -32,7 +32,7 @@ index 84e0dd3..f099e53 100644
  #
  # Copyright (C) 2016 Red Hat, Inc.
 diff --git a/src/tests/python/firewalld_config.py b/src/tests/python/firewalld_config.py
-index a11003b..a78107b 100755
+index dfa28a0..b1a22c5 100755
 --- a/src/tests/python/firewalld_config.py
 +++ b/src/tests/python/firewalld_config.py
 @@ -1,4 +1,4 @@
