@@ -27,7 +27,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: dbus,
          gir1.2-glib-2.0,
          gir1.2-nm-1.0,
-         polkitd | policykit-1,
+         polkitd,
          python3-dbus,
          python3-gi,
          python3-nftables (>= 0.9.3-2~),
