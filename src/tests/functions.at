@@ -119,7 +119,13 @@ m4_define([FWD_START_TEST], [
     fi
 
     dnl limit data (and heap) to catch unexpected increases in memory usage
-    ulimit -d $(expr 1024 \* 100)
+    ULIMIT_VAL="$2"
+    if test -z "$ULIMIT_VAL" ; then
+        ULIMIT_VAL=102400
+    fi
+    if test "$ULIMIT_VAL" -ne 0 ; then
+        ulimit -d "$ULIMIT_VAL"
+    fi
 
     dnl start every test with the default config
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -633,6 +639,8 @@ m4_define([CHECK_NFT_CT_HELPER], [
 ])
 
 m4_define([CHECK_MODULE_PROTO_GRE], [
+    dnl Newer kernels use a built-in so the module nf_conntrack_proto_gre
+    dnl doesn't exist. Skip the test in that case.
     AT_SKIP_IF([! NS_CMD([modinfo nf_conntrack_proto_gre])])
 ])
 
@@ -734,5 +742,36 @@ m4_define([CHECK_NFTABLES_FLOWTABLE], [
         NS_CHECK([nft add table inet firewalld_check_flowtable])
         AT_SKIP_IF([! NS_CMD([nft add flowtable inet firewalld_check_flowtable foobar { hook ingress priority 0 \; } >/dev/null 2>&1])])
         NS_CHECK([nft delete table inet firewalld_check_flowtable])
+    ])
+])
+
+m4_define([SKIP_IF_FW_IN_CONTAINER], [
+    dnl With contrib/fw-in-container script, we run a rootless (privileged) container.
+    dnl We recognize by having "$FW_IN_CONTAINER" set in the environment variables.
+    dnl
+    dnl Some test won't pass. Skip them.
+    AT_SKIP_IF([test -n "$FW_IN_CONTAINER"])
+])
+
+m4_define([SKIP_IF_FW_IN_CONTAINER_WITH_NFTABLES], [
+    m4_if(nftables, FIREWALL_BACKEND, [
+        dnl With contrib/fw-in-container, we run a rootless (privileged)
+        dnl container.  With nftable backend there are various, well-known
+        dnl issues that cause tests to fail. In such an environment, the test
+        dnl is skipped.
+        dnl
+        dnl Common issues:
+        dnl
+        dnl 1) "/proc/sys/net/core/rmem_max" is too low for the test
+        dnl 2) "/proc/sys/net/core/wmem_max" is too low for the test
+        dnl 3) either "/proc/sys/net/core/wmem_default" is too low, or you need
+        dnl    to ensure to have patch [1] from nftables 1.0.8.
+        dnl    [1] https://git.netfilter.org/nftables/commit/?id=375505a4a8068bf7cb623e18c3aedb831c17fd0e
+        dnl
+        dnl You may be able to get the test to pass, if you ensure that the
+        dnl hindrance is resolved. Usually that means to grant the container
+        dnl certain root permissions or increase systemwide buffer sizes. Try to
+        dnl `unset FW_IN_CONTAINER` and re-run the test.
+        SKIP_IF_FW_IN_CONTAINER
     ])
 ])

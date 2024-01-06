@@ -1,40 +1,23 @@
-# -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Copyright (C) 2010-2016 Red Hat, Inc.
 #
 # Authors:
 # Thomas Woerner <twoerner@redhat.com>
-#
-# This program is free software; you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
-#
 
 """Functions for NetworkManager interaction"""
 
-__all__ = [ "check_nm_imported", "nm_is_imported",
-            "nm_get_zone_of_connection", "nm_set_zone_of_connection",
-            "nm_get_connections", "nm_get_connection_of_interface",
-            "nm_get_bus_name", "nm_get_dbus_interface" ]
-
 import gi
 from gi.repository import GLib
+
 try:
-    gi.require_version('NM', '1.0')
+    gi.require_version("NM", "1.0")
 except ValueError:
     _nm_imported = False
 else:
     try:
         from gi.repository import NM
+
         _nm_imported = True
     except (ImportError, ValueError, GLib.Error):
         _nm_imported = False
@@ -46,17 +29,19 @@ from firewall.errors import FirewallError
 from firewall.core.logger import log
 import dbus
 
+
 def check_nm_imported():
-    """Check function to raise a MISSING_IMPORT error if the import of NM failed
-    """
+    """Check function to raise a MISSING_IMPORT error if the import of NM failed"""
     if not _nm_imported:
         raise FirewallError(errors.MISSING_IMPORT, "gi.repository.NM = 1.0")
+
 
 def nm_is_imported():
     """Returns true if NM has been properly imported
     @return True if import was successful, False otherwirse
     """
     return _nm_imported
+
 
 def nm_get_client():
     """Returns the NM client object or None if the import of NM failed
@@ -86,6 +71,7 @@ def nm_get_client():
 
     return _nm_client
 
+
 def nm_get_zone_of_connection(connection):
     """Get zone of connection from NM
     @param connection name
@@ -102,8 +88,10 @@ def nm_get_zone_of_connection(connection):
         return None
 
     try:
-        if con.get_flags() & (NM.SettingsConnectionFlags.NM_GENERATED
-                              | NM.SettingsConnectionFlags.NM_VOLATILE):
+        if con.get_flags() & (
+            NM.SettingsConnectionFlags.NM_GENERATED
+            | NM.SettingsConnectionFlags.NM_VOLATILE
+        ):
             return ""
     except AttributeError:
         # Prior to NetworkManager 1.12, we can only guess
@@ -115,6 +103,7 @@ def nm_get_zone_of_connection(connection):
     if zone is None:
         zone = ""
     return zone
+
 
 def nm_set_zone_of_connection(zone, connection):
     """Set the zone for a connection
@@ -136,6 +125,7 @@ def nm_set_zone_of_connection(zone, connection):
         zone = None
     setting_con.set_property("zone", zone)
     return con.commit_changes(True, None)
+
 
 def nm_get_connections(connections, connections_name):
     """Get active connections from NM
@@ -165,6 +155,7 @@ def nm_get_connections(connections, connections_name):
             if ip_iface:
                 connections[ip_iface] = uuid
 
+
 def nm_get_interfaces():
     """Get active interfaces from NM
     @returns list of interface names
@@ -181,8 +172,10 @@ def nm_get_interfaces():
 
         try:
             con = active_con.get_connection()
-            if con.get_flags() & (NM.SettingsConnectionFlags.NM_GENERATED
-                                  | NM.SettingsConnectionFlags.NM_VOLATILE):
+            if con.get_flags() & (
+                NM.SettingsConnectionFlags.NM_GENERATED
+                | NM.SettingsConnectionFlags.NM_VOLATILE
+            ):
                 continue
         except AttributeError:
             # Prior to NetworkManager 1.12, we can only guess
@@ -197,6 +190,7 @@ def nm_get_interfaces():
 
     return active_interfaces
 
+
 def nm_get_interfaces_in_zone(zone):
     interfaces = []
     for interface in nm_get_interfaces():
@@ -205,6 +199,7 @@ def nm_get_interfaces_in_zone(zone):
             interfaces.append(interface)
 
     return interfaces
+
 
 def nm_get_device_by_ip_iface(interface):
     """Get device from NM which has the given IP interface
@@ -221,6 +216,7 @@ def nm_get_device_by_ip_iface(interface):
             return device
 
     return None
+
 
 def nm_get_connection_of_interface(interface):
     """Get connection from NM that is using the interface
@@ -249,6 +245,7 @@ def nm_get_connection_of_interface(interface):
 
     return active_con.get_uuid()
 
+
 def nm_get_bus_name():
     if not _nm_imported:
         return None
@@ -261,6 +258,7 @@ def nm_get_bus_name():
     except Exception:
         log.debug2("Failed to get bus name of NetworkManager")
     return None
+
 
 def nm_get_dbus_interface():
     if not _nm_imported:

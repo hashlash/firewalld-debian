@@ -14,6 +14,7 @@
 
 @SET_MAKE@
 
+
 VPATH = @srcdir@
 am__is_gnu_make = { \
   if test -z '$(MAKELEVEL)'; then \
@@ -101,30 +102,12 @@ am__aclocal_m4_deps = $(top_srcdir)/m4/intltool.m4 \
 	$(top_srcdir)/configure.ac
 am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
-DIST_COMMON = $(srcdir)/Makefile.am $(dist_conf_DATA) \
-	$(dist_dbus_policy_DATA) $(dist_sconf_DATA) $(am__DIST_COMMON)
+DIST_COMMON = $(srcdir)/Makefile.am $(dist_xmlschema_SCRIPTS) \
+	$(dist_conf_DATA) $(dist_dbus_policy_DATA) $(dist_sconf_DATA) \
+	$(dist_xmlschema_DATA) $(am__DIST_COMMON)
 mkinstalldirs = $(install_sh) -d
 CONFIG_CLEAN_FILES = lockdown-whitelist.xml
 CONFIG_CLEAN_VPATH_FILES =
-AM_V_P = $(am__v_P_@AM_V@)
-am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
-am__v_P_0 = false
-am__v_P_1 = :
-AM_V_GEN = $(am__v_GEN_@AM_V@)
-am__v_GEN_ = $(am__v_GEN_@AM_DEFAULT_V@)
-am__v_GEN_0 = @echo "  GEN     " $@;
-am__v_GEN_1 = 
-AM_V_at = $(am__v_at_@AM_V@)
-am__v_at_ = $(am__v_at_@AM_DEFAULT_V@)
-am__v_at_0 = @
-am__v_at_1 = 
-SOURCES =
-DIST_SOURCES =
-am__can_run_installinfo = \
-  case $$AM_UPDATE_INFO_DIR in \
-    n|no|NO) false;; \
-    *) (install-info --version) >/dev/null 2>&1;; \
-  esac
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
     $(srcdir)/*) f=`echo "$$p" | sed "s|^$$srcdirstrip/||"`;; \
@@ -152,13 +135,34 @@ am__uninstall_files_from_dir = { \
     || { echo " ( cd '$$dir' && rm -f" $$files ")"; \
          $(am__cd) "$$dir" && rm -f $$files; }; \
   }
-am__installdirs = "$(DESTDIR)$(appdatadir)" \
-	"$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" \
-	"$(DESTDIR)$(confdir)" "$(DESTDIR)$(dbus_policydir)" \
-	"$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(polkit1_actiondir)"
+am__installdirs = "$(DESTDIR)$(xmlschemadir)" \
+	"$(DESTDIR)$(appdatadir)" "$(DESTDIR)$(applet_desktopdir)" \
+	"$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(confdir)" \
+	"$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" \
+	"$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(polkit1_actiondir)"
+SCRIPTS = $(dist_xmlschema_SCRIPTS)
+AM_V_P = $(am__v_P_@AM_V@)
+am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
+am__v_P_0 = false
+am__v_P_1 = :
+AM_V_GEN = $(am__v_GEN_@AM_V@)
+am__v_GEN_ = $(am__v_GEN_@AM_DEFAULT_V@)
+am__v_GEN_0 = @echo "  GEN     " $@;
+am__v_GEN_1 = 
+AM_V_at = $(am__v_at_@AM_V@)
+am__v_at_ = $(am__v_at_@AM_DEFAULT_V@)
+am__v_at_0 = @
+am__v_at_1 = 
+SOURCES =
+DIST_SOURCES =
+am__can_run_installinfo = \
+  case $$AM_UPDATE_INFO_DIR in \
+    n|no|NO) false;; \
+    *) (install-info --version) >/dev/null 2>&1;; \
+  esac
 DATA = $(appdata_DATA) $(applet_desktop_DATA) $(desktop_DATA) \
 	$(dist_conf_DATA) $(dist_dbus_policy_DATA) $(dist_sconf_DATA) \
-	$(polkit1_action_DATA)
+	$(dist_xmlschema_DATA) $(polkit1_action_DATA)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
 am__DIST_COMMON = $(srcdir)/Makefile.in \
 	$(srcdir)/lockdown-whitelist.xml.in
@@ -325,6 +329,14 @@ dbus_policydir = $(datadir)/dbus-1/system.d
 dist_dbus_policy_DATA = FirewallD.conf
 gsettings_in_file = org.fedoraproject.FirewallConfig.gschema.xml.in
 gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
+xmlschemadir = $(prefixlibdir)/xmlschema
+dist_xmlschema_DATA = \
+	xmlschema/icmptype.xsd \
+	xmlschema/ipset.xsd \
+	xmlschema/service.xsd \
+	xmlschema/zone.xsd
+
+dist_xmlschema_SCRIPTS = xmlschema/check.sh
 BUILT_SOURCES = \
 	$(desktop_DATA) \
 	$(appdata_DATA) \
@@ -372,6 +384,10 @@ CONFIG_FILES = \
 	icmptypes/host-unknown.xml \
 	icmptypes/host-unreachable.xml \
 	icmptypes/ip-header-bad.xml \
+	icmptypes/mld-listener-done.xml \
+	icmptypes/mld-listener-query.xml \
+	icmptypes/mld-listener-report.xml \
+	icmptypes/mld2-listener-report.xml \
 	icmptypes/neighbour-advertisement.xml \
 	icmptypes/neighbour-solicitation.xml \
 	icmptypes/network-prohibited.xml \
@@ -406,6 +422,7 @@ CONFIG_FILES = \
 	policies/allow-host-ipv6.xml \
 	services/0-AD.xml \
 	services/afp.xml \
+	services/alvr.xml \
 	services/amanda-client.xml \
 	services/amanda-k5-client.xml \
 	services/amqp.xml \
@@ -447,6 +464,7 @@ CONFIG_FILES = \
 	services/dhcpv6.xml \
 	services/dhcp.xml \
 	services/distcc.xml \
+	services/dns-over-quic.xml \
 	services/dns-over-tls.xml \
 	services/dns.xml \
 	services/docker-registry.xml \
@@ -602,6 +620,7 @@ CONFIG_FILES = \
 	services/steam-streaming.xml \
 	services/stellaris.xml \
 	services/stronghold-crusader.xml \
+	services/submission.xml \
 	services/supertuxkart.xml \
 	services/svdrp.xml \
 	services/svn.xml \
@@ -623,6 +642,7 @@ CONFIG_FILES = \
 	services/upnp-client.xml \
 	services/vdsm.xml \
 	services/vnc-server.xml \
+	services/vrrp.xml \
 	services/warpinator.xml \
 	services/wbem-http.xml \
 	services/wbem-https.xml \
@@ -655,6 +675,17 @@ CONFIG_FILES = \
 	zones/trusted.xml \
 	zones/work.xml
 
+CONFIG_FILES_TESTS = \
+	tests/policies/libvirt-routed-in.xml \
+	tests/policies/libvirt-routed-out.xml \
+	tests/policies/libvirt-to-host.xml \
+	tests/zones/FedoraServer.xml \
+	tests/zones/FedoraWorkstation.xml \
+	tests/zones/libvirt-routed.xml \
+	tests/zones/libvirt.xml \
+	tests/zones/nm-shared.xml \
+	$(NULL)
+
 EXTRA_DIST = \
 	$(desktop_FILES) \
 	$(appdata_FILES) \
@@ -662,6 +693,8 @@ EXTRA_DIST = \
 	$(polkit1_action_FILES) \
 	$(gsettings_in_file) \
 	$(CONFIG_FILES) \
+	$(CONFIG_FILES_TESTS) \
+	$(dist_xmlschema_DATA) \
 	lockdown-whitelist.xml.in \
 	firewalld.init \
 	firewalld.logrotate.in \
@@ -719,6 +752,41 @@ $(ACLOCAL_M4):  $(am__aclocal_m4_deps)
 $(am__aclocal_m4_deps):
 lockdown-whitelist.xml: $(top_builddir)/config.status $(srcdir)/lockdown-whitelist.xml.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
+install-dist_xmlschemaSCRIPTS: $(dist_xmlschema_SCRIPTS)
+	@$(NORMAL_INSTALL)
+	@list='$(dist_xmlschema_SCRIPTS)'; test -n "$(xmlschemadir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(xmlschemadir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(xmlschemadir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  if test -f "$$d$$p"; then echo "$$d$$p"; echo "$$p"; else :; fi; \
+	done | \
+	sed -e 'p;s,.*/,,;n' \
+	    -e 'h;s|.*|.|' \
+	    -e 'p;x;s,.*/,,;$(transform)' | sed 'N;N;N;s,\n, ,g' | \
+	$(AWK) 'BEGIN { files["."] = ""; dirs["."] = 1; } \
+	  { d=$$3; if (dirs[d] != 1) { print "d", d; dirs[d] = 1 } \
+	    if ($$2 == $$4) { files[d] = files[d] " " $$1; \
+	      if (++n[d] == $(am__install_max)) { \
+		print "f", d, files[d]; n[d] = 0; files[d] = "" } } \
+	    else { print "f", d "/" $$4, $$1 } } \
+	  END { for (d in files) print "f", d, files[d] }' | \
+	while read type dir files; do \
+	     if test "$$dir" = .; then dir=; else dir=/$$dir; fi; \
+	     test -z "$$files" || { \
+	       echo " $(INSTALL_SCRIPT) $$files '$(DESTDIR)$(xmlschemadir)$$dir'"; \
+	       $(INSTALL_SCRIPT) $$files "$(DESTDIR)$(xmlschemadir)$$dir" || exit $$?; \
+	     } \
+	; done
+
+uninstall-dist_xmlschemaSCRIPTS:
+	@$(NORMAL_UNINSTALL)
+	@list='$(dist_xmlschema_SCRIPTS)'; test -n "$(xmlschemadir)" || exit 0; \
+	files=`for p in $$list; do echo "$$p"; done | \
+	       sed -e 's,.*/,,;$(transform)'`; \
+	dir='$(DESTDIR)$(xmlschemadir)'; $(am__uninstall_files_from_dir)
 install-appdataDATA: $(appdata_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(appdata_DATA)'; test -n "$(appdatadir)" || list=; \
@@ -845,6 +913,27 @@ uninstall-dist_sconfDATA:
 	@list='$(dist_sconf_DATA)'; test -n "$(sconfdir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(sconfdir)'; $(am__uninstall_files_from_dir)
+install-dist_xmlschemaDATA: $(dist_xmlschema_DATA)
+	@$(NORMAL_INSTALL)
+	@list='$(dist_xmlschema_DATA)'; test -n "$(xmlschemadir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(xmlschemadir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(xmlschemadir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; \
+	done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(xmlschemadir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(xmlschemadir)" || exit $$?; \
+	done
+
+uninstall-dist_xmlschemaDATA:
+	@$(NORMAL_UNINSTALL)
+	@list='$(dist_xmlschema_DATA)'; test -n "$(xmlschemadir)" || list=; \
+	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	dir='$(DESTDIR)$(xmlschemadir)'; $(am__uninstall_files_from_dir)
 install-polkit1_actionDATA: $(polkit1_action_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(polkit1_action_DATA)'; test -n "$(polkit1_actiondir)" || list=; \
@@ -910,9 +999,9 @@ check-am: all-am
 	$(MAKE) $(AM_MAKEFLAGS) check-local
 check: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) check-am
-all-am: Makefile $(DATA)
+all-am: Makefile $(SCRIPTS) $(DATA)
 installdirs:
-	for dir in "$(DESTDIR)$(appdatadir)" "$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(confdir)" "$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(polkit1_actiondir)"; do \
+	for dir in "$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(appdatadir)" "$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(confdir)" "$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(polkit1_actiondir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -972,6 +1061,7 @@ info-am:
 install-data-am: install-appdataDATA install-applet_desktopDATA \
 	install-data-local install-desktopDATA install-dist_confDATA \
 	install-dist_dbus_policyDATA install-dist_sconfDATA \
+	install-dist_xmlschemaDATA install-dist_xmlschemaSCRIPTS \
 	install-polkit1_actionDATA
 	@$(NORMAL_INSTALL)
 	$(MAKE) $(AM_MAKEFLAGS) install-data-hook
@@ -1020,6 +1110,7 @@ ps-am:
 uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
 	uninstall-desktopDATA uninstall-dist_confDATA \
 	uninstall-dist_dbus_policyDATA uninstall-dist_sconfDATA \
+	uninstall-dist_xmlschemaDATA uninstall-dist_xmlschemaSCRIPTS \
 	uninstall-local uninstall-polkit1_actionDATA
 
 .MAKE: all check check-am install install-am install-data-am \
@@ -1032,6 +1123,7 @@ uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
 	install-data-am install-data-hook install-data-local \
 	install-desktopDATA install-dist_confDATA \
 	install-dist_dbus_policyDATA install-dist_sconfDATA \
+	install-dist_xmlschemaDATA install-dist_xmlschemaSCRIPTS \
 	install-dvi install-dvi-am install-exec install-exec-am \
 	install-html install-html-am install-info install-info-am \
 	install-man install-pdf install-pdf-am \
@@ -1042,7 +1134,8 @@ uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
 	uninstall-am uninstall-appdataDATA \
 	uninstall-applet_desktopDATA uninstall-desktopDATA \
 	uninstall-dist_confDATA uninstall-dist_dbus_policyDATA \
-	uninstall-dist_sconfDATA uninstall-local \
+	uninstall-dist_sconfDATA uninstall-dist_xmlschemaDATA \
+	uninstall-dist_xmlschemaSCRIPTS uninstall-local \
 	uninstall-polkit1_actionDATA
 
 .PRECIOUS: Makefile
@@ -1158,8 +1251,12 @@ install-data-hook:
 		rm -f org.fedoraproject.FirewallD1.policy && \
 		$(LN_S) org.fedoraproject.FirewallD1.server.policy.choice org.fedoraproject.FirewallD1.policy
 
+check-local-xmlschema:
+	./xmlschema/check.sh
+	./xmlschema/check.sh -d ./tests/
+
 # make sure CONFIG_FILES are also in POTFILES
-check-local:
+check-local: check-local-xmlschema
 	@for file in $(filter-out helpers/% %/README.md,$(CONFIG_FILES)); do \
 		if ! grep "$${file}" ${top_srcdir}/po/POTFILES.in > /dev/null; then \
 			echo "$${file} should be in ${abs_top_srcdir}/po/POTFILES.in"; \
