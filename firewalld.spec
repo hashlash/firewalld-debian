@@ -1,9 +1,9 @@
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 2.0.2
+Version: 2.1.0
 Release: 1%{?dist}
 URL:     http://firewalld.org
-License: GPLv2+
+License: GPL-2.0-or-later
 Source0: https://github.com/firewalld/firewalld/archive/v%{version}.tar.bz2#/%{name}-%{version}.tar.bz2
 BuildArch: noarch
 BuildRequires: autoconf
@@ -18,7 +18,7 @@ BuildRequires: docbook-style-xsl
 BuildRequires: libxslt
 BuildRequires: iptables, ebtables, ipset
 BuildRequires: python3-devel
-Requires: iptables, ebtables, ipset
+Recommends: iptables, ebtables, ipset
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
@@ -27,7 +27,7 @@ Requires: python3-firewall  = %{version}-%{release}
 Recommends: libcap-ng-python3
 
 %description
-firewalld is a firewall service daemon that provides a dynamic customizable 
+firewalld is a firewall service daemon that provides a dynamic customizable
 firewall with a D-Bus interface.
 
 %package -n python3-firewall
@@ -72,7 +72,7 @@ Requires: NetworkManager-libnm
 Requires: dbus-x11
 
 %description -n firewall-applet
-The firewall panel applet provides a status information of firewalld and also 
+The firewall panel applet provides a status information of firewalld and also
 the firewall settings.
 
 %package -n firewall-config
@@ -86,7 +86,7 @@ Requires: dbus-x11
 Recommends: polkit
 
 %description -n firewall-config
-The firewall configuration application provides an configuration interface for 
+The firewall configuration application provides an configuration interface for
 firewalld.
 
 %prep
@@ -116,7 +116,7 @@ desktop-file-install --delete-original \
 %systemd_preun firewalld.service
 
 %postun
-%systemd_postun_with_restart firewalld.service 
+%systemd_postun_with_restart firewalld.service
 
 
 %post -n firewall-applet
@@ -163,6 +163,8 @@ fi
 %{_prefix}/lib/firewalld/services/*.xml
 %{_prefix}/lib/firewalld/zones/*.xml
 %{_prefix}/lib/firewalld/helpers/*.xml
+%{_prefix}/lib/firewalld/xmlschema/check.sh
+%{_prefix}/lib/firewalld/xmlschema/*.xsd
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld
 %config(noreplace) %{_sysconfdir}/firewalld/firewalld.conf
 %config(noreplace) %{_sysconfdir}/firewalld/lockdown-whitelist.xml
@@ -216,6 +218,7 @@ fi
 %dir %{_prefix}/lib/firewalld/policies
 %dir %{_prefix}/lib/firewalld/services
 %dir %{_prefix}/lib/firewalld/zones
+%dir %{_prefix}/lib/firewalld/xmlschema
 %{_rpmconfigdir}/macros.d/macros.firewalld
 
 %files -n firewalld-test
@@ -228,7 +231,7 @@ fi
 %{_datadir}/firewalld/testsuite/python/firewalld_config.py
 %{_datadir}/firewalld/testsuite/python/firewalld_direct.py
 %{_datadir}/firewalld/testsuite/python/firewalld_rich.py
-%{_datadir}/firewalld/testsuite/python/firewalld_test.py
+%{_datadir}/firewalld/testsuite/python/firewalld_misc.py
 
 %files -n firewall-applet
 %attr(0755,root,root) %dir %{_sysconfdir}/firewall
@@ -252,11 +255,5 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
-* Tue Nov 28 2023 Eric Garver <eric@garver.life> - 2.0.2-1
-- release v2.0.2
-
-* Mon Oct 02 2023 Eric Garver <eric@garver.life> - 2.0.1-1
-- release v2.0.1
-
-* Fri Jun 23 2023 Eric Garver <eric@garver.life> - 2.0.0-1
-- release v2.0.0
+* Fri Jan 05 2024 Eric Garver <eric@garver.life> - 2.1.0-1
+- release v2.1.0

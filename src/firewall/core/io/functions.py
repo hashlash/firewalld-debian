@@ -1,23 +1,9 @@
-# -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Copyright (C) 2018 Red Hat, Inc.
 #
 # Authors:
 # Eric Garver <egarver@redhat.com>
-#
-# This program is free software; you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
-#
 
 import os
 
@@ -34,6 +20,7 @@ from firewall.core.io.policy import policy_reader
 from firewall.core.io.direct import Direct
 from firewall.core.io.lockdown_whitelist import LockdownWhitelist
 from firewall.core.io.firewalld_conf import firewalld_conf
+
 
 def check_on_disk_config(fw):
     fw_config = FirewallConfig(fw)
@@ -98,7 +85,9 @@ def check_on_disk_config(fw):
             obj.read()
             obj.check_config(obj.export_config())
         except FirewallError as error:
-            raise FirewallError(error.code, "'%s': %s" % (config.FIREWALLD_DIRECT, error.msg))
+            raise FirewallError(
+                error.code, "'%s': %s" % (config.FIREWALLD_DIRECT, error.msg)
+            )
         except Exception as msg:
             raise Exception("'%s': %s" % (config.FIREWALLD_DIRECT, msg))
     if os.path.isfile(config.LOCKDOWN_WHITELIST):
@@ -107,6 +96,8 @@ def check_on_disk_config(fw):
             obj.read()
             obj.check_config(obj.export_config())
         except FirewallError as error:
-            raise FirewallError(error.code, "'%s': %s" % (config.LOCKDOWN_WHITELIST, error.msg))
+            raise FirewallError(
+                error.code, "'%s': %s" % (config.LOCKDOWN_WHITELIST, error.msg)
+            )
         except Exception as msg:
             raise Exception("'%s': %s" % (config.LOCKDOWN_WHITELIST, msg))

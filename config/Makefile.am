@@ -28,6 +28,14 @@ dist_dbus_policy_DATA = FirewallD.conf
 gsettings_in_file = org.fedoraproject.FirewallConfig.gschema.xml.in
 gsettings_SCHEMAS = $(gsettings_in_file:.xml.in=.xml)
 
+xmlschemadir = $(prefixlibdir)/xmlschema
+dist_xmlschema_DATA = \
+	xmlschema/icmptype.xsd \
+	xmlschema/ipset.xsd \
+	xmlschema/service.xsd \
+	xmlschema/zone.xsd
+dist_xmlschema_SCRIPTS = xmlschema/check.sh
+
 BUILT_SOURCES = \
 	$(desktop_DATA) \
 	$(appdata_DATA) \
@@ -83,6 +91,10 @@ CONFIG_FILES = \
 	icmptypes/host-unknown.xml \
 	icmptypes/host-unreachable.xml \
 	icmptypes/ip-header-bad.xml \
+	icmptypes/mld-listener-done.xml \
+	icmptypes/mld-listener-query.xml \
+	icmptypes/mld-listener-report.xml \
+	icmptypes/mld2-listener-report.xml \
 	icmptypes/neighbour-advertisement.xml \
 	icmptypes/neighbour-solicitation.xml \
 	icmptypes/network-prohibited.xml \
@@ -117,6 +129,7 @@ CONFIG_FILES = \
 	policies/allow-host-ipv6.xml \
 	services/0-AD.xml \
 	services/afp.xml \
+	services/alvr.xml \
 	services/amanda-client.xml \
 	services/amanda-k5-client.xml \
 	services/amqp.xml \
@@ -158,6 +171,7 @@ CONFIG_FILES = \
 	services/dhcpv6.xml \
 	services/dhcp.xml \
 	services/distcc.xml \
+	services/dns-over-quic.xml \
 	services/dns-over-tls.xml \
 	services/dns.xml \
 	services/docker-registry.xml \
@@ -313,6 +327,7 @@ CONFIG_FILES = \
 	services/steam-streaming.xml \
 	services/stellaris.xml \
 	services/stronghold-crusader.xml \
+	services/submission.xml \
 	services/supertuxkart.xml \
 	services/svdrp.xml \
 	services/svn.xml \
@@ -334,6 +349,7 @@ CONFIG_FILES = \
 	services/upnp-client.xml \
 	services/vdsm.xml \
 	services/vnc-server.xml \
+	services/vrrp.xml \
 	services/warpinator.xml \
 	services/wbem-http.xml \
 	services/wbem-https.xml \
@@ -366,6 +382,17 @@ CONFIG_FILES = \
 	zones/trusted.xml \
 	zones/work.xml
 
+CONFIG_FILES_TESTS = \
+	tests/policies/libvirt-routed-in.xml \
+	tests/policies/libvirt-routed-out.xml \
+	tests/policies/libvirt-to-host.xml \
+	tests/zones/FedoraServer.xml \
+	tests/zones/FedoraWorkstation.xml \
+	tests/zones/libvirt-routed.xml \
+	tests/zones/libvirt.xml \
+	tests/zones/nm-shared.xml \
+	$(NULL)
+
 EXTRA_DIST = \
 	$(desktop_FILES) \
 	$(appdata_FILES) \
@@ -373,6 +400,8 @@ EXTRA_DIST = \
 	$(polkit1_action_FILES) \
 	$(gsettings_in_file) \
 	$(CONFIG_FILES) \
+	$(CONFIG_FILES_TESTS) \
+	$(dist_xmlschema_DATA) \
 	lockdown-whitelist.xml.in \
 	firewalld.init \
 	firewalld.logrotate.in \
@@ -519,8 +548,12 @@ install-data-hook:
 		rm -f org.fedoraproject.FirewallD1.policy && \
 		$(LN_S) org.fedoraproject.FirewallD1.server.policy.choice org.fedoraproject.FirewallD1.policy
 
+check-local-xmlschema:
+	./xmlschema/check.sh
+	./xmlschema/check.sh -d ./tests/
+
 # make sure CONFIG_FILES are also in POTFILES
-check-local:
+check-local: check-local-xmlschema
 	@for file in $(filter-out helpers/% %/README.md,$(CONFIG_FILES)); do \
 		if ! grep "$${file}" ${top_srcdir}/po/POTFILES.in > /dev/null; then \
 			echo "$${file} should be in ${abs_top_srcdir}/po/POTFILES.in"; \

@@ -8,24 +8,14 @@
 ]>
 
 <!--
+  SPDX-License-Identifier: GPL-2.0-or-later
+
   This file is part of firewalld.
 
   Copyright (C) 2010-2014 Red Hat, Inc.
+
   Authors:
   Thomas Woerner <twoerner@redhat.com>
-
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License as published by
-  the Free Software Foundation; either version 2 of the License, or
-  (at your option) any later version.
-
-  This program is distributed in the hope that it will be useful,
-  but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  GNU General Public License for more details.
-
-  You should have received a copy of the GNU General Public License
-  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 
 <refentry id="firewall-cmd">
@@ -1993,7 +1983,7 @@ For interfaces that are not under control of NetworkManager, firewalld tries to 
            </para>
          </listitem>
        </varlistentry>
-       
+
        <varlistentry>
          <term><option>--permanent</option> <option>--helper</option>=<replaceable>helper</replaceable> <option>--add-port</option>=<replaceable>portid</replaceable><optional>-<replaceable>portid</replaceable></optional>/<replaceable>protocol</replaceable></term>
          <listitem>
@@ -2468,7 +2458,7 @@ For interfaces that are not under control of NetworkManager, firewalld tries to 
 	The context is the security (SELinux) context of a running application or service. To get the context of a running application use <command>ps -e --context</command>.
       </para>
       <para>
-	<emphasis role="bold">Warning:</emphasis> If the context is unconfined, then this will open access for more than the desired application. 
+	<emphasis role="bold">Warning:</emphasis> If the context is unconfined, then this will open access for more than the desired application.
       </para>
       <para>
 	The lockdown whitelist entries are checked in the following order:
@@ -2667,10 +2657,6 @@ For interfaces that are not under control of NetworkManager, firewalld tries to 
 
   <refsect1>
     <title>Examples</title>
-      <para>
-	For more examples see <ulink url="http://fedoraproject.org/wiki/FirewallD"></ulink>
-      </para>
-
     <refsect2>
       <title>Example 1</title>
       <para>

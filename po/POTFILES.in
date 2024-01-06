@@ -15,6 +15,10 @@ config/icmptypes/host-redirect.xml
 config/icmptypes/host-unknown.xml
 config/icmptypes/host-unreachable.xml
 config/icmptypes/ip-header-bad.xml
+config/icmptypes/mld-listener-done.xml
+config/icmptypes/mld-listener-query.xml
+config/icmptypes/mld-listener-report.xml
+config/icmptypes/mld2-listener-report.xml
 config/icmptypes/neighbour-advertisement.xml
 config/icmptypes/neighbour-solicitation.xml
 config/icmptypes/network-prohibited.xml
@@ -50,6 +54,7 @@ config/org.fedoraproject.FirewallD1.server.policy.in
 config/policies/allow-host-ipv6.xml
 config/services/0-AD.xml
 config/services/afp.xml
+config/services/alvr.xml
 config/services/amanda-client.xml
 config/services/amanda-k5-client.xml
 config/services/amqps.xml
@@ -90,6 +95,7 @@ config/services/dhcpv6-client.xml
 config/services/dhcpv6.xml
 config/services/dhcp.xml
 config/services/distcc.xml
+config/services/dns-over-quic.xml
 config/services/dns-over-tls.xml
 config/services/dns.xml
 config/services/docker-registry.xml
@@ -246,6 +252,7 @@ config/services/statsrv.xml
 config/services/steam-streaming.xml
 config/services/stellaris.xml
 config/services/stronghold-crusader.xml
+config/services/submission.xml
 config/services/supertuxkart.xml
 config/services/svdrp.xml
 config/services/svn.xml
@@ -267,6 +274,7 @@ config/services/transmission-client.xml
 config/services/upnp-client.xml
 config/services/vdsm.xml
 config/services/vnc-server.xml
+config/services/vrrp.xml
 config/services/warpinator.xml
 config/services/wbem-https.xml
 config/services/wbem-http.xml
