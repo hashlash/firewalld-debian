@@ -97,6 +97,12 @@ m4_define([FWD_RESTART], [
 m4_define([FWD_START_TEST], [
     AT_SETUP([$1])
     AT_KEYWORDS(FIREWALL_BACKEND)
+    AT_KEYWORDS(__file__:__line__)
+    AT_KEYWORDS(__file__)
+    AT_KEYWORDS(AT_LINE)
+    AT_KEYWORDS([m4_bregexp(__file__, [^.*/\([^/]*\)$], [\1])])
+    AT_KEYWORDS([m4_bregexp(__file__, [^.*/\([^/]*\)\.at$], [\1])])
+    AT_KEYWORDS([m4_bregexp(__file__, [^\(.*\)/[^/]*$], [\1])])
 
     dnl Default values for things that should be defined in atlocal. If atlocal
     dnl can't be found it's likely because the testsuite is run "standalone" and
@@ -467,6 +473,9 @@ m4_define([NFT_LIST_RULES_NORMALIZE], [dnl
         -e ['s/reject$/reject with icmp port-unreachable/g'] dnl
         dnl newer nft always outputs the default value of "burst"
         -e ['s/burst 5 packets //g'] dnl
+        dnl newer nft replace ICMP reject aliases with code values
+        dnl nftables commit 5fecd2a6ef61 ("src: disentangle ICMP code types")
+        -e ['s/\(icmp\|icmpv6\|icmpx\) code no-route/\1 code 0/g'] dnl
 ])
 
 m4_define([NFT_LIST_RULES_ALWAYS], [
@@ -751,8 +760,9 @@ m4_define([SKIP_IF_FW_IN_CONTAINER], [
     dnl With contrib/fw-in-container script, we run a rootless (privileged) container.
     dnl We recognize by having "$FW_IN_CONTAINER" set in the environment variables.
     dnl
-    dnl Some test won't pass. Skip them.
-    AT_SKIP_IF([test -n "$FW_IN_CONTAINER"])
+    dnl Some test won't pass, because the socket buffer sizes are limited for rootless.
+    dnl We skip those tests, except, if we detect that the limits are large.
+    AT_SKIP_IF([test -n "$FW_IN_CONTAINER" -a "(" "$(cat /proc/sys/net/core/rmem_max 2>/dev/null || cat /.host/proc/sys/net/core/rmem_max 2>/dev/null || echo 0)" -lt 4096000 -o "$(cat /proc/sys/net/core/wmem_max 2>/dev/null  || cat /.host/proc/sys/net/core/wmem_max 2>/dev/null || echo 0)" -lt 4096000 -o "$(cat /proc/sys/net/core/wmem_default 2>/dev/null  || cat /.host/proc/sys/net/core/wmem_default 2>/dev/null || echo 0)" -lt 4096000 ")" ])
 ])
 
 m4_define([SKIP_IF_FW_IN_CONTAINER_WITH_NFTABLES], [
