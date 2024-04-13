@@ -12,7 +12,7 @@ Build-Depends: debhelper-compat (= 13),
                intltool,
                kmod,
                libglib2.0-dev,
-               pkg-config,
+               pkgconf,
                python3 (>= 3.2),
                xsltproc
 Standards-Version: 4.6.2
