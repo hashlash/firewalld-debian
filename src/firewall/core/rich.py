@@ -5,6 +5,9 @@
 # Authors:
 # Thomas Woerner <twoerner@redhat.com>
 
+from typing import Union
+from dataclasses import dataclass, field, InitVar
+
 from firewall import functions
 from firewall.core.ipset import check_ipset_name
 from firewall.core.base import REJECT_TYPES
@@ -425,51 +428,79 @@ class Rich_Mark(_Rich_Action):
         super().check(family=family)
 
 
-class Rich_Limit(_Rich_Entry):
-    def __init__(self, value):
-        self.value = value
-        if "/" in self.value:
-            splits = self.value.split("/")
-            if len(splits) == 2 and splits[1] in ["second", "minute", "hour", "day"]:
-                self.value = "%s/%s" % (splits[0], splits[1][:1])
+DURATION_TO_MULT = {
+    "s": 1,
+    "m": 60,
+    "h": 60 * 60,
+    "d": 24 * 60 * 60,
+}
 
-    def check(self, family=None):
+
+@dataclass(frozen=True)
+class Rich_Limit(_Rich_Entry):
+    """This object only holds data and is read-only after init. It is also
+    hashable and can be used as a dictionary key."""
+
+    value: InitVar[str]  # init only, use rate and duration
+    burst: Union[int, None] = None
+    rate: int = field(init=False)
+    duration: str = field(init=False)
+
+    def __post_init__(self, value):
+        rate, duration = self._value_parse(value)
+        object.__setattr__(self, "rate", rate)
+        object.__setattr__(self, "duration", duration)
+        object.__setattr__(self, "burst", self._burst_parse(self.burst))
+        object.__setattr__(self, "value", f"{self.rate}/{self.duration}")
+
+    def _value_parse(self, value):
         splits = None
-        if "/" in self.value:
-            splits = self.value.split("/")
+        if "/" in value:
+            splits = value.split("/")
         if not splits or len(splits) != 2:
-            raise FirewallError(errors.INVALID_LIMIT, self.value)
+            raise FirewallError(errors.INVALID_LIMIT, value)
         (rate, duration) = splits
         try:
             rate = int(rate)
         except:
-            raise FirewallError(errors.INVALID_LIMIT, self.value)
+            raise FirewallError(errors.INVALID_LIMIT, value)
+
+        duration = duration.strip()
+
+        if duration in ["second", "minute", "hour", "day"]:
+            duration = duration[:1]
 
         if rate < 1 or duration not in ["s", "m", "h", "d"]:
-            raise FirewallError(errors.INVALID_LIMIT, self.value)
+            raise FirewallError(errors.INVALID_LIMIT, value)
 
-        mult = 1
-        if duration == "s":
-            mult = 1
-        elif duration == "m":
-            mult = 60
-        elif duration == "h":
-            mult = 60 * 60
-        elif duration == "d":
-            mult = 24 * 60 * 60
-
-        if 10000 * mult // rate == 0:
-            raise FirewallError(errors.INVALID_LIMIT, "%s too fast" % self.value)
+        if 10000 * DURATION_TO_MULT[duration] // rate == 0:
+            raise FirewallError(errors.INVALID_LIMIT, f"{value} too fast")
 
         if rate == 1 and duration == "d":
             # iptables (v1.4.21) doesn't accept 1/d
-            raise FirewallError(errors.INVALID_LIMIT, "%s too slow" % self.value)
+            raise FirewallError(errors.INVALID_LIMIT, f"{value} too slow")
+
+        return rate, duration
+
+    def _burst_parse(self, burst):
+        if burst is None:
+            return None
+
+        try:
+            b = int(burst)
+        except:
+            raise FirewallError(errors.INVALID_LIMIT, burst)
+
+        if b < 1 or b > 10_000_000:
+            raise FirewallError(errors.INVALID_LIMIT, burst)
+
+        return b
 
     def __str__(self):
-        return 'limit value="%s"' % (self.value)
-
-    def command(self):
-        return ""
+        s = f'limit value="{self.value}"'
+        if self.burst is not None:
+            s += f" burst={self.burst}"
+        return s
 
 
 class Rich_Rule:
@@ -560,6 +591,7 @@ class Rich_Rule:
                     "queue-size",
                     "type",
                     "set",
+                    "burst",
                 ]:
                     raise FirewallError(
                         errors.INVALID_RULE, "bad attribute '%s'" % attr_name
@@ -873,11 +905,20 @@ class Rich_Rule:
                     attrs.clear()
                     index = index - 1  # return token to input
             elif in_element == "limit":
-                if attr_name == "value":
-                    attrs["limit"] = Rich_Limit(attr_value)
-                    in_elements.pop()  # limit
+                if attr_name in ["value", "burst"]:
+                    attrs[f"limit.{attr_name}"] = attr_value
                 else:
-                    raise FirewallError(errors.INVALID_RULE, "invalid 'limit' element")
+                    if "limit.value" not in attrs:
+                        raise FirewallError(
+                            errors.INVALID_RULE, "invalid 'limit' element"
+                        )
+                    attrs["limit"] = Rich_Limit(
+                        attrs["limit.value"], attrs.get("limit.burst")
+                    )
+                    attrs.pop("limit.value", None)
+                    attrs.pop("limit.burst", None)
+                    in_elements.pop()  # limit
+                    index = index - 1  # return token to input
 
             index = index + 1
 

@@ -21,7 +21,7 @@ def _exp_rule_check_1(exp_rule, rule):
 def _exp_rule_check_2(exp_rule, rule):
     assert (
         exp_rule.rule_str
-        == 'rule family="ipv6" source address="1:2:3:4:6::" icmp-block name="redirect" log prefix="redirected: " level="info" limit value="4/m"'
+        == 'rule family="ipv6" source address="1:2:3:4:6::" icmp-block name="redirect" log prefix="redirected: " level="info" limit value="4/minute"'
     )
     s = rule.element
     assert type(s) is firewall.core.rich.Rich_IcmpBlock
@@ -105,7 +105,7 @@ EXP_RULE_LIST = [
         'rule family="ipv6" source address="1:2:3:4:6::" forward-port port="4011" protocol="tcp" to-port="4012" to-addr="1::2:3:4:7"'
     ),
     ExpRule(
-        'rule family="ipv6" source address="1:2:3:4:6::" icmp-block name="redirect" log prefix="redirected: " level="info" limit value="4/m"',
+        'rule family="ipv6" source address="1:2:3:4:6::" icmp-block name="redirect" log prefix="redirected: " level="info" limit value="4/minute"',
         check=_exp_rule_check_2,
     ),
     ExpRule(
@@ -192,7 +192,7 @@ EXP_RULE_LIST = [
     ),
     ExpRule(
         'rule service name="ftp" audit limit value="1 /m" accept',
-        'rule service name="ftp" audit limit value="1 /m" accept',
+        'rule service name="ftp" audit limit value="1/m" accept',
         tokens=[
             {"element": "rule"},
             {"element": "service"},
@@ -204,6 +204,8 @@ EXP_RULE_LIST = [
             {"element": firewall.core.rich.EOL},
         ],
     ),
+    ExpRule('rule service name="ftp" audit limit burst="1" value="1/m" accept'),
+    ExpRule('rule service name="ftp" audit limit value="1/m" burst="1" accept'),
     ExpRule('name="dns" accept', invalid=True),
     ExpRule('protocol value="ah" reject', invalid=True),
     ExpRule(
@@ -342,3 +344,42 @@ def test_rich_rule_parse_2():
 
     e = firewall.core.rich._Rich_Log(limit=5)
     assert e.limit == 5
+
+
+###############################################################################
+
+
+def test_rich_limit():
+    def _Limit(*args, **kwargs):
+        l = firewall.core.rich.Rich_Limit(*args, **kwargs)
+        l2 = firewall.core.rich.Rich_Limit(l.value, l.burst)
+        assert l == l2
+        assert hash(l) == hash(l2), "Rich_Limit must be hashable"
+        assert set([l, l2]) == set([l]), "Rich_Limit must be hashable"
+        return l
+
+    with pytest.raises(TypeError):
+        firewall.core.rich.Rich_Limit()
+    with pytest.raises(TypeError):
+        firewall.core.rich.Rich_Limit(value=None)
+    with pytest.raises(firewall.errors.FirewallError):
+        firewall.core.rich.Rich_Limit("")
+    l = _Limit("  5  / minute")
+    assert l.value == "5/m"
+    assert l.rate == 5
+    assert l.duration == "m"
+    assert l.burst is None
+    l = _Limit("  543  / day  ", burst=" 667   ")
+    assert l.value == "543/d"
+    assert l.rate == 543
+    assert l.duration == "d"
+    assert l.burst == 667
+    l = _Limit("  10000  / s  ", burst=10_000_000)
+    assert l.value == "10000/s"
+    assert l.rate == 10000
+    assert l.duration == "s"
+    assert l.burst == 10_000_000
+    with pytest.raises(firewall.errors.FirewallError):
+        firewall.core.rich.Rich_Limit("  10001  / s  ", burst=54)
+    with pytest.raises(firewall.errors.FirewallError):
+        firewall.core.rich.Rich_Limit("  10000  / s  ", burst=10_000_001)

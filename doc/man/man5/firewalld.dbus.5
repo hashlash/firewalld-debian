@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.dbus
-.\"    Source: firewalld 2.1.2
+.\"    Source: firewalld 2.2.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 2.1.2" "firewalld.dbus"
+.TH "FIREWALLD\&.DBUS" "5" "" "firewalld 2.2.0" "firewalld.dbus"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -43,7 +43,7 @@ the section called \(lqINTERFACES\(rq\&.
     org\&.fedoraproject\&.FirewallD1
     org\&.fedoraproject\&.FirewallD1\&.direct (deprecated)
     org\&.fedoraproject\&.FirewallD1\&.ipset
-    org\&.fedoraproject\&.FirewallD1\&.policies
+    org\&.fedoraproject\&.FirewallD1\&.policies (deprecated)
     org\&.fedoraproject\&.FirewallD1\&.zone
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
@@ -52,7 +52,7 @@ the section called \(lqINTERFACES\(rq\&.
   Interfaces
     org\&.fedoraproject\&.FirewallD1\&.config
     org\&.fedoraproject\&.FirewallD1\&.config\&.direct (deprecated)
-    org\&.fedoraproject\&.FirewallD1\&.config\&.policies
+    org\&.fedoraproject\&.FirewallD1\&.config\&.policies (deprecated)
     org\&.freedesktop\&.DBus\&.Introspectable
     org\&.freedesktop\&.DBus\&.Properties
 
@@ -312,7 +312,7 @@ Reload firewall rules and keep state information\&. Current permanent configurat
 .PP
 runtimeToPermanent() → Nothing
 .RS 4
-Make runtime settings permanent\&. Replaces permanent settings with runtime settings for zones, services, icmptypes, direct (deprecated) and policies (lockdown whitelist)\&.
+Make runtime settings permanent\&. Replaces permanent settings with runtime settings for zones, policies, services, icmptypes, and direct (deprecated)\&.
 .sp
 Possible errors: RT_TO_PERM_FAILED
 .RE
@@ -1148,262 +1148,6 @@ being either
 (ip6tables) or
 \fIeb\fR
 (ebtables)\&.
-.RE
-.RE
-.SS "org\&.fedoraproject\&.FirewallD1\&.policies"
-.PP
-Enables firewalld to be able to lock down configuration changes from local applications\&. Local applications or services are able to change the firewall configuration if they are running as root (example: libvirt)\&. With these operations administrator can lock the firewall configuration so that either none or only applications that are in the whitelist are able to request firewall changes\&. For permanent configuration see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies
-interface\&.
-.sp
-.it 1 an-trap
-.nr an-no-space-flag 1
-.nr an-break-flag 1
-.br
-.ps +1
-\fBMethods\fR
-.RS 4
-.PP
-addLockdownWhitelistCommand(s: command) → Nothing
-.RS 4
-Add
-\fIcommand\fR
-to whitelist\&. See
-\fIcommand\fR
-option in
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.addLockdownWhitelistCommand\&.
-.sp
-Possible errors: ALREADY_ENABLED, INVALID_COMMAND
-.RE
-.PP
-addLockdownWhitelistContext(s: context) → Nothing
-.RS 4
-Add
-\fIcontext\fR
-to whitelist\&. See
-\fIselinux\fR
-option in
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.addLockdownWhitelistContext\&.
-.sp
-Possible errors: ALREADY_ENABLED, INVALID_COMMAND
-.RE
-.PP
-addLockdownWhitelistUid(i: uid) → Nothing
-.RS 4
-Add user id
-\fIuid\fR
-to whitelist\&. See
-\fIuser\fR
-option in
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.addLockdownWhitelistUid\&.
-.sp
-Possible errors: ALREADY_ENABLED, INVALID_COMMAND
-.RE
-.PP
-addLockdownWhitelistUser(s: user) → Nothing
-.RS 4
-Add
-\fIuser\fR
-name to whitelist\&. See
-\fIuser\fR
-option in
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.addLockdownWhitelistUser\&.
-.sp
-Possible errors: ALREADY_ENABLED, INVALID_COMMAND
-.RE
-.PP
-disableLockdown() → Nothing
-.RS 4
-Disable lockdown\&. This is a runtime and permanent change\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-enableLockdown() → Nothing
-.RS 4
-Enable lockdown\&. Be careful \- if the calling application/user is not on lockdown whitelist when you enable lockdown you won\*(Aqt be able to disable it again with the application, you would need to edit firewalld\&.conf\&. This is a runtime and permanent change\&.
-.sp
-Possible errors: ALREADY_ENABLED
-.RE
-.PP
-getLockdownWhitelistCommands() → as
-.RS 4
-List all command lines (s) that are on whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.getLockdownWhitelistCommands\&.
-.RE
-.PP
-getLockdownWhitelistContexts() → as
-.RS 4
-List all contexts (s) that are on whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.getLockdownWhitelistContexts\&.
-.RE
-.PP
-getLockdownWhitelistUids() → ai
-.RS 4
-List all user ids (i) that are on whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.getLockdownWhitelistUids\&.
-.RE
-.PP
-getLockdownWhitelistUsers() → as
-.RS 4
-List all users (s) that are on whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.getLockdownWhitelistUsers\&.
-.RE
-.PP
-queryLockdown() → b
-.RS 4
-Query whether lockdown is enabled\&.
-.RE
-.PP
-queryLockdownWhitelistCommand(s: command) → b
-.RS 4
-Query whether
-\fIcommand\fR
-is on whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.queryLockdownWhitelistCommand\&.
-.RE
-.PP
-queryLockdownWhitelistContext(s: context) → b
-.RS 4
-Query whether
-\fIcontext\fR
-is on whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.queryLockdownWhitelistContext\&.
-.RE
-.PP
-queryLockdownWhitelistUid(i: uid) → b
-.RS 4
-Query whether user id
-\fIuid\fR
-is on whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.queryLockdownWhitelistUid\&.
-.RE
-.PP
-queryLockdownWhitelistUser(s: user) → b
-.RS 4
-Query whether
-\fIuser\fR
-is on whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.queryLockdownWhitelistUser\&.
-.RE
-.PP
-removeLockdownWhitelistCommand(s: command) → Nothing
-.RS 4
-Remove
-\fIcommand\fR
-from whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.removeLockdownWhitelistCommand\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-removeLockdownWhitelistContext(s: context) → Nothing
-.RS 4
-Remove
-\fIcontext\fR
-from whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.removeLockdownWhitelistContext\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-removeLockdownWhitelistUid(i: uid) → Nothing
-.RS 4
-Remove user id
-\fIuid\fR
-from whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.removeLockdownWhitelistUid\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-removeLockdownWhitelistUser(s: user) → Nothing
-.RS 4
-Remove
-\fIuser\fR
-from whitelist\&. For permanent operation see
-org\&.fedoraproject\&.FirewallD1\&.config\&.policies\&.Methods\&.removeLockdownWhitelistUser\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.RE
-.sp
-.it 1 an-trap
-.nr an-no-space-flag 1
-.nr an-break-flag 1
-.br
-.ps +1
-\fBSignals\fR
-.RS 4
-.PP
-LockdownDisabled()
-.RS 4
-Emitted when lockdown has been disabled\&.
-.RE
-.PP
-LockdownEnabled()
-.RS 4
-Emitted when lockdown has been enabled\&.
-.RE
-.PP
-LockdownWhitelistCommandAdded(s: command)
-.RS 4
-Emitted when
-\fIcommand\fR
-has been added to whitelist\&.
-.RE
-.PP
-LockdownWhitelistCommandRemoved(s: command)
-.RS 4
-Emitted when
-\fIcommand\fR
-has been removed from whitelist\&.
-.RE
-.PP
-LockdownWhitelistContextAdded(s: context)
-.RS 4
-Emitted when
-\fIcontext\fR
-has been added to whitelist\&.
-.RE
-.PP
-LockdownWhitelistContextRemoved(s: context)
-.RS 4
-Emitted when
-\fIcontext\fR
-has been removed from whitelist\&.
-.RE
-.PP
-LockdownWhitelistUidAdded(i: uid)
-.RS 4
-Emitted when user id
-\fIuid\fR
-has been added to whitelist\&.
-.RE
-.PP
-LockdownWhitelistUidRemoved(i: uid)
-.RS 4
-Emitted when user id
-\fIuid\fR
-has been removed from whitelist\&.
-.RE
-.PP
-LockdownWhitelistUserAdded(s: user)
-.RS 4
-Emitted when
-\fIuser\fR
-has been added to whitelist\&.
-.RE
-.PP
-LockdownWhitelistUserRemoved(s: user)
-.RS 4
-Emitted when
-\fIuser\fR
-has been removed from whitelist\&.
 .RE
 .RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.zone"
@@ -3083,19 +2827,20 @@ FlushAllOnReload \- s \- (rw)
 Flush all runtime rules on a reload\&. Valid options are; yes, no\&.
 .RE
 .PP
-\fIIPv6_rpfilter\fR \- s \- (rw)
+\fIIPv6_rpfilter\fR \- b \- (rw)
 .RS 4
-Indicates whether the reverse path filter test on a packet for IPv6 is enabled\&. If a reply to the packet would be sent via the same interface that the packet arrived on, the packet will match and be accepted, otherwise dropped\&.
+Deprecated\&. See
+org\&.fedoraproject\&.FirewallD1\&.config\&.Properties\&.IPv6_rpfilter2\&.
+.RE
+.PP
+\fIIPv6_rpfilter2\fR \- s \- (rw)
+.RS 4
+Indicates whether the reverse path filter (RFE 3704) test on a packet for IPv6 is enabled\&.
 .RE
 .PP
 \fIIndividualCalls\fR \- s \- (ro)
 .RS 4
 Indicates whether individual calls combined \-restore calls are used\&. If enabled, this increases the time that is needed to apply changes and to start the daemon, but is good for debugging\&.
-.RE
-.PP
-Lockdown \- s \- (rw)
-.RS 4
-If this property is enabled, firewall changes with the D\-Bus interface will be limited to applications that are listed in the lockdown whitelist\&.
 .RE
 .PP
 LogDenied \- s \- (rw)
@@ -3127,6 +2872,11 @@ This may improve forwarded traffic throughput by enabling nftables flowtable\&. 
 NftablesCounters \- s \- (rw)
 .RS 4
 If set to yes, add a counter to every nftables rule\&. This is useful for debugging and comes with a small performance cost\&.
+.RE
+.PP
+NftablesTableOwner \- s \- (rw)
+.RS 4
+If set to yes, the generated nftables rule set will be owned exclusively by firewalld\&. This prevents other entities from mistakenly (or maliciously) modifying firewalld\*(Aqs rule set\&. If you intentionally modify firewalld\*(Aqs rules, then you will have to set this to "no"\&.
 .RE
 .RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.config\&.direct"
@@ -3577,237 +3327,6 @@ Possible errors: INVALID_TYPE
 Updated()
 .RS 4
 Emitted when configuration has been updated\&.
-.RE
-.RE
-.SS "org\&.fedoraproject\&.FirewallD1\&.config\&.policies"
-.PP
-Interface for permanent lockdown\-whitelist configuration, see also
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime configuration see
-org\&.fedoraproject\&.FirewallD1\&.policies
-interface\&.
-.sp
-.it 1 an-trap
-.nr an-no-space-flag 1
-.nr an-break-flag 1
-.br
-.ps +1
-\fBMethods\fR
-.RS 4
-.PP
-addLockdownWhitelistCommand(s: command) → Nothing
-.RS 4
-Add
-\fIcommand\fR
-to whitelist\&. See
-\fIcommand\fR
-option in
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.addLockdownWhitelistCommand\&.
-.sp
-Possible errors: ALREADY_ENABLED, INVALID_TYPE
-.RE
-.PP
-addLockdownWhitelistContext(s: context) → Nothing
-.RS 4
-Add
-\fIcontext\fR
-to whitelist\&. See
-\fIselinux\fR
-option in
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.addLockdownWhitelistContext\&.
-.sp
-Possible errors: ALREADY_ENABLED, INVALID_TYPE
-.RE
-.PP
-addLockdownWhitelistUid(i: uid) → Nothing
-.RS 4
-Add user id
-\fIuid\fR
-to whitelist\&. See
-\fIuser\fR
-option in
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.addLockdownWhitelistUid\&.
-.sp
-Possible errors: ALREADY_ENABLED, INVALID_TYPE
-.RE
-.PP
-addLockdownWhitelistUser(s: user) → Nothing
-.RS 4
-Add
-\fIuser\fR
-name to whitelist\&. See
-\fIuser\fR
-option in
-\fBfirewalld.lockdown-whitelist\fR(5)\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.addLockdownWhitelistUser\&.
-.sp
-Possible errors: ALREADY_ENABLED, INVALID_TYPE
-.RE
-.PP
-getLockdownWhitelist() → (asasasai)
-.RS 4
-Get settings of permanent lockdown\-whitelist configuration in format:
-\fIcommands\fR,
-\fIselinux contexts\fR,
-\fIusers\fR,
-\fIuids\fR
-.PP
-\fIcommands (as)\fR: see \fIcommand\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIselinux contexts (as)\fR: see \fIselinux\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIusers (as)\fR: see \fIname\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIuids (ai)\fR: see \fIid\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.sp
-.RE
-.PP
-getLockdownWhitelistCommands() → as
-.RS 4
-List all command lines (s) that are on whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.getLockdownWhitelistCommands\&.
-.RE
-.PP
-getLockdownWhitelistContexts() → as
-.RS 4
-List all contexts (s) that are on whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.getLockdownWhitelistContexts\&.
-.RE
-.PP
-getLockdownWhitelistUids() → ai
-.RS 4
-List all user ids (i) that are on whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.getLockdownWhitelistUids\&.
-.RE
-.PP
-getLockdownWhitelistUsers() → as
-.RS 4
-List all users (s) that are on whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.getLockdownWhitelistUsers\&.
-.RE
-.PP
-queryLockdownWhitelistCommand(s: command) → b
-.RS 4
-Query whether
-\fIcommand\fR
-is on whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.queryLockdownWhitelistCommand\&.
-.RE
-.PP
-queryLockdownWhitelistContext(s: context) → b
-.RS 4
-Query whether
-\fIcontext\fR
-is on whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.queryLockdownWhitelistContext\&.
-.RE
-.PP
-queryLockdownWhitelistUid(i: uid) → b
-.RS 4
-Query whether user id
-\fIuid\fR
-is on whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.queryLockdownWhitelistUid\&.
-.RE
-.PP
-queryLockdownWhitelistUser(s: user) → b
-.RS 4
-Query whether
-\fIuser\fR
-is on whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.queryLockdownWhitelistUser\&.
-.RE
-.PP
-removeLockdownWhitelistCommand(s: command) → Nothing
-.RS 4
-Remove
-\fIcommand\fR
-from whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.removeLockdownWhitelistCommand\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-removeLockdownWhitelistContext(s: context) → Nothing
-.RS 4
-Remove
-\fIcontext\fR
-from whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.removeLockdownWhitelistContext\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-removeLockdownWhitelistUid(i: uid) → Nothing
-.RS 4
-Remove user id
-\fIuid\fR
-from whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.removeLockdownWhitelistUid\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-removeLockdownWhitelistUser(s: user) → Nothing
-.RS 4
-Remove
-\fIuser\fR
-from whitelist\&. For runtime operation see
-org\&.fedoraproject\&.FirewallD1\&.policies\&.Methods\&.removeLockdownWhitelistUser\&.
-.sp
-Possible errors: NOT_ENABLED
-.RE
-.PP
-setLockdownWhitelist((asasasai): settings) → Nothing
-.RS 4
-Set permanent lockdown\-whitelist configuration to
-\fIsettings\fR\&. Settings are in format:
-\fIcommands\fR,
-\fIselinux contexts\fR,
-\fIusers\fR,
-\fIuids\fR
-.PP
-\fIcommands (as)\fR: see \fIcommand\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIselinux contexts (as)\fR: see \fIselinux\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIusers (as)\fR: see \fIname\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.PP
-\fIuids (ai)\fR: see \fIid\fR attribute of \fIuser\fR option in \fBfirewalld.lockdown-whitelist\fR(5)\&.
-.RS 4
-.RE
-.sp
-Possible errors: INVALID_TYPE
-.RE
-.RE
-.sp
-.it 1 an-trap
-.nr an-no-space-flag 1
-.nr an-break-flag 1
-.br
-.ps +1
-\fBSignals\fR
-.RS 4
-.PP
-LockdownWhitelistUpdated()
-.RS 4
-Emitted when permanent lockdown\-whitelist configuration has been updated\&.
 .RE
 .RE
 .SS "org\&.fedoraproject\&.FirewallD1\&.config\&.ipset"
@@ -6321,7 +5840,7 @@ Path to directory where the icmp type configuration is stored\&. Should be eithe
 .RE
 .RE
 .SH "SEE ALSO"
-\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewalld.lockdown-whitelist\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5), \fBfirewalld.policy\fR(5), \fBfirewalld.policies\fR(5), \fBfirewalld.ipset\fR(5), \fBfirewalld.helper\fR(5)
+\fBfirewall-applet\fR(1), \fBfirewalld\fR(1), \fBfirewall-cmd\fR(1), \fBfirewall-config\fR(1), \fBfirewalld.conf\fR(5), \fBfirewalld.direct\fR(5), \fBfirewalld.dbus\fR(5), \fBfirewalld.icmptype\fR(5), \fBfirewall-offline-cmd\fR(1), \fBfirewalld.richlanguage\fR(5), \fBfirewalld.service\fR(5), \fBfirewalld.zone\fR(5), \fBfirewalld.zones\fR(5), \fBfirewalld.policy\fR(5), \fBfirewalld.policies\fR(5), \fBfirewalld.ipset\fR(5), \fBfirewalld.helper\fR(5)
 .SH "NOTES"
 .PP
 firewalld home page:
