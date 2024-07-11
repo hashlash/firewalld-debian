@@ -1,3 +1,9 @@
+firewalld (2.2.0-1) UNRELEASED; urgency=medium
+
+  * New upstream version 2.2.0
+
+ -- Michael Biebl <biebl@debian.org>  Thu, 11 Jul 2024 23:12:50 +0200
+
 firewalld (2.1.2-2) unstable; urgency=medium
 
   * test(functions): fix iptables normalization for opt field.
