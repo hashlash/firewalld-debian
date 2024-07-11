@@ -311,7 +311,6 @@ top_srcdir = @top_srcdir@
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.helper.5 \
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.icmptype.5 \
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.ipset.5 \
-@ENABLE_DOCS_TRUE@	../man/man5/firewalld.lockdown-whitelist.5 \
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.richlanguage.5 \
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.service.5 \
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.zone.5 \

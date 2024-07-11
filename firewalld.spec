@@ -1,6 +1,6 @@
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 2.1.2
+Version: 2.2.0
 Release: 1%{?dist}
 URL:     http://firewalld.org
 License: GPL-2.0-or-later
@@ -116,7 +116,7 @@ desktop-file-install --delete-original \
 %systemd_preun firewalld.service
 
 %postun
-%systemd_postun_with_restart firewalld.service
+%systemd_postun firewalld.service
 
 
 %post -n firewall-applet
@@ -167,7 +167,6 @@ fi
 %{_prefix}/lib/firewalld/xmlschema/*.xsd
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld
 %config(noreplace) %{_sysconfdir}/firewalld/firewalld.conf
-%config(noreplace) %{_sysconfdir}/firewalld/lockdown-whitelist.xml
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld/helpers
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld/icmptypes
 %attr(0750,root,root) %dir %{_sysconfdir}/firewalld/ipsets
@@ -255,11 +254,5 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
-* Fri Apr 12 2024 Eric Garver <eric@garver.life> - 2.1.2-1
-- release v2.1.2
-
-* Mon Jan 29 2024 Eric Garver <eric@garver.life> - 2.1.1-1
-- release v2.1.1
-
-* Fri Jan 05 2024 Eric Garver <eric@garver.life> - 2.1.0-1
-- release v2.1.0
+* Thu Jul 11 2024 Eric Garver <eric@garver.life> - 2.2.0-1
+- release v2.2.0

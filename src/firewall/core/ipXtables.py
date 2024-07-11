@@ -1162,9 +1162,12 @@ class ip4tables:
         return rules
 
     def _rule_limit(self, limit):
-        if limit:
-            return ["-m", "limit", "--limit", limit.value]
-        return []
+        if not limit:
+            return []
+        s = ["-m", "limit", "--limit", limit.value]
+        if limit.burst is not None:
+            s += ["--limit-burst", str(limit.burst)]
+        return s
 
     def _rich_rule_chain_suffix(self, rich_rule):
         if type(rich_rule.element) in [
@@ -1779,16 +1782,19 @@ class ip6tables(ip4tables):
 
     def build_rpfilter_rules(self, log_denied=False):
         rules = []
+        rpfilter_fragment = ["-m", "rpfilter", "--invert", "--validmark"]
+        if self._fw._ipv6_rpfilter == "loose":
+            rpfilter_fragment += ["--loose"]
+
         rules.append(
             [
                 "-I",
                 "PREROUTING",
                 "-t",
                 "mangle",
-                "-m",
-                "rpfilter",
-                "--invert",
-                "--validmark",
+            ]
+            + rpfilter_fragment
+            + [
                 "-j",
                 "DROP",
             ]
@@ -1800,10 +1806,9 @@ class ip6tables(ip4tables):
                     "PREROUTING",
                     "-t",
                     "mangle",
-                    "-m",
-                    "rpfilter",
-                    "--invert",
-                    "--validmark",
+                ]
+                + rpfilter_fragment
+                + [
                     "-j",
                     "LOG",
                     "--log-prefix",

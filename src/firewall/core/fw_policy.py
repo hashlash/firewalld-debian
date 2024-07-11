@@ -30,7 +30,6 @@ from firewall.core.rich import (
     Rich_IcmpType,
     Rich_Tcp_Mss_Clamp,
 )
-from firewall.core.fw_transaction import FirewallTransaction
 from firewall import errors
 from firewall.errors import FirewallError
 from firewall.core.base import SOURCE_IPSET_TYPES
@@ -51,10 +50,11 @@ class FirewallPolicy:
 
     # transaction
 
-    def new_transaction(self):
-        t = FirewallTransaction(self._fw)
-        t.add_pre(self._fw.full_check_config)
-        return t
+    def with_transaction(self, *args, **kwargs):
+        ctx = self._fw.with_transaction(*args, **kwargs)
+        if ctx.is_temporary:
+            ctx.transaction.add_pre(self._fw.full_check_config)
+        return ctx
 
     # policies
 
@@ -94,34 +94,30 @@ class FirewallPolicy:
     def remove_policy(self, policy):
         obj = self._policies[policy]
         if obj.applied:
-            self.unapply_policy_settings(policy)
+            with self.with_transaction() as transaction:
+                self.unapply_policy_settings(policy, transaction)
         del self._policies[policy]
 
-    def apply_policies(self, use_transaction=None):
+    def apply_policies(self, transaction):
         for policy in self.get_policies():
             p_obj = self._policies[policy]
             if p_obj.derived_from_zone:
                 continue
             if policy in self.get_active_policies_not_derived_from_zone():
                 log.debug1("Applying policy '%s'", policy)
-                self.apply_policy_settings(policy, use_transaction=use_transaction)
+                self.apply_policy_settings(policy, transaction)
 
     def set_policy_applied(self, policy, applied):
         obj = self._policies[policy]
         obj.applied = applied
 
-    def _policy_settings(self, enable, policy, use_transaction=None):
+    def _policy_settings(self, enable, policy, transaction):
         _policy = self._fw.check_policy(policy)
         obj = self._policies[_policy]
         if (enable and obj.applied) or (not enable and not obj.applied):
             return
         if enable:
             obj.applied = True
-
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
 
         if enable:
             # build the base chain layout of the policy
@@ -192,22 +188,21 @@ class FirewallPolicy:
                 self.gen_chain_rules(policy, False, table, chain, transaction)
             obj.applied = False
 
-        if use_transaction is None:
-            transaction.execute(enable)
-
-    def apply_policy_settings(self, policy, use_transaction=None):
-        self._policy_settings(True, policy, use_transaction=use_transaction)
+    def apply_policy_settings(self, policy, transaction):
+        self._policy_settings(True, policy, transaction)
 
     def try_apply_policy_settings(self, policy, use_transaction=None):
         if policy in self.get_active_policies_not_derived_from_zone():
-            self.apply_policy_settings(policy, use_transaction=use_transaction)
+            with self.with_transaction(use_transaction) as transaction:
+                self.apply_policy_settings(policy, transaction)
 
-    def unapply_policy_settings(self, policy, use_transaction=None):
-        self._policy_settings(False, policy, use_transaction=use_transaction)
+    def unapply_policy_settings(self, policy, transaction):
+        self._policy_settings(False, policy, transaction)
 
     def try_unapply_policy_settings(self, policy, use_transaction=None):
         if policy not in self.get_active_policies_not_derived_from_zone():
-            self.unapply_policy_settings(policy, use_transaction=use_transaction)
+            with self.with_transaction(use_transaction) as transaction:
+                self.unapply_policy_settings(policy, transaction)
 
     def get_config_with_settings_dict(self, policy):
         return self.get_policy(policy).export_config_dict()
@@ -281,9 +276,7 @@ class FirewallPolicy:
         self.check_ingress_zone(zone)
         return zone
 
-    def add_ingress_zone(
-        self, policy, zone, timeout=0, sender=None, use_transaction=None
-    ):
+    def add_ingress_zone(self, policy, zone, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -295,27 +288,21 @@ class FirewallPolicy:
                 errors.ALREADY_ENABLED, "'%s' already in '%s'" % (zone, _policy)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._ingress_zone(True, _policy, zone, transaction)
+            if _obj.applied:
+                self._ingress_zone(True, _policy, zone, transaction)
 
-        self.__register_ingress_zone(_obj, zone_id, timeout, sender)
-        transaction.add_fail(self.__unregister_ingress_zone, _obj, zone_id)
+            self.__register_ingress_zone(_obj, zone_id, timeout, sender)
+            transaction.add_fail(self.__unregister_ingress_zone, _obj, zone_id)
 
-        if not _obj.applied:
-            self.try_apply_policy_settings(policy, use_transaction=transaction)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            if not _obj.applied:
+                self.try_apply_policy_settings(policy, use_transaction=transaction)
 
     def __register_ingress_zone(self, _obj, zone_id, timeout, sender):
         _obj.ingress_zones.append(zone_id)
 
-    def remove_ingress_zone(self, policy, zone, use_transaction=None):
+    def remove_ingress_zone(self, policy, zone):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -326,21 +313,15 @@ class FirewallPolicy:
                 errors.NOT_ENABLED, "'%s' not in '%s'" % (zone, _policy)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            if len(_obj.ingress_zones) <= 1:
-                self.unapply_policy_settings(policy, use_transaction=transaction)
-            else:
-                self._ingress_zone(False, _policy, zone, transaction)
+            if _obj.applied:
+                if len(_obj.ingress_zones) <= 1:
+                    self.unapply_policy_settings(policy, transaction)
+                else:
+                    self._ingress_zone(False, _policy, zone, transaction)
 
-        transaction.add_post(self.__unregister_ingress_zone, _obj, zone_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            transaction.add_post(self.__unregister_ingress_zone, _obj, zone_id)
 
         return _policy
 
@@ -366,9 +347,7 @@ class FirewallPolicy:
         self.check_egress_zone(zone)
         return zone
 
-    def add_egress_zone(
-        self, policy, zone, timeout=0, sender=None, use_transaction=None
-    ):
+    def add_egress_zone(self, policy, zone, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -380,27 +359,21 @@ class FirewallPolicy:
                 errors.ALREADY_ENABLED, "'%s' already in '%s'" % (zone, _policy)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._egress_zone(True, _policy, zone, transaction)
+            if _obj.applied:
+                self._egress_zone(True, _policy, zone, transaction)
 
-        self.__register_egress_zone(_obj, zone_id, timeout, sender)
-        transaction.add_fail(self.__unregister_egress_zone, _obj, zone_id)
+            self.__register_egress_zone(_obj, zone_id, timeout, sender)
+            transaction.add_fail(self.__unregister_egress_zone, _obj, zone_id)
 
-        if not _obj.applied:
-            self.try_apply_policy_settings(policy, use_transaction=transaction)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            if not _obj.applied:
+                self.try_apply_policy_settings(policy, use_transaction=transaction)
 
     def __register_egress_zone(self, _obj, zone_id, timeout, sender):
         _obj.egress_zones.append(zone_id)
 
-    def remove_egress_zone(self, policy, zone, use_transaction=None):
+    def remove_egress_zone(self, policy, zone):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -411,21 +384,15 @@ class FirewallPolicy:
                 errors.NOT_ENABLED, "'%s' not in '%s'" % (zone, _policy)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            if len(_obj.egress_zones) <= 1:
-                self.unapply_policy_settings(policy, use_transaction=transaction)
-            else:
-                self._egress_zone(False, _policy, zone, transaction)
+            if _obj.applied:
+                if len(_obj.egress_zones) <= 1:
+                    self.unapply_policy_settings(policy, transaction)
+                else:
+                    self._egress_zone(False, _policy, zone, transaction)
 
-        transaction.add_post(self.__unregister_egress_zone, _obj, zone_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            transaction.add_post(self.__unregister_egress_zone, _obj, zone_id)
 
         return _policy
 
@@ -469,7 +436,7 @@ class FirewallPolicy:
     def __rule(self, enable, policy, rule, transaction):
         self._rule_prepare(enable, policy, rule, transaction)
 
-    def add_rule(self, policy, rule, timeout=0, sender=None, use_transaction=None):
+    def add_rule(self, policy, rule, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -482,26 +449,20 @@ class FirewallPolicy:
                 errors.ALREADY_ENABLED, "'%s' already in '%s'" % (rule, _name)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self.__rule(True, _policy, rule, transaction)
+            if _obj.applied:
+                self.__rule(True, _policy, rule, transaction)
 
-        self.__register_rule(_obj, rule_id, timeout, sender)
-        transaction.add_fail(self.__unregister_rule, _obj, rule_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            self.__register_rule(_obj, rule_id, timeout, sender)
+            transaction.add_fail(self.__unregister_rule, _obj, rule_id)
 
         return _policy
 
     def __register_rule(self, _obj, rule_id, timeout, sender):
         _obj.rules_str.append(rule_id)
 
-    def remove_rule(self, policy, rule, use_transaction=None):
+    def remove_rule(self, policy, rule):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -511,18 +472,12 @@ class FirewallPolicy:
             _name = _obj.derived_from_zone if _obj.derived_from_zone else _policy
             raise FirewallError(errors.NOT_ENABLED, "'%s' not in '%s'" % (rule, _name))
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self.__rule(False, _policy, rule, transaction)
+            if _obj.applied:
+                self.__rule(False, _policy, rule, transaction)
 
-        transaction.add_post(self.__unregister_rule, _obj, rule_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            transaction.add_post(self.__unregister_rule, _obj, rule_id)
 
         return _policy
 
@@ -545,9 +500,7 @@ class FirewallPolicy:
         self.check_service(service)
         return service
 
-    def add_service(
-        self, policy, service, timeout=0, sender=None, use_transaction=None
-    ):
+    def add_service(self, policy, service, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -560,26 +513,20 @@ class FirewallPolicy:
                 errors.ALREADY_ENABLED, "'%s' already in '%s'" % (service, _name)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._service(True, _policy, service, transaction)
+            if _obj.applied:
+                self._service(True, _policy, service, transaction)
 
-        self.__register_service(_obj, service_id, timeout, sender)
-        transaction.add_fail(self.__unregister_service, _obj, service_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            self.__register_service(_obj, service_id, timeout, sender)
+            transaction.add_fail(self.__unregister_service, _obj, service_id)
 
         return _policy
 
     def __register_service(self, _obj, service_id, timeout, sender):
         _obj.services.append(service_id)
 
-    def remove_service(self, policy, service, use_transaction=None):
+    def remove_service(self, policy, service):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -591,18 +538,12 @@ class FirewallPolicy:
                 errors.NOT_ENABLED, "'%s' not in '%s'" % (service, _name)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._service(False, _policy, service, transaction)
+            if _obj.applied:
+                self._service(False, _policy, service, transaction)
 
-        transaction.add_post(self.__unregister_service, _obj, service_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            transaction.add_post(self.__unregister_service, _obj, service_id)
 
         return _policy
 
@@ -659,9 +600,7 @@ class FirewallPolicy:
         self.check_port(port, protocol)
         return (portStr(port, "-"), protocol)
 
-    def add_port(
-        self, policy, port, protocol, timeout=0, sender=None, use_transaction=None
-    ):
+    def add_port(self, policy, port, protocol, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -680,34 +619,32 @@ class FirewallPolicy:
             port, [_port for (_port, _protocol) in existing_port_ids]
         )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
+            if _obj.applied:
+                for range in added_ranges:
+                    self._port(
+                        True, _policy, portStr(range, "-"), protocol, transaction
+                    )
+                for range in removed_ranges:
+                    self._port(
+                        False, _policy, portStr(range, "-"), protocol, transaction
+                    )
+
             for range in added_ranges:
-                self._port(True, _policy, portStr(range, "-"), protocol, transaction)
+                port_id = self.__port_id(range, protocol)
+                self.__register_port(_obj, port_id, timeout, sender)
+                transaction.add_fail(self.__unregister_port, _obj, port_id)
             for range in removed_ranges:
-                self._port(False, _policy, portStr(range, "-"), protocol, transaction)
-
-        for range in added_ranges:
-            port_id = self.__port_id(range, protocol)
-            self.__register_port(_obj, port_id, timeout, sender)
-            transaction.add_fail(self.__unregister_port, _obj, port_id)
-        for range in removed_ranges:
-            port_id = self.__port_id(range, protocol)
-            transaction.add_post(self.__unregister_port, _obj, port_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+                port_id = self.__port_id(range, protocol)
+                transaction.add_post(self.__unregister_port, _obj, port_id)
 
         return _policy
 
     def __register_port(self, _obj, port_id, timeout, sender):
         _obj.ports.append(port_id)
 
-    def remove_port(self, policy, port, protocol, use_transaction=None):
+    def remove_port(self, policy, port, protocol):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -726,27 +663,25 @@ class FirewallPolicy:
             port, [_port for (_port, _protocol) in existing_port_ids]
         )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
+            if _obj.applied:
+                for range in added_ranges:
+                    self._port(
+                        True, _policy, portStr(range, "-"), protocol, transaction
+                    )
+                for range in removed_ranges:
+                    self._port(
+                        False, _policy, portStr(range, "-"), protocol, transaction
+                    )
+
             for range in added_ranges:
-                self._port(True, _policy, portStr(range, "-"), protocol, transaction)
+                port_id = self.__port_id(range, protocol)
+                self.__register_port(_obj, port_id, 0, None)
+                transaction.add_fail(self.__unregister_port, _obj, port_id)
             for range in removed_ranges:
-                self._port(False, _policy, portStr(range, "-"), protocol, transaction)
-
-        for range in added_ranges:
-            port_id = self.__port_id(range, protocol)
-            self.__register_port(_obj, port_id, 0, None)
-            transaction.add_fail(self.__unregister_port, _obj, port_id)
-        for range in removed_ranges:
-            port_id = self.__port_id(range, protocol)
-            transaction.add_post(self.__unregister_port, _obj, port_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+                port_id = self.__port_id(range, protocol)
+                transaction.add_post(self.__unregister_port, _obj, port_id)
 
         return _policy
 
@@ -782,9 +717,7 @@ class FirewallPolicy:
         self.check_protocol(protocol)
         return protocol
 
-    def add_protocol(
-        self, policy, protocol, timeout=0, sender=None, use_transaction=None
-    ):
+    def add_protocol(self, policy, protocol, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -797,26 +730,20 @@ class FirewallPolicy:
                 errors.ALREADY_ENABLED, "'%s' already in '%s'" % (protocol, _name)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._protocol(True, _policy, protocol, transaction)
+            if _obj.applied:
+                self._protocol(True, _policy, protocol, transaction)
 
-        self.__register_protocol(_obj, protocol_id, timeout, sender)
-        transaction.add_fail(self.__unregister_protocol, _obj, protocol_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            self.__register_protocol(_obj, protocol_id, timeout, sender)
+            transaction.add_fail(self.__unregister_protocol, _obj, protocol_id)
 
         return _policy
 
     def __register_protocol(self, _obj, protocol_id, timeout, sender):
         _obj.protocols.append(protocol_id)
 
-    def remove_protocol(self, policy, protocol, use_transaction=None):
+    def remove_protocol(self, policy, protocol):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -828,18 +755,12 @@ class FirewallPolicy:
                 errors.NOT_ENABLED, "'%s' not in '%s'" % (protocol, _name)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._protocol(False, _policy, protocol, transaction)
+            if _obj.applied:
+                self._protocol(False, _policy, protocol, transaction)
 
-        transaction.add_post(self.__unregister_protocol, _obj, protocol_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            transaction.add_post(self.__unregister_protocol, _obj, protocol_id)
 
         return _policy
 
@@ -859,9 +780,7 @@ class FirewallPolicy:
         self.check_port(port, protocol)
         return (portStr(port, "-"), protocol)
 
-    def add_source_port(
-        self, policy, port, protocol, timeout=0, sender=None, use_transaction=None
-    ):
+    def add_source_port(self, policy, port, protocol, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -880,38 +799,32 @@ class FirewallPolicy:
             port, [_port for (_port, _protocol) in existing_port_ids]
         )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
+            if _obj.applied:
+                for range in added_ranges:
+                    self._source_port(
+                        True, _policy, portStr(range, "-"), protocol, transaction
+                    )
+                for range in removed_ranges:
+                    self._source_port(
+                        False, _policy, portStr(range, "-"), protocol, transaction
+                    )
+
             for range in added_ranges:
-                self._source_port(
-                    True, _policy, portStr(range, "-"), protocol, transaction
-                )
+                port_id = self.__source_port_id(range, protocol)
+                self.__register_source_port(_obj, port_id, timeout, sender)
+                transaction.add_fail(self.__unregister_source_port, _obj, port_id)
             for range in removed_ranges:
-                self._source_port(
-                    False, _policy, portStr(range, "-"), protocol, transaction
-                )
-
-        for range in added_ranges:
-            port_id = self.__source_port_id(range, protocol)
-            self.__register_source_port(_obj, port_id, timeout, sender)
-            transaction.add_fail(self.__unregister_source_port, _obj, port_id)
-        for range in removed_ranges:
-            port_id = self.__source_port_id(range, protocol)
-            transaction.add_post(self.__unregister_source_port, _obj, port_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+                port_id = self.__source_port_id(range, protocol)
+                transaction.add_post(self.__unregister_source_port, _obj, port_id)
 
         return _policy
 
     def __register_source_port(self, _obj, port_id, timeout, sender):
         _obj.source_ports.append(port_id)
 
-    def remove_source_port(self, policy, port, protocol, use_transaction=None):
+    def remove_source_port(self, policy, port, protocol):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -930,31 +843,25 @@ class FirewallPolicy:
             port, [_port for (_port, _protocol) in existing_port_ids]
         )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
+            if _obj.applied:
+                for range in added_ranges:
+                    self._source_port(
+                        True, _policy, portStr(range, "-"), protocol, transaction
+                    )
+                for range in removed_ranges:
+                    self._source_port(
+                        False, _policy, portStr(range, "-"), protocol, transaction
+                    )
+
             for range in added_ranges:
-                self._source_port(
-                    True, _policy, portStr(range, "-"), protocol, transaction
-                )
+                port_id = self.__source_port_id(range, protocol)
+                self.__register_source_port(_obj, port_id, 0, None)
+                transaction.add_fail(self.__unregister_source_port, _obj, port_id)
             for range in removed_ranges:
-                self._source_port(
-                    False, _policy, portStr(range, "-"), protocol, transaction
-                )
-
-        for range in added_ranges:
-            port_id = self.__source_port_id(range, protocol)
-            self.__register_source_port(_obj, port_id, 0, None)
-            transaction.add_fail(self.__unregister_source_port, _obj, port_id)
-        for range in removed_ranges:
-            port_id = self.__source_port_id(range, protocol)
-            transaction.add_post(self.__unregister_source_port, _obj, port_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+                port_id = self.__source_port_id(range, protocol)
+                transaction.add_post(self.__unregister_source_port, _obj, port_id)
 
         return _policy
 
@@ -974,7 +881,7 @@ class FirewallPolicy:
 
     # MASQUERADE
 
-    def add_masquerade(self, policy, timeout=0, sender=None, use_transaction=None):
+    def add_masquerade(self, policy, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -986,26 +893,20 @@ class FirewallPolicy:
                 errors.ALREADY_ENABLED, "masquerade already enabled in '%s'" % _name
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._masquerade(True, _policy, transaction)
+            if _obj.applied:
+                self._masquerade(True, _policy, transaction)
 
-        self.__register_masquerade(_obj, timeout, sender)
-        transaction.add_fail(self.__unregister_masquerade, _obj)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            self.__register_masquerade(_obj, timeout, sender)
+            transaction.add_fail(self.__unregister_masquerade, _obj)
 
         return _policy
 
     def __register_masquerade(self, _obj, timeout, sender):
         _obj.masquerade = True
 
-    def remove_masquerade(self, policy, use_transaction=None):
+    def remove_masquerade(self, policy):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -1016,18 +917,12 @@ class FirewallPolicy:
                 errors.NOT_ENABLED, "masquerade not enabled in '%s'" % _name
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._masquerade(False, _policy, transaction)
+            if _obj.applied:
+                self._masquerade(False, _policy, transaction)
 
-        transaction.add_post(self.__unregister_masquerade, _obj)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            transaction.add_post(self.__unregister_masquerade, _obj)
 
         return _policy
 
@@ -1068,7 +963,6 @@ class FirewallPolicy:
         toaddr=None,
         timeout=0,
         sender=None,
-        use_transaction=None,
     ):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
@@ -1084,30 +978,22 @@ class FirewallPolicy:
                 % (port, protocol, toport, toaddr, _name),
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._forward_port(
-                True, _policy, transaction, port, protocol, toport, toaddr
-            )
+            if _obj.applied:
+                self._forward_port(
+                    True, _policy, transaction, port, protocol, toport, toaddr
+                )
 
-        self.__register_forward_port(_obj, forward_id, timeout, sender)
-        transaction.add_fail(self.__unregister_forward_port, _obj, forward_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            self.__register_forward_port(_obj, forward_id, timeout, sender)
+            transaction.add_fail(self.__unregister_forward_port, _obj, forward_id)
 
         return _policy
 
     def __register_forward_port(self, _obj, forward_id, timeout, sender):
         _obj.forward_ports.append(forward_id)
 
-    def remove_forward_port(
-        self, policy, port, protocol, toport=None, toaddr=None, use_transaction=None
-    ):
+    def remove_forward_port(self, policy, port, protocol, toport=None, toaddr=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -1120,20 +1006,14 @@ class FirewallPolicy:
                 "'%s:%s:%s:%s' not in '%s'" % (port, protocol, toport, toaddr, _name),
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._forward_port(
-                False, _policy, transaction, port, protocol, toport, toaddr
-            )
+            if _obj.applied:
+                self._forward_port(
+                    False, _policy, transaction, port, protocol, toport, toaddr
+                )
 
-        transaction.add_post(self.__unregister_forward_port, _obj, forward_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            transaction.add_post(self.__unregister_forward_port, _obj, forward_id)
 
         return _policy
 
@@ -1157,9 +1037,7 @@ class FirewallPolicy:
         self.check_icmp_block(icmp)
         return icmp
 
-    def add_icmp_block(
-        self, policy, icmp, timeout=0, sender=None, use_transaction=None
-    ):
+    def add_icmp_block(self, policy, icmp, timeout=0, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_timeout(timeout)
         self._fw.check_panic()
@@ -1172,26 +1050,20 @@ class FirewallPolicy:
                 errors.ALREADY_ENABLED, "'%s' already in '%s'" % (icmp, _name)
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._icmp_block(True, _policy, icmp, transaction)
+            if _obj.applied:
+                self._icmp_block(True, _policy, icmp, transaction)
 
-        self.__register_icmp_block(_obj, icmp_id, timeout, sender)
-        transaction.add_fail(self.__unregister_icmp_block, _obj, icmp_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            self.__register_icmp_block(_obj, icmp_id, timeout, sender)
+            transaction.add_fail(self.__unregister_icmp_block, _obj, icmp_id)
 
         return _policy
 
     def __register_icmp_block(self, _obj, icmp_id, timeout, sender):
         _obj.icmp_blocks.append(icmp_id)
 
-    def remove_icmp_block(self, policy, icmp, use_transaction=None):
+    def remove_icmp_block(self, policy, icmp):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -1201,18 +1073,12 @@ class FirewallPolicy:
             _name = _obj.derived_from_zone if _obj.derived_from_zone else _policy
             raise FirewallError(errors.NOT_ENABLED, "'%s' not in '%s'" % (icmp, _name))
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            self._icmp_block(False, _policy, icmp, transaction)
+            if _obj.applied:
+                self._icmp_block(False, _policy, icmp, transaction)
 
-        transaction.add_post(self.__unregister_icmp_block, _obj, icmp_id)
-
-        if use_transaction is None:
-            transaction.execute(True)
+            transaction.add_post(self.__unregister_icmp_block, _obj, icmp_id)
 
         return _policy
 
@@ -1228,7 +1094,7 @@ class FirewallPolicy:
 
     # ICMP BLOCK INVERSION
 
-    def add_icmp_block_inversion(self, policy, sender=None, use_transaction=None):
+    def add_icmp_block_inversion(self, policy, sender=None):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -1240,30 +1106,24 @@ class FirewallPolicy:
                 "icmp-block-inversion already enabled in '%s'" % _name,
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            # undo icmp blocks
-            for args in _obj.icmp_blocks:
-                self._icmp_block(False, _policy, args, transaction)
+            if _obj.applied:
+                # undo icmp blocks
+                for args in _obj.icmp_blocks:
+                    self._icmp_block(False, _policy, args, transaction)
 
-            self._icmp_block_inversion(False, _policy, transaction)
+                self._icmp_block_inversion(False, _policy, transaction)
 
-        self.__register_icmp_block_inversion(_obj, sender)
-        transaction.add_fail(self.__undo_icmp_block_inversion, _policy, _obj)
+            self.__register_icmp_block_inversion(_obj, sender)
+            transaction.add_fail(self.__undo_icmp_block_inversion, _policy, _obj)
 
-        # redo icmp blocks
-        if _obj.applied:
-            for args in _obj.icmp_blocks:
-                self._icmp_block(True, _policy, args, transaction)
+            # redo icmp blocks
+            if _obj.applied:
+                for args in _obj.icmp_blocks:
+                    self._icmp_block(True, _policy, args, transaction)
 
-            self._icmp_block_inversion(True, _policy, transaction)
-
-        if use_transaction is None:
-            transaction.execute(True)
+                self._icmp_block_inversion(True, _policy, transaction)
 
         return _policy
 
@@ -1271,23 +1131,21 @@ class FirewallPolicy:
         _obj.icmp_block_inversion = True
 
     def __undo_icmp_block_inversion(self, _policy, _obj):
-        transaction = self.new_transaction()
+        with self.with_transaction() as transaction:
 
-        # undo icmp blocks
-        if _obj.applied:
-            for args in _obj.icmp_blocks:
-                self._icmp_block(False, _policy, args, transaction)
+            # undo icmp blocks
+            if _obj.applied:
+                for args in _obj.icmp_blocks:
+                    self._icmp_block(False, _policy, args, transaction)
 
-        _obj.icmp_block_inversion = False
+            _obj.icmp_block_inversion = False
 
-        # redo icmp blocks
-        if _obj.applied:
-            for args in _obj.icmp_blocks:
-                self._icmp_block(True, _policy, args, transaction)
+            # redo icmp blocks
+            if _obj.applied:
+                for args in _obj.icmp_blocks:
+                    self._icmp_block(True, _policy, args, transaction)
 
-        transaction.execute(True)
-
-    def remove_icmp_block_inversion(self, policy, use_transaction=None):
+    def remove_icmp_block_inversion(self, policy):
         _policy = self._fw.check_policy(policy)
         self._fw.check_panic()
         _obj = self._policies[_policy]
@@ -1298,30 +1156,24 @@ class FirewallPolicy:
                 errors.NOT_ENABLED, "icmp-block-inversion not enabled in '%s'" % _name
             )
 
-        if use_transaction is None:
-            transaction = self.new_transaction()
-        else:
-            transaction = use_transaction
+        with self.with_transaction() as transaction:
 
-        if _obj.applied:
-            # undo icmp blocks
-            for args in _obj.icmp_blocks:
-                self._icmp_block(False, _policy, args, transaction)
+            if _obj.applied:
+                # undo icmp blocks
+                for args in _obj.icmp_blocks:
+                    self._icmp_block(False, _policy, args, transaction)
 
-            self._icmp_block_inversion(False, _policy, transaction)
+                self._icmp_block_inversion(False, _policy, transaction)
 
-        self.__unregister_icmp_block_inversion(_obj)
-        transaction.add_fail(self.__register_icmp_block_inversion, _obj, None)
+            self.__unregister_icmp_block_inversion(_obj)
+            transaction.add_fail(self.__register_icmp_block_inversion, _obj, None)
 
-        # redo icmp blocks
-        if _obj.applied:
-            for args in _obj.icmp_blocks:
-                self._icmp_block(True, _policy, args, transaction)
+            # redo icmp blocks
+            if _obj.applied:
+                for args in _obj.icmp_blocks:
+                    self._icmp_block(True, _policy, args, transaction)
 
-            self._icmp_block_inversion(True, _policy, transaction)
-
-        if use_transaction is None:
-            transaction.execute(True)
+                self._icmp_block_inversion(True, _policy, transaction)
 
         return _policy
 
