@@ -9,7 +9,7 @@ can use the standard systemd mechanisms for that, like drop-ins.
  1 file changed, 1 insertion(+), 2 deletions(-)
 
 diff --git a/config/firewalld.service.in b/config/firewalld.service.in
-index 05ebd19..0b24e54 100644
+index f39c411..ae24d00 100644
 --- a/config/firewalld.service.in
 +++ b/config/firewalld.service.in
 @@ -8,8 +8,7 @@ Conflicts=iptables.service ip6tables.service ebtables.service ipset.service
