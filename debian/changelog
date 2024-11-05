@@ -1,3 +1,9 @@
+firewalld (2.3.0-1) UNRELEASED; urgency=medium
+
+  * New upstream version 2.3.0
+
+ -- Michael Biebl <biebl@debian.org>  Tue, 05 Nov 2024 19:07:50 +0100
+
 firewalld (2.2.3-2) unstable; urgency=medium
 
   * Run nftables_table_owner in a separate autopkgtest marked as flaky.
