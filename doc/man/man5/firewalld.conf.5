@@ -1,13 +1,13 @@
 '\" t
 .\"     Title: firewalld.conf
 .\"    Author: Thomas Woerner <twoerner@redhat.com>
-.\" Generator: DocBook XSL Stylesheets v1.79.1 <http://docbook.sf.net/>
+.\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.conf
-.\"    Source: firewalld 2.2.3
+.\"    Source: firewalld 2.3.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.CONF" "5" "" "firewalld 2.2.3" "firewalld.conf"
+.TH "FIREWALLD\&.CONF" "5" "" "firewalld 2.3.0" "firewalld.conf"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -115,6 +115,11 @@ The policy during reload\&. By default, all traffic except established connectio
 \fBRFC3964_IPv4\fR
 .RS 4
 As per RFC 3964, filter IPv6 traffic with 6to4 destination addresses that correspond to IPv4 addresses that should not be routed over the public internet\&. Defaults to "yes"\&.
+.RE
+.PP
+\fBStrictForwardPorts\fR
+.RS 4
+If set to yes, the generated destination NAT (DNAT) rules will NOT accept traffic that was DNAT\*(Aqd by other entities, e\&.g\&. docker\&. Firewalld will be strict and not allow published container ports until they\*(Aqre explicitly allowed via firewalld\&. If set to no, then docker (and podman) integrates seamlessly with firewalld\&. Published container ports are implicitly allowed\&. Defaults to "no"\&.
 .RE
 .PP
 \fBAllowZoneDrifting\fR

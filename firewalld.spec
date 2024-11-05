@@ -1,6 +1,6 @@
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 2.2.3
+Version: 2.3.0
 Release: 1%{?dist}
 URL:     http://firewalld.org
 License: GPL-2.0-or-later
@@ -52,6 +52,7 @@ are required by other packages that add firewalld configuration files.
 
 %package -n firewalld-test
 Summary: Firewalld testsuite
+Requires: firewalld-filesystem = %{version}-%{release}
 
 %description -n firewalld-test
 This package provides the firewalld testsuite.
@@ -59,6 +60,7 @@ This package provides the firewalld testsuite.
 %package -n firewall-applet
 Summary: Firewall panel applet
 Requires: %{name} = %{version}-%{release}
+Requires: firewalld-filesystem = %{version}-%{release}
 Requires: firewall-config = %{version}-%{release}
 Requires: hicolor-icon-theme
 %if (0%{?fedora} >= 39 || 0%{?rhel} >= 10)
@@ -78,6 +80,7 @@ the firewall settings.
 %package -n firewall-config
 Summary: Firewall configuration application
 Requires: %{name} = %{version}-%{release}
+Requires: firewalld-filesystem = %{version}-%{release}
 Requires: hicolor-icon-theme
 Requires: gtk3
 Requires: python3-gobject
@@ -217,6 +220,7 @@ fi
 %dir %{_prefix}/lib/firewalld/services
 %dir %{_prefix}/lib/firewalld/zones
 %dir %{_prefix}/lib/firewalld/xmlschema
+%dir %{_datadir}/firewalld
 %{_rpmconfigdir}/macros.d/macros.firewalld
 
 %files -n firewalld-test
@@ -253,14 +257,5 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
-* Thu Oct 17 2024 Eric Garver <eric@garver.life> - 2.2.3-1
-- release v2.2.3
-
-* Wed Oct 16 2024 Eric Garver <eric@garver.life> - 2.2.2-1
-- release v2.2.2
-
-* Wed Jul 24 2024 Eric Garver <eric@garver.life> - 2.2.1-1
-- release v2.2.1
-
-* Thu Jul 11 2024 Eric Garver <eric@garver.life> - 2.2.0-1
-- release v2.2.0
+* Mon Nov 04 2024 Eric Garver <eric@garver.life> - 2.3.0-1
+- release v2.3.0
