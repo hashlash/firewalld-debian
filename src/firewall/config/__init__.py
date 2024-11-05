@@ -30,7 +30,7 @@ APPLET_NAME = "firewall-applet"
 DATADIR = "/usr/share/" + DAEMON_NAME
 CONFIG_GLADE_NAME = CONFIG_NAME + ".glade"
 COPYRIGHT = "(C) 2010-2017 Red Hat, Inc."
-VERSION = "2.2.3"
+VERSION = "2.3.0"
 AUTHORS = [
     "Thomas Woerner <twoerner@redhat.com>",
     "Jiri Popelka <jpopelka@redhat.com>",
@@ -139,3 +139,4 @@ FALLBACK_ALLOW_ZONE_DRIFTING = False
 FALLBACK_NFTABLES_FLOWTABLE = "off"
 FALLBACK_NFTABLES_COUNTERS = False
 FALLBACK_NFTABLES_TABLE_OWNER = True
+FALLBACK_STRICT_FORWARD_PORTS = False

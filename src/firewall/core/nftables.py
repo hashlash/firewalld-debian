@@ -703,6 +703,90 @@ class nftables:
     def build_default_tables(self):
         return self._build_add_table_rules(TABLE_NAME)
 
+    def _build_default_rules_dnat(self, chain):
+        dnat_rules = []
+        if self._fw._strict_forward_ports:
+            # Use a dedicated chain to check for DNAT'd packets on expected ports.
+            # Drop all other DNAT'd ports.
+            #
+            dnat_rules.append(
+                {
+                    "add": {
+                        "chain": {
+                            "family": "inet",
+                            "table": TABLE_NAME,
+                            "name": f"filter_{chain}_dnat",
+                        }
+                    }
+                }
+            )
+            dnat_rules.append(
+                {
+                    "add": {
+                        "rule": {
+                            "family": "inet",
+                            "table": TABLE_NAME,
+                            "chain": f"filter_{chain}_dnat",
+                            "expr": [
+                                {
+                                    "reject": {
+                                        "type": "icmpx",
+                                        "expr": "admin-prohibited",
+                                    }
+                                }
+                            ],
+                        }
+                    }
+                }
+            )
+            dnat_rules.append(
+                {
+                    "add": {
+                        "rule": {
+                            "family": "inet",
+                            "table": TABLE_NAME,
+                            "chain": f"filter_{chain}",
+                            "expr": [
+                                {
+                                    "match": {
+                                        "left": {"ct": {"key": "status"}},
+                                        "op": "in",
+                                        "right": "dnat",
+                                    }
+                                },
+                                {"jump": {"target": f"filter_{chain}_dnat"}},
+                            ],
+                        }
+                    }
+                }
+            )
+        else:
+            # Generic accept of all DNAT'd packets.
+            #
+            dnat_rules.append(
+                {
+                    "add": {
+                        "rule": {
+                            "family": "inet",
+                            "table": TABLE_NAME,
+                            "chain": f"filter_{chain}",
+                            "expr": [
+                                {
+                                    "match": {
+                                        "left": {"ct": {"key": "status"}},
+                                        "op": "in",
+                                        "right": "dnat",
+                                    }
+                                },
+                                {"accept": None},
+                            ],
+                        }
+                    }
+                }
+            )
+
+        return dnat_rules
+
     def build_default_rules(self, log_denied="off"):
         default_rules = []
         for chain in IPTABLES_TO_NFT_HOOK["mangle"].keys():
@@ -824,27 +908,9 @@ class nftables:
                 }
             }
         )
-        default_rules.append(
-            {
-                "add": {
-                    "rule": {
-                        "family": "inet",
-                        "table": TABLE_NAME,
-                        "chain": "filter_%s" % "INPUT",
-                        "expr": [
-                            {
-                                "match": {
-                                    "left": {"ct": {"key": "status"}},
-                                    "op": "in",
-                                    "right": "dnat",
-                                }
-                            },
-                            {"accept": None},
-                        ],
-                    }
-                }
-            }
-        )
+
+        default_rules.extend(self._build_default_rules_dnat("INPUT"))
+
         default_rules.append(
             {
                 "add": {
@@ -1029,27 +1095,9 @@ class nftables:
                 }
             }
         )
-        default_rules.append(
-            {
-                "add": {
-                    "rule": {
-                        "family": "inet",
-                        "table": TABLE_NAME,
-                        "chain": "filter_%s" % "FORWARD",
-                        "expr": [
-                            {
-                                "match": {
-                                    "left": {"ct": {"key": "status"}},
-                                    "op": "in",
-                                    "right": "dnat",
-                                }
-                            },
-                            {"accept": None},
-                        ],
-                    }
-                }
-            }
-        )
+
+        default_rules.extend(self._build_default_rules_dnat("FORWARD"))
+
         default_rules.append(
             {
                 "add": {
@@ -1191,6 +1239,9 @@ class nftables:
                 }
             }
         )
+
+        default_rules.extend(self._build_default_rules_dnat("OUTPUT"))
+
         default_rules.append(
             {
                 "add": {
@@ -1732,11 +1783,9 @@ class nftables:
 
         log_options = {}
         if isinstance(rich_rule.log, Rich_NFLog):
-            log_options["group"] = (
-                int(rich_rule.log.group) if rich_rule.log.group else 0
-            )
+            log_options["group"] = rich_rule.log.group
             if rich_rule.log.threshold:
-                log_options["queue-threshold"] = int(rich_rule.log.threshold)
+                log_options["queue-threshold"] = rich_rule.log.threshold
         else:
             if rich_rule.log.level:
                 level = (
@@ -2074,7 +2123,7 @@ class nftables:
             }
         )
 
-        if tcp_mss_clamp_value == "pmtu" or tcp_mss_clamp_value is None:
+        if tcp_mss_clamp_value == "pmtu" or not tcp_mss_clamp_value:
             expr_fragments.append(
                 {
                     "mangle": {
@@ -2310,6 +2359,7 @@ class nftables:
         _policy = self._fw.policy.policy_base_chain_name(
             policy, table, POLICY_CHAIN_PREFIX
         )
+        p_obj = self._fw.policy.get_policy(policy)
         add_del = {True: "add", False: "delete"}[enable]
 
         expr_fragments = []
@@ -2372,6 +2422,30 @@ class nftables:
         rule.update(self._rich_rule_priority_fragment(rich_rule))
         rules.append({add_del: {"rule": rule}})
 
+        if self._fw._strict_forward_ports:
+            if "HOST" in p_obj.ingress_zones:
+                chain = "OUTPUT"
+            elif toaddr:
+                chain = "FORWARD"
+            else:
+                chain = "INPUT"
+            rule = {
+                "family": "inet",
+                "table": TABLE_NAME,
+                "chain": f"filter_{chain}_dnat",
+                "expr": [
+                    {
+                        "match": {
+                            "left": {"ct": {"key": "proto-dst", "dir": "original"}},
+                            "op": "==",
+                            "right": self._port_fragment(port),
+                        },
+                    },
+                    {"accept": None},
+                ],
+            }
+            rules.append({"insert" if enable else "delete": {"rule": rule}})
+
         return rules
 
     def _icmp_types_to_nft_fragments(self, ipv, icmp_type):
@@ -2384,23 +2458,14 @@ class nftables:
                 % (icmp_type, self.name, ipv),
             )
 
-    def build_policy_icmp_block_rules(self, enable, policy, ict, rich_rule=None):
+    def build_policy_icmp_block_rules(
+        self, enable, policy, ict, rich_rule=None, ipvs=["ipv4", "ipv6"]
+    ):
         table = "filter"
         _policy = self._fw.policy.policy_base_chain_name(
             policy, table, POLICY_CHAIN_PREFIX
         )
         add_del = {True: "add", False: "delete"}[enable]
-
-        if rich_rule and rich_rule.ipvs:
-            ipvs = rich_rule.ipvs
-        elif ict.destination:
-            ipvs = []
-            if "ipv4" in ict.destination:
-                ipvs.append("ipv4")
-            if "ipv6" in ict.destination:
-                ipvs.append("ipv6")
-        else:
-            ipvs = ["ipv4", "ipv6"]
 
         rules = []
         for ipv in ipvs:
@@ -2671,7 +2736,7 @@ class nftables:
                         "family": "inet",
                         "table": TABLE_NAME,
                         "chain": "filter_OUTPUT",
-                        "index": 1,
+                        "index": 2,
                         "expr": expr_fragments,
                     }
                 }
@@ -2830,7 +2895,7 @@ class nftables:
                 )
             elif format == "iface":
                 fragments.append(
-                    {"meta": {"key": "iifname" if match_dest else "oifname"}}
+                    {"meta": {"key": "oifname" if match_dest else "iifname"}}
                 )
             elif format == "mark":
                 fragments.append({"meta": {"key": "mark"}})

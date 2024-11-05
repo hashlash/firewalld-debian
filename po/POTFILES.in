@@ -63,6 +63,7 @@ config/services/amqp.xml
 config/services/anno-1602.xml
 config/services/anno-1800.xml
 config/services/apcupsd.xml
+config/services/aseqnet.xml
 config/services/audit.xml
 config/services/ausweisapp2.xml
 config/services/bacula-client.xml
@@ -180,6 +181,7 @@ config/services/mndp.xml
 config/services/mongodb.xml
 config/services/mosh.xml
 config/services/mountd.xml
+config/services/mpd.xml
 config/services/mqtt-tls.xml
 config/services/mqtt.xml
 config/services/mssql.xml
@@ -221,6 +223,7 @@ config/services/pulseaudio.xml
 config/services/puppetmaster.xml
 config/services/quassel.xml
 config/services/radius.xml
+config/services/radsec.xml
 config/services/rdp.xml
 config/services/redis-sentinel.xml
 config/services/redis.xml
@@ -240,6 +243,7 @@ config/services/sane.xml
 config/services/settlers-history-collection.xml
 config/services/sips.xml
 config/services/sip.xml
+config/services/slimevr.xml
 config/services/slp.xml
 config/services/smtp-submission.xml
 config/services/smtps.xml
