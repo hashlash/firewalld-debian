@@ -18,6 +18,10 @@ case "$1" in
     abort-upgrade|abort-remove|abort-deconfigure)
     ;;
 
+    triggered)
+        # reload on file changes in /usr/lib/firewalld/{services,zones}
+        firewall-cmd --quiet --reload || true
+    ;;
     *)
         echo "postinst called with unknown argument \`$1'" >&2
         exit 1
