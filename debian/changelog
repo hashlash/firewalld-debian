@@ -1,3 +1,11 @@
+firewalld (2.3.0-3) unstable; urgency=medium
+
+  * Add dpkg file trigger for /usr/lib/firewald/{services,zones}
+    Automatically reload firewalld when files are installed into those
+    directories. (Closes: #1040783)
+
+ -- Michael Biebl <biebl@debian.org>  Sun, 13 Apr 2025 22:41:25 +0200
+
 firewalld (2.3.0-2) unstable; urgency=medium
 
   * Remove obsolete conffile on upgrade.
