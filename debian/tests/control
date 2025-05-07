@@ -8,16 +8,6 @@ Depends: firewalld-tests,
          time,
 Restrictions: needs-root, isolation-machine
 
-Tests: standard-tests-flaky
-Depends: firewalld-tests,
-         ipset,
-         iptables,
-         nftables,
-         libglib2.0-bin,
-         libxml2-utils,
-         time,
-Restrictions: needs-root, isolation-machine, flaky
-
 Tests: integration-tests
 Depends: firewalld-tests,
          iptables,
