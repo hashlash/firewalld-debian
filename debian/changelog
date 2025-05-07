@@ -1,3 +1,17 @@
+firewalld (2.3.0-4) unstable; urgency=medium
+
+  * test(nftables): table owner: use grep instead of head.
+    Using `head -n 2` will cause head to terminate early while the prior
+    commands in the pipeline still have output. This will trigger SIGPIPE
+    and in some cases causes messages on stderr. Use grep to consume all the
+    output.
+    Patch cherry-picked from upstream Git.
+  * Revert "Run nftables_table_owner in a separate autopkgtest marked as flaky"
+    This should no longer be necessary with the fixes to
+    nftables_table_owner using grep instead of head.
+
+ -- Michael Biebl <biebl@debian.org>  Wed, 07 May 2025 18:40:14 +0200
+
 firewalld (2.3.0-3) unstable; urgency=medium
 
   * Add dpkg file trigger for /usr/lib/firewald/{services,zones}
