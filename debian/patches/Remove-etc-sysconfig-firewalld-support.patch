@@ -9,7 +9,7 @@ can use the standard systemd mechanisms for that, like drop-ins.
  1 file changed, 1 insertion(+), 2 deletions(-)
 
 diff --git a/config/firewalld.service.in b/config/firewalld.service.in
-index f39c411..ae24d00 100644
+index b00d36c..50e32e1 100644
 --- a/config/firewalld.service.in
 +++ b/config/firewalld.service.in
 @@ -8,8 +8,7 @@ Conflicts=iptables.service ip6tables.service ebtables.service ipset.service
@@ -19,6 +19,6 @@ index f39c411..ae24d00 100644
 -EnvironmentFile=-/etc/sysconfig/firewalld
 -ExecStart=@sbindir@/firewalld --nofork --nopid $FIREWALLD_ARGS
 +ExecStart=@sbindir@/firewalld --nofork --nopid
- ExecReload=/bin/kill -HUP $MAINPID
- # supress to log debug and error output also to /var/log/messages
- StandardOutput=null
+ ExecStartPost=@bindir@/firewall-cmd --state
+ # don't fail ExecStartPost on RUNNING_BUT_FAILED
+ SuccessExitStatus=251
