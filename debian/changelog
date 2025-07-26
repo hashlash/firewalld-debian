@@ -1,3 +1,9 @@
+firewalld (2.3.1-1) UNRELEASED; urgency=medium
+
+  * New upstream version 2.3.1
+
+ -- Michael Biebl <biebl@debian.org>  Sat, 26 Jul 2025 17:13:44 +0200
+
 firewalld (2.3.0-4) unstable; urgency=medium
 
   * test(nftables): table owner: use grep instead of head.
