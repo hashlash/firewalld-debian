@@ -1,8 +1,9 @@
-firewalld (2.3.1-1) UNRELEASED; urgency=medium
+firewalld (2.3.1-1) unstable; urgency=medium
 
   * New upstream version 2.3.1
+  * Rebase patches
 
- -- Michael Biebl <biebl@debian.org>  Sat, 26 Jul 2025 17:13:44 +0200
+ -- Michael Biebl <biebl@debian.org>  Sat, 26 Jul 2025 18:52:44 +0200
 
 firewalld (2.3.0-4) unstable; urgency=medium
 
