@@ -1,3 +1,10 @@
+firewalld (2.3.1-2) unstable; urgency=medium
+
+  * Switch debian-branch to debian/latest as per DEP-14
+  * Bump Standards-Version to 4.7.2
+
+ -- Michael Biebl <biebl@debian.org>  Fri, 15 Aug 2025 13:49:43 +0200
+
 firewalld (2.3.1-1) unstable; urgency=medium
 
   * New upstream version 2.3.1
