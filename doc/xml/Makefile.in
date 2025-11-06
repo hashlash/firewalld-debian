@@ -319,6 +319,8 @@ top_srcdir = @top_srcdir@
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.zone.5 \
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.zones.5 \
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.policy.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.policy-sets.5 \
+@ENABLE_DOCS_TRUE@	../man/man5/firewalld.policy-set-gateway.5 \
 @ENABLE_DOCS_TRUE@	../man/man5/firewalld.policies.5
 
 CLEAN_FILES = *~ errorcodes.xml

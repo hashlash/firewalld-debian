@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.policy
-.\"    Source: firewalld 2.3.1
+.\"    Source: firewalld 2.4.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.POLICY" "5" "" "firewalld 2.3.1" "firewalld.policy"
+.TH "FIREWALLD\&.POLICY" "5" "" "firewalld 2.4.0" "firewalld.policy"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -49,6 +49,7 @@ This is the structure of a policy configuration file:
 .nf
 <?xml version="1\&.0" encoding="utf\-8"?>
 <policy [version="\fIversionstring\fR"] [target="\fICONTINUE\fR|\fIACCEPT\fR|\fIREJECT\fR|\fIDROP\fR"] [priority="\fIpriority\fR"]>
+    [ <disable/> ]
     [ <ingress\-zone name="\fIzone\fR"/> ]
     [ <egress\-zone name="\fIzone\fR"/> ]
 
@@ -116,6 +117,9 @@ Can be used to accept, reject or drop every packet that doesn\*(Aqt match any ru
 \fICONTINUE\fR
 is the default and used for policies that are non\-terminal\&.
 .RE
+.SS "disable"
+.PP
+Is an optional empty\-element tag\&. It can be used only once\&. If it\*(Aqs present the policy is disabled and will not activate\&.
 .SS "ingress\-zone"
 .PP
 An optional element that can be used several times\&. It can be the name of a firewalld zone or one of the symbolic zones: HOST, ANY\&. See

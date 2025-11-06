@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.policies
-.\"    Source: firewalld 2.3.1
+.\"    Source: firewalld 2.4.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.POLICIES" "5" "" "firewalld 2.3.1" "firewalld.policies"
+.TH "FIREWALLD\&.POLICIES" "5" "" "firewalld 2.4.0" "firewalld.policies"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -33,12 +33,73 @@ firewalld.policies \- firewalld policies
 .SS "What is a policy?"
 .PP
 A policy applies a set of rules to traffic flowing between zones (see zones (see
-\fBfirewalld.zones\fR(5))\&. The policy affects traffic in a stateful unidirectional manner, e\&.g\&. zoneA to zoneB\&. This allows asynchronous filtering policies\&.
+\fBfirewalld.zones\fR(5))\&. The policy affects traffic in a stateful unidirectional manner, e\&.g\&. zoneA to zoneB\&. This allows asymmetric filtering policies\&.
 .PP
-A policy\*(Aqs relationship to zones is defined by assigning a set of ingress zones and a set of egress zones\&. For example, if the set of ingress zones contains "public" and the set of egress zones contains "internal" then the policy will affect all traffic flowing from the "public" zone to the "internal" zone\&. However, since policies are unidirectional it will not apply to traffic flowing from "internal" to "public"\&. Note that the ingress set and egress set can contain multiple zones\&.
+A policy\*(Aqs relationship to zones is defined by assigning a set of ingress zones and a set of egress zones\&. For example, if the set of ingress zones contains "internal" and the set of egress zones contains "external" then the policy will affect all traffic flowing from the "internal" zone to the "external" zone\&. However, since policies are unidirectional it will not apply to traffic flowing from "external" to "internal"\&. The ingress set and egress set may contain multiple zones\&.
+.PP
+Below as a visual representation of policy foobar followed by the CLI commands to create it\&. This policy would affect traffic flowing from the internal zone to the external zone\&. Initially, the target is set to ACCEPT to allow all traffic\&. This is common if the internal network is trusted\&.
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+                +\-\-\-\-\-\-\-\-\-\-+           +\-\-\-\-\-\-\-\-\-\-+
+                |          |  policy   |          |
+                | internal | \-\-\-\-\-\-\-\-> | external |
+                |   zone   |  foobar   |   zone   |
+                |          |           |          |
+                +\-\-\-\-\-\-\-\-\-\-+           +\-\-\-\-\-\-\-\-\-\-+
+            
+.fi
+.if n \{\
+.RE
+.\}
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+                # firewall\-cmd \-\-permanent \-\-new\-policy foobar
+                # firewall\-cmd \-\-permanent \-\-policy foobar \-\-add\-ingress\-zone internal
+                # firewall\-cmd \-\-permanent \-\-policy foobar \-\-add\-egress\-zone external
+                # firewall\-cmd \-\-permanent \-\-policy foobar \-\-set\-target ACCEPT
+                # firewall\-cmd \-\-reload
+            
+.fi
+.if n \{\
+.RE
+.\}
+.PP
+Perhaps it makes sense to be more restrictive\&. This example changes foobar so that it only allows: dns, http, and https traffic\&. Everything else is blocked\&. Clients would only be allowed to surf the web\&.
+.sp
+.if n \{\
+.RS 4
+.\}
+.nf
+                # firewall\-cmd \-\-permanent \-\-policy foobar \-\-set\-target REJECT
+                # firewall\-cmd \-\-permanent \-\-policy foobar \-\-add\-service dns
+                # firewall\-cmd \-\-permanent \-\-policy foobar \-\-add\-service http
+                # firewall\-cmd \-\-permanent \-\-policy foobar \-\-add\-service https
+                # firewall\-cmd \-\-reload
+            
+.fi
+.if n \{\
+.RE
+.\}
 .SS "Active Policies"
 .PP
 Policies only become active if all of the following are true\&.
+.sp
+.RS 4
+.ie n \{\
+\h'-04'\(bu\h'+03'\c
+.\}
+.el \{\
+.sp -1
+.IP \(bu 2.3
+.\}
+The policy is not disabled\&.
+.RE
 .sp
 .RS 4
 .ie n \{\
