@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 2.3.1
+.\"    Source: firewalld 2.4.0
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 2.3.1" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 2.4.0" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -387,6 +387,9 @@ is one of:
 \fIdefault\fR
 is similar to
 \fIREJECT\fR, but it implicitly allows ICMP packets\&.
+.sp
+\fIACCEPT\fR
+allows traffic to be forwarded from the zone, either to the same zone or other zones\&.
 .RE
 .PP
 \fB\-\-permanent\fR [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-set\-description\fR=\fIdescription\fR
@@ -968,6 +971,21 @@ Return whether
 \fIzone\fR
 has been added\&. Returns 0 if true, 1 otherwise\&.
 .RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR|\fB\-\-policy\-set\fR=\fIpolicy\-set\fR \fB\-\-add\-disable\fR
+.RS 4
+Administratively disable a policy\&. A disabled policy will not activate\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR|\fB\-\-policy\-set\fR=\fIpolicy\-set\fR \fB\-\-remove\-disable\fR
+.RS 4
+Remove the administratively disable from a policy\&. Allows a policy to activate\&.
+.RE
+.PP
+[\fB\-\-permanent\fR] \fB\-\-policy\fR=\fIpolicy\fR \fB\-\-query\-disable\fR
+.RS 4
+Return if the policy is administratively disabled\&.
+.RE
 .SS "Options to Handle Bindings of Interfaces"
 .PP
 Binding an interface to a zone means that this zone settings are used to restrict traffic via the interface\&.
@@ -1012,7 +1030,7 @@ file) if
 is not set\&. You should do it only if there\*(Aqs no /etc/sysconfig/network\-scripts/ifcfg\-\fIinterface\fR
 file\&. If there is such file and you add interface to zone with this
 \fB\-\-add\-interface\fR
-option, make sure the zone is the same in both cases, otherwise the behaviour would be undefined\&. Please also have a look at the
+option, make sure the zone is the same in both cases, otherwise the behavior would be undefined\&. Please also have a look at the
 \fBfirewalld\fR(1)
 man page in the
 \fIConcepts\fR

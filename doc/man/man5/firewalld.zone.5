@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zone
-.\"    Source: firewalld 2.3.1
+.\"    Source: firewalld 2.4.0
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 2.3.1" "firewalld.zone"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 2.4.0" "firewalld.zone"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -114,19 +114,14 @@ To give the zone a version\&.
 .PP
 target="\fIACCEPT\fR|\fI%%REJECT%%\fR|\fIDROP\fR"
 .RS 4
-Can be used to accept, reject or drop every packet that doesn\*(Aqt match any rule (port, service, etc\&.)\&. The
+Can be used to accept, reject or drop every packet that doesn\*(Aqt match any rule (port, service, etc\&.)\&.
+.sp
 \fIACCEPT\fR
-target is used in
-\fItrusted\fR
-zone to accept every packet not matching any rule\&. The
-\fI%%REJECT%%\fR
-target is used in
-\fIblock\fR
-zone to reject (with default firewalld reject type) every packet not matching any rule\&. The
-\fIDROP\fR
-target is used in
-\fIdrop\fR
-zone to drop every packet not matching any rule\&. If the target is not specified, every packet not matching any rule will be rejected\&.
+is special: packets which are not addressed to the host will be forwarded to their destination regardless of the zone\*(Aqs
+forward
+setting, or any policies attached to the zone\&.
+.sp
+If unspecified, the default behavior applies: ICMP will be accepted and everything else will be rejected\&.
 .RE
 .PP
 ingress\-priority="\fIpriority\fR"
