@@ -1,3 +1,2 @@
-CVE-2026-4948.patch
 Remove-etc-sysconfig-firewalld-support.patch
 Switch-to-python3.patch
