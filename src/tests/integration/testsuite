@@ -932,7 +932,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 2.4.0 test suite test groups:
+firewalld 2.4.1 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -973,7 +973,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  printf "%s\n" "$as_me (firewalld 2.4.0)" &&
+  printf "%s\n" "$as_me (firewalld 2.4.1)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2021 Free Software Foundation, Inc.
@@ -1173,11 +1173,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 printf "%s\n" "## --------------------------- ##
-## firewalld 2.4.0 test suite. ##
+## firewalld 2.4.1 test suite. ##
 ## --------------------------- ##"
 {
   printf "%s\n" "## --------------------------- ##
-## firewalld 2.4.0 test suite. ##
+## firewalld 2.4.1 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -1994,7 +1994,7 @@ _ASBOX
   printf "%s\n" "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 2.4.0] $as_me: $at_msg1$at_msg2
+   Subject: [firewalld 2.4.1] $as_me: $at_msg1$at_msg2
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -2022,6 +2022,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/rhbz1773809.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "rhbz1773809.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1773809.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1773809.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "rhbz1773809.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1773809.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1773809.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "rhbz1773809.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1773809.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1773809.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "rhbz1773809.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1773809.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1773809.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "rhbz1773809.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1773809.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1773809.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "rhbz1773809.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1773809.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -2700,7 +2779,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "rhbz1773809.at:33" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/rhbz1773809.at:33"
         fi
 
@@ -2725,6 +2804,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/rhbz1928860.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "rhbz1928860.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1928860.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "rhbz1928860.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1928860.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "rhbz1928860.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1928860.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "rhbz1928860.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1928860.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "rhbz1928860.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhbz1928860.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "rhbz1928860.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -3280,7 +3438,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "rhbz1928860.at:27" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/rhbz1928860.at:27"
         fi
 
@@ -3305,6 +3463,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/gh976.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "gh976.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/gh976.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/gh976.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "gh976.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/gh976.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/gh976.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "gh976.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/gh976.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/gh976.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "gh976.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/gh976.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/gh976.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "gh976.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/gh976.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/gh976.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "gh976.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/gh976.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -3795,7 +4032,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "gh976.at:14" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/gh976.at:14"
         fi
 
@@ -3820,6 +4057,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/rhel-5802.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhel-5802.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhel-5802.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhel-5802.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhel-5802.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/rhel-5802.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "rhel-5802.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -4411,7 +4727,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "rhel-5802.at:29" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:29"
         fi
 
@@ -4436,6 +4752,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_server.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "polkit_auth_server.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_server.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_server.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "polkit_auth_server.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_server.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_server.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "polkit_auth_server.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_server.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_server.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "polkit_auth_server.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_server.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_server.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "polkit_auth_server.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_server.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_server.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "polkit_auth_server.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_server.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -5053,7 +5448,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "polkit_auth_server.at:52" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/polkit_auth_server.at:52"
         fi
 
@@ -5078,6 +5473,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_desktop.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "polkit_auth_desktop.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_desktop.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_desktop.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "polkit_auth_desktop.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_desktop.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_desktop.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "polkit_auth_desktop.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_desktop.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_desktop.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "polkit_auth_desktop.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_desktop.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_desktop.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "polkit_auth_desktop.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_desktop.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_auth_desktop.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "polkit_auth_desktop.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_auth_desktop.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -5695,7 +6169,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "polkit_auth_desktop.at:52" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/polkit_auth_desktop.at:52"
         fi
 
@@ -5720,6 +6194,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/polkit_restart.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "polkit_restart.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_restart.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_restart.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "polkit_restart.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_restart.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_restart.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "polkit_restart.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_restart.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_restart.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "polkit_restart.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_restart.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_restart.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "polkit_restart.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_restart.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/polkit_restart.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "polkit_restart.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/polkit_restart.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -6259,7 +6812,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "polkit_restart.at:26" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/polkit_restart.at:26"
         fi
 
@@ -6284,6 +6837,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/dbus_auth_uid.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "dbus_auth_uid.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/dbus_auth_uid.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/dbus_auth_uid.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "dbus_auth_uid.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/dbus_auth_uid.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/dbus_auth_uid.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "dbus_auth_uid.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/dbus_auth_uid.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/dbus_auth_uid.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "dbus_auth_uid.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/dbus_auth_uid.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/dbus_auth_uid.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "dbus_auth_uid.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/dbus_auth_uid.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/dbus_auth_uid.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "dbus_auth_uid.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/dbus_auth_uid.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -6729,7 +7361,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "dbus_auth_uid.at:28" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/dbus_auth_uid.at:28"
         fi
 
@@ -6754,6 +7386,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: mkdir -p ./helpers"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: mkdir -p ./policies"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: mkdir -p ./services"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/failsafe_missing_iptables.at:1: mkdir -p ./zones"
+at_fn_check_prepare_trace "failsafe_missing_iptables.at:1"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/failsafe_missing_iptables.at:1"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -7202,7 +7913,7 @@ $at_traceon; }
 
         if test x"ignore" != x"ignore"; then
             printf "%s\n" "failsafe_missing_iptables.at:24" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                        sed ignore |                        grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                        sed ignore |                        grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:24"
         fi
 
@@ -7227,6 +7938,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:65: mkdir -p ./helpers"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:65"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:65"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:65: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:65"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:65"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:65: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:65"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:65"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:65: mkdir -p ./policies"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:65"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:65"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:65: mkdir -p ./services"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:65"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:65"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:65: mkdir -p ./zones"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:65"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:65"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -8141,7 +8931,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "podman-strict-forward-ports.at:96" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:96"
         fi
 
@@ -8166,6 +8956,85 @@ at_xfail=no
 
 
 
+
+
+            { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./helpers"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+( $at_check_trace; mkdir -p ./helpers
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+( $at_check_trace; mkdir -p ./icmptypes
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+( $at_check_trace; mkdir -p ./ipsets
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./policies"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+( $at_check_trace; mkdir -p ./policies
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./services"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+( $at_check_trace; mkdir -p ./services
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+$at_failed && at_fn_log_failure
+$at_traceon; }
+
+    { set +x
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./zones"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+( $at_check_trace; mkdir -p ./zones
+) >>"$at_stdout" 2>>"$at_stderr" 5>&-
+at_status=$? at_failed=false
+$at_check_filter
+at_fn_diff_devnull "$at_stderr" || at_failed=:
+at_fn_diff_devnull "$at_stdout" || at_failed=:
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+$at_failed && at_fn_log_failure
+$at_traceon; }
 
 
                         test -z "$PYTHON" && export PYTHON="python3"
@@ -9013,7 +9882,7 @@ $at_traceon; }
 
         if test x"" != x"ignore"; then
             printf "%s\n" "podman-strict-forward-ports.at:122" >"$at_check_line_file"
-(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)') \
+(cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
   && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:122"
         fi
 

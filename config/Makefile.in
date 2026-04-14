@@ -136,10 +136,10 @@ am__uninstall_files_from_dir = { \
          $(am__cd) "$$dir" && rm -f $$files; }; \
   }
 am__installdirs = "$(DESTDIR)$(xmlschemadir)" \
-	"$(DESTDIR)$(appdatadir)" "$(DESTDIR)$(applet_desktopdir)" \
-	"$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(confdir)" \
-	"$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" \
-	"$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(polkit1_actiondir)"
+	"$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" \
+	"$(DESTDIR)$(confdir)" "$(DESTDIR)$(dbus_policydir)" \
+	"$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(xmlschemadir)" \
+	"$(DESTDIR)$(metainfodir)" "$(DESTDIR)$(polkit1_actiondir)"
 SCRIPTS = $(dist_xmlschema_SCRIPTS)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -160,9 +160,9 @@ am__can_run_installinfo = \
     n|no|NO) false;; \
     *) (install-info --version) >/dev/null 2>&1;; \
   esac
-DATA = $(appdata_DATA) $(applet_desktop_DATA) $(desktop_DATA) \
-	$(dist_conf_DATA) $(dist_dbus_policy_DATA) $(dist_sconf_DATA) \
-	$(dist_xmlschema_DATA) $(polkit1_action_DATA)
+DATA = $(applet_desktop_DATA) $(desktop_DATA) $(dist_conf_DATA) \
+	$(dist_dbus_policy_DATA) $(dist_sconf_DATA) \
+	$(dist_xmlschema_DATA) $(metainfo_DATA) $(polkit1_action_DATA)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
 am__DIST_COMMON = $(srcdir)/Makefile.in
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
@@ -314,9 +314,9 @@ dist_sconf_DATA = firewalld.conf
 desktop_FILES = firewall-config.desktop.in
 desktopdir = $(datadir)/applications
 desktop_DATA = $(desktop_FILES:.in=)
-appdata_FILES = firewall-config.appdata.xml.in
-appdatadir = $(datadir)/metainfo/
-appdata_DATA = $(appdata_FILES:.in=)
+metainfo_FILES = org.firewalld.firewall-config.metainfo.xml.in
+metainfodir = $(datadir)/metainfo/
+metainfo_DATA = $(metainfo_FILES:.in=)
 applet_desktop_FILES = firewall-applet.desktop.in
 applet_desktopdir = $(sysconfdir)/xdg/autostart
 applet_desktop_DATA = $(applet_desktop_FILES:.in=)
@@ -342,7 +342,7 @@ dist_xmlschema_DATA = \
 dist_xmlschema_SCRIPTS = xmlschema/check.sh
 BUILT_SOURCES = \
 	$(desktop_DATA) \
-	$(appdata_DATA) \
+	$(metainfo_DATA) \
 	$(applet_desktop_DATA) \
 	$(polkit1_action_DATA) \
 	$(gsettings_SCHEMAS) \
@@ -353,7 +353,7 @@ BUILT_SOURCES = \
 CLEANFILES = *~ *\# .\#* firewalld.service firewalld-sysctls.conf firewalld.logrotate
 DISTCLEANFILES = \
 	$(desktop_DATA) \
-	$(appdata_DATA) \
+	$(metainfo_DATA) \
 	$(applet_desktop_DATA) \
 	$(polkit1_action_DATA) \
 	$(gsettings_SCHEMAS)
@@ -714,7 +714,7 @@ CONFIG_FILES_TESTS = \
 
 EXTRA_DIST = \
 	$(desktop_FILES) \
-	$(appdata_FILES) \
+	$(metainfo_FILES) \
 	$(applet_desktop_FILES) \
 	$(polkit1_action_FILES) \
 	$(gsettings_in_file) \
@@ -810,27 +810,6 @@ uninstall-dist_xmlschemaSCRIPTS:
 	files=`for p in $$list; do echo "$$p"; done | \
 	       sed -e 's,.*/,,;$(transform)'`; \
 	dir='$(DESTDIR)$(xmlschemadir)'; $(am__uninstall_files_from_dir)
-install-appdataDATA: $(appdata_DATA)
-	@$(NORMAL_INSTALL)
-	@list='$(appdata_DATA)'; test -n "$(appdatadir)" || list=; \
-	if test -n "$$list"; then \
-	  echo " $(MKDIR_P) '$(DESTDIR)$(appdatadir)'"; \
-	  $(MKDIR_P) "$(DESTDIR)$(appdatadir)" || exit 1; \
-	fi; \
-	for p in $$list; do \
-	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
-	  echo "$$d$$p"; \
-	done | $(am__base_list) | \
-	while read files; do \
-	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(appdatadir)'"; \
-	  $(INSTALL_DATA) $$files "$(DESTDIR)$(appdatadir)" || exit $$?; \
-	done
-
-uninstall-appdataDATA:
-	@$(NORMAL_UNINSTALL)
-	@list='$(appdata_DATA)'; test -n "$(appdatadir)" || list=; \
-	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
-	dir='$(DESTDIR)$(appdatadir)'; $(am__uninstall_files_from_dir)
 install-applet_desktopDATA: $(applet_desktop_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(applet_desktop_DATA)'; test -n "$(applet_desktopdir)" || list=; \
@@ -957,6 +936,27 @@ uninstall-dist_xmlschemaDATA:
 	@list='$(dist_xmlschema_DATA)'; test -n "$(xmlschemadir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(xmlschemadir)'; $(am__uninstall_files_from_dir)
+install-metainfoDATA: $(metainfo_DATA)
+	@$(NORMAL_INSTALL)
+	@list='$(metainfo_DATA)'; test -n "$(metainfodir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(metainfodir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(metainfodir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; \
+	done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(metainfodir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(metainfodir)" || exit $$?; \
+	done
+
+uninstall-metainfoDATA:
+	@$(NORMAL_UNINSTALL)
+	@list='$(metainfo_DATA)'; test -n "$(metainfodir)" || list=; \
+	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	dir='$(DESTDIR)$(metainfodir)'; $(am__uninstall_files_from_dir)
 install-polkit1_actionDATA: $(polkit1_action_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(polkit1_action_DATA)'; test -n "$(polkit1_actiondir)" || list=; \
@@ -1023,7 +1023,7 @@ check: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) check-am
 all-am: Makefile $(SCRIPTS) $(DATA)
 installdirs:
-	for dir in "$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(appdatadir)" "$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(confdir)" "$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(polkit1_actiondir)"; do \
+	for dir in "$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(applet_desktopdir)" "$(DESTDIR)$(desktopdir)" "$(DESTDIR)$(confdir)" "$(DESTDIR)$(dbus_policydir)" "$(DESTDIR)$(sconfdir)" "$(DESTDIR)$(xmlschemadir)" "$(DESTDIR)$(metainfodir)" "$(DESTDIR)$(polkit1_actiondir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -1081,11 +1081,11 @@ info: info-am
 
 info-am:
 
-install-data-am: install-appdataDATA install-applet_desktopDATA \
-	install-data-local install-desktopDATA install-dist_confDATA \
+install-data-am: install-applet_desktopDATA install-data-local \
+	install-desktopDATA install-dist_confDATA \
 	install-dist_dbus_policyDATA install-dist_sconfDATA \
 	install-dist_xmlschemaDATA install-dist_xmlschemaSCRIPTS \
-	install-polkit1_actionDATA
+	install-metainfoDATA install-polkit1_actionDATA
 	@$(NORMAL_INSTALL)
 	$(MAKE) $(AM_MAKEFLAGS) install-data-hook
 install-dvi: install-dvi-am
@@ -1130,11 +1130,11 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
-	uninstall-desktopDATA uninstall-dist_confDATA \
-	uninstall-dist_dbus_policyDATA uninstall-dist_sconfDATA \
-	uninstall-dist_xmlschemaDATA uninstall-dist_xmlschemaSCRIPTS \
-	uninstall-local uninstall-polkit1_actionDATA
+uninstall-am: uninstall-applet_desktopDATA uninstall-desktopDATA \
+	uninstall-dist_confDATA uninstall-dist_dbus_policyDATA \
+	uninstall-dist_sconfDATA uninstall-dist_xmlschemaDATA \
+	uninstall-dist_xmlschemaSCRIPTS uninstall-local \
+	uninstall-metainfoDATA uninstall-polkit1_actionDATA
 
 .MAKE: all check check-am install install-am install-data-am \
 	install-exec install-strip
@@ -1142,24 +1142,23 @@ uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
 .PHONY: all all-am check check-am check-local clean clean-generic \
 	cscopelist-am ctags-am distclean distclean-generic distdir dvi \
 	dvi-am html html-am info info-am install install-am \
-	install-appdataDATA install-applet_desktopDATA install-data \
-	install-data-am install-data-hook install-data-local \
-	install-desktopDATA install-dist_confDATA \
-	install-dist_dbus_policyDATA install-dist_sconfDATA \
-	install-dist_xmlschemaDATA install-dist_xmlschemaSCRIPTS \
-	install-dvi install-dvi-am install-exec install-exec-am \
-	install-html install-html-am install-info install-info-am \
-	install-man install-pdf install-pdf-am \
-	install-polkit1_actionDATA install-ps install-ps-am \
-	install-strip installcheck installcheck-am installdirs \
-	maintainer-clean maintainer-clean-generic mostlyclean \
-	mostlyclean-generic pdf pdf-am ps ps-am tags-am uninstall \
-	uninstall-am uninstall-appdataDATA \
+	install-applet_desktopDATA install-data install-data-am \
+	install-data-hook install-data-local install-desktopDATA \
+	install-dist_confDATA install-dist_dbus_policyDATA \
+	install-dist_sconfDATA install-dist_xmlschemaDATA \
+	install-dist_xmlschemaSCRIPTS install-dvi install-dvi-am \
+	install-exec install-exec-am install-html install-html-am \
+	install-info install-info-am install-man install-metainfoDATA \
+	install-pdf install-pdf-am install-polkit1_actionDATA \
+	install-ps install-ps-am install-strip installcheck \
+	installcheck-am installdirs maintainer-clean \
+	maintainer-clean-generic mostlyclean mostlyclean-generic pdf \
+	pdf-am ps ps-am tags-am uninstall uninstall-am \
 	uninstall-applet_desktopDATA uninstall-desktopDATA \
 	uninstall-dist_confDATA uninstall-dist_dbus_policyDATA \
 	uninstall-dist_sconfDATA uninstall-dist_xmlschemaDATA \
 	uninstall-dist_xmlschemaSCRIPTS uninstall-local \
-	uninstall-polkit1_actionDATA
+	uninstall-metainfoDATA uninstall-polkit1_actionDATA
 
 .PRECIOUS: Makefile
 
@@ -1169,7 +1168,7 @@ uninstall-am: uninstall-appdataDATA uninstall-applet_desktopDATA \
 @INTLTOOL_XML_RULE@
 @GSETTINGS_RULES@
 
-all: $(desktop_DATA) $(appdata_DATA) $(applet_desktop_DATA) $(polkit1_action_DATA) $(gsettings_SCHEMAS)
+all: $(desktop_DATA) $(metainfo_DATA) $(applet_desktop_DATA) $(polkit1_action_DATA) $(gsettings_SCHEMAS)
 
 firewalld.service: firewalld.service.in
 	$(edit) $< >$@
