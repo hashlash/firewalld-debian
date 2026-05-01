@@ -14,7 +14,7 @@ Depends: firewalld-tests,
          nftables,
          network-manager,
          sudo,
-         polkitd | policykit-1,
+         polkitd,
 Restrictions: needs-root, isolation-machine
 
 Tests: smoke
