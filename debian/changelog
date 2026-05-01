@@ -1,3 +1,13 @@
+firewalld (2.4.1-2) unstable; urgency=medium
+
+  * Use non-aliased paths for modprobe, rmmod and sysctl during configure
+  * Bump Standards-Version to 4.7.4
+  * Remove redundant Priority and Rules-Requires-Root field
+  * Drop redundant "exit 0" from maintainer scripts
+  * autopkgtest: Drop obsolete ORed dependency on policykit-1
+
+ -- Michael Biebl <biebl@debian.org>  Fri, 01 May 2026 21:46:07 +0200
+
 firewalld (2.4.1-1) unstable; urgency=medium
 
   * New upstream version 2.4.1
