@@ -1,6 +1,5 @@
 Source: firewalld
 Section: net
-Priority: optional
 Maintainer: Utopia Maintenance Team <pkg-utopia-maintainers@lists.alioth.debian.org>
 Uploaders: Michael Biebl <biebl@debian.org>
 Build-Depends: debhelper-compat (= 13),
@@ -16,7 +15,6 @@ Build-Depends: debhelper-compat (= 13),
                python3 (>= 3.2),
                xsltproc
 Standards-Version: 4.7.4
-Rules-Requires-Root: no
 Vcs-Git: https://salsa.debian.org/utopia-team/firewalld.git
 Vcs-Browser: https://salsa.debian.org/utopia-team/firewalld
 Homepage: https://www.firewalld.org/
