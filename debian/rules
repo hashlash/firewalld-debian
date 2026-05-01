@@ -20,9 +20,9 @@ override_dh_auto_configure:
 		--with-ebtables=/usr/sbin/ebtables \
 		--with-ebtables-restore=/usr/sbin/ebtables-restore \
 		--with-ipset=/usr/sbin/ipset \
-		MODPROBE=/sbin/modprobe \
-		RMMOD=/sbin/rmmod \
-		SYSCTL=/sbin/sysctl
+		MODPROBE=/usr/sbin/modprobe \
+		RMMOD=/usr/sbin/rmmod \
+		SYSCTL=/usr/sbin/sysctl
 
 execute_before_dh_install:
 	# Delete the symlink and let update-alternatives handle it
