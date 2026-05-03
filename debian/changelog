@@ -1,3 +1,12 @@
+firewalld (2.3.1-1+deb13u1) trixie; urgency=medium
+
+  * fix(policy): use PK_ACTION_CONFIG for set{ZoneSettings2,PolicySettings}
+    This prevents local users from being able to modify runtime firewall state
+    without prior authentication if the desktop policy is active.
+    (CVE-2026-4948)
+
+ -- Michael Biebl <biebl@debian.org>  Mon, 04 May 2026 01:08:28 +0200
+
 firewalld (2.3.1-1) unstable; urgency=medium
 
   * New upstream version 2.3.1
