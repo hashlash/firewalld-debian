@@ -932,7 +932,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 2.4.1 test suite test groups:
+firewalld 2.4.2 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -973,7 +973,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  printf "%s\n" "$as_me (firewalld 2.4.1)" &&
+  printf "%s\n" "$as_me (firewalld 2.4.2)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2021 Free Software Foundation, Inc.
@@ -1173,11 +1173,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 printf "%s\n" "## --------------------------- ##
-## firewalld 2.4.1 test suite. ##
+## firewalld 2.4.2 test suite. ##
 ## --------------------------- ##"
 {
   printf "%s\n" "## --------------------------- ##
-## firewalld 2.4.1 test suite. ##
+## firewalld 2.4.2 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -1994,7 +1994,7 @@ _ASBOX
   printf "%s\n" "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 2.4.1] $as_me: $at_msg1$at_msg2
+   Subject: [firewalld 2.4.2] $as_me: $at_msg1$at_msg2
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -2188,6 +2188,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -2195,6 +2196,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -2390,6 +2392,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -2418,6 +2421,7 @@ at_fn_check_skip 99 "$at_srcdir/rhbz1773809.at:1"
     printf "%s\n" "rhbz1773809.at:1" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/rhbz1773809.at:1"
+
 
 
 
@@ -2776,6 +2780,8 @@ $at_traceon; }
 
 
 
+            ${at_debug_p} && sleep 10
+
 
         if test x"" != x"ignore"; then
             printf "%s\n" "rhbz1773809.at:33" >"$at_check_line_file"
@@ -2970,6 +2976,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -2977,6 +2984,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -3172,6 +3180,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -3200,6 +3209,7 @@ at_fn_check_skip 99 "$at_srcdir/rhbz1928860.at:1"
     printf "%s\n" "rhbz1928860.at:1" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/rhbz1928860.at:1"
+
 
 
 
@@ -3435,6 +3445,8 @@ $at_traceon; }
 
 
 
+            ${at_debug_p} && sleep 10
+
 
         if test x"" != x"ignore"; then
             printf "%s\n" "rhbz1928860.at:27" >"$at_check_line_file"
@@ -3629,6 +3641,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -3636,6 +3649,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -3831,6 +3845,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -3859,6 +3874,7 @@ at_fn_check_skip 99 "$at_srcdir/gh976.at:1"
     printf "%s\n" "gh976.at:1" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/gh976.at:1"
+
 
 
 
@@ -4028,6 +4044,8 @@ $at_traceon; }
 
 
 
+
+            ${at_debug_p} && sleep 10
 
 
         if test x"" != x"ignore"; then
@@ -4223,6 +4241,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -4230,6 +4249,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -4425,6 +4445,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -4453,6 +4474,7 @@ at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:1"
     printf "%s\n" "rhel-5802.at:1" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:1"
+
 
 
 
@@ -4724,6 +4746,8 @@ $at_traceon; }
 
 
 
+            ${at_debug_p} && sleep 10
+
 
         if test x"" != x"ignore"; then
             printf "%s\n" "rhel-5802.at:29" >"$at_check_line_file"
@@ -4918,6 +4942,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -4925,6 +4950,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -5120,6 +5146,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -5148,6 +5175,7 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_server.at:1"
     printf "%s\n" "polkit_auth_server.at:1" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/polkit_auth_server.at:1"
+
 
 
 
@@ -5186,6 +5214,7 @@ $at_traceon; }
 
 
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -5193,6 +5222,8 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
+
 
 
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
@@ -5223,6 +5254,7 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_server.at:17"
     printf "%s\n" "polkit_auth_server.at:17" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/polkit_auth_server.at:17"
+
 
 
 
@@ -5445,6 +5477,8 @@ $at_traceon; }
 
 
 
+            ${at_debug_p} && sleep 10
+
 
         if test x"" != x"ignore"; then
             printf "%s\n" "polkit_auth_server.at:52" >"$at_check_line_file"
@@ -5639,6 +5673,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -5646,6 +5681,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -5841,6 +5877,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -5869,6 +5906,7 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_desktop.at:1"
     printf "%s\n" "polkit_auth_desktop.at:1" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/polkit_auth_desktop.at:1"
+
 
 
 
@@ -5907,6 +5945,7 @@ $at_traceon; }
 
 
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -5914,6 +5953,8 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
+
 
 
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
@@ -5944,6 +5985,7 @@ at_fn_check_skip 99 "$at_srcdir/polkit_auth_desktop.at:17"
     printf "%s\n" "polkit_auth_desktop.at:17" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/polkit_auth_desktop.at:17"
+
 
 
 
@@ -6166,6 +6208,8 @@ $at_traceon; }
 
 
 
+            ${at_debug_p} && sleep 10
+
 
         if test x"" != x"ignore"; then
             printf "%s\n" "polkit_auth_desktop.at:52" >"$at_check_line_file"
@@ -6360,6 +6404,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -6367,6 +6412,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -6562,6 +6608,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -6590,6 +6637,7 @@ at_fn_check_skip 99 "$at_srcdir/polkit_restart.at:1"
     printf "%s\n" "polkit_restart.at:1" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/polkit_restart.at:1"
+
 
 
 
@@ -6630,6 +6678,7 @@ $at_traceon; }
 
 
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -6637,6 +6686,8 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
+
 
 
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
@@ -6667,6 +6718,7 @@ at_fn_check_skip 99 "$at_srcdir/polkit_restart.at:10"
     printf "%s\n" "polkit_restart.at:10" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/polkit_restart.at:10"
+
 
 
 
@@ -6808,6 +6860,8 @@ $at_traceon; }
 
 
 
+
+            ${at_debug_p} && sleep 10
 
 
         if test x"" != x"ignore"; then
@@ -7003,6 +7057,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -7010,6 +7065,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -7205,6 +7261,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -7233,6 +7290,7 @@ at_fn_check_skip 99 "$at_srcdir/dbus_auth_uid.at:1"
     printf "%s\n" "dbus_auth_uid.at:1" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/dbus_auth_uid.at:1"
+
 
 
 
@@ -7357,6 +7415,8 @@ $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
+
+            ${at_debug_p} && sleep 10
 
 
         if test x"" != x"ignore"; then
@@ -7552,6 +7612,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -7559,6 +7620,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -7754,6 +7816,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -7788,6 +7851,8 @@ at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:1"
 
 
 
+
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -7795,6 +7860,7 @@ at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:1"
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
 IPTABLES_PATH=$(command -v ${IPTABLES})
 IPTABLES_RESTORE_PATH=$(command -v ${IPTABLES_RESTORE})
@@ -7840,6 +7906,7 @@ $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -7868,6 +7935,7 @@ at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:16"
     printf "%s\n" "failsafe_missing_iptables.at:16" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/failsafe_missing_iptables.at:16"
+
 
 
 
@@ -7909,6 +7977,8 @@ $at_traceon; }
 
 
 
+
+            ${at_debug_p} && sleep 10
 
 
         if test x"ignore" != x"ignore"; then
@@ -8104,6 +8174,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -8111,6 +8182,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -8306,6 +8378,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -8339,6 +8412,7 @@ at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:65"
 
 
 
+
 printf "%s\n" "podman-strict-forward-ports.at:68" >"$at_check_line_file"
 (!     command -v $PODMAN >/dev/null 2>&1 ) \
   && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:68"
@@ -8350,6 +8424,7 @@ printf "%s\n" "podman-strict-forward-ports.at:68" >"$at_check_line_file"
   && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:68"
 
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -8358,12 +8433,14 @@ printf "%s\n" "podman-strict-forward-ports.at:68" >"$at_check_line_file"
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
 
+
 test $(basename ${PODMAN}) = "podman" && {
     podman network reload --all
 }
 test $(basename ${PODMAN}) = "docker" && {
     systemctl restart docker
 }
+
 
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
@@ -8393,6 +8470,7 @@ at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:68"
     printf "%s\n" "podman-strict-forward-ports.at:68" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:68"
+
 
 
 
@@ -8928,6 +9006,8 @@ $at_traceon; }
 
 
 
+            ${at_debug_p} && sleep 10
+
 
         if test x"" != x"ignore"; then
             printf "%s\n" "podman-strict-forward-ports.at:96" >"$at_check_line_file"
@@ -9122,6 +9202,7 @@ $at_traceon; }
 
                 kill_firewalld() {
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -9129,6 +9210,7 @@ $at_traceon; }
         sleep 1
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
+
 
         }
         kill_networkmanager() {
@@ -9324,6 +9406,7 @@ $at_traceon; }
 
 
 
+
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
     if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
@@ -9357,6 +9440,7 @@ at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:102"
 
 
 
+
 printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
 (!     command -v $PODMAN >/dev/null 2>&1 ) \
   && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:105"
@@ -9368,6 +9452,7 @@ printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
   && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:105"
 
 
+
     pid=$(cat firewalld.pid)
     kill $pid
     for I in 1 2 3 4 5 6 7 8 9 0; do
@@ -9376,12 +9461,14 @@ printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
     done
     test $pid -eq 0 || { kill -9 $pid; sleep 3; }
 
+
 test $(basename ${PODMAN}) = "podman" && {
     podman network reload --all
 }
 test $(basename ${PODMAN}) = "docker" && {
     systemctl restart docker
 }
+
 
     FIREWALLD_ARGS="--nofork --nopid --log-file ./firewalld.log --log-target file --system-config ./"
         ${at_debug_p} && FIREWALLD_ARGS="--debug=9 ${FIREWALLD_ARGS}"
@@ -9411,6 +9498,7 @@ at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:105"
     printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
 (test $up -ne 1) \
   && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:105"
+
 
 
 
@@ -9878,6 +9966,8 @@ $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
+
+            ${at_debug_p} && sleep 10
 
 
         if test x"" != x"ignore"; then
