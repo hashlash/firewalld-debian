@@ -1,8 +1,10 @@
-firewalld (2.4.3-1) UNRELEASED; urgency=medium
+firewalld (2.4.3-1) unstable; urgency=medium
 
   * New upstream version 2.4.3
+  * Update debhelper-compat to 14
+  * Remove no longer needed maintscript code
 
- -- Michael Biebl <biebl@debian.org>  Wed, 24 Jun 2026 22:21:50 +0200
+ -- Michael Biebl <biebl@debian.org>  Wed, 24 Jun 2026 23:39:30 +0200
 
 firewalld (2.4.2-1) unstable; urgency=medium
 
