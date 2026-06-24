@@ -2,7 +2,7 @@ Source: firewalld
 Section: net
 Maintainer: Utopia Maintenance Team <pkg-utopia-maintainers@lists.alioth.debian.org>
 Uploaders: Michael Biebl <biebl@debian.org>
-Build-Depends: debhelper-compat (= 13),
+Build-Depends: debhelper-compat (= 14),
                debhelper (>= 13.11.6),
                dh-sequence-python3,
                docbook-xml,
@@ -21,7 +21,6 @@ Homepage: https://www.firewalld.org/
 
 Package: firewalld
 Architecture: all
-Pre-Depends: ${misc:Pre-Depends}
 Depends: default-dbus-system-bus | dbus-system-bus,
          gir1.2-glib-2.0,
          gir1.2-nm-1.0,
@@ -30,8 +29,6 @@ Depends: default-dbus-system-bus | dbus-system-bus,
          python3-gi,
          python3-nftables (>= 0.9.3-2~),
          python3-firewall (= ${source:Version}),
-         ${misc:Depends},
-         ${python3:Depends}
 Recommends: ipset,
             iptables,
             python3-cap-ng,
@@ -46,7 +43,6 @@ Description: dynamically managed firewall with support for network zones
 
 Package: firewall-applet
 Architecture: all
-Pre-Depends: ${misc:Pre-Depends}
 Depends: firewall-config (= ${source:Version}),
          firewalld (= ${source:Version}),
          gir1.2-nm-1.0,
@@ -56,8 +52,6 @@ Depends: firewall-config (= ${source:Version}),
          python3-pyqt6,
          python3-dbus.mainloop.pyqt6,
          python3-firewall (= ${source:Version}),
-         ${misc:Depends},
-         ${python3:Depends}
 Description: panel applet providing status information of firewalld
  firewalld is a dynamically managed firewall daemon with support for
  network/firewall zones to define the trust level of network connections
@@ -72,7 +66,6 @@ Description: panel applet providing status information of firewalld
 
 Package: firewall-config
 Architecture: all
-Pre-Depends: ${misc:Pre-Depends}
 Depends: firewalld (= ${source:Version}),
          gir1.2-glib-2.0,
          gir1.2-gtk-3.0,
@@ -81,8 +74,6 @@ Depends: firewalld (= ${source:Version}),
          python3-dbus,
          python3-gi,
          python3-firewall (= ${source:Version}),
-         ${misc:Depends},
-         ${python3:Depends}
 Description: graphical configuration tool to change the firewall settings
  firewalld is a dynamically managed firewall daemon with support for
  network/firewall zones to define the trust level of network connections
@@ -101,8 +92,6 @@ Section: python
 Depends: gir1.2-glib-2.0,
          python3-gi,
          python3-dbus,
-         ${misc:Depends},
-         ${python3:Depends}
 Description: Python3 bindings for firewalld
  firewalld is a dynamically managed firewall daemon with support for
  network/firewall zones to define the trust level of network connections
@@ -119,8 +108,6 @@ Architecture: all
 Section: misc
 Depends: firewalld (= ${source:Version}),
          python3-firewall (= ${source:Version}),
-         ${misc:Depends},
-         ${python3:Depends}
 Description: installed tests for firewalld
  firewalld is a dynamically managed firewall daemon with support for
  network/firewall zones to define the trust level of network connections
