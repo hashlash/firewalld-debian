@@ -1,6 +1,6 @@
 Summary: A firewall daemon with D-Bus interface providing a dynamic firewall
 Name: firewalld
-Version: 2.4.3
+Version: 2.5.0
 Release: 1%{?dist}
 URL:     http://firewalld.org
 License: GPL-2.0-or-later
@@ -255,14 +255,5 @@ fi
 %{_mandir}/man1/firewall-config*.1*
 
 %changelog
-* Wed Jun 24 2026 Eric Garver <eric@garver.life> - 2.4.3-1
-- release v2.4.3
-
-* Tue Jun 09 2026 Eric Garver <eric@garver.life> - 2.4.2-1
-- release v2.4.2
-
-* Mon Apr 13 2026 Eric Garver <eric@garver.life> - 2.4.1-1
-- release v2.4.1
-
-* Thu Nov 06 2025 Eric Garver <eric@garver.life> - 2.4.0-1
-- release v2.4.0
+* Wed Jul 08 2026 Eric Garver <eric@garver.life> - 2.5.0-1
+- release v2.5.0
