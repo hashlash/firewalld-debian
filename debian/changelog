@@ -1,8 +1,8 @@
-firewalld (2.5.0-1) UNRELEASED; urgency=medium
+firewalld (2.5.0-1) unstable; urgency=medium
 
   * New upstream version 2.5.0
 
- -- Michael Biebl <biebl@debian.org>  Fri, 10 Jul 2026 00:23:25 +0200
+ -- Michael Biebl <biebl@debian.org>  Fri, 10 Jul 2026 09:03:01 +0200
 
 firewalld (2.4.3-1) unstable; urgency=medium
 
