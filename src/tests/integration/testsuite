@@ -620,7 +620,7 @@ at_help_all="1;rhbz1773809.at:1;NM overrides interface on reload;nftables integr
 8;dbus_auth_uid.at:1;dbus - UID auth, no polkit;nftables integration/dbus_auth_uid.at:1 integration/dbus_auth_uid.at dbus_auth_uid.at:1 dbus_auth_uid.at dbus_auth_uid integration dbus auth;
 9;failsafe_missing_iptables.at:1;startup failsafe - broken iptables;nftables integration/failsafe_missing_iptables.at:1 integration/failsafe_missing_iptables.at failsafe_missing_iptables.at:1 failsafe_missing_iptables.at failsafe_missing_iptables integration failsafe;
 10;podman-strict-forward-ports.at:65;podman - StrictForwardPorts=yes;nftables integration/podman-strict-forward-ports.at:65 integration/podman-strict-forward-ports.at podman-strict-forward-ports.at:65 podman-strict-forward-ports.at podman-strict-forward-ports integration forward_port gh869 gh1380;
-11;podman-strict-forward-ports.at:102;podman - StrictForwardPorts=no;nftables integration/podman-strict-forward-ports.at:102 integration/podman-strict-forward-ports.at podman-strict-forward-ports.at:102 podman-strict-forward-ports.at podman-strict-forward-ports integration forward_port gh869 gh1380;
+11;podman-strict-forward-ports.at:106;podman - StrictForwardPorts=no;nftables integration/podman-strict-forward-ports.at:106 integration/podman-strict-forward-ports.at podman-strict-forward-ports.at:106 podman-strict-forward-ports.at podman-strict-forward-ports integration forward_port gh869 gh1380;
 "
 # List of the all the test groups.
 at_groups_all=`printf "%s\n" "$at_help_all" | sed 's/;.*//'`
@@ -932,7 +932,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 2.5.0 test suite test groups:
+firewalld 2.5.1 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -973,7 +973,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  printf "%s\n" "$as_me (firewalld 2.5.0)" &&
+  printf "%s\n" "$as_me (firewalld 2.5.1)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2021 Free Software Foundation, Inc.
@@ -1173,11 +1173,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 printf "%s\n" "## --------------------------- ##
-## firewalld 2.5.0 test suite. ##
+## firewalld 2.5.1 test suite. ##
 ## --------------------------- ##"
 {
   printf "%s\n" "## --------------------------- ##
-## firewalld 2.5.0 test suite. ##
+## firewalld 2.5.1 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -1994,7 +1994,7 @@ _ASBOX
   printf "%s\n" "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 2.5.0] $as_me: $at_msg1$at_msg2
+   Subject: [firewalld 2.5.1] $as_me: $at_msg1$at_msg2
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -8895,16 +8895,20 @@ $at_traceon; }
 
 
 
+printf "%s\n" "podman-strict-forward-ports.at:75" >"$at_check_line_file"
+(test $(basename ${PODMAN}) = "podman" && ! ${PODMAN} run --rm --publish 10.10.10.1:55080:80 quay.io/centos/centos:stream9 ls) \
+  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:75"
+
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:74: \$PODMAN run --rm --detach --publish 10.10.10.1:55080:80 quay.io/centos/centos:stream9 sh -c \"echo hello world > index.html && exec python3 -m http.server 80\" > ./pod_name"
-at_fn_check_prepare_dynamic "$PODMAN run --rm --detach --publish 10.10.10.1:55080:80 quay.io/centos/centos:stream9 sh -c \"echo hello world > index.html && exec python3 -m http.server 80\" > ./pod_name" "podman-strict-forward-ports.at:74"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:78: \$PODMAN run --rm --detach --publish 10.10.10.1:55080:80 quay.io/centos/centos:stream9 sh -c \"echo hello world > index.html && exec python3 -m http.server 80\" > ./pod_name"
+at_fn_check_prepare_dynamic "$PODMAN run --rm --detach --publish 10.10.10.1:55080:80 quay.io/centos/centos:stream9 sh -c \"echo hello world > index.html && exec python3 -m http.server 80\" > ./pod_name" "podman-strict-forward-ports.at:78"
 ( $at_check_trace; $PODMAN run --rm --detach --publish 10.10.10.1:55080:80 quay.io/centos/centos:stream9 sh -c "echo hello world > index.html && exec python3 -m http.server 80" > ./pod_name
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:74"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:78"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -8912,28 +8916,28 @@ echo "$PODMAN stop \$(cat ./pod_name)" >> ./cleanup
 sleep 10
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:81: curl --max-time 10 \"http://10.10.10.1:55080/index.html\""
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:81"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:85: curl --max-time 10 \"http://10.10.10.1:55080/index.html\""
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:85"
 ( $at_check_trace; curl --max-time 10 "http://10.10.10.1:55080/index.html"
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 echo stderr:; cat "$at_stderr"
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 7 $at_status "$at_srcdir/podman-strict-forward-ports.at:81"
+at_fn_check_status 7 $at_status "$at_srcdir/podman-strict-forward-ports.at:85"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:83: ip netns exec fwd-test-ns curl --max-time 10 \"http://10.10.10.1:55080/index.html\""
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:83"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:87: ip netns exec fwd-test-ns curl --max-time 10 \"http://10.10.10.1:55080/index.html\""
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:87"
 ( $at_check_trace; ip netns exec fwd-test-ns curl --max-time 10 "http://10.10.10.1:55080/index.html"
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 echo stderr:; cat "$at_stderr"
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 7 $at_status "$at_srcdir/podman-strict-forward-ports.at:83"
+at_fn_check_status 7 $at_status "$at_srcdir/podman-strict-forward-ports.at:87"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -8943,15 +8947,15 @@ pod_address=$($PODMAN inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:88:     firewall-cmd --policy outputPolicy --add-forward-port=port=55080:proto=tcp:toport=80:toaddr=\${pod_address} "
-at_fn_check_prepare_notrace 'a ${...} parameter expansion' "podman-strict-forward-ports.at:88"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:92:     firewall-cmd --policy outputPolicy --add-forward-port=port=55080:proto=tcp:toport=80:toaddr=\${pod_address} "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "podman-strict-forward-ports.at:92"
 ( $at_check_trace;     firewall-cmd --policy outputPolicy --add-forward-port=port=55080:proto=tcp:toport=80:toaddr=${pod_address}
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:88"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:92"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -8962,15 +8966,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:89:     firewall-cmd --policy forwardPolicy --add-forward-port=port=55080:proto=tcp:toport=80:toaddr=\${pod_address} "
-at_fn_check_prepare_notrace 'a ${...} parameter expansion' "podman-strict-forward-ports.at:89"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:93:     firewall-cmd --policy forwardPolicy --add-forward-port=port=55080:proto=tcp:toport=80:toaddr=\${pod_address} "
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "podman-strict-forward-ports.at:93"
 ( $at_check_trace;     firewall-cmd --policy forwardPolicy --add-forward-port=port=55080:proto=tcp:toport=80:toaddr=${pod_address}
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:89"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:93"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -8979,28 +8983,28 @@ $at_traceon; }
 
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:92: curl --max-time 10 \"http://10.10.10.1:55080/index.html\""
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:92"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:96: curl --max-time 10 \"http://10.10.10.1:55080/index.html\""
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:96"
 ( $at_check_trace; curl --max-time 10 "http://10.10.10.1:55080/index.html"
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 echo stderr:; cat "$at_stderr"
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:92"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:96"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:94: ip netns exec fwd-test-ns curl --max-time 10 \"http://10.10.10.1:55080/index.html\""
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:94"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:98: ip netns exec fwd-test-ns curl --max-time 10 \"http://10.10.10.1:55080/index.html\""
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:98"
 ( $at_check_trace; ip netns exec fwd-test-ns curl --max-time 10 "http://10.10.10.1:55080/index.html"
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 echo stderr:; cat "$at_stderr"
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:94"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:98"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9010,9 +9014,9 @@ $at_traceon; }
 
 
         if test x"" != x"ignore"; then
-            printf "%s\n" "podman-strict-forward-ports.at:96" >"$at_check_line_file"
+            printf "%s\n" "podman-strict-forward-ports.at:100" >"$at_check_line_file"
 (cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
-  && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:96"
+  && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:100"
         fi
 
 
@@ -9023,7 +9027,7 @@ $at_traceon; }
 read at_status <"$at_status_file"
 #AT_STOP_10
 #AT_START_11
-at_fn_group_banner 11 'podman-strict-forward-ports.at:102' \
+at_fn_group_banner 11 'podman-strict-forward-ports.at:106' \
   "podman - StrictForwardPorts=no" "                 " 5
 at_xfail=no
 (
@@ -9039,80 +9043,80 @@ at_xfail=no
 
 
             { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./helpers"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: mkdir -p ./helpers"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; mkdir -p ./helpers
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./icmptypes"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: mkdir -p ./icmptypes"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; mkdir -p ./icmptypes
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./ipsets"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: mkdir -p ./ipsets"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; mkdir -p ./ipsets
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./policies"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: mkdir -p ./policies"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; mkdir -p ./policies
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./services"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: mkdir -p ./services"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; mkdir -p ./services
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: mkdir -p ./zones"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: mkdir -p ./zones"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; mkdir -p ./zones
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9141,29 +9145,29 @@ $at_traceon; }
 
         if test "x${FIREWALLD_DEFAULT_CONFIG}" != x ; then
         { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: if ! cp \"\${FIREWALLD_DEFAULT_CONFIG}/firewalld.conf\" ./firewalld.conf; then exit 77; fi"
-at_fn_check_prepare_notrace 'a ${...} parameter expansion' "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: if ! cp \"\${FIREWALLD_DEFAULT_CONFIG}/firewalld.conf\" ./firewalld.conf; then exit 77; fi"
+at_fn_check_prepare_notrace 'a ${...} parameter expansion' "podman-strict-forward-ports.at:106"
 ( $at_check_trace; if ! cp "${FIREWALLD_DEFAULT_CONFIG}/firewalld.conf" ./firewalld.conf; then exit 77; fi
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
     else
         { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: if ! cp /etc/firewalld/firewalld.conf ./firewalld.conf; then exit 77; fi"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: if ! cp /etc/firewalld/firewalld.conf ./firewalld.conf; then exit 77; fi"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; if ! cp /etc/firewalld/firewalld.conf ./firewalld.conf; then exit 77; fi
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9171,15 +9175,15 @@ $at_traceon; }
 
 
                 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: sed -i 's/^FirewallBackend.*/FirewallBackend=nftables/' ./firewalld.conf"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: sed -i 's/^FirewallBackend.*/FirewallBackend=nftables/' ./firewalld.conf"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; sed -i 's/^FirewallBackend.*/FirewallBackend=nftables/' ./firewalld.conf
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9308,19 +9312,19 @@ $at_traceon; }
 _ATEOF
 
 
-            printf "%s\n" "podman-strict-forward-ports.at:102" >"$at_check_line_file"
+            printf "%s\n" "podman-strict-forward-ports.at:106" >"$at_check_line_file"
 (pgrep firewalld >/dev/null 2>&1) \
-  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:102"
+  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:106"
 
-                        printf "%s\n" "podman-strict-forward-ports.at:102" >"$at_check_line_file"
+                        printf "%s\n" "podman-strict-forward-ports.at:106" >"$at_check_line_file"
 (! test -r /usr/share/dbus-1/system.d/FirewallD.conf) \
-  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:102"
-                        printf "%s\n" "podman-strict-forward-ports.at:102" >"$at_check_line_file"
+  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:106"
+                        printf "%s\n" "podman-strict-forward-ports.at:106" >"$at_check_line_file"
 (! test -r /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service) \
-  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:102"
-                        printf "%s\n" "podman-strict-forward-ports.at:102" >"$at_check_line_file"
+  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:106"
+                        printf "%s\n" "podman-strict-forward-ports.at:106" >"$at_check_line_file"
 (! test -r /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.policy) \
-  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:102"
+  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:106"
 
 
 
@@ -9336,15 +9340,15 @@ _ATEOF
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102:     nft -f ./nft_rule_index.nft "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106:     nft -f ./nft_rule_index.nft "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace;     nft -f ./nft_rule_index.nft
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9357,15 +9361,15 @@ $at_traceon; }
             :
 
             { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102: sed -i 's/^IndividualCalls.*/IndividualCalls=yes/' ./firewalld.conf"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106: sed -i 's/^IndividualCalls.*/IndividualCalls=yes/' ./firewalld.conf"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace; sed -i 's/^IndividualCalls.*/IndividualCalls=yes/' ./firewalld.conf
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9374,30 +9378,30 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102:     rm ./nft_rule_index.nft "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106:     rm ./nft_rule_index.nft "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace;     rm ./nft_rule_index.nft
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:102:     nft delete table inet firewalld_check_rule_index "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:102"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:106:     nft delete table inet firewalld_check_rule_index "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:106"
 ( $at_check_trace;     nft delete table inet firewalld_check_rule_index
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:102"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:106"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9415,8 +9419,8 @@ $at_traceon; }
 
         firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
-        printf "%s\n" "podman-strict-forward-ports.at:102" >"$at_check_line_file"
-at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:102"
+        printf "%s\n" "podman-strict-forward-ports.at:106" >"$at_check_line_file"
+at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:106"
     fi
     echo "$!" > firewalld.pid
 
@@ -9432,24 +9436,24 @@ at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:102"
         fi
         sleep 1
     done
-    printf "%s\n" "podman-strict-forward-ports.at:102" >"$at_check_line_file"
+    printf "%s\n" "podman-strict-forward-ports.at:106" >"$at_check_line_file"
 (test $up -ne 1) \
-  && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:102"
+  && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:106"
 
 
 
 
 
 
-printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
+printf "%s\n" "podman-strict-forward-ports.at:109" >"$at_check_line_file"
 (!     command -v $PODMAN >/dev/null 2>&1 ) \
-  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:105"
-printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
+  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:109"
+printf "%s\n" "podman-strict-forward-ports.at:109" >"$at_check_line_file"
 (!     command -v curl >/dev/null 2>&1 ) \
-  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:105"
-printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
+  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:109"
+printf "%s\n" "podman-strict-forward-ports.at:109" >"$at_check_line_file"
 (!     command -v sysctl >/dev/null 2>&1 ) \
-  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:105"
+  && at_fn_check_skip 77 "$at_srcdir/podman-strict-forward-ports.at:109"
 
 
 
@@ -9478,8 +9482,8 @@ test $(basename ${PODMAN}) = "docker" && {
 
         firewalld $FIREWALLD_ARGS &
     if test $? -ne 0; then
-        printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
-at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:105"
+        printf "%s\n" "podman-strict-forward-ports.at:109" >"$at_check_line_file"
+at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:109"
     fi
     echo "$!" > firewalld.pid
 
@@ -9495,9 +9499,9 @@ at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:105"
         fi
         sleep 1
     done
-    printf "%s\n" "podman-strict-forward-ports.at:105" >"$at_check_line_file"
+    printf "%s\n" "podman-strict-forward-ports.at:109" >"$at_check_line_file"
 (test $up -ne 1) \
-  && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:105"
+  && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:109"
 
 
 
@@ -9505,15 +9509,15 @@ at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:105"
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --new-policy inputPolicy "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --new-policy inputPolicy "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --new-policy inputPolicy
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9524,15 +9528,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy inputPolicy --add-ingress-zone ANY "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy inputPolicy --add-ingress-zone ANY "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy inputPolicy --add-ingress-zone ANY
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9543,15 +9547,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy inputPolicy --add-egress-zone HOST "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy inputPolicy --add-egress-zone HOST "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy inputPolicy --add-egress-zone HOST
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9562,15 +9566,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy inputPolicy --add-port 80/tcp "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy inputPolicy --add-port 80/tcp "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy inputPolicy --add-port 80/tcp
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9581,15 +9585,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --new-policy forwardPolicy "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --new-policy forwardPolicy "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --new-policy forwardPolicy
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9600,15 +9604,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy forwardPolicy --add-ingress-zone ANY "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy forwardPolicy --add-ingress-zone ANY "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy forwardPolicy --add-ingress-zone ANY
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9619,15 +9623,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy forwardPolicy --add-egress-zone ANY "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy forwardPolicy --add-egress-zone ANY "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy forwardPolicy --add-egress-zone ANY
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9638,15 +9642,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy forwardPolicy --add-port 80/tcp "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy forwardPolicy --add-port 80/tcp "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy forwardPolicy --add-port 80/tcp
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9657,15 +9661,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --new-policy outputPolicy "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --new-policy outputPolicy "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --new-policy outputPolicy
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9676,15 +9680,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy outputPolicy --add-ingress-zone HOST "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy outputPolicy --add-ingress-zone HOST "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy outputPolicy --add-ingress-zone HOST
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9695,15 +9699,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy outputPolicy --add-egress-zone ANY "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy outputPolicy --add-egress-zone ANY "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy outputPolicy --add-egress-zone ANY
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9714,15 +9718,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105:     firewall-cmd --permanent --policy outputPolicy --add-port 80/tcp "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109:     firewall-cmd --permanent --policy outputPolicy --add-port 80/tcp "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace;     firewall-cmd --permanent --policy outputPolicy --add-port 80/tcp
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9731,15 +9735,15 @@ $at_traceon; }
 
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: sysctl -w net.ipv4.conf.all.forwarding=1"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: sysctl -w net.ipv4.conf.all.forwarding=1"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; sysctl -w net.ipv4.conf.all.forwarding=1
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9750,135 +9754,135 @@ ip netns delete fwd-test-ns
 HERE
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: ip netns add fwd-test-ns"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: ip netns add fwd-test-ns"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; ip netns add fwd-test-ns
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: ip link add fwd-test-send type veth peer name fwd-test-pod"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: ip link add fwd-test-send type veth peer name fwd-test-pod"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; ip link add fwd-test-send type veth peer name fwd-test-pod
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: ip link set fwd-test-send netns fwd-test-ns"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: ip link set fwd-test-send netns fwd-test-ns"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; ip link set fwd-test-send netns fwd-test-ns
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: ip netns exec fwd-test-ns ip link set fwd-test-send up"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: ip netns exec fwd-test-ns ip link set fwd-test-send up"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; ip netns exec fwd-test-ns ip link set fwd-test-send up
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: ip netns exec fwd-test-ns ip addr add 10.10.10.2/24 dev fwd-test-send"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: ip netns exec fwd-test-ns ip addr add 10.10.10.2/24 dev fwd-test-send"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; ip netns exec fwd-test-ns ip addr add 10.10.10.2/24 dev fwd-test-send
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: ip netns exec fwd-test-ns ip route add default via 10.10.10.1 dev fwd-test-send"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: ip netns exec fwd-test-ns ip route add default via 10.10.10.1 dev fwd-test-send"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; ip netns exec fwd-test-ns ip route add default via 10.10.10.1 dev fwd-test-send
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: ip addr add 10.10.10.1/24 dev fwd-test-pod"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: ip addr add 10.10.10.1/24 dev fwd-test-pod"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; ip addr add 10.10.10.1/24 dev fwd-test-pod
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: ip link set fwd-test-pod up"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: ip link set fwd-test-pod up"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:109"
 ( $at_check_trace; ip link set fwd-test-pod up
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:105: \$PODMAN run --rm quay.io/centos/centos:stream9 ls"
-at_fn_check_prepare_dynamic "$PODMAN run --rm quay.io/centos/centos:stream9 ls" "podman-strict-forward-ports.at:105"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:109: \$PODMAN run --rm quay.io/centos/centos:stream9 ls"
+at_fn_check_prepare_dynamic "$PODMAN run --rm quay.io/centos/centos:stream9 ls" "podman-strict-forward-ports.at:109"
 ( $at_check_trace; $PODMAN run --rm quay.io/centos/centos:stream9 ls
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 echo stderr:; cat "$at_stderr"
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:105"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:109"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:107: sed -i 's/^StrictForwardPorts.*/StrictForwardPorts=no/' ./firewalld.conf"
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:107"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:111: sed -i 's/^StrictForwardPorts.*/StrictForwardPorts=no/' ./firewalld.conf"
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:111"
 ( $at_check_trace; sed -i 's/^StrictForwardPorts.*/StrictForwardPorts=no/' ./firewalld.conf
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:107"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:111"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9887,15 +9891,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:108:     firewall-cmd -q --reload "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:108"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:112:     firewall-cmd -q --reload "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:112"
 ( $at_check_trace;     firewall-cmd -q --reload
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:108"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:112"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9906,15 +9910,15 @@ $at_traceon; }
 
 
     { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:108:     firewall-cmd -q --state "
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:108"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:112:     firewall-cmd -q --state "
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:112"
 ( $at_check_trace;     firewall-cmd -q --state
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 at_fn_diff_devnull "$at_stdout" || at_failed=:
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:108"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:112"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9924,15 +9928,15 @@ $at_traceon; }
 
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:111: \$PODMAN run --rm --detach --publish 10.10.10.1:55081:80 quay.io/centos/centos:stream9 sh -c \"echo hello world > index.html && exec python3 -m http.server 80\" > ./pod_name"
-at_fn_check_prepare_dynamic "$PODMAN run --rm --detach --publish 10.10.10.1:55081:80 quay.io/centos/centos:stream9 sh -c \"echo hello world > index.html && exec python3 -m http.server 80\" > ./pod_name" "podman-strict-forward-ports.at:111"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:115: \$PODMAN run --rm --detach --publish 10.10.10.1:55081:80 quay.io/centos/centos:stream9 sh -c \"echo hello world > index.html && exec python3 -m http.server 80\" > ./pod_name"
+at_fn_check_prepare_dynamic "$PODMAN run --rm --detach --publish 10.10.10.1:55081:80 quay.io/centos/centos:stream9 sh -c \"echo hello world > index.html && exec python3 -m http.server 80\" > ./pod_name" "podman-strict-forward-ports.at:115"
 ( $at_check_trace; $PODMAN run --rm --detach --publish 10.10.10.1:55081:80 quay.io/centos/centos:stream9 sh -c "echo hello world > index.html && exec python3 -m http.server 80" > ./pod_name
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:111"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:115"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9940,28 +9944,28 @@ echo "$PODMAN stop \$(cat ./pod_name)" >> ./cleanup
 sleep 10
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:118: curl --max-time 10 \"http://10.10.10.1:55081/index.html\""
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:118"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:122: curl --max-time 10 \"http://10.10.10.1:55081/index.html\""
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:122"
 ( $at_check_trace; curl --max-time 10 "http://10.10.10.1:55081/index.html"
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 echo stderr:; cat "$at_stderr"
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:118"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:122"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 { set +x
-printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:120: ip netns exec fwd-test-ns curl --max-time 10 \"http://10.10.10.1:55081/index.html\""
-at_fn_check_prepare_trace "podman-strict-forward-ports.at:120"
+printf "%s\n" "$at_srcdir/podman-strict-forward-ports.at:124: ip netns exec fwd-test-ns curl --max-time 10 \"http://10.10.10.1:55081/index.html\""
+at_fn_check_prepare_trace "podman-strict-forward-ports.at:124"
 ( $at_check_trace; ip netns exec fwd-test-ns curl --max-time 10 "http://10.10.10.1:55081/index.html"
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
 at_status=$? at_failed=false
 $at_check_filter
 echo stderr:; cat "$at_stderr"
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:120"
+at_fn_check_status 0 $at_status "$at_srcdir/podman-strict-forward-ports.at:124"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
@@ -9971,9 +9975,9 @@ $at_traceon; }
 
 
         if test x"" != x"ignore"; then
-            printf "%s\n" "podman-strict-forward-ports.at:122" >"$at_check_line_file"
+            printf "%s\n" "podman-strict-forward-ports.at:126" >"$at_check_line_file"
 (cat ./firewalld.log |                        sed "/WARNING: ip6tables not usable, disabling IPv6 firewall/d" |                                                grep -e '^[0-9-]*[ ]\+[0-9:]*[ ]\+\(ERROR\|WARNING\)'                             -e 'Detected permanent.* configuration change') \
-  && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:122"
+  && at_fn_check_skip 99 "$at_srcdir/podman-strict-forward-ports.at:126"
         fi
 
 
