@@ -1,8 +1,9 @@
-firewalld (2.5.1-1) UNRELEASED; urgency=medium
+firewalld (2.5.1-1) unstable; urgency=medium
 
   * New upstream version 2.5.1
+  * autopkgtest: Add curl to standard-tests dependencies
 
- -- Michael Biebl <biebl@debian.org>  Sat, 08 Aug 2026 13:33:52 +0200
+ -- Michael Biebl <biebl@debian.org>  Sat, 08 Aug 2026 15:58:16 +0200
 
 firewalld (2.5.0-1) unstable; urgency=medium
 
