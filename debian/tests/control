@@ -6,6 +6,7 @@ Depends: firewalld-tests,
          libglib2.0-bin,
          libxml2-utils,
          time,
+         curl,
 Restrictions: needs-root, isolation-machine
 
 Tests: integration-tests
