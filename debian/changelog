@@ -1,3 +1,13 @@
+firewalld (2.5.1-2) unstable; urgency=medium
+
+  * autopkgtest: Various regression and integration testsuite fixes
+    - Fix the creation of dummy interfaces with NetworkManager 1.58+
+    - Fix the cleanup of the dummy interfaces
+    - Skip gh1591 test if curl is not available
+    Patches cherry-picked from upstream Git.
+
+ -- Michael Biebl <biebl@debian.org>  Mon, 10 Aug 2026 23:08:43 +0200
+
 firewalld (2.5.1-1) unstable; urgency=medium
 
   * New upstream version 2.5.1
