@@ -1,0 +1,63 @@
+From: Eric Garver <eric@garver.life>
+Date: Mon, 10 Aug 2026 14:46:45 -0400
+Subject: test(integration): fix create dummy interface
+
+Create the dummy address using the netmask. This avoids the below
+NetworkManager warning in 1.58+.
+
+Fixes: #1595
+
+--->8---
+
+Warning: the following gateways are not directly reachable from any
+configured address or route: 10.0.0.1. NetworkManager currently adds
+on-link routes for them automatically, but this will change in the
+future. Consider adding addresses or routes whose subnets cover these
+gateways.
+
+(cherry picked from commit 8f9c51de5377895edc8bb07d1fe4d09464822311)
+---
+ src/tests/integration/gh976.at       | 2 +-
+ src/tests/integration/rhbz1773809.at | 2 +-
+ src/tests/integration/rhel-5802.at   | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/tests/integration/gh976.at b/src/tests/integration/gh976.at
+index e6681e3..98cabce 100644
+--- a/src/tests/integration/gh976.at
++++ b/src/tests/integration/gh976.at
+@@ -4,7 +4,7 @@ AT_KEYWORDS(gh976 rhbz2112982)
+ START_NETWORKMANAGER()
+ 
+ echo NS_CMD([nmcli connection delete dummy0]) >> ./cleanup
+-NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
++NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24], 0, [ignore])
+ NMCLI_CHECK([connection show dummy0], 0, [ignore])
+ NMCLI_CHECK([connection up dummy0], 0, [ignore])
+ 
+diff --git a/src/tests/integration/rhbz1773809.at b/src/tests/integration/rhbz1773809.at
+index 6743aee..5f1e805 100644
+--- a/src/tests/integration/rhbz1773809.at
++++ b/src/tests/integration/rhbz1773809.at
+@@ -4,7 +4,7 @@ AT_KEYWORDS(zone reload rhbz1773809)
+ START_NETWORKMANAGER
+ 
+ echo NS_CMD([nmcli connection delete dummy0]) >> ./cleanup
+-NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
++NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24], 0, [ignore])
+ NMCLI_CHECK([connection show dummy0], 0, [ignore])
+ NMCLI_CHECK([connection up dummy0], 0, [ignore])
+ NMCLI_CHECK([-f connection.zone connection show dummy0], 0, [dnl
+diff --git a/src/tests/integration/rhel-5802.at b/src/tests/integration/rhel-5802.at
+index ca08d88..b3fc7da 100644
+--- a/src/tests/integration/rhel-5802.at
++++ b/src/tests/integration/rhel-5802.at
+@@ -4,7 +4,7 @@ AT_KEYWORDS(zone rhel-5802)
+ START_NETWORKMANAGER()
+ 
+ echo NS_CMD([nmcli connection delete dummy0]) >> ./cleanup
+-NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
++NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24], 0, [ignore])
+ NMCLI_CHECK([connection show dummy0], 0, [ignore])
+ NMCLI_CHECK([connection up dummy0], 0, [ignore])
+ NMCLI_CHECK([-f connection.zone connection show dummy0], 0, [dnl

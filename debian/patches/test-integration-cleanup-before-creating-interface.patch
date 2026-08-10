@@ -1,0 +1,84 @@
+From: Eric Garver <eric@garver.life>
+Date: Mon, 10 Aug 2026 14:44:50 -0400
+Subject: test(integration): cleanup before creating interface
+
+Then if the create fails, cleanup will still attempt to cleanup an old
+interface from a previous testsuite invocation/failure.
+
+(cherry picked from commit 82336a8007b1cdf3c5b8118b7644fb2c8afef9a6)
+---
+ src/tests/integration/gh976.at       | 2 +-
+ src/tests/integration/rhbz1773809.at | 2 +-
+ src/tests/integration/rhbz1928860.at | 6 +++---
+ src/tests/integration/rhel-5802.at   | 2 +-
+ 4 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/src/tests/integration/gh976.at b/src/tests/integration/gh976.at
+index 977eca9..e6681e3 100644
+--- a/src/tests/integration/gh976.at
++++ b/src/tests/integration/gh976.at
+@@ -3,8 +3,8 @@ AT_KEYWORDS(gh976 rhbz2112982)
+ 
+ START_NETWORKMANAGER()
+ 
+-NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
+ echo NS_CMD([nmcli connection delete dummy0]) >> ./cleanup
++NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
+ NMCLI_CHECK([connection show dummy0], 0, [ignore])
+ NMCLI_CHECK([connection up dummy0], 0, [ignore])
+ 
+diff --git a/src/tests/integration/rhbz1773809.at b/src/tests/integration/rhbz1773809.at
+index b1b7be9..6743aee 100644
+--- a/src/tests/integration/rhbz1773809.at
++++ b/src/tests/integration/rhbz1773809.at
+@@ -3,8 +3,8 @@ AT_KEYWORDS(zone reload rhbz1773809)
+ 
+ START_NETWORKMANAGER
+ 
+-NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
+ echo NS_CMD([nmcli connection delete dummy0]) >> ./cleanup
++NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
+ NMCLI_CHECK([connection show dummy0], 0, [ignore])
+ NMCLI_CHECK([connection up dummy0], 0, [ignore])
+ NMCLI_CHECK([-f connection.zone connection show dummy0], 0, [dnl
+diff --git a/src/tests/integration/rhbz1928860.at b/src/tests/integration/rhbz1928860.at
+index 5d8ad38..fb4670d 100644
+--- a/src/tests/integration/rhbz1928860.at
++++ b/src/tests/integration/rhbz1928860.at
+@@ -5,10 +5,10 @@ START_NETWORKMANAGER
+ CHECK_NM_CAPABILITY_OVS()
+ 
+ dnl OVS bridge and port
+-NMCLI_CHECK([connection add type ovs-bridge conn.interface ovs-br con-name ovs-br], 0, [ignore])
+-NMCLI_CHECK([connection add type ovs-port conn.interface ovs-interface-port master ovs-br con-name ovs-interface-port], 0, [ignore])
+ echo NS_CMD([nmcli connection delete ovs-br]) >> ./cleanup
+ echo NS_CMD([nmcli connection delete ovs-interface-port]) >> ./cleanup
++NMCLI_CHECK([connection add type ovs-bridge conn.interface ovs-br con-name ovs-br], 0, [ignore])
++NMCLI_CHECK([connection add type ovs-port conn.interface ovs-interface-port master ovs-br con-name ovs-interface-port], 0, [ignore])
+ 
+ dnl Up them
+ NMCLI_CHECK([connection up ovs-br], 0, [ignore])
+@@ -17,8 +17,8 @@ NMCLI_CHECK([connection up ovs-interface-port], 0, [ignore])
+ dnl Omit the actual linux interface because it requires the OVS daemon to be
+ dnl running. The bug is reproducible without it.
+ dnl
+-dnl NMCLI_CHECK([connection add type ovs-interface slave-type ovs-port conn.interface ovs-br master ovs-interface-port con-name ovs-interface ipv4.method disabled ipv6.method disabled], 0, [ignore])
+ dnl echo NS_CMD([nmcli connection delete ovs-interface]) >> ./cleanup
++dnl NMCLI_CHECK([connection add type ovs-interface slave-type ovs-port conn.interface ovs-br master ovs-interface-port con-name ovs-interface ipv4.method disabled ipv6.method disabled], 0, [ignore])
+ dnl NMCLI_CHECK([connection up ovs-interface], 0, [ignore])
+ 
+ dnl just need to verify reload
+diff --git a/src/tests/integration/rhel-5802.at b/src/tests/integration/rhel-5802.at
+index 9ed02d0..ca08d88 100644
+--- a/src/tests/integration/rhel-5802.at
++++ b/src/tests/integration/rhel-5802.at
+@@ -3,8 +3,8 @@ AT_KEYWORDS(zone rhel-5802)
+ 
+ START_NETWORKMANAGER()
+ 
+-NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
+ echo NS_CMD([nmcli connection delete dummy0]) >> ./cleanup
++NMCLI_CHECK([connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1], 0, [ignore])
+ NMCLI_CHECK([connection show dummy0], 0, [ignore])
+ NMCLI_CHECK([connection up dummy0], 0, [ignore])
+ NMCLI_CHECK([-f connection.zone connection show dummy0], 0, [dnl
