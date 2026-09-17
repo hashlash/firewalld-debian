@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-offline-cmd
-.\"    Source: firewalld 2.5.1
+.\"    Source: firewalld 2.5.2
 .\"  Language: English
 .\"
-.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 2.5.1" "firewall-offline-cmd"
+.TH "FIREWALL\-OFFLINE\-C" "1" "" "firewalld 2.5.2" "firewall-offline-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -659,6 +659,14 @@ forward ports, please use the rich language\&.
 IP forwarding will be implicitly enabled if
 \fBtoaddr\fR
 is specified\&.
+.sp
+\fINote:\fR
+When this option is used with
+\fB\-\-policy\fR, it\*(Aqs impossible for the firewall backend to determine the egress zone\&. See section
+\fIUNKNOWN DESTINATIONS\fR
+in
+\fBfirewall-cmd\fR(1)
+for more information\&.
 .RE
 .PP
 [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]]

@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.richlanguage
-.\"    Source: firewalld 2.5.1
+.\"    Source: firewalld 2.5.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 2.5.1" "firewalld.richlanguage"
+.TH "FIREWALLD\&.RICHLANG" "5" "" "firewalld 2.5.2" "firewalld.richlanguage"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -287,6 +287,14 @@ It is not allowed to specify an action here\&. forward\-port uses the action acc
 IP forwarding will be implicitly enabled if
 \fBto\-addr\fR
 is specified\&.
+.PP
+\fINote:\fR
+When this option is used with
+\fB\-\-policy\fR, it\*(Aqs impossible for the firewall backend to determine the egress zone\&. See section
+\fIUNKNOWN DESTINATIONS\fR
+in
+\fBfirewall-cmd\fR(1)
+for more information\&.
 .SS "Source\-Port"
 .PP
 .if n \{\

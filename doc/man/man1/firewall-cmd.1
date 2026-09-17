@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewall-cmd
-.\"    Source: firewalld 2.5.1
+.\"    Source: firewalld 2.5.2
 .\"  Language: English
 .\"
-.TH "FIREWALL\-CMD" "1" "" "firewalld 2.5.1" "firewall-cmd"
+.TH "FIREWALL\-CMD" "1" "" "firewalld 2.5.2" "firewall-cmd"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -704,6 +704,12 @@ forward ports, please use the rich language\&.
 IP forwarding will be implicitly enabled if
 \fBtoaddr\fR
 is specified\&.
+.sp
+\fINote:\fR
+When this option is used with
+\fB\-\-policy\fR, it\*(Aqs impossible for the firewall backend to determine the egress zone\&. See section
+\fIUNKNOWN DESTINATIONS\fR
+for more information\&.
 .RE
 .PP
 [\fB\-\-permanent\fR] [\fB\-\-zone\fR=\fIzone\fR] [\fB\-\-policy\fR=\fIpolicy\fR] \fB\-\-remove\-forward\-port\fR=port=\fIportid\fR[\-\fIportid\fR]:proto=\fIprotocol\fR[:toport=\fIportid\fR[\-\fIportid\fR]][:toaddr=\fIaddress\fR[/\fImask\fR]]
@@ -1920,6 +1926,25 @@ firewall\-cmd \-\-permanent \-\-add\-port=443/tcp
 .RE
 .\}
 .sp
+.SH "UNKNOWN DESTINATIONS"
+.PP
+Some features occur at a point in the packet processing pipeline when it\*(Aqs impossible to determine the destination of the packet, e\&.g\&. prerouting\&. As a consequence, firewalld can only use the ingress interface/source to dispatch zones and policies\&. Packets are dispatched without considering the egress\&.
+.PP
+Since egress cannot be determined the order of precedence is determined the policy\*(Aqs priority\&.
+.PP
+The following features are subject to this behavior:
+.PP
+\fB\-\-add\-forward\-port\fR
+.RS 4
+.RE
+.PP
+\fB\-\-add\-rich\-rule rule \&.\&.\&. forward\-port \&.\&.\&.\fR
+.RS 4
+.RE
+.PP
+\fB\-\-add\-rich\-rule rule \&.\&.\&. mark \&.\&.\&.\fR
+.RS 4
+.RE
 .SH "EXIT CODES"
 .PP
 On success 0 is returned\&. On failure the output is red colored and exit code is either 2 in case of wrong command\-line option usage or one of the following error codes in other cases:
