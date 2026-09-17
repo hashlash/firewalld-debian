@@ -4,10 +4,10 @@
 .\" Generator: DocBook XSL Stylesheets vsnapshot <http://docbook.sf.net/>
 .\"      Date: 
 .\"    Manual: firewalld.zone
-.\"    Source: firewalld 2.5.1
+.\"    Source: firewalld 2.5.2
 .\"  Language: English
 .\"
-.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 2.5.1" "firewalld.zone"
+.TH "FIREWALLD\&.ZONE" "5" "" "firewalld 2.5.2" "firewalld.zone"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -285,6 +285,22 @@ to\-addr="\fIaddress\fR"
 .RS 4
 The destination IP address either for IPv4 or IPv6\&.
 .RE
+.RE
+.sp
+.it 1 an-trap
+.nr an-no-space-flag 1
+.nr an-break-flag 1
+.br
+.ps +1
+\fBSpecial Note:\fR
+.RS 4
+.PP
+When used with a
+\fBpolicy\fR, it\*(Aqs impossible for the firewall backend to determine the egress zone\&. See section
+\fIUNKNOWN DESTINATIONS\fR
+in
+\fBfirewall-cmd\fR(1)
+for more information\&.
 .RE
 .SS "source\-port"
 .PP

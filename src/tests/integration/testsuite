@@ -932,7 +932,7 @@ fi
 # List of tests.
 if $at_list_p; then
   cat <<_ATEOF || at_write_fail=1
-firewalld 2.5.1 test suite test groups:
+firewalld 2.5.2 test suite test groups:
 
  NUM: FILE-NAME:LINE     TEST-GROUP-NAME
       KEYWORDS
@@ -973,7 +973,7 @@ _ATEOF
   exit $at_write_fail
 fi
 if $at_version_p; then
-  printf "%s\n" "$as_me (firewalld 2.5.1)" &&
+  printf "%s\n" "$as_me (firewalld 2.5.2)" &&
   cat <<\_ATEOF || at_write_fail=1
 
 Copyright (C) 2021 Free Software Foundation, Inc.
@@ -1173,11 +1173,11 @@ exec 5>>"$at_suite_log"
 
 # Banners and logs.
 printf "%s\n" "## --------------------------- ##
-## firewalld 2.5.1 test suite. ##
+## firewalld 2.5.2 test suite. ##
 ## --------------------------- ##"
 {
   printf "%s\n" "## --------------------------- ##
-## firewalld 2.5.1 test suite. ##
+## firewalld 2.5.2 test suite. ##
 ## --------------------------- ##"
   echo
 
@@ -1994,7 +1994,7 @@ _ASBOX
   printf "%s\n" "Please send $at_msg and all information you think might help:
 
    To: <https://github.com/firewalld/firewalld>
-   Subject: [firewalld 2.5.1] $as_me: $at_msg1$at_msg2
+   Subject: [firewalld 2.5.2] $as_me: $at_msg1$at_msg2
 
 You may investigate any problem if you feel able to do so, in which
 case the test suite provides a good starting point.  Its output may
@@ -2472,19 +2472,20 @@ at_fn_check_skip 99 "$at_srcdir/rhbz1773809.at:4"
   && at_fn_check_skip 99 "$at_srcdir/rhbz1773809.at:4"
 
 
+echo     nmcli connection delete dummy0  >> ./cleanup
 
-    printf "%s\n" "rhbz1773809.at:6" >"$at_check_line_file"
+    printf "%s\n" "rhbz1773809.at:7" >"$at_check_line_file"
 (!     nmcli connection show >/dev/null 2>&1 ) \
-  && at_fn_check_skip 77 "$at_srcdir/rhbz1773809.at:6"
+  && at_fn_check_skip 77 "$at_srcdir/rhbz1773809.at:7"
 
     { set +x
-printf "%s\n" "$at_srcdir/rhbz1773809.at:6:         sh <<-\"HERE\"
-    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
+printf "%s\n" "$at_srcdir/rhbz1773809.at:7:         sh <<-\"HERE\"
+    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
 HERE
  "
-at_fn_check_prepare_notrace 'a $(...) command substitution' "rhbz1773809.at:6"
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhbz1773809.at:7"
 ( $at_check_trace;         sh <<-"HERE"
-    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
+    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
 HERE
 
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
@@ -2492,13 +2493,12 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/rhbz1773809.at:6"
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1773809.at:7"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
 
-echo     nmcli connection delete dummy0  >> ./cleanup
 
     printf "%s\n" "rhbz1773809.at:8" >"$at_check_line_file"
 (!     nmcli connection show >/dev/null 2>&1 ) \
@@ -3294,17 +3294,19 @@ $at_traceon; }
 
 
 
+echo     nmcli connection delete ovs-br  >> ./cleanup
+echo     nmcli connection delete ovs-interface-port  >> ./cleanup
 
-    printf "%s\n" "rhbz1928860.at:8" >"$at_check_line_file"
+    printf "%s\n" "rhbz1928860.at:10" >"$at_check_line_file"
 (!     nmcli connection show >/dev/null 2>&1 ) \
-  && at_fn_check_skip 77 "$at_srcdir/rhbz1928860.at:8"
+  && at_fn_check_skip 77 "$at_srcdir/rhbz1928860.at:10"
 
     { set +x
-printf "%s\n" "$at_srcdir/rhbz1928860.at:8:         sh <<-\"HERE\"
+printf "%s\n" "$at_srcdir/rhbz1928860.at:10:         sh <<-\"HERE\"
     { { { { nmcli connection add type ovs-bridge conn.interface ovs-br con-name ovs-br; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
 HERE
  "
-at_fn_check_prepare_notrace 'a $(...) command substitution' "rhbz1928860.at:8"
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhbz1928860.at:10"
 ( $at_check_trace;         sh <<-"HERE"
     { { { { nmcli connection add type ovs-bridge conn.interface ovs-br con-name ovs-br; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
 HERE
@@ -3314,23 +3316,23 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:8"
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:10"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
 
 
-    printf "%s\n" "rhbz1928860.at:9" >"$at_check_line_file"
+    printf "%s\n" "rhbz1928860.at:11" >"$at_check_line_file"
 (!     nmcli connection show >/dev/null 2>&1 ) \
-  && at_fn_check_skip 77 "$at_srcdir/rhbz1928860.at:9"
+  && at_fn_check_skip 77 "$at_srcdir/rhbz1928860.at:11"
 
     { set +x
-printf "%s\n" "$at_srcdir/rhbz1928860.at:9:         sh <<-\"HERE\"
+printf "%s\n" "$at_srcdir/rhbz1928860.at:11:         sh <<-\"HERE\"
     { { { { nmcli connection add type ovs-port conn.interface ovs-interface-port master ovs-br con-name ovs-interface-port; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
 HERE
  "
-at_fn_check_prepare_notrace 'a $(...) command substitution' "rhbz1928860.at:9"
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhbz1928860.at:11"
 ( $at_check_trace;         sh <<-"HERE"
     { { { { nmcli connection add type ovs-port conn.interface ovs-interface-port master ovs-br con-name ovs-interface-port; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
 HERE
@@ -3340,14 +3342,12 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:9"
+at_fn_check_status 0 $at_status "$at_srcdir/rhbz1928860.at:11"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
 
-echo     nmcli connection delete ovs-br  >> ./cleanup
-echo     nmcli connection delete ovs-interface-port  >> ./cleanup
 
 
     printf "%s\n" "rhbz1928860.at:14" >"$at_check_line_file"
@@ -3925,19 +3925,20 @@ at_fn_check_skip 99 "$at_srcdir/gh976.at:4"
   && at_fn_check_skip 99 "$at_srcdir/gh976.at:4"
 
 
+echo     nmcli connection delete dummy0  >> ./cleanup
 
-    printf "%s\n" "gh976.at:6" >"$at_check_line_file"
+    printf "%s\n" "gh976.at:7" >"$at_check_line_file"
 (!     nmcli connection show >/dev/null 2>&1 ) \
-  && at_fn_check_skip 77 "$at_srcdir/gh976.at:6"
+  && at_fn_check_skip 77 "$at_srcdir/gh976.at:7"
 
     { set +x
-printf "%s\n" "$at_srcdir/gh976.at:6:         sh <<-\"HERE\"
-    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
+printf "%s\n" "$at_srcdir/gh976.at:7:         sh <<-\"HERE\"
+    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
 HERE
  "
-at_fn_check_prepare_notrace 'a $(...) command substitution' "gh976.at:6"
+at_fn_check_prepare_notrace 'a $(...) command substitution' "gh976.at:7"
 ( $at_check_trace;         sh <<-"HERE"
-    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
+    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
 HERE
 
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
@@ -3945,13 +3946,12 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/gh976.at:6"
+at_fn_check_status 0 $at_status "$at_srcdir/gh976.at:7"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
 
-echo     nmcli connection delete dummy0  >> ./cleanup
 
     printf "%s\n" "gh976.at:8" >"$at_check_line_file"
 (!     nmcli connection show >/dev/null 2>&1 ) \
@@ -4525,19 +4525,20 @@ at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:4"
   && at_fn_check_skip 99 "$at_srcdir/rhel-5802.at:4"
 
 
+echo     nmcli connection delete dummy0  >> ./cleanup
 
-    printf "%s\n" "rhel-5802.at:6" >"$at_check_line_file"
+    printf "%s\n" "rhel-5802.at:7" >"$at_check_line_file"
 (!     nmcli connection show >/dev/null 2>&1 ) \
-  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:6"
+  && at_fn_check_skip 77 "$at_srcdir/rhel-5802.at:7"
 
     { set +x
-printf "%s\n" "$at_srcdir/rhel-5802.at:6:         sh <<-\"HERE\"
-    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
+printf "%s\n" "$at_srcdir/rhel-5802.at:7:         sh <<-\"HERE\"
+    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24; echo \$? >&3; } | sed -e 's/^[ \\t]*//' -e 's/[ \\t]*\$//' | sed -e '/^[ \\t]*\$/d' | sed -e 's/[ \\t]\\+/ /g' | { printf \"%s\" \"\$(cat /dev/stdin)\"; echo; } >&4; } 3>&1; } | { read RC; exit \$RC; } } 4>&1
 HERE
  "
-at_fn_check_prepare_notrace 'a $(...) command substitution' "rhel-5802.at:6"
+at_fn_check_prepare_notrace 'a $(...) command substitution' "rhel-5802.at:7"
 ( $at_check_trace;         sh <<-"HERE"
-    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2 gw4 10.0.0.1; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
+    { { { { nmcli connection add type dummy con-name dummy0 ifname dummy0 ip4 10.0.0.2/24; echo $? >&3; } | sed -e 's/^[ \t]*//' -e 's/[ \t]*$//' | sed -e '/^[ \t]*$/d' | sed -e 's/[ \t]\+/ /g' | { printf "%s" "$(cat /dev/stdin)"; echo; } >&4; } 3>&1; } | { read RC; exit $RC; } } 4>&1
 HERE
 
 ) >>"$at_stdout" 2>>"$at_stderr" 5>&-
@@ -4545,13 +4546,12 @@ at_status=$? at_failed=false
 $at_check_filter
 at_fn_diff_devnull "$at_stderr" || at_failed=:
 echo stdout:; cat "$at_stdout"
-at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:6"
+at_fn_check_status 0 $at_status "$at_srcdir/rhel-5802.at:7"
 $at_failed && at_fn_log_failure
 $at_traceon; }
 
 
 
-echo     nmcli connection delete dummy0  >> ./cleanup
 
     printf "%s\n" "rhel-5802.at:8" >"$at_check_line_file"
 (!     nmcli connection show >/dev/null 2>&1 ) \
