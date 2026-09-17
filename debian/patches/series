@@ -1,5 +1,2 @@
 Remove-etc-sysconfig-firewalld-support.patch
 Switch-to-python3.patch
-test-gh1591-skip-if-python3-curl-are-not-available.patch
-test-integration-cleanup-before-creating-interface.patch
-test-integration-fix-create-dummy-interface.patch
